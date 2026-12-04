@@ -50,7 +50,7 @@
     ],
     "deliverable": "Minimal browser spike under experiments/compiler/",
     "acceptance": "Real PDF bytes open; fixture headings and characters extract in order; logs captured.",
-    "status": "TODO"
+    "status": "BLOCKED"
   },
   {
     "id": "RF-006",
