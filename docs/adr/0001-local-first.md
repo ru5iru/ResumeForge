@@ -1,0 +1,3 @@
+# ADR-001 — Browser-first local application
+
+Status: proposed baseline from user requirements. User chose desktop, no AI, raw/TXT/manual, both editors, local persistence, multiple templates, PDF + TEX, and requested browser-only feasibility. Decide PWA first to meet local desktop-style use without duplicated UI/backend. IndexedDB rather than server DB. Native packaging deferred. Canonical JSON plus separate source override avoids unsafe reverse parsing. Consequence: compiler asset/license/offline viability is a gate, browser storage may be evicted, PWA installation varies by browser. Revisit if gate fails; do not silently change output or privacy promises.

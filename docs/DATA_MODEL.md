@@ -1,0 +1,39 @@
+# Data model and persistence
+
+Proposed schema v1; implement as Zod schemas with inferred TypeScript types. IDs generated via `crypto.randomUUID()`. All timestamps UTC ISO-8601; user dates keep precision. No `Date` conversion for year-only values.
+
+```ts
+type PartialDate = { year: number; month?: number };
+type SectionKey = 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'certifications' | 'achievements' | 'languages' | 'publications' | `custom:${string}`;
+interface ResumeDocument {
+  schemaVersion: 1;
+  id: string; title: string; revision: number;
+  createdAt: string; updatedAt: string;
+  contact: { fullName: string; email?: string; phone?: string; location?: string; links: { id: string; label: string; url: string }[] };
+  summary?: string;
+  experience: { id: string; company: string; role: string; location?: string; start?: PartialDate; end?: PartialDate; current: boolean; bullets: {id: string; text: string}[] }[];
+  education: { id: string; institution: string; qualification: string; field?: string; start?: PartialDate; end?: PartialDate; grade?: string }[];
+  skills: { id: string; label: string; items: {id: string; text: string}[] }[];
+  projects: { id: string; title: string; description?: string; links: {id: string; label: string; url: string}[]; bullets: {id: string; text: string}[] }[];
+  certifications: { id: string; name: string; issuer?: string; issued?: PartialDate; expires?: PartialDate; url?: string }[];
+  achievements: {id: string; text: string}[];
+  languages: {id: string; text: string}[];
+  publications: {id: string; text: string}[];
+  customSections: {id: string; heading: string; entries: {id: string; text: string}[]}[];
+  sectionOrder: SectionKey[]; hiddenSections: SectionKey[];
+  layout: { templateId: string; templateVersion: string; pageSize: 'A4' | 'Letter'; fontId: string; fontSizePt: number; marginMm: number; spacing: 'compact' | 'normal' | 'relaxed' };
+}
+```
+
+Allow draft blanks; validate readiness separately (nonempty name and at least one visible substantive section recommended; absent contact warning). Dates: month 1–12; reject current + end; flag reversed known dates, do not fill missing values. Section order unique and contains all registered visible/hidden sections. IDs stable across reorder. Links allow https/http and explicit mailto only where appropriate; no javascript/data/file. Trim only with explicit documented policy. Preserve Unicode.
+
+| Object store | Primary key / indexes | Record |
+|---|---|---|
+| resumes | id; updatedAt | canonical document |
+| sourceOverrides | resumeId | source, baseRevision, baseHash, updatedAt |
+| versions | id; resumeId, [resumeId+createdAt] | immutable snapshot + source mode, artifact ID |
+| artifacts | id; resumeId, sourceHash, pdfHash | source UTF-8, PDF Blob, compiler/template versions, validation report |
+| drafts | resumeId | draft payload, baseRevision, updatedAt |
+| preferences | key | versioned settings |
+
+Templates are bundled immutable files, not database truth; optional future custom templates require separate design. Dexie schema version separate from resume schema version. Migration fixtures for every previous release. Update via transactional compare-and-set revision; multi-tab conflict must be explicit. Delete cascades only within matching resume. Restore snapshot creates new revision. Backups versioned; validate every row, relationships and artifact hashes before atomic write; never accept future version silently. Browser quota is variable; offer storage estimate, persistent request and explicit backup. Raw import text retained during review; only persist after user elects to keep it. Artifacts can be removed by user; never silently prune versions.

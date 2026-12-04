@@ -1,0 +1,19 @@
+Name: Alex Example
+Email: alex@example.com
+Phone: +94 70 000 0000
+Location: Colombo
+
+Professional Summary
+Software engineer focused on reliable backend services.
+
+Work Experience
+Software Engineer | Example Systems
+Jan 2024 - Present
+- Developed REST APIs using Java and Spring Boot.
+- Maintained Docker-based environments and CI workflows.
+
+Technical Skills
+Java, Spring Boot, SQL, Docker, C#, R&D
+
+Education
+BSc Computer Science | Example University | 2023

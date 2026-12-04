@@ -1,0 +1,1749 @@
+[
+  {
+    "id": "RF-001",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Resolve and lock starter dependencies",
+    "dependsOn": [],
+    "deliverable": "package-lock.json; replace CI npm install with npm ci",
+    "acceptance": "Clean npm ci succeeds; npm run check passes; commit lockfile; audit dependencies.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-002",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Record baseline environment",
+    "dependsOn": [
+      "RF-001"
+    ],
+    "deliverable": "docs/evidence/compiler-poc.md with OS, browsers, Node, engine candidates",
+    "acceptance": "Versions and repeatable commands recorded; synthetic fixtures only.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-003",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Audit compiler licenses",
+    "dependsOn": [
+      "RF-002"
+    ],
+    "deliverable": "Compare SwiftLaTeX and BusyTeX licenses, TeX packages and fonts; ADR recommendation",
+    "acceptance": "Exact revisions, license texts, obligations and source-distribution plan recorded; owner approves compatible licensing.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-004",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Pin SwiftLaTeX candidate",
+    "dependsOn": [
+      "RF-003"
+    ],
+    "deliverable": "Local-only candidate manifest and asset checksums",
+    "acceptance": "All files have version, SHA-256 and provenance; no unpinned CDN runtime URLs.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-005",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Compile sample in SwiftLaTeX",
+    "dependsOn": [
+      "RF-004"
+    ],
+    "deliverable": "Minimal browser spike under experiments/compiler/",
+    "acceptance": "Real PDF bytes open; fixture headings and characters extract in order; logs captured.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-006",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Pin BusyTeX candidate",
+    "dependsOn": [
+      "RF-005"
+    ],
+    "deliverable": "Separate candidate manifest and asset checksums",
+    "acceptance": "License reviewed; exact revisions and checksums recorded; no runtime CDN.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-007",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Compile sample in BusyTeX",
+    "dependsOn": [
+      "RF-006"
+    ],
+    "deliverable": "Second isolated browser spike",
+    "acceptance": "Same fixture, metrics and extraction tests as SwiftLaTeX; document any blocker rather than fabricate results.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-008",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Test Unicode and package coverage",
+    "dependsOn": [
+      "RF-007"
+    ],
+    "deliverable": "Compiler fixture for accented names, symbols, ligatures and declared script scope",
+    "acceptance": "All supported characters extract; unsupported scripts produce explicit warning; required packages listed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-009",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Test engine offline",
+    "dependsOn": [
+      "RF-008"
+    ],
+    "deliverable": "Local assets or pre-cache proof, network capture",
+    "acceptance": "After installation, disable network and compile successfully; no third-party request or resume data transfer.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-010",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Benchmark and cancel compilation",
+    "dependsOn": [
+      "RF-009"
+    ],
+    "deliverable": "Timing/size/memory observations; runaway fixture",
+    "acceptance": "Cold/warm medians and asset size recorded; runaway job terminates; next compile works.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-011",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Select compiler and sign off gate",
+    "dependsOn": [
+      "RF-010"
+    ],
+    "deliverable": "ADR-002 and evidence; selected engine or no-go",
+    "acceptance": "Chrome and Edge test results, licensing, offline/privacy, Unicode and cancellation verified; Firefox results recorded; approved by owner.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-012",
+    "phase": "1 · Engineering foundation",
+    "title": "Configure formatter",
+    "dependsOn": [
+      "RF-011"
+    ],
+    "deliverable": "Prettier config and format scripts",
+    "acceptance": "Format check passes and detects an intentionally unformatted fixture.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-013",
+    "phase": "1 · Engineering foundation",
+    "title": "Configure lint",
+    "dependsOn": [
+      "RF-012"
+    ],
+    "deliverable": "ESLint TypeScript/React rules and lint script",
+    "acceptance": "Lint fails for a known violation and passes for source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-014",
+    "phase": "1 · Engineering foundation",
+    "title": "Configure unit framework",
+    "dependsOn": [
+      "RF-013"
+    ],
+    "deliverable": "Vitest setup and example test",
+    "acceptance": "npm run test:unit executes one passing and one deliberately failing example during verification.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-015",
+    "phase": "1 · Engineering foundation",
+    "title": "Configure browser testing",
+    "dependsOn": [
+      "RF-014"
+    ],
+    "deliverable": "Playwright config and smoke test",
+    "acceptance": "Chromium opens the app; trace retained on failure.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-016",
+    "phase": "1 · Engineering foundation",
+    "title": "Enforce CI checks",
+    "dependsOn": [
+      "RF-015"
+    ],
+    "deliverable": "Workflow for lockfile, format, lint, typecheck, unit, build, E2E",
+    "acceptance": "Clean CI passes; deliberate test failure blocks a PR; report permissions minimal.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-017",
+    "phase": "1 · Engineering foundation",
+    "title": "Add design tokens",
+    "dependsOn": [
+      "RF-016"
+    ],
+    "deliverable": "Local CSS tokens; Tailwind configuration",
+    "acceptance": "Light/dark tokens meet contrast checks; no external font requests.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-018",
+    "phase": "1 · Engineering foundation",
+    "title": "Add accessible primitives",
+    "dependsOn": [
+      "RF-017"
+    ],
+    "deliverable": "Button, field, dialog components; selective shadcn usage",
+    "acceptance": "Keyboard, labels, focus and error states verified.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-019",
+    "phase": "1 · Engineering foundation",
+    "title": "Add routing",
+    "dependsOn": [
+      "RF-018"
+    ],
+    "deliverable": "Dashboard, create, editor, templates, settings routes",
+    "acceptance": "Static hosting works using hash routing; unknown route handled.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-020",
+    "phase": "1 · Engineering foundation",
+    "title": "Build app layout",
+    "dependsOn": [
+      "RF-019"
+    ],
+    "deliverable": "Navigation and main content slots",
+    "acceptance": "Keyboard navigation, responsive split and narrow screen layout checked.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-021",
+    "phase": "1 · Engineering foundation",
+    "title": "Add error boundary",
+    "dependsOn": [
+      "RF-020"
+    ],
+    "deliverable": "Application error and recovery screen",
+    "acceptance": "Simulated render error offers reload without exposing personal data.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-022",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define domain IDs and dates",
+    "dependsOn": [
+      "RF-021"
+    ],
+    "deliverable": "core IDs, partial date types",
+    "acceptance": "Stable UUIDs; year/month validated without inventing precision.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-023",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define contact schema",
+    "dependsOn": [
+      "RF-022"
+    ],
+    "deliverable": "Zod personal information schema",
+    "acceptance": "Optional fields supported; invalid email/link flagged; Unicode accepted.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-024",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define experience schema",
+    "dependsOn": [
+      "RF-023"
+    ],
+    "deliverable": "Zod experience and bullet schemas",
+    "acceptance": "Current role cannot have end date; known chronological errors flagged.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-025",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define education schema",
+    "dependsOn": [
+      "RF-024"
+    ],
+    "deliverable": "Zod education schema",
+    "acceptance": "Optional grades and year-only dates preserved.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-026",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define skill schema",
+    "dependsOn": [
+      "RF-025"
+    ],
+    "deliverable": "Zod skill categories and ordering",
+    "acceptance": "Whitespace normalized only on request; IDs stable.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-027",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define project schema",
+    "dependsOn": [
+      "RF-026"
+    ],
+    "deliverable": "Zod projects schema",
+    "acceptance": "Links validated; bullets and technologies remain separate.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-028",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define certification schema",
+    "dependsOn": [
+      "RF-027"
+    ],
+    "deliverable": "Zod certification schema",
+    "acceptance": "Issuer, dates and optional credential URL retained.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-029",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define optional sections",
+    "dependsOn": [
+      "RF-028"
+    ],
+    "deliverable": "Achievements, languages, publications and custom sections schema",
+    "acceptance": "Unknown section content is preserved; empty sections omitted from output.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-030",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define template settings",
+    "dependsOn": [
+      "RF-029"
+    ],
+    "deliverable": "A4/Letter, approved fonts, bounded spacing schema",
+    "acceptance": "Invalid settings rejected; default settings deterministic.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-031",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Compose resume schema",
+    "dependsOn": [
+      "RF-030"
+    ],
+    "deliverable": "Versioned canonical ResumeDocument schema",
+    "acceptance": "Synthetic valid fixture parses; malformed and future-version data handled.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-032",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define source and artifact schemas",
+    "dependsOn": [
+      "RF-031"
+    ],
+    "deliverable": "Source override, generated artifact, validation and version types",
+    "acceptance": "Source revision and PDF identity can be matched; detached source explicit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-033",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Create IndexedDB adapter",
+    "dependsOn": [
+      "RF-032"
+    ],
+    "deliverable": "Dexie database, typed tables and indexes",
+    "acceptance": "Database opens in browser; duplicate ID constraints and indexes verified.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-034",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Define storage migrations",
+    "dependsOn": [
+      "RF-033"
+    ],
+    "deliverable": "Versioned migration runner and fixtures",
+    "acceptance": "Old fixture upgrades without losing data; incompatible future DB fails safely.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-035",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement create",
+    "dependsOn": [
+      "RF-034"
+    ],
+    "deliverable": "Resume repository create operation",
+    "acceptance": "New record round trips with timestamps and revision 1.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-036",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement read and list",
+    "dependsOn": [
+      "RF-035"
+    ],
+    "deliverable": "Repository get/list operations",
+    "acceptance": "Missing ID returns typed not-found; deterministic updated sort.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-037",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement revisioned update",
+    "dependsOn": [
+      "RF-036"
+    ],
+    "deliverable": "Transactional compare-and-set update",
+    "acceptance": "Stale revision rejected; no silent overwrites across tabs.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-038",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement duplication",
+    "dependsOn": [
+      "RF-037"
+    ],
+    "deliverable": "Repository copy operation",
+    "acceptance": "New IDs and independent content; no shared mutable state.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-039",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement deletion",
+    "dependsOn": [
+      "RF-038"
+    ],
+    "deliverable": "Transactional delete including owned artifacts and versions",
+    "acceptance": "Only target resume removed; failure rolls back.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-040",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement snapshots",
+    "dependsOn": [
+      "RF-039"
+    ],
+    "deliverable": "Version creation and restore transactions",
+    "acceptance": "Restoring creates a new revision and leaves previous snapshot intact.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-041",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement autosave service",
+    "dependsOn": [
+      "RF-040"
+    ],
+    "deliverable": "Debounced serialized saves with flush",
+    "acceptance": "Rapid edits persist last revision; failures visible; navigation flush tested.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-042",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement draft recovery",
+    "dependsOn": [
+      "RF-041"
+    ],
+    "deliverable": "Draft repository and recovery logic",
+    "acceptance": "Interrupted editing restores draft without overwriting newer saved revision.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-043",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement multi-tab conflict UI",
+    "dependsOn": [
+      "RF-042"
+    ],
+    "deliverable": "Revision conflicts and reload/duplicate choices",
+    "acceptance": "Two tabs cannot silently lose data.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-044",
+    "phase": "2 · Canonical domain and storage",
+    "title": "Implement quota failure handling",
+    "dependsOn": [
+      "RF-043"
+    ],
+    "deliverable": "Typed quota/storage errors and recovery paths",
+    "acceptance": "Quota failure keeps editor contents and offers export; no success toast.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-045",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Build dashboard list",
+    "dependsOn": [
+      "RF-044"
+    ],
+    "deliverable": "Resume cards and empty state",
+    "acceptance": "List sorted; empty state links to create.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-046",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add dashboard create action",
+    "dependsOn": [
+      "RF-045"
+    ],
+    "deliverable": "New document route",
+    "acceptance": "Blank record created only once; cancel leaves no unwanted record.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-047",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add duplicate action",
+    "dependsOn": [
+      "RF-046"
+    ],
+    "deliverable": "Dashboard duplicate control",
+    "acceptance": "Duplicate independent; correct new title.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-048",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add delete confirmation",
+    "dependsOn": [
+      "RF-047"
+    ],
+    "deliverable": "Accessible confirmation dialog",
+    "acceptance": "Cancel leaves data; confirm removes correct record.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-049",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add raw input view",
+    "dependsOn": [
+      "RF-048"
+    ],
+    "deliverable": "Plain text area with length limit",
+    "acceptance": "Original text retained; no HTML interpretation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-050",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add TXT upload",
+    "dependsOn": [
+      "RF-049"
+    ],
+    "deliverable": "File picker and local read",
+    "acceptance": "UTF-8/BOM accepted; unsupported binary and oversized file rejected.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-051",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Normalize parsing copy",
+    "dependsOn": [
+      "RF-050"
+    ],
+    "deliverable": "Line-ending and whitespace normalization",
+    "acceptance": "Raw text remains unchanged; source line offsets mapped.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-052",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Detect headings",
+    "dependsOn": [
+      "RF-051"
+    ],
+    "deliverable": "Alias-based section classifier",
+    "acceptance": "Known headings mapped; unknown headings retained.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-053",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract labeled name",
+    "dependsOn": [
+      "RF-052"
+    ],
+    "deliverable": "Explicit name label rule",
+    "acceptance": "Unlabeled ambiguous name left for review; never guessed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-054",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract contacts",
+    "dependsOn": [
+      "RF-053"
+    ],
+    "deliverable": "Email, phone, safe URL candidates",
+    "acceptance": "Multiple candidates shown; no unsupported country inference.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-055",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract dates",
+    "dependsOn": [
+      "RF-054"
+    ],
+    "deliverable": "Partial date and Present rules",
+    "acceptance": "Year-only precision preserved; ambiguous numeric dates flagged.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-056",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract experience blocks",
+    "dependsOn": [
+      "RF-055"
+    ],
+    "deliverable": "Labeled employer/title and bullet rules",
+    "acceptance": "Unknown title/company left blank; bullets retained in order.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-057",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract education blocks",
+    "dependsOn": [
+      "RF-056"
+    ],
+    "deliverable": "Labeled institution/qualification rules",
+    "acceptance": "Unrecognized lines preserved; no degree inference.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-058",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract skills",
+    "dependsOn": [
+      "RF-057"
+    ],
+    "deliverable": "Delimited skills and categories",
+    "acceptance": "C++, C#, .NET and R&D preserved; no skill invention.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-059",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract projects",
+    "dependsOn": [
+      "RF-058"
+    ],
+    "deliverable": "Labeled project sections",
+    "acceptance": "Unknown details retained for manual review.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-060",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Extract certifications and extras",
+    "dependsOn": [
+      "RF-059"
+    ],
+    "deliverable": "Labeled certifications and optional sections",
+    "acceptance": "No issuer/date guesses; unparsed lines retained.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-061",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Build provenance report",
+    "dependsOn": [
+      "RF-060"
+    ],
+    "deliverable": "Candidate source ranges and warnings",
+    "acceptance": "Every nonblank line mapped or listed as unparsed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-062",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Build review screen",
+    "dependsOn": [
+      "RF-061"
+    ],
+    "deliverable": "Accept/edit/reject candidate fields",
+    "acceptance": "No ambiguous field silently applied; source visible side-by-side.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-063",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Commit reviewed input",
+    "dependsOn": [
+      "RF-062"
+    ],
+    "deliverable": "Create resume from approved candidates",
+    "acceptance": "Only approved fields saved; raw text retention choice honored.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-064",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add manual entry path",
+    "dependsOn": [
+      "RF-063"
+    ],
+    "deliverable": "Blank editor route",
+    "acceptance": "No parser or AI needed; same schema used.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-065",
+    "phase": "3 · Input and deterministic parsing",
+    "title": "Add parser regression fixtures",
+    "dependsOn": [
+      "RF-064"
+    ],
+    "deliverable": "Labeled, sparse, mixed, ambiguous and Unicode fixtures",
+    "acceptance": "Deterministic output and zero silent line loss in fixtures.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-066",
+    "phase": "4 · Structured resume editor",
+    "title": "Add editor state store",
+    "dependsOn": [
+      "RF-065"
+    ],
+    "deliverable": "Zustand session state with canonical revision",
+    "acceptance": "Switching resume cannot leak previous state.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-067",
+    "phase": "4 · Structured resume editor",
+    "title": "Add editor layout",
+    "dependsOn": [
+      "RF-066"
+    ],
+    "deliverable": "Section navigation, form area and preview placeholder",
+    "acceptance": "Desktop split view and keyboard focus tested.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-068",
+    "phase": "4 · Structured resume editor",
+    "title": "Add contact form",
+    "dependsOn": [
+      "RF-067"
+    ],
+    "deliverable": "React Hook Form fields with schema validation",
+    "acceptance": "Valid edits saved; invalid links not activated.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-069",
+    "phase": "4 · Structured resume editor",
+    "title": "Add summary form",
+    "dependsOn": [
+      "RF-068"
+    ],
+    "deliverable": "Multiline summary",
+    "acceptance": "Preserves line breaks; blank summary excluded.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-070",
+    "phase": "4 · Structured resume editor",
+    "title": "Add experience list",
+    "dependsOn": [
+      "RF-069"
+    ],
+    "deliverable": "Add/remove role cards",
+    "acceptance": "Stable IDs; remove confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-071",
+    "phase": "4 · Structured resume editor",
+    "title": "Add experience detail form",
+    "dependsOn": [
+      "RF-070"
+    ],
+    "deliverable": "Employer, role, location, dates",
+    "acceptance": "Chronology and current-role validation shown.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-072",
+    "phase": "4 · Structured resume editor",
+    "title": "Add experience bullet editor",
+    "dependsOn": [
+      "RF-071"
+    ],
+    "deliverable": "Add/edit/remove/reorder bullets",
+    "acceptance": "Keyboard reorder works; content preserved.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-073",
+    "phase": "4 · Structured resume editor",
+    "title": "Add education editor",
+    "dependsOn": [
+      "RF-072"
+    ],
+    "deliverable": "Repeatable education fields",
+    "acceptance": "Year-only dates retained; add/remove verified.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-074",
+    "phase": "4 · Structured resume editor",
+    "title": "Add skills editor",
+    "dependsOn": [
+      "RF-073"
+    ],
+    "deliverable": "Categories and skill items",
+    "acceptance": "Punctuation retained; reorder accessible.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-075",
+    "phase": "4 · Structured resume editor",
+    "title": "Add projects editor",
+    "dependsOn": [
+      "RF-074"
+    ],
+    "deliverable": "Repeatable project fields and bullets",
+    "acceptance": "Safe links and stable IDs verified.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-076",
+    "phase": "4 · Structured resume editor",
+    "title": "Add certifications editor",
+    "dependsOn": [
+      "RF-075"
+    ],
+    "deliverable": "Repeatable credential fields",
+    "acceptance": "Optional dates and URLs supported.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-077",
+    "phase": "4 · Structured resume editor",
+    "title": "Add optional section editor",
+    "dependsOn": [
+      "RF-076"
+    ],
+    "deliverable": "Achievements, languages, publications, custom",
+    "acceptance": "No unrecognized data discarded.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-078",
+    "phase": "4 · Structured resume editor",
+    "title": "Add section visibility",
+    "dependsOn": [
+      "RF-077"
+    ],
+    "deliverable": "Visible/hidden state controls",
+    "acceptance": "Hidden data preserved; hidden output omitted.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-079",
+    "phase": "4 · Structured resume editor",
+    "title": "Add section ordering",
+    "dependsOn": [
+      "RF-078"
+    ],
+    "deliverable": "Keyboard up/down and optional drag controls",
+    "acceptance": "Order persists and applies to source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-080",
+    "phase": "4 · Structured resume editor",
+    "title": "Add entry ordering",
+    "dependsOn": [
+      "RF-079"
+    ],
+    "deliverable": "Repeatable entry reordering",
+    "acceptance": "IDs remain stable; no accidental edits.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-081",
+    "phase": "4 · Structured resume editor",
+    "title": "Add formatting settings",
+    "dependsOn": [
+      "RF-080"
+    ],
+    "deliverable": "Page size, fonts and spacing bounds",
+    "acceptance": "Invalid values rejected; defaults restored safely.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-082",
+    "phase": "4 · Structured resume editor",
+    "title": "Connect autosave",
+    "dependsOn": [
+      "RF-081"
+    ],
+    "deliverable": "Save status, retries, navigation guard",
+    "acceptance": "Quota/conflict warnings visible; latest draft export available.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-083",
+    "phase": "4 · Structured resume editor",
+    "title": "Add deterministic suggestions",
+    "dependsOn": [
+      "RF-082"
+    ],
+    "deliverable": "Duplicate bullet, inconsistent date, long bullet warnings",
+    "acceptance": "Suggestions never automatically rewrite or invent metrics.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-084",
+    "phase": "4 · Structured resume editor",
+    "title": "Add editor integration tests",
+    "dependsOn": [
+      "RF-083"
+    ],
+    "deliverable": "Representative full editing journey",
+    "acceptance": "Save/reopen preserves all fields and ordering.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-085",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement plain text escaping",
+    "dependsOn": [
+      "RF-084"
+    ],
+    "deliverable": "Pure LaTeX escaping function",
+    "acceptance": "All ten special characters escaped once; input cannot insert commands.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-086",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement safe hyperlink rendering",
+    "dependsOn": [
+      "RF-085"
+    ],
+    "deliverable": "Separate URL validation/encoding path",
+    "acceptance": "Only approved schemes; unsafe braces/control sequences rejected; test percent/hash.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-087",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement date formatter",
+    "dependsOn": [
+      "RF-086"
+    ],
+    "deliverable": "Pure partial-date rendering",
+    "acceptance": "Year precision and Present retained; no locale drift.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-088",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement section renderer",
+    "dependsOn": [
+      "RF-087"
+    ],
+    "deliverable": "Optional sections and ordering",
+    "acceptance": "Hidden/empty sections omitted; headings standard.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-089",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement bullet renderer",
+    "dependsOn": [
+      "RF-088"
+    ],
+    "deliverable": "Itemize renderer with escaped entries",
+    "acceptance": "Multi-line text handled; user input cannot escape itemize.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-090",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Implement template contract",
+    "dependsOn": [
+      "RF-089"
+    ],
+    "deliverable": "Registry with template ID/version and engine requirements",
+    "acceptance": "Unknown IDs fail clearly; version pinned.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-091",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Build Classic template",
+    "dependsOn": [
+      "RF-090"
+    ],
+    "deliverable": "Original one-column classic source",
+    "acceptance": "Compiles fixture and extracts expected anchors in order.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-092",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Add Modern template",
+    "dependsOn": [
+      "RF-091"
+    ],
+    "deliverable": "Original one-column modern typography",
+    "acceptance": "Same content and extraction parity as Classic.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-093",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Add Professional template",
+    "dependsOn": [
+      "RF-092"
+    ],
+    "deliverable": "Original experience-forward template",
+    "acceptance": "Section order remains user-controlled; extraction parity.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-094",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Add Academic template",
+    "dependsOn": [
+      "RF-093"
+    ],
+    "deliverable": "Original education/publications-friendly template",
+    "acceptance": "Optional sections compile and extract; no complex tables.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-095",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Apply layout preferences",
+    "dependsOn": [
+      "RF-094"
+    ],
+    "deliverable": "A4/Letter and bounded spacing",
+    "acceptance": "Both page sizes compile; no unchecked raw commands.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-096",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Add page overflow handling",
+    "dependsOn": [
+      "RF-095"
+    ],
+    "deliverable": "Warnings from compiler and fixture tests",
+    "acceptance": "Long bullets and 3-page resume do not silently clip or shrink.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-097",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Build template gallery",
+    "dependsOn": [
+      "RF-096"
+    ],
+    "deliverable": "Cards with synthetic previews and template settings",
+    "acceptance": "Selection does not mutate resume content or override custom source silently.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-098",
+    "phase": "5 · LaTeX source and templates",
+    "title": "Create template regression matrix",
+    "dependsOn": [
+      "RF-097"
+    ],
+    "deliverable": "All templates × special chars, empty sections, long resume, Unicode",
+    "acceptance": "Compiler and text extraction pass per supported scope; failures block release.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-099",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement selected compiler adapter",
+    "dependsOn": [
+      "RF-098"
+    ],
+    "deliverable": "CompilerPort provider implementation",
+    "acceptance": "Fixture compiles with approved local assets; no stub success.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-100",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement asset loader",
+    "dependsOn": [
+      "RF-099"
+    ],
+    "deliverable": "Versioned manifest and integrity checks",
+    "acceptance": "Corrupted or missing asset fails closed; no remote fallback.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-101",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement worker protocol",
+    "dependsOn": [
+      "RF-100"
+    ],
+    "deliverable": "Typed init/compile/progress/result/cancel messages",
+    "acceptance": "Unknown messages rejected; bytes transferred safely.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-102",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement worker lifecycle",
+    "dependsOn": [
+      "RF-101"
+    ],
+    "deliverable": "Single job scheduler and disposal",
+    "acceptance": "Repeated init/dispose leaves no orphan worker.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-103",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add cancellation and timeout",
+    "dependsOn": [
+      "RF-102"
+    ],
+    "deliverable": "Terminate worker and recreate after abort",
+    "acceptance": "Runaway job ends; next job succeeds.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-104",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement latest-job handling",
+    "dependsOn": [
+      "RF-103"
+    ],
+    "deliverable": "Revision/hash keyed compile coordinator",
+    "acceptance": "Stale result never replaces latest preview or export.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-105",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Implement log parsing",
+    "dependsOn": [
+      "RF-104"
+    ],
+    "deliverable": "Bounded compiler logs and line error mapping",
+    "acceptance": "Invalid TeX shows actionable diagnostics; no analytics/log upload.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-106",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Integrate PDF.js viewer",
+    "dependsOn": [
+      "RF-105"
+    ],
+    "deliverable": "Render page canvas and accessible text layer",
+    "acceptance": "Real sample PDF displayed; malformed PDF error handled.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-107",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add viewer controls",
+    "dependsOn": [
+      "RF-106"
+    ],
+    "deliverable": "Page navigation, zoom, fit width",
+    "acceptance": "Bounds and keyboard behavior tested.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-108",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add preview compile controls",
+    "dependsOn": [
+      "RF-107"
+    ],
+    "deliverable": "Compile, cancel, status, last-successful preview",
+    "acceptance": "Outdated preview clearly labeled; export cannot mismatch source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-109",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Integrate CodeMirror",
+    "dependsOn": [
+      "RF-108"
+    ],
+    "deliverable": "LaTeX editor with line numbers and syntax",
+    "acceptance": "Editing retains text; keyboard and screen-reader smoke tests.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-110",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add custom-source mode",
+    "dependsOn": [
+      "RF-109"
+    ],
+    "deliverable": "Store override and base revision/hash",
+    "acceptance": "Structured data never mutated from arbitrary TeX.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-111",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add divergence guard",
+    "dependsOn": [
+      "RF-110"
+    ],
+    "deliverable": "Regenerate/keep custom/return to generated options",
+    "acceptance": "Template change cannot silently overwrite override.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-112",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add source download",
+    "dependsOn": [
+      "RF-111"
+    ],
+    "deliverable": "Exact selected UTF-8 .tex and safe filename",
+    "acceptance": "Downloaded bytes equal editor source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-113",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add PDF download",
+    "dependsOn": [
+      "RF-112"
+    ],
+    "deliverable": "Current successful PDF bytes only",
+    "acceptance": "Stale/failed compile blocks current PDF export; old version explicitly selectable.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-114",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Persist successful generation",
+    "dependsOn": [
+      "RF-113"
+    ],
+    "deliverable": "Snapshot source, PDF, hashes, engine/template metadata",
+    "acceptance": "Atomic commit; storage failure still permits explicit file download.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-115",
+    "phase": "6 · Browser compiler and source workspace",
+    "title": "Add source workspace E2E",
+    "dependsOn": [
+      "RF-114"
+    ],
+    "deliverable": "Edit, compile, cancel, restore and export",
+    "acceptance": "Artifacts match active source; no stale-job races.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-116",
+    "phase": "7 · ATS technical validation",
+    "title": "Extract PDF text",
+    "dependsOn": [
+      "RF-115"
+    ],
+    "deliverable": "PDF.js page text and geometry adapter",
+    "acceptance": "Text extraction works page-by-page; empty/image-only PDF fails.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-117",
+    "phase": "7 · ATS technical validation",
+    "title": "Normalize extracted text",
+    "dependsOn": [
+      "RF-116"
+    ],
+    "deliverable": "Whitespace, Unicode normalization and line-break rules",
+    "acceptance": "Special characters preserved; normalization tested with ligatures.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-118",
+    "phase": "7 · ATS technical validation",
+    "title": "Build expected text model",
+    "dependsOn": [
+      "RF-117"
+    ],
+    "deliverable": "Canonical visible fields and headings",
+    "acceptance": "Hidden sections excluded; source override expected-content caveat explicit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-119",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement text completeness rule",
+    "dependsOn": [
+      "RF-118"
+    ],
+    "deliverable": "Check expected contact/section/bullet anchors",
+    "acceptance": "Missing expected token detected; no invented content.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-120",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement reading order rule",
+    "dependsOn": [
+      "RF-119"
+    ],
+    "deliverable": "Ordered anchors across pages",
+    "acceptance": "Deliberately swapped fixture fails or warns with evidence.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-121",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement contact readability rule",
+    "dependsOn": [
+      "RF-120"
+    ],
+    "deliverable": "Check visible supplied email/phone",
+    "acceptance": "Missing supplied contact flagged; absent optional contact not failure.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-122",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement headings rule",
+    "dependsOn": [
+      "RF-121"
+    ],
+    "deliverable": "Recognizable section heading checks",
+    "acceptance": "Unusual headings warning; custom mode not silently assumed compliant.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-123",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement duplicate detection",
+    "dependsOn": [
+      "RF-122"
+    ],
+    "deliverable": "Unexpected repeated text heuristic",
+    "acceptance": "Repeated legitimate entries not silently labeled failure.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-124",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement layout heuristic",
+    "dependsOn": [
+      "RF-123"
+    ],
+    "deliverable": "Text coordinates, page density and overlap warnings",
+    "acceptance": "Two-column/overlap fixture flagged; uncertain geometry marked not assessed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-125",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement font diagnostic",
+    "dependsOn": [
+      "RF-124"
+    ],
+    "deliverable": "Check available font/Unicode evidence",
+    "acceptance": "Unsupported font embedding inspection marked not assessed, not passed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-126",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement date and length checks",
+    "dependsOn": [
+      "RF-125"
+    ],
+    "deliverable": "Consistency and page-count guidance",
+    "acceptance": "No hard one-page requirement; partial dates accepted.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-127",
+    "phase": "7 · ATS technical validation",
+    "title": "Implement report aggregator",
+    "dependsOn": [
+      "RF-126"
+    ],
+    "deliverable": "Versioned rules and severity counts",
+    "acceptance": "Every check includes evidence, limitation and corrective action.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-128",
+    "phase": "7 · ATS technical validation",
+    "title": "Build validation panel",
+    "dependsOn": [
+      "RF-127"
+    ],
+    "deliverable": "Report and extracted-text inspection",
+    "acceptance": "User can review order; no universal ATS guarantee or ranking claim.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-129",
+    "phase": "7 · ATS technical validation",
+    "title": "Add validation regressions",
+    "dependsOn": [
+      "RF-128"
+    ],
+    "deliverable": "Good, image-only, missing content, reorder and custom PDFs",
+    "acceptance": "False positives/negatives documented; run in CI.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-130",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Define backup envelope",
+    "dependsOn": [
+      "RF-129"
+    ],
+    "deliverable": "Versioned JSON metadata and artifact encoding policy",
+    "acceptance": "Version, IDs, hashes and all resume data included; plaintext warning.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-131",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement single-resume export",
+    "dependsOn": [
+      "RF-130"
+    ],
+    "deliverable": "JSON export including override and settings",
+    "acceptance": "Round-trip reproduces canonical fields; Unicode retained.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-132",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement full backup export",
+    "dependsOn": [
+      "RF-131"
+    ],
+    "deliverable": "All resumes/versions/settings with optional artifacts",
+    "acceptance": "Size bounded; clear artifact omission policy; no hidden network.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-133",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement backup parser",
+    "dependsOn": [
+      "RF-132"
+    ],
+    "deliverable": "Strict schema and size checks; safe JSON parsing",
+    "acceptance": "Malformed/future-version/oversized backup rejected without writes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-134",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement restore preview",
+    "dependsOn": [
+      "RF-133"
+    ],
+    "deliverable": "Counts, conflict and merge/replace choices",
+    "acceptance": "No data changes until explicit confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-135",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement transactional restore",
+    "dependsOn": [
+      "RF-134"
+    ],
+    "deliverable": "Validate all rows then atomic restore",
+    "acceptance": "Conflict and mid-restore failure leave previous data intact.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-136",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Build storage settings",
+    "dependsOn": [
+      "RF-135"
+    ],
+    "deliverable": "Estimate usage, persist request, delete controls",
+    "acceptance": "Unavailable API handled; deleting all requires explicit confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-137",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Add manifest",
+    "dependsOn": [
+      "RF-136"
+    ],
+    "deliverable": "Local icons and installable metadata",
+    "acceptance": "Manifest validates; no external assets.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-138",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Add service worker shell cache",
+    "dependsOn": [
+      "RF-137"
+    ],
+    "deliverable": "Versioned app shell precache",
+    "acceptance": "Offline navigation works after setup; secure context requirement documented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-139",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Add compiler precache",
+    "dependsOn": [
+      "RF-138"
+    ],
+    "deliverable": "Approved asset and package cache",
+    "acceptance": "Offline readiness shown only after integrity-checked assets complete.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-140",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Add offline readiness indicator",
+    "dependsOn": [
+      "RF-139"
+    ],
+    "deliverable": "Readiness vs online status and retry",
+    "acceptance": "Network loss before setup shows honest blocker; editing still works.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-141",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Implement safe update flow",
+    "dependsOn": [
+      "RF-140"
+    ],
+    "deliverable": "New worker activation after save/confirmation",
+    "acceptance": "Updates preserve DB and do not break in-flight compilation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-142",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Apply CSP and network restrictions",
+    "dependsOn": [
+      "RF-141"
+    ],
+    "deliverable": "Deployment policy; no third-party connect, narrow worker/WASM allowance",
+    "acceptance": "Compiler works; third-party beacon/fetch blocked; no remote fallback.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-143",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Audit local privacy",
+    "dependsOn": [
+      "RF-142"
+    ],
+    "deliverable": "No telemetry, remote fonts or user content logs",
+    "acceptance": "Network capture with synthetic data shows only expected same-origin assets.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-144",
+    "phase": "8 · Backup, privacy and offline",
+    "title": "Test offline end-to-end",
+    "dependsOn": [
+      "RF-143"
+    ],
+    "deliverable": "Installed app, edit, compile, validate, export, reopen",
+    "acceptance": "Chrome/Edge offline run passes; Firefox browser run recorded; no backend.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-145",
+    "phase": "9 · Release hardening",
+    "title": "Add accessibility checks",
+    "dependsOn": [
+      "RF-144"
+    ],
+    "deliverable": "Automated and manual keyboard/contrast tests",
+    "acceptance": "No critical accessibility failures in main workflows.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-146",
+    "phase": "9 · Release hardening",
+    "title": "Add performance budgets",
+    "dependsOn": [
+      "RF-145"
+    ],
+    "deliverable": "Cold load, warm compile, memory and size evidence",
+    "acceptance": "Meet agreed gate budgets or document explicit owner waiver.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-147",
+    "phase": "9 · Release hardening",
+    "title": "Add security abuse fixtures",
+    "dependsOn": [
+      "RF-146"
+    ],
+    "deliverable": "TeX injection, runaway, unsafe links, hostile backup",
+    "acceptance": "Failures contained; no network/external file access.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-148",
+    "phase": "9 · Release hardening",
+    "title": "Run dependency audit",
+    "dependsOn": [
+      "RF-147"
+    ],
+    "deliverable": "Lockfile audit and third-party notices",
+    "acceptance": "No unresolved high/critical exploitable issues without approved risk exception.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-149",
+    "phase": "9 · Release hardening",
+    "title": "Run browser matrix",
+    "dependsOn": [
+      "RF-148"
+    ],
+    "deliverable": "Chrome/Edge Windows; Firefox browser mode; optional macOS",
+    "acceptance": "All supported matrix flows pass; unsupported features documented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-150",
+    "phase": "9 · Release hardening",
+    "title": "Run storage resilience tests",
+    "dependsOn": [
+      "RF-149"
+    ],
+    "deliverable": "Eviction, quota, multi-tab and migration scenarios",
+    "acceptance": "No silent data loss; recovery/export behavior verified.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-151",
+    "phase": "9 · Release hardening",
+    "title": "Verify PDF interoperability",
+    "dependsOn": [
+      "RF-150"
+    ],
+    "deliverable": "Open PDFs and extract via independent native tool",
+    "acceptance": "All four templates pass Poppler and browser extraction fixtures.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-152",
+    "phase": "9 · Release hardening",
+    "title": "Write end-user guide",
+    "dependsOn": [
+      "RF-151"
+    ],
+    "deliverable": "Install, editor modes, backup, offline and limitations",
+    "acceptance": "Fresh user can complete workflow without developer tools.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-153",
+    "phase": "9 · Release hardening",
+    "title": "Write deployment runbook",
+    "dependsOn": [
+      "RF-152"
+    ],
+    "deliverable": "Static HTTPS, CSP, cache headers, rollback",
+    "acceptance": "Preview production build and rollback tested.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-154",
+    "phase": "9 · Release hardening",
+    "title": "Complete release checklist",
+    "dependsOn": [
+      "RF-153"
+    ],
+    "deliverable": "Evidence references and final status",
+    "acceptance": "No pending blocking tasks; CI green; license owner sign-off.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-155",
+    "phase": "9 · Release hardening",
+    "title": "Tag release",
+    "dependsOn": [
+      "RF-154"
+    ],
+    "deliverable": "Version/changelog and reproducible archive",
+    "acceptance": "Tag points to verified commit; no real resumes or secrets packaged.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-156",
+    "phase": "10 · Optional native packaging (post-MVP)",
+    "title": "Evaluate Tauri packaging",
+    "dependsOn": [
+      "RF-155"
+    ],
+    "deliverable": "Native packaging ADR and threat model",
+    "acceptance": "Choose browser WASM reuse or local compiler; OS support and licenses documented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-157",
+    "phase": "10 · Optional native packaging (post-MVP)",
+    "title": "Build Windows prototype",
+    "dependsOn": [
+      "RF-156"
+    ],
+    "deliverable": "Tauri shell with minimum capabilities",
+    "acceptance": "Install/uninstall and local workspace verified; no broad filesystem access.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-158",
+    "phase": "10 · Optional native packaging (post-MVP)",
+    "title": "Validate data portability",
+    "dependsOn": [
+      "RF-157"
+    ],
+    "deliverable": "Import/export between browser and native",
+    "acceptance": "Round-trip backup matches; separate origin storage explained.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-159",
+    "phase": "10 · Optional native packaging (post-MVP)",
+    "title": "Test native distribution",
+    "dependsOn": [
+      "RF-158"
+    ],
+    "deliverable": "Signing, update and OS packaging evidence",
+    "acceptance": "Release owner accepts signing and distribution model before publishing.",
+    "status": "TODO"
+  }
+]

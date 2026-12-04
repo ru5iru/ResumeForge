@@ -1,0 +1,261 @@
+# Implementation roadmap
+
+**159 atomic tasks · 11 phases.** Each task is one PR-sized change or a focused spike. All tasks start TODO: the starter is not evidence of completion.
+
+Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
+
+## Phase index
+
+| Phase | Task range | Count |
+|---|---|---:|
+| 0 · Bootstrap and compiler feasibility | RF-001–RF-011 | 11 |
+| 1 · Engineering foundation | RF-012–RF-021 | 10 |
+| 2 · Canonical domain and storage | RF-022–RF-044 | 23 |
+| 3 · Input and deterministic parsing | RF-045–RF-065 | 21 |
+| 4 · Structured resume editor | RF-066–RF-084 | 19 |
+| 5 · LaTeX source and templates | RF-085–RF-098 | 14 |
+| 6 · Browser compiler and source workspace | RF-099–RF-115 | 17 |
+| 7 · ATS technical validation | RF-116–RF-129 | 14 |
+| 8 · Backup, privacy and offline | RF-130–RF-144 | 15 |
+| 9 · Release hardening | RF-145–RF-155 | 11 |
+| 10 · Optional native packaging (post-MVP) | RF-156–RF-159 | 4 |
+
+## 0 · Bootstrap and compiler feasibility
+
+**Exit gate:** A pinned, license-reviewed browser engine compiles the fixture offline; evidence recorded. If no candidate passes, stop and decide native desktop vs reduced scope.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-001 — Resolve and lock starter dependencies | package-lock.json; replace CI npm install with npm ci | Clean npm ci succeeds; npm run check passes; commit lockfile; audit dependencies. | None |
+| RF-002 — Record baseline environment | docs/evidence/compiler-poc.md with OS, browsers, Node, engine candidates | Versions and repeatable commands recorded; synthetic fixtures only. | RF-001 |
+| RF-003 — Audit compiler licenses | Compare SwiftLaTeX and BusyTeX licenses, TeX packages and fonts; ADR recommendation | Exact revisions, license texts, obligations and source-distribution plan recorded; owner approves compatible licensing. | RF-002 |
+| RF-004 — Pin SwiftLaTeX candidate | Local-only candidate manifest and asset checksums | All files have version, SHA-256 and provenance; no unpinned CDN runtime URLs. | RF-003 |
+| RF-005 — Compile sample in SwiftLaTeX | Minimal browser spike under experiments/compiler/ | Real PDF bytes open; fixture headings and characters extract in order; logs captured. | RF-004 |
+| RF-006 — Pin BusyTeX candidate | Separate candidate manifest and asset checksums | License reviewed; exact revisions and checksums recorded; no runtime CDN. | RF-005 |
+| RF-007 — Compile sample in BusyTeX | Second isolated browser spike | Same fixture, metrics and extraction tests as SwiftLaTeX; document any blocker rather than fabricate results. | RF-006 |
+| RF-008 — Test Unicode and package coverage | Compiler fixture for accented names, symbols, ligatures and declared script scope | All supported characters extract; unsupported scripts produce explicit warning; required packages listed. | RF-007 |
+| RF-009 — Test engine offline | Local assets or pre-cache proof, network capture | After installation, disable network and compile successfully; no third-party request or resume data transfer. | RF-008 |
+| RF-010 — Benchmark and cancel compilation | Timing/size/memory observations; runaway fixture | Cold/warm medians and asset size recorded; runaway job terminates; next compile works. | RF-009 |
+| RF-011 — Select compiler and sign off gate | ADR-002 and evidence; selected engine or no-go | Chrome and Edge test results, licensing, offline/privacy, Unicode and cancellation verified; Firefox results recorded; approved by owner. | RF-010 |
+
+## 1 · Engineering foundation
+
+**Exit gate:** Clean checkout installs and all configured CI gates run; UI shell is navigable.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-012 — Configure formatter | Prettier config and format scripts | Format check passes and detects an intentionally unformatted fixture. | RF-011 |
+| RF-013 — Configure lint | ESLint TypeScript/React rules and lint script | Lint fails for a known violation and passes for source. | RF-012 |
+| RF-014 — Configure unit framework | Vitest setup and example test | npm run test:unit executes one passing and one deliberately failing example during verification. | RF-013 |
+| RF-015 — Configure browser testing | Playwright config and smoke test | Chromium opens the app; trace retained on failure. | RF-014 |
+| RF-016 — Enforce CI checks | Workflow for lockfile, format, lint, typecheck, unit, build, E2E | Clean CI passes; deliberate test failure blocks a PR; report permissions minimal. | RF-015 |
+| RF-017 — Add design tokens | Local CSS tokens; Tailwind configuration | Light/dark tokens meet contrast checks; no external font requests. | RF-016 |
+| RF-018 — Add accessible primitives | Button, field, dialog components; selective shadcn usage | Keyboard, labels, focus and error states verified. | RF-017 |
+| RF-019 — Add routing | Dashboard, create, editor, templates, settings routes | Static hosting works using hash routing; unknown route handled. | RF-018 |
+| RF-020 — Build app layout | Navigation and main content slots | Keyboard navigation, responsive split and narrow screen layout checked. | RF-019 |
+| RF-021 — Add error boundary | Application error and recovery screen | Simulated render error offers reload without exposing personal data. | RF-020 |
+
+## 2 · Canonical domain and storage
+
+**Exit gate:** Resume CRUD, migration, conflict and recovery tests pass in IndexedDB.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-022 — Define domain IDs and dates | core IDs, partial date types | Stable UUIDs; year/month validated without inventing precision. | RF-021 |
+| RF-023 — Define contact schema | Zod personal information schema | Optional fields supported; invalid email/link flagged; Unicode accepted. | RF-022 |
+| RF-024 — Define experience schema | Zod experience and bullet schemas | Current role cannot have end date; known chronological errors flagged. | RF-023 |
+| RF-025 — Define education schema | Zod education schema | Optional grades and year-only dates preserved. | RF-024 |
+| RF-026 — Define skill schema | Zod skill categories and ordering | Whitespace normalized only on request; IDs stable. | RF-025 |
+| RF-027 — Define project schema | Zod projects schema | Links validated; bullets and technologies remain separate. | RF-026 |
+| RF-028 — Define certification schema | Zod certification schema | Issuer, dates and optional credential URL retained. | RF-027 |
+| RF-029 — Define optional sections | Achievements, languages, publications and custom sections schema | Unknown section content is preserved; empty sections omitted from output. | RF-028 |
+| RF-030 — Define template settings | A4/Letter, approved fonts, bounded spacing schema | Invalid settings rejected; default settings deterministic. | RF-029 |
+| RF-031 — Compose resume schema | Versioned canonical ResumeDocument schema | Synthetic valid fixture parses; malformed and future-version data handled. | RF-030 |
+| RF-032 — Define source and artifact schemas | Source override, generated artifact, validation and version types | Source revision and PDF identity can be matched; detached source explicit. | RF-031 |
+| RF-033 — Create IndexedDB adapter | Dexie database, typed tables and indexes | Database opens in browser; duplicate ID constraints and indexes verified. | RF-032 |
+| RF-034 — Define storage migrations | Versioned migration runner and fixtures | Old fixture upgrades without losing data; incompatible future DB fails safely. | RF-033 |
+| RF-035 — Implement create | Resume repository create operation | New record round trips with timestamps and revision 1. | RF-034 |
+| RF-036 — Implement read and list | Repository get/list operations | Missing ID returns typed not-found; deterministic updated sort. | RF-035 |
+| RF-037 — Implement revisioned update | Transactional compare-and-set update | Stale revision rejected; no silent overwrites across tabs. | RF-036 |
+| RF-038 — Implement duplication | Repository copy operation | New IDs and independent content; no shared mutable state. | RF-037 |
+| RF-039 — Implement deletion | Transactional delete including owned artifacts and versions | Only target resume removed; failure rolls back. | RF-038 |
+| RF-040 — Implement snapshots | Version creation and restore transactions | Restoring creates a new revision and leaves previous snapshot intact. | RF-039 |
+| RF-041 — Implement autosave service | Debounced serialized saves with flush | Rapid edits persist last revision; failures visible; navigation flush tested. | RF-040 |
+| RF-042 — Implement draft recovery | Draft repository and recovery logic | Interrupted editing restores draft without overwriting newer saved revision. | RF-041 |
+| RF-043 — Implement multi-tab conflict UI | Revision conflicts and reload/duplicate choices | Two tabs cannot silently lose data. | RF-042 |
+| RF-044 — Implement quota failure handling | Typed quota/storage errors and recovery paths | Quota failure keeps editor contents and offers export; no success toast. | RF-043 |
+
+## 3 · Input and deterministic parsing
+
+**Exit gate:** Raw text, TXT and manual entry work; ambiguous/unparsed content remains available and no invented facts enter the resume.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-045 — Build dashboard list | Resume cards and empty state | List sorted; empty state links to create. | RF-044 |
+| RF-046 — Add dashboard create action | New document route | Blank record created only once; cancel leaves no unwanted record. | RF-045 |
+| RF-047 — Add duplicate action | Dashboard duplicate control | Duplicate independent; correct new title. | RF-046 |
+| RF-048 — Add delete confirmation | Accessible confirmation dialog | Cancel leaves data; confirm removes correct record. | RF-047 |
+| RF-049 — Add raw input view | Plain text area with length limit | Original text retained; no HTML interpretation. | RF-048 |
+| RF-050 — Add TXT upload | File picker and local read | UTF-8/BOM accepted; unsupported binary and oversized file rejected. | RF-049 |
+| RF-051 — Normalize parsing copy | Line-ending and whitespace normalization | Raw text remains unchanged; source line offsets mapped. | RF-050 |
+| RF-052 — Detect headings | Alias-based section classifier | Known headings mapped; unknown headings retained. | RF-051 |
+| RF-053 — Extract labeled name | Explicit name label rule | Unlabeled ambiguous name left for review; never guessed. | RF-052 |
+| RF-054 — Extract contacts | Email, phone, safe URL candidates | Multiple candidates shown; no unsupported country inference. | RF-053 |
+| RF-055 — Extract dates | Partial date and Present rules | Year-only precision preserved; ambiguous numeric dates flagged. | RF-054 |
+| RF-056 — Extract experience blocks | Labeled employer/title and bullet rules | Unknown title/company left blank; bullets retained in order. | RF-055 |
+| RF-057 — Extract education blocks | Labeled institution/qualification rules | Unrecognized lines preserved; no degree inference. | RF-056 |
+| RF-058 — Extract skills | Delimited skills and categories | C++, C#, .NET and R&D preserved; no skill invention. | RF-057 |
+| RF-059 — Extract projects | Labeled project sections | Unknown details retained for manual review. | RF-058 |
+| RF-060 — Extract certifications and extras | Labeled certifications and optional sections | No issuer/date guesses; unparsed lines retained. | RF-059 |
+| RF-061 — Build provenance report | Candidate source ranges and warnings | Every nonblank line mapped or listed as unparsed. | RF-060 |
+| RF-062 — Build review screen | Accept/edit/reject candidate fields | No ambiguous field silently applied; source visible side-by-side. | RF-061 |
+| RF-063 — Commit reviewed input | Create resume from approved candidates | Only approved fields saved; raw text retention choice honored. | RF-062 |
+| RF-064 — Add manual entry path | Blank editor route | No parser or AI needed; same schema used. | RF-063 |
+| RF-065 — Add parser regression fixtures | Labeled, sparse, mixed, ambiguous and Unicode fixtures | Deterministic output and zero silent line loss in fixtures. | RF-064 |
+
+## 4 · Structured resume editor
+
+**Exit gate:** Every supported section editable, reorderable and validated; save failures and unsaved changes visible.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-066 — Add editor state store | Zustand session state with canonical revision | Switching resume cannot leak previous state. | RF-065 |
+| RF-067 — Add editor layout | Section navigation, form area and preview placeholder | Desktop split view and keyboard focus tested. | RF-066 |
+| RF-068 — Add contact form | React Hook Form fields with schema validation | Valid edits saved; invalid links not activated. | RF-067 |
+| RF-069 — Add summary form | Multiline summary | Preserves line breaks; blank summary excluded. | RF-068 |
+| RF-070 — Add experience list | Add/remove role cards | Stable IDs; remove confirmation. | RF-069 |
+| RF-071 — Add experience detail form | Employer, role, location, dates | Chronology and current-role validation shown. | RF-070 |
+| RF-072 — Add experience bullet editor | Add/edit/remove/reorder bullets | Keyboard reorder works; content preserved. | RF-071 |
+| RF-073 — Add education editor | Repeatable education fields | Year-only dates retained; add/remove verified. | RF-072 |
+| RF-074 — Add skills editor | Categories and skill items | Punctuation retained; reorder accessible. | RF-073 |
+| RF-075 — Add projects editor | Repeatable project fields and bullets | Safe links and stable IDs verified. | RF-074 |
+| RF-076 — Add certifications editor | Repeatable credential fields | Optional dates and URLs supported. | RF-075 |
+| RF-077 — Add optional section editor | Achievements, languages, publications, custom | No unrecognized data discarded. | RF-076 |
+| RF-078 — Add section visibility | Visible/hidden state controls | Hidden data preserved; hidden output omitted. | RF-077 |
+| RF-079 — Add section ordering | Keyboard up/down and optional drag controls | Order persists and applies to source. | RF-078 |
+| RF-080 — Add entry ordering | Repeatable entry reordering | IDs remain stable; no accidental edits. | RF-079 |
+| RF-081 — Add formatting settings | Page size, fonts and spacing bounds | Invalid values rejected; defaults restored safely. | RF-080 |
+| RF-082 — Connect autosave | Save status, retries, navigation guard | Quota/conflict warnings visible; latest draft export available. | RF-081 |
+| RF-083 — Add deterministic suggestions | Duplicate bullet, inconsistent date, long bullet warnings | Suggestions never automatically rewrite or invent metrics. | RF-082 |
+| RF-084 — Add editor integration tests | Representative full editing journey | Save/reopen preserves all fields and ordering. | RF-083 |
+
+## 5 · LaTeX source and templates
+
+**Exit gate:** Four original templates render deterministically; escaping and reading-order fixture tests pass.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-085 — Implement plain text escaping | Pure LaTeX escaping function | All ten special characters escaped once; input cannot insert commands. | RF-084 |
+| RF-086 — Implement safe hyperlink rendering | Separate URL validation/encoding path | Only approved schemes; unsafe braces/control sequences rejected; test percent/hash. | RF-085 |
+| RF-087 — Implement date formatter | Pure partial-date rendering | Year precision and Present retained; no locale drift. | RF-086 |
+| RF-088 — Implement section renderer | Optional sections and ordering | Hidden/empty sections omitted; headings standard. | RF-087 |
+| RF-089 — Implement bullet renderer | Itemize renderer with escaped entries | Multi-line text handled; user input cannot escape itemize. | RF-088 |
+| RF-090 — Implement template contract | Registry with template ID/version and engine requirements | Unknown IDs fail clearly; version pinned. | RF-089 |
+| RF-091 — Build Classic template | Original one-column classic source | Compiles fixture and extracts expected anchors in order. | RF-090 |
+| RF-092 — Add Modern template | Original one-column modern typography | Same content and extraction parity as Classic. | RF-091 |
+| RF-093 — Add Professional template | Original experience-forward template | Section order remains user-controlled; extraction parity. | RF-092 |
+| RF-094 — Add Academic template | Original education/publications-friendly template | Optional sections compile and extract; no complex tables. | RF-093 |
+| RF-095 — Apply layout preferences | A4/Letter and bounded spacing | Both page sizes compile; no unchecked raw commands. | RF-094 |
+| RF-096 — Add page overflow handling | Warnings from compiler and fixture tests | Long bullets and 3-page resume do not silently clip or shrink. | RF-095 |
+| RF-097 — Build template gallery | Cards with synthetic previews and template settings | Selection does not mutate resume content or override custom source silently. | RF-096 |
+| RF-098 — Create template regression matrix | All templates × special chars, empty sections, long resume, Unicode | Compiler and text extraction pass per supported scope; failures block release. | RF-097 |
+
+## 6 · Browser compiler and source workspace
+
+**Exit gate:** Real PDF generated in browser; worker failure/cancellation recover; source overrides cannot be lost.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-099 — Implement selected compiler adapter | CompilerPort provider implementation | Fixture compiles with approved local assets; no stub success. | RF-098 |
+| RF-100 — Implement asset loader | Versioned manifest and integrity checks | Corrupted or missing asset fails closed; no remote fallback. | RF-099 |
+| RF-101 — Implement worker protocol | Typed init/compile/progress/result/cancel messages | Unknown messages rejected; bytes transferred safely. | RF-100 |
+| RF-102 — Implement worker lifecycle | Single job scheduler and disposal | Repeated init/dispose leaves no orphan worker. | RF-101 |
+| RF-103 — Add cancellation and timeout | Terminate worker and recreate after abort | Runaway job ends; next job succeeds. | RF-102 |
+| RF-104 — Implement latest-job handling | Revision/hash keyed compile coordinator | Stale result never replaces latest preview or export. | RF-103 |
+| RF-105 — Implement log parsing | Bounded compiler logs and line error mapping | Invalid TeX shows actionable diagnostics; no analytics/log upload. | RF-104 |
+| RF-106 — Integrate PDF.js viewer | Render page canvas and accessible text layer | Real sample PDF displayed; malformed PDF error handled. | RF-105 |
+| RF-107 — Add viewer controls | Page navigation, zoom, fit width | Bounds and keyboard behavior tested. | RF-106 |
+| RF-108 — Add preview compile controls | Compile, cancel, status, last-successful preview | Outdated preview clearly labeled; export cannot mismatch source. | RF-107 |
+| RF-109 — Integrate CodeMirror | LaTeX editor with line numbers and syntax | Editing retains text; keyboard and screen-reader smoke tests. | RF-108 |
+| RF-110 — Add custom-source mode | Store override and base revision/hash | Structured data never mutated from arbitrary TeX. | RF-109 |
+| RF-111 — Add divergence guard | Regenerate/keep custom/return to generated options | Template change cannot silently overwrite override. | RF-110 |
+| RF-112 — Add source download | Exact selected UTF-8 .tex and safe filename | Downloaded bytes equal editor source. | RF-111 |
+| RF-113 — Add PDF download | Current successful PDF bytes only | Stale/failed compile blocks current PDF export; old version explicitly selectable. | RF-112 |
+| RF-114 — Persist successful generation | Snapshot source, PDF, hashes, engine/template metadata | Atomic commit; storage failure still permits explicit file download. | RF-113 |
+| RF-115 — Add source workspace E2E | Edit, compile, cancel, restore and export | Artifacts match active source; no stale-job races. | RF-114 |
+
+## 7 · ATS technical validation
+
+**Exit gate:** Reports distinguish pass/warn/fail/not assessed; PDF extracted text and expected structure compared; no universal ATS score.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-116 — Extract PDF text | PDF.js page text and geometry adapter | Text extraction works page-by-page; empty/image-only PDF fails. | RF-115 |
+| RF-117 — Normalize extracted text | Whitespace, Unicode normalization and line-break rules | Special characters preserved; normalization tested with ligatures. | RF-116 |
+| RF-118 — Build expected text model | Canonical visible fields and headings | Hidden sections excluded; source override expected-content caveat explicit. | RF-117 |
+| RF-119 — Implement text completeness rule | Check expected contact/section/bullet anchors | Missing expected token detected; no invented content. | RF-118 |
+| RF-120 — Implement reading order rule | Ordered anchors across pages | Deliberately swapped fixture fails or warns with evidence. | RF-119 |
+| RF-121 — Implement contact readability rule | Check visible supplied email/phone | Missing supplied contact flagged; absent optional contact not failure. | RF-120 |
+| RF-122 — Implement headings rule | Recognizable section heading checks | Unusual headings warning; custom mode not silently assumed compliant. | RF-121 |
+| RF-123 — Implement duplicate detection | Unexpected repeated text heuristic | Repeated legitimate entries not silently labeled failure. | RF-122 |
+| RF-124 — Implement layout heuristic | Text coordinates, page density and overlap warnings | Two-column/overlap fixture flagged; uncertain geometry marked not assessed. | RF-123 |
+| RF-125 — Implement font diagnostic | Check available font/Unicode evidence | Unsupported font embedding inspection marked not assessed, not passed. | RF-124 |
+| RF-126 — Implement date and length checks | Consistency and page-count guidance | No hard one-page requirement; partial dates accepted. | RF-125 |
+| RF-127 — Implement report aggregator | Versioned rules and severity counts | Every check includes evidence, limitation and corrective action. | RF-126 |
+| RF-128 — Build validation panel | Report and extracted-text inspection | User can review order; no universal ATS guarantee or ranking claim. | RF-127 |
+| RF-129 — Add validation regressions | Good, image-only, missing content, reorder and custom PDFs | False positives/negatives documented; run in CI. | RF-128 |
+
+## 8 · Backup, privacy and offline
+
+**Exit gate:** Offline installation gate passes; backup round-trip and privacy network tests pass.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-130 — Define backup envelope | Versioned JSON metadata and artifact encoding policy | Version, IDs, hashes and all resume data included; plaintext warning. | RF-129 |
+| RF-131 — Implement single-resume export | JSON export including override and settings | Round-trip reproduces canonical fields; Unicode retained. | RF-130 |
+| RF-132 — Implement full backup export | All resumes/versions/settings with optional artifacts | Size bounded; clear artifact omission policy; no hidden network. | RF-131 |
+| RF-133 — Implement backup parser | Strict schema and size checks; safe JSON parsing | Malformed/future-version/oversized backup rejected without writes. | RF-132 |
+| RF-134 — Implement restore preview | Counts, conflict and merge/replace choices | No data changes until explicit confirmation. | RF-133 |
+| RF-135 — Implement transactional restore | Validate all rows then atomic restore | Conflict and mid-restore failure leave previous data intact. | RF-134 |
+| RF-136 — Build storage settings | Estimate usage, persist request, delete controls | Unavailable API handled; deleting all requires explicit confirmation. | RF-135 |
+| RF-137 — Add manifest | Local icons and installable metadata | Manifest validates; no external assets. | RF-136 |
+| RF-138 — Add service worker shell cache | Versioned app shell precache | Offline navigation works after setup; secure context requirement documented. | RF-137 |
+| RF-139 — Add compiler precache | Approved asset and package cache | Offline readiness shown only after integrity-checked assets complete. | RF-138 |
+| RF-140 — Add offline readiness indicator | Readiness vs online status and retry | Network loss before setup shows honest blocker; editing still works. | RF-139 |
+| RF-141 — Implement safe update flow | New worker activation after save/confirmation | Updates preserve DB and do not break in-flight compilation. | RF-140 |
+| RF-142 — Apply CSP and network restrictions | Deployment policy; no third-party connect, narrow worker/WASM allowance | Compiler works; third-party beacon/fetch blocked; no remote fallback. | RF-141 |
+| RF-143 — Audit local privacy | No telemetry, remote fonts or user content logs | Network capture with synthetic data shows only expected same-origin assets. | RF-142 |
+| RF-144 — Test offline end-to-end | Installed app, edit, compile, validate, export, reopen | Chrome/Edge offline run passes; Firefox browser run recorded; no backend. | RF-143 |
+
+## 9 · Release hardening
+
+**Exit gate:** All release gates, documentation, licensing and backup/restore are verified before tagging v0.1.0 MVP.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-145 — Add accessibility checks | Automated and manual keyboard/contrast tests | No critical accessibility failures in main workflows. | RF-144 |
+| RF-146 — Add performance budgets | Cold load, warm compile, memory and size evidence | Meet agreed gate budgets or document explicit owner waiver. | RF-145 |
+| RF-147 — Add security abuse fixtures | TeX injection, runaway, unsafe links, hostile backup | Failures contained; no network/external file access. | RF-146 |
+| RF-148 — Run dependency audit | Lockfile audit and third-party notices | No unresolved high/critical exploitable issues without approved risk exception. | RF-147 |
+| RF-149 — Run browser matrix | Chrome/Edge Windows; Firefox browser mode; optional macOS | All supported matrix flows pass; unsupported features documented. | RF-148 |
+| RF-150 — Run storage resilience tests | Eviction, quota, multi-tab and migration scenarios | No silent data loss; recovery/export behavior verified. | RF-149 |
+| RF-151 — Verify PDF interoperability | Open PDFs and extract via independent native tool | All four templates pass Poppler and browser extraction fixtures. | RF-150 |
+| RF-152 — Write end-user guide | Install, editor modes, backup, offline and limitations | Fresh user can complete workflow without developer tools. | RF-151 |
+| RF-153 — Write deployment runbook | Static HTTPS, CSP, cache headers, rollback | Preview production build and rollback tested. | RF-152 |
+| RF-154 — Complete release checklist | Evidence references and final status | No pending blocking tasks; CI green; license owner sign-off. | RF-153 |
+| RF-155 — Tag release | Version/changelog and reproducible archive | Tag points to verified commit; no real resumes or secrets packaged. | RF-154 |
+
+## 10 · Optional native packaging (post-MVP)
+
+**Exit gate:** Optional, separately approved. Browser MVP does not depend on this phase.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-156 — Evaluate Tauri packaging | Native packaging ADR and threat model | Choose browser WASM reuse or local compiler; OS support and licenses documented. | RF-155 |
+| RF-157 — Build Windows prototype | Tauri shell with minimum capabilities | Install/uninstall and local workspace verified; no broad filesystem access. | RF-156 |
+| RF-158 — Validate data portability | Import/export between browser and native | Round-trip backup matches; separate origin storage explained. | RF-157 |
+| RF-159 — Test native distribution | Signing, update and OS packaging evidence | Release owner accepts signing and distribution model before publishing. | RF-158 |
+
+## Execution rules
+
+Use `docs/TASKS.json` as the machine-readable backlog. Use TODO, IN_PROGRESS, BLOCKED or DONE. Every started task must have `docs/evidence/RF-NNN.md` using the mandatory learning-record template. DONE on a task branch requires local acceptance PASS; next-task eligibility requires accepted integration on main. Blocked gates must include honest evidence and next actions. Follow [AGENTS.md](../AGENTS.md), [SKILL.md](../SKILL.md), [development workflow](DEVELOPMENT_WORKFLOW.md), [Git workflow](GIT_WORKFLOW.md) and [task documentation](TASK_DOCUMENTATION.md).
