@@ -72,7 +72,7 @@
     ],
     "deliverable": "Second isolated browser spike",
     "acceptance": "Same fixture, metrics and extraction tests as SwiftLaTeX; document any blocker rather than fabricate results.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-008",
