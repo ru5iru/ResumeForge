@@ -1,3 +1,112 @@
-# Compiler feasibility evidence — pending
+# Gate 0 — Browser Compiler Proof-of-Concept Evidence
 
-Record environment, exact candidate versions and licenses, commands, fixture hash, PDF extraction results, package/font manifest, network trace, offline test, cancellation/recovery, cold/warm timings, asset size, browser matrix, blockers and owner decision. No browser compiler test has been run in the starter preparation.
+- **Baseline recorded:** 2026-12-04 (RF-002)
+- **Baseline commit reference:** Accepted `main` post-RF-001 (`729d853`)
+- **Fixture policy:** Synthetic fixtures only (`fixtures/sample-resume.tex`, `fixtures/expected-text.json`, `fixtures/sample-input.txt`, `fixtures/ambiguous-input.txt`). No personal resume data, no secrets, and no user-identifying local paths.
+- **Gate status:** `PENDING` (baseline recorded in RF-002; license audit, pinning, compilation spikes, Unicode, offline, benchmark/cancel, and ADR-002 sign-off are tracked in RF-003–RF-011).
+
+## 1. Baseline Environment
+
+### Operating System and Hardware (Sanitized)
+
+| Property | Recorded Value |
+|---|---|
+| Operating System | Microsoft Windows 11 Pro `10.0.26300` (Build `26300`, 64-bit) |
+| CPU | Intel(R) Core(TM) i7-1065G7 @ 1.30GHz (4 cores / 8 threads) |
+| Memory | 23.8 GiB RAM |
+| Shell | Windows PowerShell `5.1.26100.9818` |
+
+### Developer Runtimes and Tooling
+
+| Tool | Recorded Version | Starter Constraint (`package.json`) |
+|---|---|---|
+| Node.js | `v22.22.1` | `>=22.12.0` (satisfied) |
+| npm | `11.11.1` | `>=10` (satisfied) |
+| Git | `2.52.0.windows.1` | Any modern Git |
+
+### Target Browsers (Installed on Baseline Host)
+
+| Browser | Recorded Version | Gate 0 Role |
+|---|---|---|
+| Google Chrome | `158.0.8127.88` | Primary desktop verification target |
+| Microsoft Edge | `158.0.4370.45` | Primary desktop verification target |
+| Mozilla Firefox | `161.0` | Secondary observation target (recorded separately) |
+
+## 2. Synthetic Fixtures and Integrity Hashes
+
+All Gate 0 compiler spikes must compile the exact synthetic fixture content below (LF-normalized SHA-256). For XeTeX candidates, only preamble/Unicode configuration may be adapted per `docs/COMPILER_POC.md` while keeping content and expected anchors unchanged.
+
+| File | Bytes (LF) | SHA-256 (LF) | Purpose |
+|---|---:|---|---|
+| `fixtures/sample-resume.tex` | 901 | `e8c44d2812523447561e91c7ef5e13caec69d4a898a3983253a91ff83fb54d2b` | Primary synthetic LaTeX resume fixture (`Alex Example`, `alex@example.com`, `C#`, `R&D`, `100%`) |
+| `fixtures/expected-text.json` | 289 | `6817d77205cb8ff4d8d9ce55a835f4a09f819b3e836883d518db5211016a52cc` | Ordered text anchors and required special tokens for PDF extraction checks |
+| `fixtures/sample-input.txt` | 459 | `ec2d3984da1bf634976d1ab0ce9a27cb6fc12b8b782400cec5c425bf7e79a8a6` | Synthetic labeled plain-text resume fixture |
+| `fixtures/ambiguous-input.txt` | 154 | `cf057901e4e3604553cf41da33d7cb87da1c2681aa15a463800ec67c88e7c597` | Synthetic ambiguous plain-text fixture |
+
+## 3. Repeatable Environment Inspection Commands
+
+Run from the repository root to reproduce the baseline measurements above:
+
+### Runtime and Tooling Versions (Cross-Platform)
+
+```sh
+node -v
+npm -v
+git --version
+```
+
+### Synthetic Fixture LF SHA-256 Verification (Cross-Platform Node)
+
+```sh
+node -e "const fs=require('fs'),c=require('crypto');for(const f of ['ambiguous-input.txt','expected-text.json','sample-input.txt','sample-resume.tex']){const lf=Buffer.from(fs.readFileSync('fixtures/'+f,'utf8').replaceAll('\r\n','\n'),'utf8');console.log(f,lf.length,c.createHash('sha256').update(lf).digest('hex'));}"
+```
+
+### Windows OS, Hardware, and Installed Browser Versions (PowerShell 5.1)
+
+```powershell
+$os = Get-CimInstance Win32_OperatingSystem
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+Write-Output "OS: $($os.Caption) $($os.Version) (Build $($os.BuildNumber), $($os.OSArchitecture))"
+Write-Output "CPU: $($cpu.Name.Trim()) ($($cpu.NumberOfCores) cores / $($cpu.NumberOfLogicalProcessors) threads)"
+Write-Output "RAM_GB: $([math]::Round($os.TotalVisibleMemorySize / 1MB, 1))"
+@(
+  @{ Name = 'Chrome'; Paths = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LocalAppData\Google\Chrome\Application\chrome.exe") },
+  @{ Name = 'Edge'; Paths = @("$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") },
+  @{ Name = 'Firefox'; Paths = @("$env:ProgramFiles\Mozilla Firefox\firefox.exe", "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe") }
+) | ForEach-Object {
+  $p = $_.Paths | Where-Object { Test-Path $_ } | Select-Object -First 1
+  Write-Output "$($_.Name): $(if ($p) { (Get-Item $p).VersionInfo.ProductVersion } else { 'NOT INSTALLED' })"
+}
+```
+
+### Starter Quality Gate (Baseline Verification)
+
+```sh
+npm ci --no-fund
+npm run check
+```
+
+## 4. Browser Compiler Candidates and Gate 0 Targets
+
+No compiler binaries or TeX distributions are bundled yet. Exact upstream revisions, licenses, and asset checksums will be audited and pinned in RF-003, RF-004, and RF-006.
+
+| Candidate | Upstream Repository | Engine Scope | Current Status |
+|---|---|---|---|
+| SwiftLaTeX | https://github.com/SwiftLaTeX/SwiftLaTeX | Browser WebAssembly pdfTeX / XeTeX engines with configurable package endpoint | Candidate — license/revision audit pending (RF-003) |
+| TeXlyre BusyTeX | https://github.com/TeXlyre/texlyre-busytex and https://github.com/TeXlyre/texlyre-busytex-build | Browser WebAssembly TeX engine/API and prebuilt assets (upstream notes AGPL-3.0 for TeXlyre implementation) | Candidate — license/revision audit pending (RF-003) |
+| PDF.js (supporting verification) | https://mozilla.github.io/pdf.js/ | Browser PDF preview and independent text extraction verification | Supporting library — not yet installed |
+
+### Suggested Gate 0 Performance and Size Targets (`docs/COMPILER_POC.md`)
+
+- Initial engine + package asset footprint: `<= 100 MiB`
+- Cold initialization: `<= 90 s`
+- Warm compile median (p50 over 5 runs, 1–2 page synthetic sample): `<= 5 s`
+- Warm compile maximum: `<= 15 s`
+- Network isolation: zero third-party requests and zero resume data transfer after local asset installation/caching
+
+## 5. Gate 0 Evidence Matrix (Populated Across RF-003–RF-011)
+
+| Candidate / revision | License approved | PDF / extraction | Unicode | Offline / no network | Cancel / recover | Size / timings | Browser | Conclusion |
+|---|---|---|---|---|---|---|---|---|
+| SwiftLaTeX (revision pending RF-003/RF-004) | pending | pending | pending | pending | pending | pending | pending | pending |
+| BusyTeX (revision pending RF-003/RF-006) | pending | pending | pending | pending | pending | pending | pending | pending |
