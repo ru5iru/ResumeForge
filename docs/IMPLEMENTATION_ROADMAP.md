@@ -1,14 +1,16 @@
 # Implementation roadmap
 
-**159 atomic tasks · 11 phases.** Each task is one PR-sized change or a focused spike. All tasks start TODO: the starter is not evidence of completion.
+**160 atomic tasks · 11 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
+
+Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepted RF-001 and before continuing RF-002. Existing IDs and dependencies are preserved. RF-160 provides an early development preview; RF-153 retains production deployment hardening. See [ADR-003](adr/0003-github-pages-preview.md).
 
 ## Phase index
 
 | Phase | Task range | Count |
 |---|---|---:|
-| 0 · Bootstrap and compiler feasibility | RF-001–RF-011 | 11 |
+| 0 · Bootstrap and compiler feasibility | RF-001–RF-011, RF-160 | 12 |
 | 1 · Engineering foundation | RF-012–RF-021 | 10 |
 | 2 · Canonical domain and storage | RF-022–RF-044 | 23 |
 | 3 · Input and deterministic parsing | RF-045–RF-065 | 21 |
@@ -255,6 +257,12 @@ Execute in order. Each task explicitly depends on the prior task to keep a singl
 | RF-157 — Build Windows prototype | Tauri shell with minimum capabilities | Install/uninstall and local workspace verified; no broad filesystem access. | RF-156 |
 | RF-158 — Validate data portability | Import/export between browser and native | Round-trip backup matches; separate origin storage explained. | RF-157 |
 | RF-159 — Test native distribution | Signing, update and OS packaging evidence | Release owner accepts signing and distribution model before publishing. | RF-158 |
+
+## Supplemental bootstrap task
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-160 — Set up GitHub Pages development preview | Checked main-only Pages workflow, repository Pages configuration, preview runbook and engineering evidence | npm ci and npm run check pass; production assets load under /ResumeForge/; Pages uses Actions; PR checks cannot deploy; owner review and first main deployment remain integration gates. | RF-001 |
 
 ## Execution rules
 
