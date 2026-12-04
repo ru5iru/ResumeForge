@@ -28,7 +28,7 @@
     ],
     "deliverable": "Compare SwiftLaTeX and BusyTeX licenses, TeX packages and fonts; ADR recommendation",
     "acceptance": "Exact revisions, license texts, obligations and source-distribution plan recorded; owner approves compatible licensing.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-004",
