@@ -1745,5 +1745,16 @@
     "deliverable": "Signing, update and OS packaging evidence",
     "acceptance": "Release owner accepts signing and distribution model before publishing.",
     "status": "TODO"
+  },
+  {
+    "id": "RF-160",
+    "phase": "0 · Bootstrap and compiler feasibility",
+    "title": "Set up GitHub Pages development preview",
+    "dependsOn": [
+      "RF-001"
+    ],
+    "deliverable": "Checked main-only Pages workflow, repository Pages configuration, preview runbook and engineering evidence",
+    "acceptance": "npm ci and npm run check pass; production assets load under /ResumeForge/; Pages uses Actions; PR checks cannot deploy; owner review and first main deployment remain integration gates.",
+    "status": "DONE"
   }
 ]
