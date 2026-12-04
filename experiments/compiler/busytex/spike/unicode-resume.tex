@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=18mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\LARGE\bfseries Jos\'e \'Alvarez -- Zo\"e M\"uller}\\
+\href{mailto:jose.alvarez@example.com}{jose.alvarez@example.com} | +41 44 000 0000 | Z\"urich \& Montr\'eal
+
+\section*{Professional Summary}
+Principal systems engineer focused on efficient offline workflows, deterministic profiles, and reliable C++, C\#, .NET, and R\&D tooling with 100\% local execution and zero cloud telemetry.
+
+\section*{Work Experience}
+\textbf{Staff Platform Engineer, Fran\c{c}ois-Ren\'e C\^ot\'e Labs}\\
+Jan 2022 -- Present
+\begin{itemize}
+\item Designed an offline-first deterministic build pipeline supporting efficient parallel compilation, verifiable SHA-256 asset manifests, and reproducible workflow profiles across Windows and Linux desktop environments without external CDN dependencies.
+\item Led cross-functional R\&D reliability reviews covering C++, C\#, and .NET microservices, reducing warm-build latency by 45\% while maintaining 100\% deterministic test coverage across multi-page document generation pipelines.
+\item Mentored engineers in Z\"urich, Montr\'eal, and Krak\'ow (\L{}ukasz D\k{a}browski, S\o{}ren Lindqvist) on accessible error reporting, strict Content-Security-Policy headers, and sanitized diagnostic logging.
+\end{itemize}
+
+\textbf{Senior Software Engineer, \AA{}sa Nystr\"om Systems}\\
+Mar 2019 -- Dec 2021
+\begin{itemize}
+\item Implemented automated PDF text-extraction regression suites verifying ligatures (efficient, workflow, offline, profile), punctuation (en-dash --, em-dash ---), and escaped technical tokens (C++, C\#, R\&D, 100\%, \$250k budget savings).
+\item Built multi-page layout verification tests for both A4 and US Letter resume templates, ensuring long bullet descriptions wrap cleanly without overfull boxes or broken reading order.
+\item Maintained deterministic packaging manifests and local font subsets using Latin Modern and standard LaTeX packages to guarantee consistent offline rendering across browser engines.
+\end{itemize}
+
+\section*{Selected Projects}
+\textbf{Deterministic Document Engine (Synthetic Project A)}
+\begin{itemize}
+\item Engineered a local-first typesetting worker with bounded memory, explicit cancellation, and strict virtual filesystem isolation so untrusted source files cannot invoke shell commands or network requests.
+\item Verified selectable Unicode text extraction for accented European Latin names including Jos\'e \'Alvarez, Zo\"e M\"uller, Fran\c{c}ois-Ren\'e C\^ot\'e, and \L{}ukasz D\k{a}browski across multiple pages.
+\end{itemize}
+
+\textbf{Schema Migration Harness (Synthetic Project B)}
+\begin{itemize}
+\item Created transactional IndexedDB migration fixtures and compare-and-set revision checks preventing silent data loss across concurrent browser tabs and quota-exceeded storage failures.
+\item Documented explicit script-scope boundaries so unsupported non-Latin scripts trigger actionable user warnings rather than silent glyph omission during PDF compilation.
+\end{itemize}
+
+\newpage
+\section*{Technical Skills}
+Languages: C++, C\#, TypeScript, SQL, .NET; Practices: R\&D, offline-first architecture, deterministic parsing, ATS text verification, 100\% local execution.
+
+\section*{Education}
+MSc Computer Science, Example Technical Institute, Z\"urich, 2019.\\
+BSc Software Engineering, Example University, Montr\'eal, 2017.
+
+\section*{Certifications \& Publications}
+\begin{itemize}
+\item Certified Reliability Engineering Practitioner, Example Board, 2023.
+\item ``Deterministic Offline Document Workflows,'' Example Engineering Journal, 2024 --- verified multi-page extraction anchor.
+\end{itemize}
+\end{document}

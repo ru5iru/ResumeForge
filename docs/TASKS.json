@@ -83,7 +83,7 @@
     ],
     "deliverable": "Compiler fixture for accented names, symbols, ligatures and declared script scope",
     "acceptance": "All supported characters extract; unsupported scripts produce explicit warning; required packages listed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-009",

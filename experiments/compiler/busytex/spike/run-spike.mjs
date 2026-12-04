@@ -161,7 +161,7 @@ export function extractTextFromPdfBytes(pdfBuffer) {
   for (const s of streamByObj.values()) {
     if (!s.includes('BT') || !s.includes('ET')) continue;
     let activeFont = null;
-    for (const block of s.matchAll(/BT([\s\S]*?)ET/g)) {
+    for (const block of s.matchAll(/(?:^|\s)BT\s([\s\S]*?)\sET(?=\s|$)/g)) {
       const body = block[1];
       let line = '';
       const opRe =
@@ -191,17 +191,18 @@ export function extractTextFromPdfBytes(pdfBuffer) {
 }
 
 export function verifyExtractedText(extractedText, expected) {
+  const normalized = extractedText.replace(/-\n/g, '-').replace(/\s+/g, ' ');
   let pos = 0;
   const missingAnchors = [];
   for (const anchor of expected.orderedAnchors) {
-    const idx = extractedText.indexOf(anchor, pos);
+    const idx = normalized.indexOf(anchor, pos);
     if (idx < pos) {
       missingAnchors.push(anchor);
     } else {
       pos = idx + anchor.length;
     }
   }
-  const missingRequired = expected.requiredText.filter(token => !extractedText.includes(token));
+  const missingRequired = expected.requiredText.filter(token => !normalized.includes(token));
   return {
     passed: missingAnchors.length === 0 && missingRequired.length === 0,
     missingAnchors,
