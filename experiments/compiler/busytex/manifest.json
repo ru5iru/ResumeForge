@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "candidate": "busytex",
+  "localOnly": true,
+  "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+  "publishedAt": "2026-08-14T13:56:30Z",
+  "repository": "https://github.com/TeXlyre/texlyre-busytex-build",
+  "companionApiRepository": "https://github.com/TeXlyre/texlyre-busytex",
+  "tagCommitSha": "46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86",
+  "auditedDefaultBranchSha": "d45c17bf9e9cff60b1092024730561b51777d453",
+  "auditedApiRepoSha": "61b83cde2836d42cf941f6559d36c9678d52cbf2",
+  "texDistribution": "TeX Live 2026.0 (Emscripten 5.0.4, texlive-basic bundle)",
+  "license": {
+    "repositorySpdx": "AGPL-3.0",
+    "companionApiSpdx": "AGPL-3.0-or-later",
+    "upstreamNotice": "Based on BusyTeX (MIT) with TeXlyre AGPL-3.0 modifications; bundles TeX Live 2026 (GPL-2.0-or-later pdfTeX, MIT/X11 XeTeX, LPPL-1.3c LaTeX packages, GFL-1.0 Latin Modern fonts).",
+    "approvalRef": "docs/adr/0004-compiler-licensing.md"
+  },
+  "runtimePolicy": {
+    "allowRemoteCdn": false,
+    "runtimeCdnUrls": [],
+    "allowShellEscape": false,
+    "preloadDataPackages": [
+      "vendor/texlive-basic.js"
+    ],
+    "notes": "Inspected busytex_worker.js and busytex_pipeline.js: zero runtime CDN URLs (only documentation comment links). TeXlyre BusyTeX exposes browser shell-escape hooks that must remain disabled (allowShellEscape: false) per docs/SECURITY_PRIVACY.md. Modular core + texlive-basic totals 127,695,112 bytes (~121.78 MiB uncompressed), avoiding the 497.58 MiB monolithic archive."
+  },
+  "files": [
+    {
+      "path": "vendor/busytex.wasm",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/busytex.wasm",
+      "githubAssetId": 514479195,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 32507525,
+      "sha256": "8d1988fc58cd1611c3cbd6bd986c3e607e5ff44f1d94252207ff7aae4cee72e0",
+      "license": "AGPL-3.0 (with GPL-2.0-or-later pdfTeX / MIT XeTeX)",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479195)"
+    },
+    {
+      "path": "vendor/busytex.js",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/busytex.js",
+      "githubAssetId": 514479184,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 271047,
+      "sha256": "875b87795162cb26b15bd93cffa2e8739bcb900d623ab904029b39402508a1a4",
+      "license": "AGPL-3.0",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479184)"
+    },
+    {
+      "path": "vendor/busytex_pipeline.js",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/busytex_pipeline.js",
+      "githubAssetId": 514652028,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 36266,
+      "sha256": "4855e8fec24e8df952e1080d902791752bcdf283f4fae15811c371dd3ba3389e",
+      "license": "AGPL-3.0",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514652028)"
+    },
+    {
+      "path": "vendor/busytex_worker.js",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/busytex_worker.js",
+      "githubAssetId": 514479180,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 3123,
+      "sha256": "80eca56a2eb015bdfbebff26e539dd793407b73b6c1cd351170e6fdb6e17c39a",
+      "license": "AGPL-3.0",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479180)"
+    },
+    {
+      "path": "vendor/texlive-basic.data",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/texlive-basic.data",
+      "githubAssetId": 514479229,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 92785062,
+      "sha256": "ccb35d98d77cbaf988e1481f8538709f72166196785cf6b8785eabe6c8fb2993",
+      "license": "TeX Live 2026 (LPPL-1.3c / GFL-1.0 / GPL-2.0-or-later)",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479229)"
+    },
+    {
+      "path": "vendor/texlive-basic.js",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/texlive-basic.js",
+      "githubAssetId": 514479228,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 2091651,
+      "sha256": "d4abc2e93a1ae33099107c6ad8a61813978cd44036a95697db2f2365a393c283",
+      "license": "AGPL-3.0",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479228)"
+    },
+    {
+      "path": "vendor/versions.txt",
+      "url": "https://github.com/TeXlyre/texlyre-busytex-build/releases/download/build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1/versions.txt",
+      "githubAssetId": 514479181,
+      "version": "build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1",
+      "bytes": 438,
+      "sha256": "6c7fc394e74e3cc9182c8f689dcb976970fcf9ad594b1749c61e085cf38bedc5",
+      "license": "AGPL-3.0",
+      "provenance": "TeXlyre/texlyre-busytex-build release build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1 (asset 514479181)"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | RF-003 — Audit compiler licenses | Compare SwiftLaTeX and BusyTeX licenses, TeX packages and fonts; ADR recommendation | Exact revisions, license texts, obligations and source-distribution plan recorded; owner approves compatible licensing. | RF-002 |
 | RF-004 — Pin SwiftLaTeX candidate | Local-only candidate manifest and asset checksums | All files have version, SHA-256 and provenance; no unpinned CDN runtime URLs. | RF-003 |
 | RF-005 — Compile sample in SwiftLaTeX | Minimal browser spike under experiments/compiler/ | Real PDF bytes open; fixture headings and characters extract in order; logs captured. | RF-004 |
-| RF-006 — Pin BusyTeX candidate | Separate candidate manifest and asset checksums | License reviewed; exact revisions and checksums recorded; no runtime CDN. | RF-005 |
+| RF-006 — Pin BusyTeX candidate | Separate candidate manifest and asset checksums | License reviewed; exact revisions and checksums recorded; no runtime CDN. | RF-003 (updated from RF-005 per owner approval after SwiftLaTeX RF-005 blocker) |
 | RF-007 — Compile sample in BusyTeX | Second isolated browser spike | Same fixture, metrics and extraction tests as SwiftLaTeX; document any blocker rather than fabricate results. | RF-006 |
 | RF-008 — Test Unicode and package coverage | Compiler fixture for accented names, symbols, ligatures and declared script scope | All supported characters extract; unsupported scripts produce explicit warning; required packages listed. | RF-007 |
 | RF-009 — Test engine offline | Local assets or pre-cache proof, network capture | After installation, disable network and compile successfully; no third-party request or resume data transfer. | RF-008 |
