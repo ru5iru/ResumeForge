@@ -10,6 +10,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # Transitional bootstrap only. Replace with npm ci when RF-001 is done.
-      - run: npm install --no-audit --no-fund
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
       - run: npm run check
