@@ -108,5 +108,5 @@ No compiler binaries or TeX distributions are bundled yet. Exact upstream revisi
 
 | Candidate / revision | License approved | PDF / extraction | Unicode | Offline / no network | Cancel / recover | Size / timings | Browser | Conclusion |
 |---|---|---|---|---|---|---|---|---|
-| SwiftLaTeX (`87dfb950` / `v20022022`) | approved (`AGPL-3.0`, ADR-0004) | pending | pending | pending | pending | pending | pending | pending |
+| SwiftLaTeX (`87dfb950` / `v20022022`) | approved (`AGPL-3.0`, ADR-0004) | BLOCKED (RF-005: `compileStatus=1`, `0` PDF bytes — `I can't find the format file 'swiftlatexpdftex.fmt'!`; upstream `PdfTeXEngine.js:237` bug) | not run (blocked by RF-005) | same-origin `/texlive/` enforced via CSP; requests `/texlive/pdftex/10/swiftlatexpdftex.fmt` (no bundled TeX Live assets) | not run (blocked by RF-005) | ~1.80 MiB pdfTeX engine only (no TeX Live); init 87 ms, failed compile 41 ms | Chrome `158.0.8127.88` (Windows 11) | BLOCKED locally — requires external/custom `Texlive-Ondemand` bundle; recommend moving to BusyTeX (RF-006) |
 | BusyTeX (`61b83cde` / `assets-v1.4.1`) | approved (`AGPL-3.0-or-later`, ADR-0004) | pending | pending | pending | pending | pending | pending | pending |
