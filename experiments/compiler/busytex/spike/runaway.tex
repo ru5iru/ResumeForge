@@ -1,0 +1,10 @@
+% Synthetic runaway TeX fixture for RF-010 cancellation/timeout verification.
+% Contains an intentional non-terminating loop; no personal data.
+\documentclass[11pt,a4paper]{article}
+\begin{document}
+\newcount\rfLoopCounter
+\loop
+  \advance\rfLoopCounter by 1
+  \iftrue
+\repeat
+\end{document}
