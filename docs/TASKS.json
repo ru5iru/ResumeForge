@@ -57,11 +57,11 @@
     "phase": "0 · Bootstrap and compiler feasibility",
     "title": "Pin BusyTeX candidate",
     "dependsOn": [
-      "RF-005"
+      "RF-003"
     ],
     "deliverable": "Separate candidate manifest and asset checksums",
     "acceptance": "License reviewed; exact revisions and checksums recorded; no runtime CDN.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-007",
