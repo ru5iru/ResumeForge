@@ -94,7 +94,7 @@
     ],
     "deliverable": "Local assets or pre-cache proof, network capture",
     "acceptance": "After installation, disable network and compile successfully; no third-party request or resume data transfer.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-010",
