@@ -17,7 +17,7 @@
     ],
     "deliverable": "docs/evidence/compiler-poc.md with OS, browsers, Node, engine candidates",
     "acceptance": "Versions and repeatable commands recorded; synthetic fixtures only.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-003",
