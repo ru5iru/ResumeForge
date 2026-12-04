@@ -39,7 +39,7 @@
     ],
     "deliverable": "Local-only candidate manifest and asset checksums",
     "acceptance": "All files have version, SHA-256 and provenance; no unpinned CDN runtime URLs.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-005",
