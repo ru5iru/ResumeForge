@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline';"
+    />
+    <title>ResumeForge Gate 0 — BusyTeX Spike (RF-007)</title>
+  </head>
+  <body>
+    <main>
+      <h1>BusyTeX (TeX Live 2026) Browser Spike (RF-007)</h1>
+      <p>Local-only synthetic fixture test (<code>fixtures/sample-resume.tex</code>). Same-origin CSP enforced; shell-escape disabled.</p>
+      <pre id="status">Initializing…</pre>
+      <pre id="log"></pre>
+    </main>
+    <script src="./spike.js"></script>
+  </body>
+</html>
