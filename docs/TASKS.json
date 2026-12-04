@@ -6,7 +6,7 @@
     "dependsOn": [],
     "deliverable": "package-lock.json; replace CI npm install with npm ci",
     "acceptance": "Clean npm ci succeeds; npm run check passes; commit lockfile; audit dependencies.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-002",
