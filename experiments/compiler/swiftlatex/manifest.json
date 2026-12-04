@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "candidate": "swiftlatex",
+  "localOnly": true,
+  "version": "v20022022",
+  "publishedAt": "2022-02-20T06:11:23Z",
+  "repository": "https://github.com/SwiftLaTeX/SwiftLaTeX",
+  "tagCommitSha": "912068d6f746a58c210eec69053ef72e2ed60b4c",
+  "auditedDefaultBranchSha": "87dfb950eb9c8e9dcd4ee2a3ac97fbbbacfc618a",
+  "license": {
+    "repositorySpdx": "AGPL-3.0",
+    "wrapperSpdx": "EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0",
+    "approvalRef": "docs/adr/0004-compiler-licensing.md"
+  },
+  "archive": {
+    "filename": "20-02-2022.zip",
+    "url": "https://github.com/SwiftLaTeX/SwiftLaTeX/releases/download/v20022022/20-02-2022.zip",
+    "githubAssetId": 57388563,
+    "bytes": 2357859,
+    "sha256": "cf5535ffe9cdf42f7c4522e96bba4d33db10c418a7ceb24e5d80504be7de7150"
+  },
+  "runtimePolicy": {
+    "allowRemoteCdn": false,
+    "runtimeCdnUrls": [],
+    "requiredTexliveEndpointMode": "same-origin-local-only",
+    "disallowedUpstreamDefaults": [
+      "https://texlive2.swiftlatex.com/",
+      "https://texlive.swiftlatex.com/"
+    ],
+    "notes": "Upstream worker scripts default self.texlive_endpoint to https://texlive2.swiftlatex.com/ and fetch missing TeX Live files via synchronous XHR. Spikes must call setTexliveEndpoint with a same-origin local URL and verify zero external network requests. The v20022022 archive does not bundle TeX Live formats/packages/fonts; demo files (including assets/times.ttf) are intentionally excluded."
+  },
+  "files": [
+    {
+      "path": "vendor/PdfTeXEngine.js",
+      "archivePath": "PdfTeXEngine.js",
+      "engine": "pdftex",
+      "version": "v20022022",
+      "bytes": 12457,
+      "sha256": "1c8f1e42dac8e3ceae96a7f6f39ff52c166621cb1d77aad776eae3c77dfc6a19",
+      "license": "EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> PdfTeXEngine.js)"
+    },
+    {
+      "path": "vendor/swiftlatexpdftex.js",
+      "archivePath": "swiftlatexpdftex.js",
+      "engine": "pdftex",
+      "version": "v20022022",
+      "bytes": 90100,
+      "sha256": "019ccf66c2981cc3a371ca8983f8a0f191952e28b5df3c0b41c2e3ed80f9be65",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexpdftex.js)"
+    },
+    {
+      "path": "vendor/swiftlatexpdftex.wasm",
+      "archivePath": "swiftlatexpdftex.wasm",
+      "engine": "pdftex",
+      "version": "v20022022",
+      "bytes": 1782913,
+      "sha256": "154d08cbb298191cefe1bdd9e47a909d60fc7a96fce5f2319bfc6878c5b61cf1",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexpdftex.wasm)"
+    },
+    {
+      "path": "vendor/XeTeXEngine.js",
+      "archivePath": "XeTeXEngine.js",
+      "engine": "xetex",
+      "version": "v20022022",
+      "bytes": 12439,
+      "sha256": "2334a36ca19a7b810b800b4d2e81603a1980031293b2141ce8a4f3911a6c392b",
+      "license": "EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> XeTeXEngine.js)"
+    },
+    {
+      "path": "vendor/swiftlatexxetex.js",
+      "archivePath": "swiftlatexxetex.js",
+      "engine": "xetex",
+      "version": "v20022022",
+      "bytes": 90170,
+      "sha256": "238181805c9d8ffbb231d2ba09323145d485cf85847fc34b8c2168e7b886adb3",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexxetex.js)"
+    },
+    {
+      "path": "vendor/swiftlatexxetex.wasm",
+      "archivePath": "swiftlatexxetex.wasm",
+      "engine": "xetex",
+      "version": "v20022022",
+      "bytes": 3073718,
+      "sha256": "dd7f4f8fe8b07b64c058683edd0298afa1998cfae461cab71bd2571e27ffb673",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexxetex.wasm)"
+    },
+    {
+      "path": "vendor/DvipdfmxEngine.js",
+      "archivePath": "DvipdfmxEngine.js",
+      "engine": "dvipdfmx",
+      "version": "v20022022",
+      "bytes": 10002,
+      "sha256": "19aeb0679d958c7f2385d4770375efc1bea17ddc0f4950115e45af453ab8aff0",
+      "license": "EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> DvipdfmxEngine.js)"
+    },
+    {
+      "path": "vendor/swiftlatexdvipdfm.js",
+      "archivePath": "swiftlatexdvipdfm.js",
+      "engine": "dvipdfmx",
+      "version": "v20022022",
+      "bytes": 77085,
+      "sha256": "80d0620536e0a13afaf7ddcf0ccc00c758a6735313a4e962b3a5c8779058ac40",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexdvipdfm.js)"
+    },
+    {
+      "path": "vendor/swiftlatexdvipdfm.wasm",
+      "archivePath": "swiftlatexdvipdfm.wasm",
+      "engine": "dvipdfmx",
+      "version": "v20022022",
+      "bytes": 700674,
+      "sha256": "1bf8c0d424c87c1548d9d22d29251aa3308506fa6acc29d4f08dcd77ccc1f9b1",
+      "license": "AGPL-3.0",
+      "provenance": "SwiftLaTeX/SwiftLaTeX release v20022022 (20-02-2022.zip -> swiftlatexdvipdfm.wasm)"
+    }
+  ]
+}
