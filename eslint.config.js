@@ -35,7 +35,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.mjs', 'tools/**/*.mjs', 'vite.config.ts', 'eslint.config.js'],
+    files: [
+      'tests/**/*.mjs',
+      'tools/**/*.mjs',
+      'vite.config.ts',
+      'vitest.config.ts',
+      'eslint.config.js',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node,

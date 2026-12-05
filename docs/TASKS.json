@@ -149,7 +149,7 @@
     ],
     "deliverable": "Vitest setup and example test",
     "acceptance": "npm run test:unit executes one passing and one deliberately failing example during verification.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-015",
