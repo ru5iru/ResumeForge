@@ -1,3 +1,11 @@
+export { createAutosaveService } from './autosaveService';
+export type {
+  AutosaveController,
+  AutosaveOptions,
+  AutosaveState,
+  AutosaveStatus,
+  NavigationEventTarget,
+} from './autosaveService';
 export { checkStorageHealth, DB_NAME, DB_SCHEMA_VERSION, DB_STORE_SCHEMAS } from './db';
 export type {
   DraftRecord,

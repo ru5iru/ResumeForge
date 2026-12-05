@@ -446,7 +446,7 @@
     ],
     "deliverable": "Debounced serialized saves with flush",
     "acceptance": "Rapid edits persist last revision; failures visible; navigation flush tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-042",
