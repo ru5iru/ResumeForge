@@ -44,3 +44,13 @@ export {
   skillsSectionSchema,
 } from './skills';
 export type { SkillCategory, SkillItem, SkillsSection } from './skills';
+export {
+  createEmptyProjectEntry,
+  isSafeHttpUrl,
+  projectEntrySchema,
+  projectLinkSchema,
+  projectsSectionSchema,
+  projectTechnologySchema,
+  safeHttpUrlSchema,
+} from './projects';
+export type { ProjectEntry, ProjectLink, ProjectsSection, ProjectTechnology } from './projects';

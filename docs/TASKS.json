@@ -292,7 +292,7 @@
     ],
     "deliverable": "Zod projects schema",
     "acceptance": "Links validated; bullets and technologies remain separate.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-028",
