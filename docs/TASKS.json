@@ -314,7 +314,7 @@
     ],
     "deliverable": "Achievements, languages, publications and custom sections schema",
     "acceptance": "Unknown section content is preserved; empty sections omitted from output.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-030",
