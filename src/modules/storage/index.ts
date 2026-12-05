@@ -22,3 +22,5 @@ export type {
   StorageResult,
   UpdateResumePatch,
 } from './resumeRepository';
+export { versionRepository } from './versionRepository';
+export type { CreateSnapshotInput, VersionRepository } from './versionRepository';
