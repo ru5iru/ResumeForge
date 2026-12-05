@@ -24,16 +24,31 @@ const MIME_TYPES = {
 function findBrowserExecutable(requested = 'chrome') {
   const winPaths = {
     chrome: [
-      join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
+      join(
+        process.env.ProgramFiles || 'C:\\Program Files',
+        'Google\\Chrome\\Application\\chrome.exe',
+      ),
+      join(
+        process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+        'Google\\Chrome\\Application\\chrome.exe',
+      ),
     ],
     edge: [
-      join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
-      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
+      join(
+        process.env.ProgramFiles || 'C:\\Program Files',
+        'Microsoft\\Edge\\Application\\msedge.exe',
+      ),
+      join(
+        process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+        'Microsoft\\Edge\\Application\\msedge.exe',
+      ),
     ],
     firefox: [
       join(process.env.ProgramFiles || 'C:\\Program Files', 'Mozilla Firefox\\firefox.exe'),
-      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Mozilla Firefox\\firefox.exe'),
+      join(
+        process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+        'Mozilla Firefox\\firefox.exe',
+      ),
     ],
   };
   const posixPaths = {
@@ -41,8 +56,9 @@ function findBrowserExecutable(requested = 'chrome') {
     edge: ['/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable'],
     firefox: ['/usr/bin/firefox'],
   };
-  const candidates = (process.platform === 'win32' ? winPaths[requested] : posixPaths[requested]) || [];
-  return candidates.find(p => existsSync(p)) || null;
+  const candidates =
+    (process.platform === 'win32' ? winPaths[requested] : posixPaths[requested]) || [];
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
 /**
@@ -102,7 +118,7 @@ export function extractTextFromPdfBytes(pdfBuffer) {
     }
   }
 
-  const parseCMap = text => {
+  const parseCMap = (text) => {
     const map = new Map();
     if (!text) return map;
     for (const block of text.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
@@ -110,12 +126,15 @@ export function extractTextFromPdfBytes(pdfBuffer) {
         const code = parseInt(m[1], 16);
         const hex = m[2];
         let out = '';
-        for (let i = 0; i < hex.length; i += 4) out += String.fromCodePoint(parseInt(hex.slice(i, i + 4), 16));
+        for (let i = 0; i < hex.length; i += 4)
+          out += String.fromCodePoint(parseInt(hex.slice(i, i + 4), 16));
         map.set(code, out);
       }
     }
     for (const block of text.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
-      for (const m of block[1].matchAll(/<([0-9A-Fa-f]{2,4})>\s*<([0-9A-Fa-f]{2,4})>\s*<([0-9A-Fa-f]{2,8})>/g)) {
+      for (const m of block[1].matchAll(
+        /<([0-9A-Fa-f]{2,4})>\s*<([0-9A-Fa-f]{2,4})>\s*<([0-9A-Fa-f]{2,8})>/g,
+      )) {
         const start = parseInt(m[1], 16);
         const end = parseInt(m[2], 16);
         let dst = parseInt(m[3], 16);
@@ -156,7 +175,16 @@ export function extractTextFromPdfBytes(pdfBuffer) {
           out += cmap?.get(code) ?? String.fromCharCode(code);
           continue;
         }
-        const escMap = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' };
+        const escMap = {
+          n: '\n',
+          r: '\r',
+          t: '\t',
+          b: '\b',
+          f: '\f',
+          '(': '(',
+          ')': ')',
+          '\\': '\\',
+        };
         const mapped = escMap[next] ?? next;
         const code = mapped.charCodeAt(0);
         out += cmap?.get(code) ?? mapped;
@@ -213,7 +241,7 @@ export function verifyExtractedText(extractedText, expected) {
       pos = idx + anchor.length;
     }
   }
-  const missingRequired = expected.requiredText.filter(token => !normalized.includes(token));
+  const missingRequired = expected.requiredText.filter((token) => !normalized.includes(token));
   return {
     passed: missingAnchors.length === 0 && missingRequired.length === 0,
     missingAnchors,
@@ -233,16 +261,24 @@ function serveFile(res, filePath, ext) {
 
 async function main() {
   const serveOnly = process.argv.includes('--serve-only');
-  for (const required of ['busytex.wasm', 'busytex.js', 'busytex_pipeline.js', 'texlive-basic.js', 'texlive-basic.data']) {
+  for (const required of [
+    'busytex.wasm',
+    'busytex.js',
+    'busytex_pipeline.js',
+    'texlive-basic.js',
+    'texlive-basic.data',
+  ]) {
     if (!existsSync(join(vendorDir, required))) {
-      throw new Error(`Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`);
+      throw new Error(
+        `Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`,
+      );
     }
   }
 
   const requests = [];
   let capturedPdf = null;
   let resolveReport;
-  const reportPromise = new Promise(r => {
+  const reportPromise = new Promise((r) => {
     resolveReport = r;
   });
 
@@ -252,7 +288,7 @@ async function main() {
 
     if (req.method === 'POST' && urlPath === '/api/pdf') {
       const chunks = [];
-      req.on('data', c => chunks.push(c));
+      req.on('data', (c) => chunks.push(c));
       req.on('end', () => {
         capturedPdf = Buffer.concat(chunks);
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -263,7 +299,7 @@ async function main() {
 
     if (req.method === 'POST' && urlPath === '/api/report') {
       let raw = '';
-      req.on('data', c => {
+      req.on('data', (c) => {
         raw += c;
       });
       req.on('end', () => {
@@ -278,11 +314,18 @@ async function main() {
       return;
     }
 
-    if (urlPath === '/' || urlPath === '/index.html') return serveFile(res, join(spikeDir, 'index.html'), '.html');
+    if (urlPath === '/' || urlPath === '/index.html')
+      return serveFile(res, join(spikeDir, 'index.html'), '.html');
     if (urlPath === '/spike.js') return serveFile(res, join(spikeDir, 'spike.js'), '.js');
     if (urlPath === '/worker.js') return serveFile(res, join(spikeDir, 'worker.js'), '.js');
 
-    const vendorAllowlist = new Set(['/busytex.wasm', '/busytex.js', '/busytex_pipeline.js', '/texlive-basic.js', '/texlive-basic.data']);
+    const vendorAllowlist = new Set([
+      '/busytex.wasm',
+      '/busytex.js',
+      '/busytex_pipeline.js',
+      '/texlive-basic.js',
+      '/texlive-basic.data',
+    ]);
     if (vendorAllowlist.has(urlPath)) {
       const ext = urlPath.slice(urlPath.lastIndexOf('.'));
       return serveFile(res, join(vendorDir, urlPath.slice(1)), ext);
@@ -297,7 +340,7 @@ async function main() {
     res.end('Not found');
   });
 
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
@@ -306,7 +349,7 @@ async function main() {
     return;
   }
 
-  const browserArg = process.argv.find(a => a.startsWith('--browser='));
+  const browserArg = process.argv.find((a) => a.startsWith('--browser='));
   const browserKind = browserArg ? browserArg.slice('--browser='.length).toLowerCase() : 'chrome';
   const browserPath = findBrowserExecutable(browserKind);
   if (!browserPath) {
@@ -318,11 +361,18 @@ async function main() {
   const browserArgs =
     browserKind === 'firefox'
       ? ['--headless', '-no-remote', '-profile', profileDir, baseUrl]
-      : ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profileDir}`, baseUrl];
+      : [
+          '--headless=new',
+          '--disable-gpu',
+          '--no-first-run',
+          '--no-default-browser-check',
+          `--user-data-dir=${profileDir}`,
+          baseUrl,
+        ];
   const child = spawn(browserPath, browserArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
 
   let stderr = '';
-  child.stderr.on('data', d => {
+  child.stderr.on('data', (d) => {
     stderr += d.toString();
   });
 
@@ -375,7 +425,7 @@ async function main() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(err => {
+  main().catch((err) => {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   });

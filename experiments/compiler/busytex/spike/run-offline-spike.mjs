@@ -25,12 +25,21 @@ function findBrowserExecutable() {
   const candidates =
     process.platform === 'win32'
       ? [
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Microsoft\\Edge\\Application\\msedge.exe',
+          ),
         ]
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  return candidates.find(p => existsSync(p)) || null;
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
 function createOfflineHtml() {
@@ -153,7 +162,7 @@ class CdpClient {
       this.ws.addEventListener('open', resolve, { once: true });
       this.ws.addEventListener('error', reject, { once: true });
     });
-    this.ws.addEventListener('message', ev => {
+    this.ws.addEventListener('message', (ev) => {
       const msg = JSON.parse(String(ev.data));
       if (msg.id && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
@@ -187,7 +196,7 @@ class CdpClient {
 async function waitForDevToolsPort(child) {
   return new Promise((resolve, reject) => {
     let buf = '';
-    const onData = chunk => {
+    const onData = (chunk) => {
       buf += chunk.toString();
       const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
       if (m) {
@@ -201,9 +210,17 @@ async function waitForDevToolsPort(child) {
 }
 
 async function main() {
-  for (const required of ['busytex.wasm', 'busytex.js', 'busytex_pipeline.js', 'texlive-basic.js', 'texlive-basic.data']) {
+  for (const required of [
+    'busytex.wasm',
+    'busytex.js',
+    'busytex_pipeline.js',
+    'texlive-basic.js',
+    'texlive-basic.data',
+  ]) {
     if (!existsSync(join(vendorDir, required))) {
-      throw new Error(`Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`);
+      throw new Error(
+        `Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`,
+      );
     }
   }
 
@@ -238,7 +255,13 @@ async function main() {
       return res.end(readFileSync(join(fixturesDir, 'sample-resume.tex')));
     }
 
-    const vendorAllowlist = new Set(['/busytex.wasm', '/busytex.js', '/busytex_pipeline.js', '/texlive-basic.js', '/texlive-basic.data']);
+    const vendorAllowlist = new Set([
+      '/busytex.wasm',
+      '/busytex.js',
+      '/busytex_pipeline.js',
+      '/texlive-basic.js',
+      '/texlive-basic.data',
+    ]);
     if (vendorAllowlist.has(urlPath)) {
       const ext = urlPath.slice(urlPath.lastIndexOf('.'));
       res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] });
@@ -249,7 +272,7 @@ async function main() {
     res.end('Not found');
   });
 
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   const origin = `http://127.0.0.1:${port}`;
   const baseUrl = `${origin}/`;
@@ -278,8 +301,8 @@ async function main() {
   let cdp;
   try {
     const debugPort = await waitForDevToolsPort(child);
-    const targets = await fetch(`http://127.0.0.1:${debugPort}/json`).then(r => r.json());
-    const pageTarget = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+    const targets = await fetch(`http://127.0.0.1:${debugPort}/json`).then((r) => r.json());
+    const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
     if (!pageTarget) throw new Error('No page target found in Chrome DevTools');
 
     cdp = new CdpClient(pageTarget.webSocketDebuggerUrl);
@@ -290,7 +313,7 @@ async function main() {
 
     const observedNetworkUrls = [];
     const resumeDataTransfers = [];
-    cdp.on('Network.requestWillBeSent', params => {
+    cdp.on('Network.requestWillBeSent', (params) => {
       const url = params.request?.url || '';
       const method = params.request?.method || 'GET';
       observedNetworkUrls.push({ phase: isOfflinePhase ? 'offline' : 'online', method, url });
@@ -300,7 +323,7 @@ async function main() {
     });
 
     const waitForLoad = () =>
-      new Promise(resolve => {
+      new Promise((resolve) => {
         const handler = () => resolve();
         cdp.on('Page.loadEventFired', handler);
       });
@@ -350,8 +373,10 @@ async function main() {
     const expected = JSON.parse(readFileSync(join(fixturesDir, 'expected-text.json'), 'utf8'));
     const extraction = verifyExtractedText(extractTextFromPdfBytes(pdfBuf), expected);
 
-    const thirdPartyRequests = observedNetworkUrls.filter(
-      r => r.url.startsWith('http://') || r.url.startsWith('https://') ? !r.url.startsWith(origin) : false,
+    const thirdPartyRequests = observedNetworkUrls.filter((r) =>
+      r.url.startsWith('http://') || r.url.startsWith('https://')
+        ? !r.url.startsWith(origin)
+        : false,
     );
 
     const passed =
@@ -399,7 +424,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 });

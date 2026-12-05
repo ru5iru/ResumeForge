@@ -28,7 +28,8 @@ export function computeStats(samples) {
   }
   const sorted = [...samples].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  const median = sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  const median =
+    sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
   return {
     count: sorted.length,
     min: sorted[0],
@@ -42,12 +43,21 @@ function findBrowserExecutable() {
   const candidates =
     process.platform === 'win32'
       ? [
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Microsoft\\Edge\\Application\\msedge.exe',
+          ),
         ]
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  return candidates.find(p => existsSync(p)) || null;
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
 function createBenchmarkHtml() {
@@ -224,7 +234,7 @@ class CdpClient {
       this.ws.addEventListener('open', resolve, { once: true });
       this.ws.addEventListener('error', reject, { once: true });
     });
-    this.ws.addEventListener('message', ev => {
+    this.ws.addEventListener('message', (ev) => {
       const msg = JSON.parse(String(ev.data));
       if (msg.id && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
@@ -258,7 +268,7 @@ class CdpClient {
 async function waitForDevToolsPort(child) {
   return new Promise((resolve, reject) => {
     let buf = '';
-    const onData = chunk => {
+    const onData = (chunk) => {
       buf += chunk.toString();
       const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
       if (m) {
@@ -273,7 +283,7 @@ async function waitForDevToolsPort(child) {
 
 async function getHeapMetricsMb(cdp) {
   const { metrics } = await cdp.send('Performance.getMetrics');
-  const map = Object.fromEntries(metrics.map(m => [m.name, m.value]));
+  const map = Object.fromEntries(metrics.map((m) => [m.name, m.value]));
   return {
     jsHeapUsedMiB: Number(((map.JSHeapUsedSize || 0) / 1048576).toFixed(2)),
     jsHeapTotalMiB: Number(((map.JSHeapTotalSize || 0) / 1048576).toFixed(2)),
@@ -307,9 +317,17 @@ function measurePinnedAssetSizes() {
 }
 
 async function main() {
-  for (const required of ['busytex.wasm', 'busytex.js', 'busytex_pipeline.js', 'texlive-basic.js', 'texlive-basic.data']) {
+  for (const required of [
+    'busytex.wasm',
+    'busytex.js',
+    'busytex_pipeline.js',
+    'texlive-basic.js',
+    'texlive-basic.data',
+  ]) {
     if (!existsSync(join(vendorDir, required))) {
-      throw new Error(`Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`);
+      throw new Error(
+        `Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`,
+      );
     }
   }
 
@@ -337,7 +355,13 @@ async function main() {
       res.writeHead(200, { 'Content-Type': MIME_TYPES['.tex'] });
       return res.end(readFileSync(join(fixturesDir, 'sample-resume.tex')));
     }
-    const vendorAllowlist = new Set(['/busytex.wasm', '/busytex.js', '/busytex_pipeline.js', '/texlive-basic.js', '/texlive-basic.data']);
+    const vendorAllowlist = new Set([
+      '/busytex.wasm',
+      '/busytex.js',
+      '/busytex_pipeline.js',
+      '/texlive-basic.js',
+      '/texlive-basic.data',
+    ]);
     if (vendorAllowlist.has(urlPath)) {
       const ext = urlPath.slice(urlPath.lastIndexOf('.'));
       res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] });
@@ -347,7 +371,7 @@ async function main() {
     res.end('Not found');
   });
 
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
@@ -375,8 +399,8 @@ async function main() {
   let cdp;
   try {
     const debugPort = await waitForDevToolsPort(child);
-    const targets = await fetch(`http://127.0.0.1:${debugPort}/json`).then(r => r.json());
-    const pageTarget = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+    const targets = await fetch(`http://127.0.0.1:${debugPort}/json`).then((r) => r.json());
+    const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
     if (!pageTarget) throw new Error('No page target found in Chrome DevTools');
 
     cdp = new CdpClient(pageTarget.webSocketDebuggerUrl);
@@ -385,7 +409,7 @@ async function main() {
     await cdp.send('Runtime.enable');
     await cdp.send('Performance.enable');
 
-    const loadDone = new Promise(r => cdp.on('Page.loadEventFired', r));
+    const loadDone = new Promise((r) => cdp.on('Page.loadEventFired', r));
     await cdp.send('Page.navigate', { url: baseUrl });
     await loadDone;
 
@@ -407,7 +431,8 @@ async function main() {
       returnByValue: true,
     });
     const cancelAndRecover = cancelEval.result?.value;
-    if (!cancelAndRecover) throw new Error(`Cancel/recover phase failed: ${JSON.stringify(cancelEval)}`);
+    if (!cancelAndRecover)
+      throw new Error(`Cancel/recover phase failed: ${JSON.stringify(cancelEval)}`);
 
     const memAfterRecover = await getHeapMetricsMb(cdp);
 
@@ -416,8 +441,8 @@ async function main() {
     const expected = JSON.parse(readFileSync(join(fixturesDir, 'expected-text.json'), 'utf8'));
     const recoveryExtraction = verifyExtractedText(extractTextFromPdfBytes(pdfBuf), expected);
 
-    const warmStats = computeStats(bench.warmRuns.map(r => r.ms));
-    const allWarmValid = bench.warmRuns.every(r => r.exitCode === 0 && r.pdfBytes > 0);
+    const warmStats = computeStats(bench.warmRuns.map((r) => r.ms));
+    const allWarmValid = bench.warmRuns.every((r) => r.exitCode === 0 && r.pdfBytes > 0);
 
     const passed =
       bench.coldExitCode === 0 &&
@@ -472,7 +497,7 @@ async function main() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(err => {
+  main().catch((err) => {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
   });

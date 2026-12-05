@@ -4,20 +4,38 @@ import { readFileSync } from 'node:fs';
 import { verifyExtractedText } from '../experiments/compiler/busytex/spike/run-spike.mjs';
 
 const root = new URL('../', import.meta.url);
-const read = p => readFileSync(new URL(p, root), 'utf8');
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
 function validateBusyTexSpike(html, workerJs, spikeJs) {
-  assert(html.includes('Content-Security-Policy'), 'spike index.html must declare Content-Security-Policy');
+  assert(
+    html.includes('Content-Security-Policy'),
+    'spike index.html must declare Content-Security-Policy',
+  );
   assert(html.includes("default-src 'self'"), "CSP must restrict default-src to 'self'");
   assert(html.includes("connect-src 'self'"), "CSP must restrict connect-src to 'self'");
   assert(html.includes("worker-src 'self'"), "CSP must restrict worker-src to 'self'");
-  assert(!/https?:\/\//i.test(html), 'spike index.html must not load external HTTP/HTTPS resources');
+  assert(
+    !/https?:\/\//i.test(html),
+    'spike index.html must not load external HTTP/HTTPS resources',
+  );
 
-  assert(!workerJs.includes('load_shell_handler_script'), 'hardened worker must omit load_shell_handler_script');
-  assert(workerJs.includes('false, // shell_escape strictly disabled'), 'hardened worker must disable shell_escape');
-  assert(workerJs.includes('null, // remote_endpoint disabled'), 'hardened worker must disable remote_endpoint');
+  assert(
+    !workerJs.includes('load_shell_handler_script'),
+    'hardened worker must omit load_shell_handler_script',
+  );
+  assert(
+    workerJs.includes('false, // shell_escape strictly disabled'),
+    'hardened worker must disable shell_escape',
+  );
+  assert(
+    workerJs.includes('null, // remote_endpoint disabled'),
+    'hardened worker must disable remote_endpoint',
+  );
   assert(!/https?:\/\//i.test(workerJs), 'worker.js must not contain external URLs');
-  assert(!/fetch\(\s*['"]https?:\/\//i.test(spikeJs), 'spike.js must not fetch external HTTP/HTTPS URLs');
+  assert(
+    !/fetch\(\s*['"]https?:\/\//i.test(spikeJs),
+    'spike.js must not fetch external HTTP/HTTPS URLs',
+  );
 }
 
 test('BusyTeX browser spike enforces same-origin CSP, disables shell escape, and has no external URLs', () => {
@@ -33,7 +51,8 @@ test('BusyTeX spike validator rejects shell-handler hook, permissive CSP, and ex
   const spikeJs = read('experiments/compiler/busytex/spike/spike.js');
 
   assert.throws(
-    () => validateBusyTexSpike(html.replace("connect-src 'self'", 'connect-src *'), workerJs, spikeJs),
+    () =>
+      validateBusyTexSpike(html.replace("connect-src 'self'", 'connect-src *'), workerJs, spikeJs),
     /connect-src/,
   );
 
@@ -43,7 +62,8 @@ test('BusyTeX spike validator rejects shell-handler hook, permissive CSP, and ex
   );
 
   assert.throws(
-    () => validateBusyTexSpike(html, workerJs, `${spikeJs}\nfetch("https://cdn.example.invalid/x");`),
+    () =>
+      validateBusyTexSpike(html, workerJs, `${spikeJs}\nfetch("https://cdn.example.invalid/x");`),
     /external HTTP\/HTTPS/,
   );
 });

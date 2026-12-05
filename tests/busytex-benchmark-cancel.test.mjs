@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { computeStats } from '../experiments/compiler/busytex/spike/run-benchmark-cancel.mjs';
 
 const root = new URL('../', import.meta.url);
-const read = p => readFileSync(new URL(p, root), 'utf8');
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
 test('computeStats computes exact min, median, and max for odd and even sample arrays', () => {
   const odd = computeStats([2143, 1945, 1880, 2221, 3195]);
