@@ -1,0 +1,56 @@
+{
+  "dbVersion": 1,
+  "resumes": [
+    {
+      "schemaVersion": 1,
+      "id": "11111111-1111-4111-8111-111111111111",
+      "title": "Alex Example — Legacy v1 Snapshot",
+      "revision": 1,
+      "createdAt": "2026-01-10T09:00:00.000Z",
+      "updatedAt": "2026-01-10T09:00:00.000Z",
+      "contact": {
+        "fullName": "Alex Example",
+        "email": "alex.example@example.invalid",
+        "links": []
+      },
+      "experience": [],
+      "education": [],
+      "skills": [],
+      "projects": [],
+      "certifications": [],
+      "achievements": [],
+      "languages": [],
+      "publications": [],
+      "customSections": [],
+      "sectionOrder": [
+        "summary",
+        "experience",
+        "education",
+        "skills",
+        "projects",
+        "certifications",
+        "achievements",
+        "languages",
+        "publications"
+      ],
+      "hiddenSections": [],
+      "layout": {
+        "templateId": "classic",
+        "templateVersion": "1.0.0",
+        "pageSize": "A4",
+        "fontId": "lmodern",
+        "fontSizePt": 11,
+        "marginMm": 18,
+        "spacing": "normal"
+      }
+    }
+  ],
+  "preferences": [
+    {
+      "key": "theme",
+      "schemaVersion": 1,
+      "value": "light",
+      "updatedAt": "2026-01-10T09:00:00.000Z"
+    }
+  ]
+}
