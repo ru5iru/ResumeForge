@@ -116,7 +116,7 @@
     ],
     "deliverable": "ADR-002 and evidence; selected engine or no-go",
     "acceptance": "Chrome and Edge test results, licensing, offline/privacy, Unicode and cancellation verified; Firefox results recorded; approved by owner.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-012",
