@@ -435,7 +435,7 @@
     ],
     "deliverable": "Version creation and restore transactions",
     "acceptance": "Restoring creates a new revision and leaves previous snapshot intact.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-041",
