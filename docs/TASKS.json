@@ -303,7 +303,7 @@
     ],
     "deliverable": "Zod certification schema",
     "acceptance": "Issuer, dates and optional credential URL retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-029",
