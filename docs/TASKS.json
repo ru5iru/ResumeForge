@@ -347,7 +347,7 @@
     ],
     "deliverable": "Source override, generated artifact, validation and version types",
     "acceptance": "Source revision and PDF identity can be matched; detached source explicit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-033",
