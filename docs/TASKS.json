@@ -237,7 +237,7 @@
     ],
     "deliverable": "core IDs, partial date types",
     "acceptance": "Stable UUIDs; year/month validated without inventing precision.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-023",
