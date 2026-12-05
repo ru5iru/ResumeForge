@@ -325,7 +325,7 @@
     ],
     "deliverable": "A4/Letter, approved fonts, bounded spacing schema",
     "acceptance": "Invalid settings rejected; default settings deterministic.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-031",

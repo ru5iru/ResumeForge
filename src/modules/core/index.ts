@@ -82,3 +82,23 @@ export type {
   PublicationsSection,
   RenderableOptionalSections,
 } from './optionalSections';
+export {
+  APPROVED_FONT_IDS,
+  approvedFontIdSchema,
+  createDefaultLayoutSettings,
+  DEFAULT_LAYOUT_SETTINGS,
+  DEFAULT_TEMPLATE_VERSION,
+  layoutSettingsSchema,
+  MAX_FONT_SIZE_PT,
+  MAX_MARGIN_MM,
+  MIN_FONT_SIZE_PT,
+  MIN_MARGIN_MM,
+  PAGE_SIZES,
+  pageSizeSchema,
+  SPACING_MODES,
+  spacingModeSchema,
+  TEMPLATE_IDS,
+  templateIdSchema,
+  templateVersionSchema,
+} from './layout';
+export type { ApprovedFontId, LayoutSettings, PageSize, SpacingMode, TemplateId } from './layout';
