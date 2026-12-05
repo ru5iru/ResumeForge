@@ -6,3 +6,9 @@ export type {
   StoredArtifactRecord,
   StoreName,
 } from './db';
+export {
+  openAndMigrateDatabase,
+  STORAGE_MIGRATIONS,
+  validateMigrationRegistry,
+} from './migrations';
+export type { MigrationOpenResult, StorageMigrationStep } from './migrations';

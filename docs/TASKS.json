@@ -369,7 +369,7 @@
     ],
     "deliverable": "Versioned migration runner and fixtures",
     "acceptance": "Old fixture upgrades without losing data; incompatible future DB fails safely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-035",

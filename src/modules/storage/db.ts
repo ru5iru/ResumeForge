@@ -7,20 +7,20 @@ import type {
   UtcTimestamp,
   VersionSnapshot,
 } from '../core';
+import {
+  applyStorageMigrations,
+  DB_SCHEMA_VERSION,
+  DB_STORE_SCHEMAS,
+  openAndMigrateDatabase,
+  STORAGE_MIGRATIONS,
+  type StorageMigrationStep,
+  type StoreName,
+} from './migrations';
+
+export { DB_SCHEMA_VERSION, DB_STORE_SCHEMAS, STORAGE_MIGRATIONS };
+export type { StorageMigrationStep, StoreName };
 
 export const DB_NAME = 'resumeforge';
-export const DB_SCHEMA_VERSION = 1;
-
-export const DB_STORE_SCHEMAS = {
-  resumes: 'id, updatedAt',
-  sourceOverrides: 'resumeId, updatedAt',
-  versions: 'id, resumeId, [resumeId+createdAt]',
-  artifacts: 'id, resumeId, sourceHash, pdfHash',
-  drafts: 'resumeId, updatedAt',
-  preferences: 'key',
-} as const;
-
-export type StoreName = keyof typeof DB_STORE_SCHEMAS;
 
 export interface StoredArtifactRecord extends GeneratedArtifact {
   readonly pdfBytes: Uint8Array;
@@ -44,6 +44,7 @@ export interface CreateDatabaseOptions {
   readonly name?: string;
   readonly indexedDB?: IDBFactory;
   readonly IDBKeyRange?: typeof IDBKeyRange;
+  readonly migrations?: ReadonlyArray<StorageMigrationStep>;
 }
 
 export class ResumeForgeDatabase extends Dexie {
@@ -64,7 +65,7 @@ export class ResumeForgeDatabase extends Dexie {
         : undefined;
 
     super(options.name ?? DB_NAME, dexieOptions);
-    this.version(DB_SCHEMA_VERSION).stores({ ...DB_STORE_SCHEMAS });
+    applyStorageMigrations(this, options.migrations ?? STORAGE_MIGRATIONS);
   }
 }
 
@@ -94,8 +95,9 @@ export type StorageHealthResult =
     }
   | {
       readonly ok: false;
-      readonly kind: 'unavailable' | 'open_failed';
+      readonly kind: 'unavailable' | 'incompatible_future_db' | 'open_failed';
       readonly message: string;
+      readonly supportedVersion?: number;
     };
 
 export async function checkStorageHealth(db?: ResumeForgeDatabase): Promise<StorageHealthResult> {
@@ -107,21 +109,22 @@ export async function checkStorageHealth(db?: ResumeForgeDatabase): Promise<Stor
     };
   }
 
-  try {
-    const target = db ?? getDefaultDatabase();
-    await target.open();
-    const stores = target.tables.map((table) => table.name).sort();
-    return {
-      ok: true,
-      dbName: target.name,
-      dbVersion: target.verno,
-      stores,
-    };
-  } catch {
+  const target = db ?? getDefaultDatabase();
+  const result = await openAndMigrateDatabase(target, DB_SCHEMA_VERSION);
+  if (result.ok) {
+    return result;
+  }
+  if (result.kind === 'incompatible_future_db') {
     return {
       ok: false,
-      kind: 'open_failed',
-      message: 'Could not open local IndexedDB storage.',
+      kind: 'incompatible_future_db',
+      supportedVersion: result.supportedVersion,
+      message: result.message,
     };
   }
+  return {
+    ok: false,
+    kind: 'open_failed',
+    message: result.message,
+  };
 }
