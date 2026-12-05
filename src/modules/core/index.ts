@@ -60,3 +60,25 @@ export {
   createEmptyCertificationEntry,
 } from './certifications';
 export type { CertificationEntry, CertificationsSection } from './certifications';
+export {
+  achievementsSectionSchema,
+  createCustomSection,
+  customSectionSchema,
+  customSectionsListSchema,
+  getNonEmptyItems,
+  getRenderableCustomSections,
+  getRenderableOptionalSections,
+  isSectionEmpty,
+  languagesSectionSchema,
+  publicationsSectionSchema,
+  toCustomSectionKey,
+} from './optionalSections';
+export type {
+  AchievementsSection,
+  CustomSection,
+  CustomSectionsList,
+  LanguagesSection,
+  OptionalSectionsInput,
+  PublicationsSection,
+  RenderableOptionalSections,
+} from './optionalSections';
