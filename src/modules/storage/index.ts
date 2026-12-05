@@ -15,6 +15,7 @@ export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
 export { mapStorageError, resumeRepository } from './resumeRepository';
 export type {
   CreateResumeInput,
+  DeleteResumeResult,
   DuplicateResumeOptions,
   ResumeRepository,
   StorageError,

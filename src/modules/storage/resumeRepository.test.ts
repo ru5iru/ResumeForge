@@ -1,9 +1,10 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createCustomSection,
   createId,
   isValidId,
+  nowUtcTimestamp,
   toCustomSectionKey,
   utcTimestampSchema,
   type ResumeDocument,
@@ -550,5 +551,142 @@ describe('resumeRepository.duplicate()', () => {
     }
 
     expect(await db.resumes.count()).toBe(1);
+  });
+});
+
+async function seedOwnedRecords(db: ResumeForgeDatabase, doc: ResumeDocument) {
+  const now = nowUtcTimestamp();
+  const sampleHash = 'a'.repeat(64);
+  const artifactId = createId();
+
+  await db.sourceOverrides.put({
+    resumeId: doc.id,
+    mode: 'custom',
+    detached: true,
+    source: '\\documentclass{article}\\begin{document}Custom\\end{document}',
+    baseRevision: doc.revision,
+    baseHash: sampleHash,
+    updatedAt: now,
+  });
+
+  await db.versions.put({
+    id: createId(),
+    resumeId: doc.id,
+    revision: doc.revision,
+    sourceMode: 'generated',
+    artifactId,
+    label: 'Initial snapshot',
+    createdAt: now,
+    document: doc,
+  });
+
+  await db.artifacts.put({
+    id: artifactId,
+    resumeId: doc.id,
+    compileJobId: createId(),
+    sourceMode: 'generated',
+    sourceRevision: doc.revision,
+    source: '\\documentclass{article}\\begin{document}Generated\\end{document}',
+    sourceHash: sampleHash,
+    pdfHash: 'b'.repeat(64),
+    pdfByteLength: 4,
+    pageCount: 1,
+    compilerEngineVersion: 'busytex-test',
+    templateId: doc.layout.templateId,
+    templateVersion: doc.layout.templateVersion,
+    createdAt: now,
+    pdfBytes: new Uint8Array([0x25, 0x50, 0x44, 0x46]),
+  });
+
+  await db.drafts.put({
+    resumeId: doc.id,
+    payload: doc,
+    baseRevision: doc.revision,
+    updatedAt: now,
+  });
+}
+
+describe('resumeRepository.delete()', () => {
+  it('atomically deletes only the target resume and its owned stores without affecting other resumes or preferences', async () => {
+    const { db, repo } = createTestRepo();
+    const targetRes = await repo.create({ title: 'Delete Me' });
+    const keeperRes = await repo.create({ title: 'Keep Me' });
+    if (!targetRes.ok || !keeperRes.ok) {
+      throw new Error('Failed to create test resumes');
+    }
+
+    await seedOwnedRecords(db, targetRes.value);
+    await seedOwnedRecords(db, keeperRes.value);
+    await db.preferences.put({
+      key: 'theme',
+      schemaVersion: 1,
+      value: 'dark',
+      updatedAt: nowUtcTimestamp(),
+    });
+
+    const deleted = await repo.delete(targetRes.value.id);
+    expect(deleted).toEqual({
+      ok: true,
+      value: {
+        id: targetRes.value.id,
+        deletedVersions: 1,
+        deletedArtifacts: 1,
+        deletedSourceOverrides: 1,
+        deletedDrafts: 1,
+      },
+    });
+
+    // Target resume and all its owned records are gone
+    expect(await db.resumes.get(targetRes.value.id)).toBeUndefined();
+    expect(await db.versions.where('resumeId').equals(targetRes.value.id).count()).toBe(0);
+    expect(await db.artifacts.where('resumeId').equals(targetRes.value.id).count()).toBe(0);
+    expect(await db.sourceOverrides.get(targetRes.value.id)).toBeUndefined();
+    expect(await db.drafts.get(targetRes.value.id)).toBeUndefined();
+
+    // Unrelated resume, its owned records, and global preferences remain intact
+    expect(await db.resumes.get(keeperRes.value.id)).toEqual(keeperRes.value);
+    expect(await db.versions.where('resumeId').equals(keeperRes.value.id).count()).toBe(1);
+    expect(await db.artifacts.where('resumeId').equals(keeperRes.value.id).count()).toBe(1);
+    expect(await db.sourceOverrides.get(keeperRes.value.id)).toBeDefined();
+    expect(await db.drafts.get(keeperRes.value.id)).toBeDefined();
+    expect(await db.preferences.get('theme')).toBeDefined();
+  });
+
+  it('rolls back all child deletions if a failure occurs mid-transaction', async () => {
+    const { db, repo } = createTestRepo();
+    const created = await repo.create({ title: 'Protected By Rollback' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    await seedOwnedRecords(db, created.value);
+
+    // Inject failure on the final delete step after versions/artifacts/overrides/drafts were deleted
+    const deleteSpy = vi
+      .spyOn(db.resumes, 'delete')
+      .mockRejectedValueOnce(new Error('Simulated IndexedDB write failure'));
+
+    const result = await repo.delete(created.value.id);
+    deleteSpy.mockRestore();
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.kind).toBe('storage');
+    }
+
+    // Every store must have rolled back completely
+    expect(await db.resumes.get(created.value.id)).toEqual(created.value);
+    expect(await db.versions.where('resumeId').equals(created.value.id).count()).toBe(1);
+    expect(await db.artifacts.where('resumeId').equals(created.value.id).count()).toBe(1);
+    expect(await db.sourceOverrides.get(created.value.id)).toBeDefined();
+    expect(await db.drafts.get(created.value.id)).toBeDefined();
+  });
+
+  it('returns typed not_found when deleting a missing resume ID', async () => {
+    const { repo } = createTestRepo();
+    const result = await repo.delete(createId());
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.kind).toBe('not_found');
+    }
   });
 });

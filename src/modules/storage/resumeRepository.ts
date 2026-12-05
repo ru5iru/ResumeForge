@@ -65,6 +65,14 @@ export interface DuplicateResumeOptions {
   readonly title?: string;
 }
 
+export interface DeleteResumeResult {
+  readonly id: string;
+  readonly deletedVersions: number;
+  readonly deletedArtifacts: number;
+  readonly deletedSourceOverrides: number;
+  readonly deletedDrafts: number;
+}
+
 export interface ResumeRepository {
   create(input?: CreateResumeInput): Promise<StorageResult<ResumeDocument>>;
   get(id: string): Promise<StorageResult<ResumeDocument>>;
@@ -75,6 +83,7 @@ export interface ResumeRepository {
     patch: UpdateResumePatch,
   ): Promise<StorageResult<ResumeDocument>>;
   duplicate(id: string, options?: DuplicateResumeOptions): Promise<StorageResult<ResumeDocument>>;
+  delete(id: string): Promise<StorageResult<DeleteResumeResult>>;
 }
 
 const COPY_SUFFIX = ' (Copy)';
@@ -546,6 +555,70 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
             value: structuredClone(parsed.value),
           };
         });
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async delete(id: string): Promise<StorageResult<DeleteResumeResult>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+      const target = dbResult.value;
+
+      try {
+        return await target.transaction(
+          'rw',
+          [
+            target.resumes,
+            target.sourceOverrides,
+            target.versions,
+            target.artifacts,
+            target.drafts,
+          ],
+          async () => {
+            const existing = await target.resumes.get(id);
+            if (!existing) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'not_found',
+                  message: 'Resume record was not found.',
+                },
+              };
+            }
+
+            const deletedVersions = await target.versions.where('resumeId').equals(id).delete();
+            const deletedArtifacts = await target.artifacts.where('resumeId').equals(id).delete();
+
+            const hasOverride = (await target.sourceOverrides.get(id)) !== undefined;
+            if (hasOverride) {
+              await target.sourceOverrides.delete(id);
+            }
+
+            const hasDraft = (await target.drafts.get(id)) !== undefined;
+            if (hasDraft) {
+              await target.drafts.delete(id);
+            }
+
+            await target.resumes.delete(id);
+
+            return {
+              ok: true,
+              value: {
+                id,
+                deletedVersions,
+                deletedArtifacts,
+                deletedSourceOverrides: hasOverride ? 1 : 0,
+                deletedDrafts: hasDraft ? 1 : 0,
+              },
+            };
+          },
+        );
       } catch (error) {
         return {
           ok: false,

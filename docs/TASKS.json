@@ -424,7 +424,7 @@
     ],
     "deliverable": "Transactional delete including owned artifacts and versions",
     "acceptance": "Only target resume removed; failure rolls back.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-040",
