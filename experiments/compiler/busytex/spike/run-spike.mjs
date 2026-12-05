@@ -21,16 +21,27 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
 };
 
-function findBrowserExecutable() {
-  const candidates =
-    process.platform === 'win32'
-      ? [
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
-        ]
-      : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
+function findBrowserExecutable(requested = 'chrome') {
+  const winPaths = {
+    chrome: [
+      join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
+      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
+    ],
+    edge: [
+      join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
+      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
+    ],
+    firefox: [
+      join(process.env.ProgramFiles || 'C:\\Program Files', 'Mozilla Firefox\\firefox.exe'),
+      join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Mozilla Firefox\\firefox.exe'),
+    ],
+  };
+  const posixPaths = {
+    chrome: ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'],
+    edge: ['/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable'],
+    firefox: ['/usr/bin/firefox'],
+  };
+  const candidates = (process.platform === 'win32' ? winPaths[requested] : posixPaths[requested]) || [];
   return candidates.find(p => existsSync(p)) || null;
 }
 
@@ -295,18 +306,20 @@ async function main() {
     return;
   }
 
-  const browserPath = findBrowserExecutable();
+  const browserArg = process.argv.find(a => a.startsWith('--browser='));
+  const browserKind = browserArg ? browserArg.slice('--browser='.length).toLowerCase() : 'chrome';
+  const browserPath = findBrowserExecutable(browserKind);
   if (!browserPath) {
     server.close();
-    throw new Error('No Chrome/Edge executable found on this machine.');
+    throw new Error(`Requested browser "${browserKind}" executable not found on this machine.`);
   }
 
-  const profileDir = mkdtempSync(join(tmpdir(), 'resumeforge-busytex-chrome-'));
-  const child = spawn(
-    browserPath,
-    ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profileDir}`, baseUrl],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-  );
+  const profileDir = mkdtempSync(join(tmpdir(), `resumeforge-busytex-${browserKind}-`));
+  const browserArgs =
+    browserKind === 'firefox'
+      ? ['--headless', '-no-remote', '-profile', profileDir, baseUrl]
+      : ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profileDir}`, baseUrl];
+  const child = spawn(browserPath, browserArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
 
   let stderr = '';
   child.stderr.on('data', d => {
