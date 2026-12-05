@@ -102,3 +102,18 @@ export {
   templateVersionSchema,
 } from './layout';
 export type { ApprovedFontId, LayoutSettings, PageSize, SpacingMode, TemplateId } from './layout';
+export {
+  createEmptyResumeDocument,
+  parseResumeDocument,
+  RESUME_SCHEMA_VERSION,
+  resumeDocumentSchema,
+  sectionKeySchema,
+  STANDARD_SECTION_KEYS,
+} from './resume';
+export type {
+  ParseResumeDocumentResult,
+  ResumeDocument,
+  ResumeValidationIssue,
+  SectionKey,
+  StandardSectionKey,
+} from './resume';
