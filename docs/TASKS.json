@@ -226,7 +226,7 @@
     ],
     "deliverable": "Application error and recovery screen",
     "acceptance": "Simulated render error offers reload without exposing personal data.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-022",

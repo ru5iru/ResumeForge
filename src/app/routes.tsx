@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Route, Routes, useParams } from 'react-router';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import { AppLayout } from './AppLayout';
@@ -198,6 +198,11 @@ function TemplatesPage() {
 }
 
 function SettingsPage() {
+  const location = useLocation();
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('simulateError') === '1') {
+    throw new Error('Simulated render failure for synthetic-pii@example.invalid (555-0199)');
+  }
+
   return (
     <section
       aria-labelledby="settings-heading"
