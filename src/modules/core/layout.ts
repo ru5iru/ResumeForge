@@ -1,0 +1,69 @@
+import { z } from 'zod';
+
+export const TEMPLATE_IDS = ['classic', 'modern', 'professional', 'academic'] as const;
+export const PAGE_SIZES = ['A4', 'Letter'] as const;
+export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;
+export const SPACING_MODES = ['compact', 'normal', 'relaxed'] as const;
+
+export const MIN_FONT_SIZE_PT = 10;
+export const MAX_FONT_SIZE_PT = 12;
+export const MIN_MARGIN_MM = 12;
+export const MAX_MARGIN_MM = 25;
+
+export const DEFAULT_TEMPLATE_VERSION = '1.0.0';
+
+const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
+
+export const templateIdSchema = z.enum(TEMPLATE_IDS);
+export type TemplateId = z.infer<typeof templateIdSchema>;
+
+export const pageSizeSchema = z.enum(PAGE_SIZES);
+export type PageSize = z.infer<typeof pageSizeSchema>;
+
+export const approvedFontIdSchema = z.enum(APPROVED_FONT_IDS);
+export type ApprovedFontId = z.infer<typeof approvedFontIdSchema>;
+
+export const spacingModeSchema = z.enum(SPACING_MODES);
+export type SpacingMode = z.infer<typeof spacingModeSchema>;
+
+export const templateVersionSchema = z
+  .string()
+  .regex(SEMVER_PATTERN, 'Template version must follow semantic versioning (major.minor.patch)');
+
+export const layoutSettingsSchema = z
+  .object({
+    templateId: templateIdSchema.default('classic'),
+    templateVersion: templateVersionSchema.default(DEFAULT_TEMPLATE_VERSION),
+    pageSize: pageSizeSchema.default('A4'),
+    fontId: approvedFontIdSchema.default('lmodern'),
+    fontSizePt: z
+      .number()
+      .min(MIN_FONT_SIZE_PT, `Font size must be at least ${MIN_FONT_SIZE_PT} pt`)
+      .max(MAX_FONT_SIZE_PT, `Font size must be at most ${MAX_FONT_SIZE_PT} pt`)
+      .refine((v) => Number.isInteger(v * 2), 'Font size must be in 0.5 pt increments')
+      .default(11),
+    marginMm: z
+      .number()
+      .int('Margin must be a whole integer in millimeters')
+      .min(MIN_MARGIN_MM, `Margin must be at least ${MIN_MARGIN_MM} mm`)
+      .max(MAX_MARGIN_MM, `Margin must be at most ${MAX_MARGIN_MM} mm`)
+      .default(18),
+    spacing: spacingModeSchema.default('normal'),
+  })
+  .strict();
+
+export type LayoutSettings = z.infer<typeof layoutSettingsSchema>;
+
+export const DEFAULT_LAYOUT_SETTINGS: Readonly<LayoutSettings> = Object.freeze({
+  templateId: 'classic',
+  templateVersion: DEFAULT_TEMPLATE_VERSION,
+  pageSize: 'A4',
+  fontId: 'lmodern',
+  fontSizePt: 11,
+  marginMm: 18,
+  spacing: 'normal',
+});
+
+export function createDefaultLayoutSettings(): LayoutSettings {
+  return { ...DEFAULT_LAYOUT_SETTINGS };
+}
