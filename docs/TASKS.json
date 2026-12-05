@@ -468,7 +468,7 @@
     ],
     "deliverable": "Revision conflicts and reload/duplicate choices",
     "acceptance": "Two tabs cannot silently lose data.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-044",
