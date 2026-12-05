@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,39 +28,30 @@ test('ESLint config and lint scripts are configured without Prettier conflicts',
 });
 
 test('ESLint fails on a known TypeScript violation and passes on clean source', () => {
-  const workDir = mkdtempSync(join(tmpdir(), 'resumeforge-eslint-'));
+  const args = [eslintBin, '--stdin', '--stdin-filename', 'src/__lint-fixture__.ts'];
+
+  let failed = false;
+  let output = '';
   try {
-    const badFile = join(workDir, 'violation.ts');
-    writeFileSync(badFile, 'export const leaked: any = 42;\n');
-
-    let failed = false;
-    let output = '';
-    try {
-      execFileSync(
-        process.execPath,
-        [eslintBin, '--config', join(rootPath, 'eslint.config.js'), '--no-ignore', badFile],
-        { stdio: 'pipe', encoding: 'utf8' },
-      );
-    } catch (err) {
-      failed = err.status !== 0;
-      output = `${err.stdout || ''}\n${err.stderr || ''}`;
-    }
-    assert.equal(failed, true, 'ESLint must exit non-zero on known no-explicit-any violation');
-    assert.match(output, /no-explicit-any/);
-
-    const cleanFile = join(workDir, 'clean.ts');
-    writeFileSync(
-      cleanFile,
-      'export function double(value: number): number {\n  return value * 2;\n}\n',
-    );
-    assert.doesNotThrow(() =>
-      execFileSync(
-        process.execPath,
-        [eslintBin, '--config', join(rootPath, 'eslint.config.js'), '--no-ignore', cleanFile],
-        { stdio: 'pipe', encoding: 'utf8' },
-      ),
-    );
-  } finally {
-    rmSync(workDir, { recursive: true, force: true });
+    execFileSync(process.execPath, args, {
+      cwd: rootPath,
+      input: 'export const leaked: any = 42;\n',
+      stdio: 'pipe',
+      encoding: 'utf8',
+    });
+  } catch (err) {
+    failed = err.status !== 0;
+    output = `${err.stdout || ''}\n${err.stderr || ''}`;
   }
+  assert.equal(failed, true, 'ESLint must exit non-zero on known no-explicit-any violation');
+  assert.match(output, /no-explicit-any/);
+
+  assert.doesNotThrow(() =>
+    execFileSync(process.execPath, args, {
+      cwd: rootPath,
+      input: 'export function double(value: number): number {\n  return value * 2;\n}\n',
+      stdio: 'pipe',
+      encoding: 'utf8',
+    }),
+  );
 });
