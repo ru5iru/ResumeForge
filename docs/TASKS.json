@@ -182,7 +182,7 @@
     ],
     "deliverable": "Local CSS tokens; Tailwind configuration",
     "acceptance": "Light/dark tokens meet contrast checks; no external font requests.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-018",

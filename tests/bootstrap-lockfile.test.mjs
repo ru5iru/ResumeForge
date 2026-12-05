@@ -31,6 +31,23 @@ function validateLockfile(pkg, lock) {
       typeof meta.version === 'string' && meta.version.length > 0,
       `${pkgPath}: missing version`,
     );
+
+    if (meta.inBundle === true) {
+      const parentIdx = pkgPath.lastIndexOf('/node_modules/');
+      assert(parentIdx > 0, `${pkgPath}: inBundle package must be nested under a parent package`);
+      const parentPath = pkgPath.slice(0, parentIdx);
+      const parentMeta = lock.packages[parentPath];
+      assert(
+        parentMeta &&
+          typeof parentMeta.resolved === 'string' &&
+          parentMeta.resolved.startsWith('https://registry.npmjs.org/') &&
+          typeof parentMeta.integrity === 'string' &&
+          /^sha512-[A-Za-z0-9+/=]+$/.test(parentMeta.integrity),
+        `${pkgPath}: inBundle parent ${parentPath} must have verified registry resolved URL and sha512 integrity`,
+      );
+      continue;
+    }
+
     assert(
       typeof meta.resolved === 'string' && meta.resolved.startsWith('https://registry.npmjs.org/'),
       `${pkgPath}: resolved URL must use https://registry.npmjs.org/`,
@@ -69,6 +86,13 @@ test('lockfile validator rejects missing integrity, non-registry URLs, and manif
   const driftedManifest = structuredClone(validLock);
   driftedManifest.packages[''].dependencies.react = '^18.0.0';
   assert.throws(() => validateLockfile(pkg, driftedManifest), /dependencies/);
+
+  const orphanBundled = structuredClone(validLock);
+  orphanBundled.packages['node_modules/fake-orphan-bundle'] = {
+    version: '1.0.0',
+    inBundle: true,
+  };
+  assert.throws(() => validateLockfile(pkg, orphanBundled), /inBundle/);
 });
 
 test('CI workflow uses npm ci instead of npm install', () => {

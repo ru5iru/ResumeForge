@@ -1,49 +1,51 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color: #1f2937;
-  background: #f5f7fa;
-  line-height: 1.5;
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+@theme inline {
+  --color-bg: var(--rf-bg);
+  --color-surface: var(--rf-surface);
+  --color-surface-muted: var(--rf-surface-muted);
+  --color-text: var(--rf-text);
+  --color-text-muted: var(--rf-text-muted);
+  --color-border: var(--rf-border);
+  --color-border-strong: var(--rf-border-strong);
+  --color-focus-ring: var(--rf-focus-ring);
+  --color-accent: var(--rf-accent);
+  --color-accent-hover: var(--rf-accent-hover);
+  --color-accent-fg: var(--rf-accent-fg);
+  --color-success: var(--rf-success);
+  --color-success-bg: var(--rf-success-bg);
+  --color-warning: var(--rf-warning);
+  --color-warning-bg: var(--rf-warning-bg);
+  --color-danger: var(--rf-danger);
+  --color-danger-bg: var(--rf-danger-bg);
+  --color-info: var(--rf-info);
+  --color-info-bg: var(--rf-info-bg);
+
+  --font-sans: var(--rf-font-sans);
+  --font-mono: var(--rf-font-mono);
+
+  --radius-sm: var(--rf-radius-sm);
+  --radius-md: var(--rf-radius-md);
+  --radius-lg: var(--rf-radius-lg);
 }
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-}
-main {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2.5rem 1rem;
-}
-header {
-  margin-bottom: 2rem;
-}
-h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  margin: 0.25rem 0;
-}
-h2 {
-  font-size: 1.15rem;
-  margin-top: 0;
-}
-.eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  color: #475569;
-  font-weight: 650;
-}
-section {
-  background: white;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.65rem;
-  padding: 1.2rem;
-  margin: 1rem 0;
-}
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  padding: 1rem;
-  background: #f1f5f9;
-  border-radius: 0.4rem;
-  font-size: 0.83rem;
+
+@layer base {
+  html {
+    font-family: var(--rf-font-sans);
+    color: var(--rf-text);
+    background-color: var(--rf-bg);
+    line-height: 1.5;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--rf-bg);
+    color: var(--rf-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rf-focus-ring);
+    outline-offset: 2px;
+  }
 }

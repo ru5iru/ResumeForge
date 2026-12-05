@@ -1,0 +1,115 @@
+/* Local-only design tokens for ResumeForge (light & dark themes).
+ * Zero external font URLs or CDN imports: system font stacks only.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --rf-bg: #f8fafc;
+  --rf-surface: #ffffff;
+  --rf-surface-muted: #f1f5f9;
+
+  /* Typography */
+  --rf-text: #0f172a;
+  --rf-text-muted: #475569;
+
+  /* Borders & focus */
+  --rf-border: #cbd5e1;
+  --rf-border-strong: #64748b;
+  --rf-focus-ring: #1d4ed8;
+
+  /* Brand accent */
+  --rf-accent: #1d4ed8;
+  --rf-accent-hover: #1e40af;
+  --rf-accent-fg: #ffffff;
+
+  /* Semantic status */
+  --rf-success: #166534;
+  --rf-success-bg: #f0fdf4;
+  --rf-warning: #92400e;
+  --rf-warning-bg: #fffbeb;
+  --rf-danger: #b91c1c;
+  --rf-danger-bg: #fef2f2;
+  --rf-info: #1e40af;
+  --rf-info-bg: #eff6ff;
+
+  /* Local system font stacks */
+  --rf-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rf-font-mono:
+    ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+  /* Radii */
+  --rf-radius-sm: 0.375rem;
+  --rf-radius-md: 0.625rem;
+  --rf-radius-lg: 0.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --rf-bg: #0b1120;
+    --rf-surface: #111827;
+    --rf-surface-muted: #1e293b;
+
+    /* Typography */
+    --rf-text: #f8fafc;
+    --rf-text-muted: #cbd5e1;
+
+    /* Borders & focus */
+    --rf-border: #334155;
+    --rf-border-strong: #94a3b8;
+    --rf-focus-ring: #60a5fa;
+
+    /* Brand accent */
+    --rf-accent: #60a5fa;
+    --rf-accent-hover: #93c5fd;
+    --rf-accent-fg: #0b1120;
+
+    /* Semantic status */
+    --rf-success: #86efac;
+    --rf-success-bg: #052e16;
+    --rf-warning: #fcd34d;
+    --rf-warning-bg: #422006;
+    --rf-danger: #fca5a5;
+    --rf-danger-bg: #450a0a;
+    --rf-info: #93c5fd;
+    --rf-info-bg: #172554;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --rf-bg: #0b1120;
+  --rf-surface: #111827;
+  --rf-surface-muted: #1e293b;
+
+  /* Typography */
+  --rf-text: #f8fafc;
+  --rf-text-muted: #cbd5e1;
+
+  /* Borders & focus */
+  --rf-border: #334155;
+  --rf-border-strong: #94a3b8;
+  --rf-focus-ring: #60a5fa;
+
+  /* Brand accent */
+  --rf-accent: #60a5fa;
+  --rf-accent-hover: #93c5fd;
+  --rf-accent-fg: #0b1120;
+
+  /* Semantic status */
+  --rf-success: #86efac;
+  --rf-success-bg: #052e16;
+  --rf-warning: #fcd34d;
+  --rf-warning-bg: #422006;
+  --rf-danger: #fca5a5;
+  --rf-danger-bg: #450a0a;
+  --rf-info: #93c5fd;
+  --rf-info-bg: #172554;
+}
