@@ -54,3 +54,9 @@ export {
   safeHttpUrlSchema,
 } from './projects';
 export type { ProjectEntry, ProjectLink, ProjectsSection, ProjectTechnology } from './projects';
+export {
+  certificationEntrySchema,
+  certificationsSectionSchema,
+  createEmptyCertificationEntry,
+} from './certifications';
+export type { CertificationEntry, CertificationsSection } from './certifications';
