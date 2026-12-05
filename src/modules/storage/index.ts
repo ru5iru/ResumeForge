@@ -20,6 +20,8 @@ export {
   validateMigrationRegistry,
 } from './migrations';
 export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
+export { draftRepository } from './draftRepository';
+export type { DraftRecoveryDecision, DraftRepository, SaveDraftInput } from './draftRepository';
 export { mapStorageError, resumeRepository } from './resumeRepository';
 export type {
   CreateResumeInput,

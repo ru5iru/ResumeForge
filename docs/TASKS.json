@@ -457,7 +457,7 @@
     ],
     "deliverable": "Draft repository and recovery logic",
     "acceptance": "Interrupted editing restores draft without overwriting newer saved revision.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-043",
