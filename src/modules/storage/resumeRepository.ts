@@ -1,0 +1,176 @@
+import {
+  createDefaultLayoutSettings,
+  createEmptyContact,
+  createId,
+  nowUtcTimestamp,
+  parseResumeDocument,
+  RESUME_SCHEMA_VERSION,
+  STANDARD_SECTION_KEYS,
+  toCustomSectionKey,
+  type AchievementsSection,
+  type CertificationsSection,
+  type Contact,
+  type CustomSectionsList,
+  type EducationSection,
+  type ExperienceSection,
+  type LanguagesSection,
+  type LayoutSettings,
+  type ProjectsSection,
+  type PublicationsSection,
+  type ResumeDocument,
+  type ResumeValidationIssue,
+  type SectionKey,
+  type SkillsSection,
+} from '../core';
+import { DB_SCHEMA_VERSION, getDefaultDatabase, type ResumeForgeDatabase } from './db';
+import { openAndMigrateDatabase } from './migrations';
+
+export type StorageError =
+  | { readonly kind: 'not_found'; readonly message: string }
+  | { readonly kind: 'conflict'; readonly message: string; readonly currentRevision?: number }
+  | { readonly kind: 'quota'; readonly message: string }
+  | { readonly kind: 'storage'; readonly message: string }
+  | {
+      readonly kind: 'invalid';
+      readonly message: string;
+      readonly issues?: ReadonlyArray<ResumeValidationIssue>;
+    };
+
+export type StorageResult<T> =
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: StorageError };
+
+export interface CreateResumeInput {
+  readonly title?: string;
+  readonly contact?: Contact;
+  readonly summary?: string;
+  readonly experience?: ExperienceSection;
+  readonly education?: EducationSection;
+  readonly skills?: SkillsSection;
+  readonly projects?: ProjectsSection;
+  readonly certifications?: CertificationsSection;
+  readonly achievements?: AchievementsSection;
+  readonly languages?: LanguagesSection;
+  readonly publications?: PublicationsSection;
+  readonly customSections?: CustomSectionsList;
+  readonly sectionOrder?: SectionKey[];
+  readonly hiddenSections?: SectionKey[];
+  readonly layout?: Partial<LayoutSettings>;
+}
+
+export interface ResumeRepository {
+  create(input?: CreateResumeInput): Promise<StorageResult<ResumeDocument>>;
+}
+
+function getErrorName(error: unknown): string {
+  if (!error || typeof error !== 'object') {
+    return '';
+  }
+  const candidate = error as { name?: unknown; inner?: { name?: unknown } };
+  if (typeof candidate.name === 'string' && candidate.name.length > 0) {
+    return candidate.name;
+  }
+  if (typeof candidate.inner?.name === 'string') {
+    return candidate.inner.name;
+  }
+  return '';
+}
+
+export function mapStorageError(error: unknown): StorageError {
+  const name = getErrorName(error);
+  if (name === 'QuotaExceededError') {
+    return {
+      kind: 'quota',
+      message: 'Browser storage quota exceeded. Export a backup or free local space.',
+    };
+  }
+  if (name === 'ConstraintError') {
+    return {
+      kind: 'conflict',
+      message: 'A record with this identifier already exists.',
+    };
+  }
+  return {
+    kind: 'storage',
+    message: 'Local IndexedDB storage operation failed.',
+  };
+}
+
+export function createResumeRepository(db?: ResumeForgeDatabase): ResumeRepository {
+  const resolveDb = () => db ?? getDefaultDatabase();
+
+  return {
+    async create(input: CreateResumeInput = {}): Promise<StorageResult<ResumeDocument>> {
+      const target = resolveDb();
+      const openResult = await openAndMigrateDatabase(target, DB_SCHEMA_VERSION);
+      if (!openResult.ok) {
+        return {
+          ok: false,
+          error: {
+            kind: 'storage',
+            message: openResult.message,
+          },
+        };
+      }
+
+      const now = nowUtcTimestamp();
+      const customSections = input.customSections ?? [];
+      const defaultSectionOrder: SectionKey[] = [
+        ...STANDARD_SECTION_KEYS,
+        ...customSections.map((section) => toCustomSectionKey(section.id)),
+      ];
+
+      const candidate = {
+        schemaVersion: RESUME_SCHEMA_VERSION,
+        id: createId(),
+        title: input.title ?? 'Untitled Resume',
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+        contact: input.contact ?? createEmptyContact(),
+        ...(input.summary !== undefined ? { summary: input.summary } : {}),
+        experience: input.experience ?? [],
+        education: input.education ?? [],
+        skills: input.skills ?? [],
+        projects: input.projects ?? [],
+        certifications: input.certifications ?? [],
+        achievements: input.achievements ?? [],
+        languages: input.languages ?? [],
+        publications: input.publications ?? [],
+        customSections,
+        sectionOrder: input.sectionOrder ?? defaultSectionOrder,
+        hiddenSections: input.hiddenSections ?? [],
+        layout: {
+          ...createDefaultLayoutSettings(),
+          ...(input.layout ?? {}),
+        },
+      };
+
+      const parsed = parseResumeDocument(candidate);
+      if (!parsed.ok) {
+        return {
+          ok: false,
+          error: {
+            kind: 'invalid',
+            message: 'Resume document failed validation before storage.',
+            ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+          },
+        };
+      }
+
+      try {
+        await target.resumes.add(parsed.value);
+        return {
+          ok: true,
+          value: structuredClone(parsed.value),
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+  };
+}
+
+export const resumeRepository: ResumeRepository = createResumeRepository();

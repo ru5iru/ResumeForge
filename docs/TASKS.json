@@ -380,7 +380,7 @@
     ],
     "deliverable": "Resume repository create operation",
     "acceptance": "New record round trips with timestamps and revision 1.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-036",

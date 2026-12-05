@@ -12,3 +12,10 @@ export {
   validateMigrationRegistry,
 } from './migrations';
 export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
+export { mapStorageError, resumeRepository } from './resumeRepository';
+export type {
+  CreateResumeInput,
+  ResumeRepository,
+  StorageError,
+  StorageResult,
+} from './resumeRepository';
