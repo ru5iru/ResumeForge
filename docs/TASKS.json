@@ -138,7 +138,7 @@
     ],
     "deliverable": "ESLint TypeScript/React rules and lint script",
     "acceptance": "Lint fails for a known violation and passes for source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-014",
