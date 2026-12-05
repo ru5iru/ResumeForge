@@ -22,6 +22,7 @@
     "check": "npm run check:plan && npm run format:check && npm run lint && npm test && npm run test:unit && npm run build"
   },
   "dependencies": {
+    "dexie": "^4.4.7",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^8.5.3",
@@ -38,6 +39,7 @@
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
