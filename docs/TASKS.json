@@ -402,7 +402,7 @@
     ],
     "deliverable": "Transactional compare-and-set update",
     "acceptance": "Stale revision rejected; no silent overwrites across tabs.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-038",

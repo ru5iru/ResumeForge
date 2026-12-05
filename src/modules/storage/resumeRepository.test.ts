@@ -247,3 +247,127 @@ describe('resumeRepository.list()', () => {
     }
   });
 });
+
+describe('resumeRepository.update()', () => {
+  it('atomically persists validated changes, increments revision, and preserves immutable metadata', async () => {
+    const { repo } = createTestRepo();
+    const created = await repo.create({
+      title: 'Initial Draft',
+      summary: 'Initial summary',
+      layout: { pageSize: 'A4', fontSizePt: 10 },
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const updated = await repo.update(created.value.id, 1, {
+      title: 'Updated Draft',
+      summary: undefined,
+      layout: { pageSize: 'Letter' },
+    });
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+
+    expect(updated.value.id).toBe(created.value.id);
+    expect(updated.value.createdAt).toBe(created.value.createdAt);
+    expect(updated.value.updatedAt >= created.value.updatedAt).toBe(true);
+    expect(updated.value.revision).toBe(2);
+    expect(updated.value.title).toBe('Updated Draft');
+    expect(updated.value.summary).toBeUndefined();
+    expect(updated.value.layout.pageSize).toBe('Letter');
+    expect(updated.value.layout.fontSizePt).toBe(10);
+
+    const fetched = await repo.get(created.value.id);
+    expect(fetched).toEqual(updated);
+  });
+
+  it('rejects stale revision with conflict and currentRevision without overwriting', async () => {
+    const { repo } = createTestRepo();
+    const created = await repo.create({ title: 'Rev 1' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const rev2 = await repo.update(created.value.id, 1, { title: 'Rev 2' });
+    expect(rev2.ok).toBe(true);
+
+    const stale = await repo.update(created.value.id, 1, { title: 'Stale Overwrite' });
+    expect(stale.ok).toBe(false);
+    if (!stale.ok) {
+      expect(stale.error.kind).toBe('conflict');
+      if (stale.error.kind === 'conflict') {
+        expect(stale.error.currentRevision).toBe(2);
+      }
+    }
+
+    const fetched = await repo.get(created.value.id);
+    expect(fetched.ok).toBe(true);
+    if (fetched.ok) {
+      expect(fetched.value.title).toBe('Rev 2');
+      expect(fetched.value.revision).toBe(2);
+    }
+  });
+
+  it('prevents silent overwrites under concurrent multi-tab updates at the same revision', async () => {
+    const { db, repo: tabA } = createTestRepo();
+    const tabB = createResumeRepository(db);
+
+    const created = await tabA.create({ title: 'Shared Base' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const [resultA, resultB] = await Promise.all([
+      tabA.update(created.value.id, 1, { title: 'Tab A Edit' }),
+      tabB.update(created.value.id, 1, { title: 'Tab B Edit' }),
+    ]);
+
+    const results = [resultA, resultB];
+    const winners = results.filter((r) => r.ok);
+    const losers = results.filter((r) => !r.ok);
+
+    expect(winners).toHaveLength(1);
+    expect(losers).toHaveLength(1);
+
+    const winner = winners[0];
+    const loser = losers[0];
+    if (winner?.ok && loser && !loser.ok) {
+      expect(winner.value.revision).toBe(2);
+      expect(loser.error.kind).toBe('conflict');
+      if (loser.error.kind === 'conflict') {
+        expect(loser.error.currentRevision).toBe(2);
+      }
+
+      const persisted = await tabA.get(created.value.id);
+      expect(persisted).toEqual(winner);
+    }
+  });
+
+  it('returns not_found for missing ID and invalid for bad revision or invalid patch without mutating storage', async () => {
+    const { repo } = createTestRepo();
+
+    const missing = await repo.update(createId(), 1, { title: 'Ghost' });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) {
+      expect(missing.error.kind).toBe('not_found');
+    }
+
+    const created = await repo.create({ title: 'Clean Record' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const badRev = await repo.update(created.value.id, 0, { title: 'Bad Rev' });
+    expect(badRev.ok).toBe(false);
+    if (!badRev.ok) {
+      expect(badRev.error.kind).toBe('invalid');
+    }
+
+    const badPatch = await repo.update(created.value.id, 1, {
+      contact: { fullName: 'Alex', email: 'invalid-email', links: [] },
+    });
+    expect(badPatch.ok).toBe(false);
+    if (!badPatch.ok) {
+      expect(badPatch.error.kind).toBe('invalid');
+    }
+
+    const unchanged = await repo.get(created.value.id);
+    expect(unchanged).toEqual(created);
+  });
+});

@@ -18,4 +18,5 @@ export type {
   ResumeRepository,
   StorageError,
   StorageResult,
+  UpdateResumePatch,
 } from './resumeRepository';

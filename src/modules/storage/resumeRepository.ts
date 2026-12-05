@@ -57,10 +57,19 @@ export interface CreateResumeInput {
   readonly layout?: Partial<LayoutSettings>;
 }
 
+export interface UpdateResumePatch extends Omit<CreateResumeInput, 'summary'> {
+  readonly summary?: string | undefined;
+}
+
 export interface ResumeRepository {
   create(input?: CreateResumeInput): Promise<StorageResult<ResumeDocument>>;
   get(id: string): Promise<StorageResult<ResumeDocument>>;
   list(): Promise<StorageResult<ResumeDocument[]>>;
+  update(
+    id: string,
+    expectedRevision: number,
+    patch: UpdateResumePatch,
+  ): Promise<StorageResult<ResumeDocument>>;
 }
 
 function compareStringsAsc(a: string, b: string): number {
@@ -274,6 +283,121 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           ok: true,
           value: validated,
         };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async update(
+      id: string,
+      expectedRevision: number,
+      patch: UpdateResumePatch,
+    ): Promise<StorageResult<ResumeDocument>> {
+      if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+        return {
+          ok: false,
+          error: {
+            kind: 'invalid',
+            message: 'Expected revision must be a positive integer.',
+          },
+        };
+      }
+
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+      const target = dbResult.value;
+
+      try {
+        return await target.transaction('rw', target.resumes, async () => {
+          const existing = await target.resumes.get(id);
+          if (!existing) {
+            return {
+              ok: false,
+              error: {
+                kind: 'not_found',
+                message: 'Resume record was not found.',
+              },
+            };
+          }
+
+          const existingParsed = parseResumeDocument(existing);
+          if (!existingParsed.ok) {
+            return {
+              ok: false,
+              error: {
+                kind: 'invalid',
+                message: 'Stored resume record failed validation.',
+                ...(existingParsed.kind === 'invalid' ? { issues: existingParsed.issues } : {}),
+              },
+            };
+          }
+
+          const current = existingParsed.value;
+          if (current.revision !== expectedRevision) {
+            return {
+              ok: false,
+              error: {
+                kind: 'conflict',
+                message:
+                  'Resume was modified in another session or tab. Reload to review the latest revision.',
+                currentRevision: current.revision,
+              },
+            };
+          }
+
+          const now = nowUtcTimestamp();
+          const nextUpdatedAt = now >= current.updatedAt ? now : current.updatedAt;
+          const nextSummary = 'summary' in patch ? patch.summary : current.summary;
+
+          const candidate = {
+            schemaVersion: RESUME_SCHEMA_VERSION,
+            id: current.id,
+            title: patch.title ?? current.title,
+            revision: current.revision + 1,
+            createdAt: current.createdAt,
+            updatedAt: nextUpdatedAt,
+            contact: patch.contact ?? current.contact,
+            ...(nextSummary !== undefined ? { summary: nextSummary } : {}),
+            experience: patch.experience ?? current.experience,
+            education: patch.education ?? current.education,
+            skills: patch.skills ?? current.skills,
+            projects: patch.projects ?? current.projects,
+            certifications: patch.certifications ?? current.certifications,
+            achievements: patch.achievements ?? current.achievements,
+            languages: patch.languages ?? current.languages,
+            publications: patch.publications ?? current.publications,
+            customSections: patch.customSections ?? current.customSections,
+            sectionOrder: patch.sectionOrder ?? current.sectionOrder,
+            hiddenSections: patch.hiddenSections ?? current.hiddenSections,
+            layout: {
+              ...current.layout,
+              ...(patch.layout ?? {}),
+            },
+          };
+
+          const parsed = parseResumeDocument(candidate);
+          if (!parsed.ok) {
+            return {
+              ok: false,
+              error: {
+                kind: 'invalid',
+                message: 'Updated resume document failed validation before storage.',
+                ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+              },
+            };
+          }
+
+          await target.resumes.put(parsed.value);
+          return {
+            ok: true,
+            value: structuredClone(parsed.value),
+          };
+        });
       } catch (error) {
         return {
           ok: false,
