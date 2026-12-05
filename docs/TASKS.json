@@ -160,7 +160,7 @@
     ],
     "deliverable": "Playwright config and smoke test",
     "acceptance": "Chromium opens the app; trace retained on failure.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-016",

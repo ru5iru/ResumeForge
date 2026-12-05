@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "check:plan": "node tools/check-plan.mjs",
     "check": "npm run check:plan && npm run format:check && npm run lint && npm test && npm run test:unit && npm run build"
   },
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",

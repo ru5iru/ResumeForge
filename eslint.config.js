@@ -40,6 +40,8 @@ export default tseslint.config(
       'tools/**/*.mjs',
       'vite.config.ts',
       'vitest.config.ts',
+      'playwright.config.ts',
+      'e2e/**/*.ts',
       'eslint.config.js',
     ],
     languageOptions: {
