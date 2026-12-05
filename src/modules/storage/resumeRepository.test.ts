@@ -1,6 +1,13 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createCustomSection, createId, isValidId, utcTimestampSchema } from '../core';
+import {
+  createCustomSection,
+  createId,
+  isValidId,
+  toCustomSectionKey,
+  utcTimestampSchema,
+  type ResumeDocument,
+} from '../core';
 import { createDatabase, type ResumeForgeDatabase } from './db';
 import { createResumeRepository, mapStorageError } from './resumeRepository';
 
@@ -369,5 +376,179 @@ describe('resumeRepository.update()', () => {
 
     const unchanged = await repo.get(created.value.id);
     expect(unchanged).toEqual(created);
+  });
+});
+
+function collectAllEntityIds(doc: ResumeDocument): string[] {
+  return [
+    doc.id,
+    ...doc.contact.links.map((l) => l.id),
+    ...doc.experience.flatMap((e) => [e.id, ...e.bullets.map((b) => b.id)]),
+    ...doc.education.map((e) => e.id),
+    ...doc.skills.flatMap((s) => [s.id, ...s.items.map((i) => i.id)]),
+    ...doc.projects.flatMap((p) => [
+      p.id,
+      ...p.links.map((l) => l.id),
+      ...p.technologies.map((t) => t.id),
+      ...p.bullets.map((b) => b.id),
+    ]),
+    ...doc.certifications.map((c) => c.id),
+    ...doc.achievements.map((a) => a.id),
+    ...doc.languages.map((l) => l.id),
+    ...doc.publications.map((p) => p.id),
+    ...doc.customSections.flatMap((cs) => [cs.id, ...cs.entries.map((e) => e.id)]),
+  ];
+}
+
+describe('resumeRepository.duplicate()', () => {
+  it('regenerates all document and nested IDs, remaps custom section keys, and isolates mutable state', async () => {
+    const { repo } = createTestRepo();
+    const customSection = createCustomSection('Volunteering', ['Open-source maintainer']);
+    const customKey = toCustomSectionKey(customSection.id);
+
+    const created = await repo.create({
+      title: 'Principal Engineer',
+      contact: {
+        fullName: 'Alex Example',
+        email: 'alex@example.invalid',
+        links: [{ id: createId(), label: 'GitHub', url: 'https://github.com/alex-example' }],
+      },
+      summary: 'Systems builder.',
+      experience: [
+        {
+          id: createId(),
+          company: 'Acme Corp',
+          role: 'Staff Engineer',
+          start: { year: 2022, month: 3 },
+          current: true,
+          bullets: [{ id: createId(), text: 'Shipped local-first compiler' }],
+        },
+      ],
+      education: [
+        {
+          id: createId(),
+          institution: 'State University',
+          qualification: 'BSc Computer Science',
+          start: { year: 2016 },
+          end: { year: 2020 },
+        },
+      ],
+      skills: [
+        {
+          id: createId(),
+          label: 'Languages',
+          items: [{ id: createId(), text: 'TypeScript' }],
+        },
+      ],
+      projects: [
+        {
+          id: createId(),
+          title: 'ResumeForge',
+          links: [{ id: createId(), label: 'Repo', url: 'https://example.invalid/repo' }],
+          technologies: [{ id: createId(), text: 'TypeScript' }],
+          bullets: [{ id: createId(), text: 'Zero-backend PWA' }],
+        },
+      ],
+      certifications: [{ id: createId(), name: 'Cloud Architect' }],
+      achievements: [{ id: createId(), text: 'Best Paper Award' }],
+      languages: [{ id: createId(), text: 'English (Fluent)' }],
+      publications: [{ id: createId(), text: 'Local-First Software Systems' }],
+      customSections: [customSection],
+      hiddenSections: [customKey],
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    // Advance original to revision 2 to confirm duplicate resets revision to 1
+    const originalUpdated = await repo.update(created.value.id, 1, {
+      title: 'Principal Engineer v2',
+    });
+    expect(originalUpdated.ok).toBe(true);
+    if (!originalUpdated.ok) return;
+
+    const duplicated = await repo.duplicate(originalUpdated.value.id);
+    expect(duplicated.ok).toBe(true);
+    if (!duplicated.ok) return;
+
+    const orig = originalUpdated.value;
+    const copy = duplicated.value;
+
+    expect(copy.title).toBe('Principal Engineer v2 (Copy)');
+    expect(copy.revision).toBe(1);
+    expect(copy.createdAt).toBe(copy.updatedAt);
+
+    // Every single entity ID must be freshly generated (zero intersection)
+    const origIds = new Set(collectAllEntityIds(orig));
+    const copyIds = collectAllEntityIds(copy);
+    expect(copyIds).toHaveLength(origIds.size);
+    for (const copyId of copyIds) {
+      expect(isValidId(copyId)).toBe(true);
+      expect(origIds.has(copyId)).toBe(false);
+    }
+
+    // Custom section key remapped consistently in sectionOrder and hiddenSections
+    const newCustomSection = copy.customSections[0];
+    expect(newCustomSection).toBeDefined();
+    if (newCustomSection) {
+      const newCustomKey = toCustomSectionKey(newCustomSection.id);
+      expect(copy.sectionOrder).toContain(newCustomKey);
+      expect(copy.sectionOrder).not.toContain(customKey);
+      expect(copy.hiddenSections).toContain(newCustomKey);
+      expect(copy.hiddenSections).not.toContain(customKey);
+    }
+
+    // Mutating the duplicate in memory and via repository must not affect the original
+    copy.contact.fullName = 'Mutated Copy Name';
+    const updatedCopy = await repo.update(copy.id, 1, {
+      title: 'Independent Copy Edit',
+      contact: { fullName: 'Changed Copy', links: [] },
+    });
+    expect(updatedCopy.ok).toBe(true);
+
+    const refetchedOriginal = await repo.get(orig.id);
+    expect(refetchedOriginal).toEqual({ ok: true, value: orig });
+  });
+
+  it('supports custom title override and clamps 200-character source titles cleanly', async () => {
+    const { repo } = createTestRepo();
+    const maxTitle = 'A'.repeat(200);
+    const created = await repo.create({ title: maxTitle });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const clampedCopy = await repo.duplicate(created.value.id);
+    expect(clampedCopy.ok).toBe(true);
+    if (clampedCopy.ok) {
+      expect(clampedCopy.value.title.length).toBe(200);
+      expect(clampedCopy.value.title.endsWith(' (Copy)')).toBe(true);
+    }
+
+    const customNamed = await repo.duplicate(created.value.id, { title: 'Tailored for Acme' });
+    expect(customNamed.ok).toBe(true);
+    if (customNamed.ok) {
+      expect(customNamed.value.title).toBe('Tailored for Acme');
+    }
+  });
+
+  it('returns not_found for missing ID and invalid for disallowed custom title without writing', async () => {
+    const { db, repo } = createTestRepo();
+
+    const missing = await repo.duplicate(createId());
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) {
+      expect(missing.error.kind).toBe('not_found');
+    }
+
+    const created = await repo.create({ title: 'Source Resume' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const invalidTitle = await repo.duplicate(created.value.id, { title: 'Bad\u0000Title' });
+    expect(invalidTitle.ok).toBe(false);
+    if (!invalidTitle.ok) {
+      expect(invalidTitle.error.kind).toBe('invalid');
+    }
+
+    expect(await db.resumes.count()).toBe(1);
   });
 });

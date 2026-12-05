@@ -61,6 +61,10 @@ export interface UpdateResumePatch extends Omit<CreateResumeInput, 'summary'> {
   readonly summary?: string | undefined;
 }
 
+export interface DuplicateResumeOptions {
+  readonly title?: string;
+}
+
 export interface ResumeRepository {
   create(input?: CreateResumeInput): Promise<StorageResult<ResumeDocument>>;
   get(id: string): Promise<StorageResult<ResumeDocument>>;
@@ -70,6 +74,86 @@ export interface ResumeRepository {
     expectedRevision: number,
     patch: UpdateResumePatch,
   ): Promise<StorageResult<ResumeDocument>>;
+  duplicate(id: string, options?: DuplicateResumeOptions): Promise<StorageResult<ResumeDocument>>;
+}
+
+const COPY_SUFFIX = ' (Copy)';
+const MAX_TITLE_LENGTH = 200;
+
+function createDuplicateTitle(sourceTitle: string): string {
+  const base = sourceTitle.trim().length > 0 ? sourceTitle : 'Untitled Resume';
+  const candidate = `${base}${COPY_SUFFIX}`;
+  if (candidate.length <= MAX_TITLE_LENGTH) {
+    return candidate;
+  }
+  return `${base.slice(0, MAX_TITLE_LENGTH - COPY_SUFFIX.length)}${COPY_SUFFIX}`;
+}
+
+function cloneResumeWithFreshIds(
+  source: ResumeDocument,
+  title: string,
+  now: string,
+): ResumeDocument {
+  const cloned = structuredClone(source);
+  const customSectionKeyMap = new Map<SectionKey, SectionKey>();
+
+  const customSections = cloned.customSections.map((section) => {
+    const newId = createId();
+    customSectionKeyMap.set(toCustomSectionKey(section.id), toCustomSectionKey(newId));
+    return {
+      ...section,
+      id: newId,
+      entries: section.entries.map((entry) => ({ ...entry, id: createId() })),
+    };
+  });
+
+  const remapSectionKey = (key: SectionKey): SectionKey => customSectionKeyMap.get(key) ?? key;
+
+  return {
+    ...cloned,
+    schemaVersion: RESUME_SCHEMA_VERSION,
+    id: createId(),
+    title,
+    revision: 1,
+    createdAt: now,
+    updatedAt: now,
+    contact: {
+      ...cloned.contact,
+      links: cloned.contact.links.map((link) => ({ ...link, id: createId() })),
+    },
+    experience: cloned.experience.map((item) => ({
+      ...item,
+      id: createId(),
+      bullets: item.bullets.map((bullet) => ({ ...bullet, id: createId() })),
+    })),
+    education: cloned.education.map((item) => ({
+      ...item,
+      id: createId(),
+    })),
+    skills: cloned.skills.map((group) => ({
+      ...group,
+      id: createId(),
+      items: group.items.map((item) => ({ ...item, id: createId() })),
+    })),
+    projects: cloned.projects.map((project) => ({
+      ...project,
+      id: createId(),
+      links: project.links.map((link) => ({ ...link, id: createId() })),
+      technologies: project.technologies.map((tech) => ({ ...tech, id: createId() })),
+      bullets: project.bullets.map((bullet) => ({ ...bullet, id: createId() })),
+    })),
+    certifications: cloned.certifications.map((cert) => ({
+      ...cert,
+      id: createId(),
+    })),
+    achievements: cloned.achievements.map((item) => ({ ...item, id: createId() })),
+    languages: cloned.languages.map((item) => ({ ...item, id: createId() })),
+    publications: cloned.publications.map((item) => ({ ...item, id: createId() })),
+    customSections,
+    sectionOrder: cloned.sectionOrder.map(remapSectionKey),
+    hiddenSections: cloned.hiddenSections.map(remapSectionKey),
+    layout: { ...cloned.layout },
+  };
 }
 
 function compareStringsAsc(a: string, b: string): number {
@@ -393,6 +477,70 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           }
 
           await target.resumes.put(parsed.value);
+          return {
+            ok: true,
+            value: structuredClone(parsed.value),
+          };
+        });
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async duplicate(
+      id: string,
+      options?: DuplicateResumeOptions,
+    ): Promise<StorageResult<ResumeDocument>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+      const target = dbResult.value;
+
+      try {
+        return await target.transaction('rw', target.resumes, async () => {
+          const existing = await target.resumes.get(id);
+          if (!existing) {
+            return {
+              ok: false,
+              error: {
+                kind: 'not_found',
+                message: 'Resume record was not found.',
+              },
+            };
+          }
+
+          const existingParsed = parseResumeDocument(existing);
+          if (!existingParsed.ok) {
+            return {
+              ok: false,
+              error: {
+                kind: 'invalid',
+                message: 'Stored resume record failed validation.',
+                ...(existingParsed.kind === 'invalid' ? { issues: existingParsed.issues } : {}),
+              },
+            };
+          }
+
+          const title = options?.title ?? createDuplicateTitle(existingParsed.value.title);
+          const candidate = cloneResumeWithFreshIds(existingParsed.value, title, nowUtcTimestamp());
+
+          const parsed = parseResumeDocument(candidate);
+          if (!parsed.ok) {
+            return {
+              ok: false,
+              error: {
+                kind: 'invalid',
+                message: 'Duplicated resume document failed validation before storage.',
+                ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+              },
+            };
+          }
+
+          await target.resumes.add(parsed.value);
           return {
             ok: true,
             value: structuredClone(parsed.value),

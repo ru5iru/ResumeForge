@@ -413,7 +413,7 @@
     ],
     "deliverable": "Repository copy operation",
     "acceptance": "New IDs and independent content; no shared mutable state.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-039",
