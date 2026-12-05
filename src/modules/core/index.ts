@@ -10,3 +10,13 @@ export {
   partialDateSchema,
 } from './dates';
 export type { DateRange, PartialDate } from './dates';
+export {
+  contactEmailSchema,
+  contactLinkSchema,
+  contactSchema,
+  createEmptyContact,
+  isSafeContactUrl,
+  isValidContactEmail,
+  safeContactUrlSchema,
+} from './contact';
+export type { Contact, ContactLink } from './contact';

@@ -248,7 +248,7 @@
     ],
     "deliverable": "Zod personal information schema",
     "acceptance": "Optional fields supported; invalid email/link flagged; Unicode accepted.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-024",
