@@ -27,3 +27,9 @@ export {
   experienceSectionSchema,
 } from './experience';
 export type { BulletItem, ExperienceEntry, ExperienceSection } from './experience';
+export {
+  createEmptyEducationEntry,
+  educationEntrySchema,
+  educationSectionSchema,
+} from './education';
+export type { EducationEntry, EducationSection } from './education';
