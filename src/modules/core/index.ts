@@ -20,3 +20,10 @@ export {
   safeContactUrlSchema,
 } from './contact';
 export type { Contact, ContactLink } from './contact';
+export {
+  bulletItemSchema,
+  createEmptyExperienceEntry,
+  experienceEntrySchema,
+  experienceSectionSchema,
+} from './experience';
+export type { BulletItem, ExperienceEntry, ExperienceSection } from './experience';
