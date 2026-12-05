@@ -259,7 +259,7 @@
     ],
     "deliverable": "Zod experience and bullet schemas",
     "acceptance": "Current role cannot have end date; known chronological errors flagged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-025",
