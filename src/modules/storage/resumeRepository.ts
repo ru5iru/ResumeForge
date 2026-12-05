@@ -59,6 +59,43 @@ export interface CreateResumeInput {
 
 export interface ResumeRepository {
   create(input?: CreateResumeInput): Promise<StorageResult<ResumeDocument>>;
+  get(id: string): Promise<StorageResult<ResumeDocument>>;
+  list(): Promise<StorageResult<ResumeDocument[]>>;
+}
+
+function compareStringsAsc(a: string, b: string): number {
+  if (a === b) {
+    return 0;
+  }
+  return a < b ? -1 : 1;
+}
+
+function compareResumesByUpdatedDesc(a: ResumeDocument, b: ResumeDocument): number {
+  const updatedOrder = compareStringsAsc(b.updatedAt, a.updatedAt);
+  if (updatedOrder !== 0) {
+    return updatedOrder;
+  }
+  const createdOrder = compareStringsAsc(b.createdAt, a.createdAt);
+  if (createdOrder !== 0) {
+    return createdOrder;
+  }
+  return compareStringsAsc(a.id, b.id);
+}
+
+async function openReadyDatabase(
+  target: ResumeForgeDatabase,
+): Promise<StorageResult<ResumeForgeDatabase>> {
+  const openResult = await openAndMigrateDatabase(target, DB_SCHEMA_VERSION);
+  if (!openResult.ok) {
+    return {
+      ok: false,
+      error: {
+        kind: 'storage',
+        message: openResult.message,
+      },
+    };
+  }
+  return { ok: true, value: target };
 }
 
 function getErrorName(error: unknown): string {
@@ -100,17 +137,11 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
 
   return {
     async create(input: CreateResumeInput = {}): Promise<StorageResult<ResumeDocument>> {
-      const target = resolveDb();
-      const openResult = await openAndMigrateDatabase(target, DB_SCHEMA_VERSION);
-      if (!openResult.ok) {
-        return {
-          ok: false,
-          error: {
-            kind: 'storage',
-            message: openResult.message,
-          },
-        };
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
       }
+      const target = dbResult.value;
 
       const now = nowUtcTimestamp();
       const customSections = input.customSections ?? [];
@@ -162,6 +193,86 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
         return {
           ok: true,
           value: structuredClone(parsed.value),
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async get(id: string): Promise<StorageResult<ResumeDocument>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+
+      try {
+        const record = await dbResult.value.resumes.get(id);
+        if (!record) {
+          return {
+            ok: false,
+            error: {
+              kind: 'not_found',
+              message: 'Resume record was not found.',
+            },
+          };
+        }
+
+        const parsed = parseResumeDocument(record);
+        if (!parsed.ok) {
+          return {
+            ok: false,
+            error: {
+              kind: 'invalid',
+              message: 'Stored resume record failed validation.',
+              ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+            },
+          };
+        }
+
+        return {
+          ok: true,
+          value: structuredClone(parsed.value),
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async list(): Promise<StorageResult<ResumeDocument[]>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+
+      try {
+        const rawRecords = await dbResult.value.resumes.orderBy('updatedAt').reverse().toArray();
+        const validated: ResumeDocument[] = [];
+
+        for (const record of rawRecords) {
+          const parsed = parseResumeDocument(record);
+          if (!parsed.ok) {
+            return {
+              ok: false,
+              error: {
+                kind: 'invalid',
+                message: 'One or more stored resume records failed validation.',
+                ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+              },
+            };
+          }
+          validated.push(structuredClone(parsed.value));
+        }
+
+        validated.sort(compareResumesByUpdatedDesc);
+        return {
+          ok: true,
+          value: validated,
         };
       } catch (error) {
         return {

@@ -391,7 +391,7 @@
     ],
     "deliverable": "Repository get/list operations",
     "acceptance": "Missing ID returns typed not-found; deterministic updated sort.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-037",
