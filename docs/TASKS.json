@@ -204,7 +204,7 @@
     ],
     "deliverable": "Dashboard, create, editor, templates, settings routes",
     "acceptance": "Static hosting works using hash routing; unknown route handled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-020",
