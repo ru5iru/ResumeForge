@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
+import { checkStorageHealth } from '../modules/storage';
+import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTES } from './routePaths';
 
@@ -203,6 +205,18 @@ function SettingsPage() {
     throw new Error('Simulated render failure for synthetic-pii@example.invalid (555-0199)');
   }
 
+  const [storageHealth, setStorageHealth] = useState<StorageHealthResult | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkStorageHealth().then((result) => {
+      if (active) setStorageHealth(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section
       aria-labelledby="settings-heading"
@@ -215,6 +229,15 @@ function SettingsPage() {
         Local IndexedDB backup/restore, offline compiler cache status, and clear-data controls will
         be managed here. No data leaves your browser.
       </p>
+      <div className="mt-4 rounded-sm border border-border bg-surface-muted p-3 text-sm">
+        <p role="status" className="m-0 text-text">
+          {storageHealth === null
+            ? 'Checking local IndexedDB storage…'
+            : storageHealth.ok
+              ? `IndexedDB ready · ${storageHealth.stores.length} object stores`
+              : `Storage unavailable: ${storageHealth.message}`}
+        </p>
+      </div>
     </section>
   );
 }

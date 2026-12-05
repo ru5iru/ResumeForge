@@ -358,7 +358,7 @@
     ],
     "deliverable": "Dexie database, typed tables and indexes",
     "acceptance": "Database opens in browser; duplicate ID constraints and indexes verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-034",
