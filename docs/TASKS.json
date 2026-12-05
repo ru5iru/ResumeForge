@@ -270,7 +270,7 @@
     ],
     "deliverable": "Zod education schema",
     "acceptance": "Optional grades and year-only dates preserved.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-026",
