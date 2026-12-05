@@ -336,7 +336,7 @@
     ],
     "deliverable": "Versioned canonical ResumeDocument schema",
     "acceptance": "Synthetic valid fixture parses; malformed and future-version data handled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-032",
