@@ -1,3 +1,13 @@
+export { createAutosaveService } from './autosaveService';
+export type {
+  AutosaveController,
+  AutosaveOptions,
+  AutosaveState,
+  AutosaveStatus,
+  NavigationEventTarget,
+} from './autosaveService';
+export { resolveConflictByDuplicate, resolveConflictByReload } from './conflictResolution';
+export type { ConflictResolutionDeps } from './conflictResolution';
 export { checkStorageHealth, DB_NAME, DB_SCHEMA_VERSION, DB_STORE_SCHEMAS } from './db';
 export type {
   DraftRecord,
@@ -12,6 +22,8 @@ export {
   validateMigrationRegistry,
 } from './migrations';
 export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
+export { draftRepository } from './draftRepository';
+export type { DraftRecoveryDecision, DraftRepository, SaveDraftInput } from './draftRepository';
 export { mapStorageError, resumeRepository } from './resumeRepository';
 export type {
   CreateResumeInput,

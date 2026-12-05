@@ -446,7 +446,7 @@
     ],
     "deliverable": "Debounced serialized saves with flush",
     "acceptance": "Rapid edits persist last revision; failures visible; navigation flush tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-042",
@@ -457,7 +457,7 @@
     ],
     "deliverable": "Draft repository and recovery logic",
     "acceptance": "Interrupted editing restores draft without overwriting newer saved revision.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-043",
@@ -468,7 +468,7 @@
     ],
     "deliverable": "Revision conflicts and reload/duplicate choices",
     "acceptance": "Two tabs cannot silently lose data.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-044",
