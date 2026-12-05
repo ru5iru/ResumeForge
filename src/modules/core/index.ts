@@ -33,3 +33,14 @@ export {
   educationSectionSchema,
 } from './education';
 export type { EducationEntry, EducationSection } from './education';
+export {
+  createEmptySkillCategory,
+  normalizeSkillCategoryWhitespace,
+  normalizeSkillsSectionWhitespace,
+  reorderSkillCategories,
+  reorderSkillItems,
+  skillCategorySchema,
+  skillItemSchema,
+  skillsSectionSchema,
+} from './skills';
+export type { SkillCategory, SkillItem, SkillsSection } from './skills';

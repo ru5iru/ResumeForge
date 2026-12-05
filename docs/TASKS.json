@@ -281,7 +281,7 @@
     ],
     "deliverable": "Zod skill categories and ordering",
     "acceptance": "Whitespace normalized only on request; IDs stable.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-027",
