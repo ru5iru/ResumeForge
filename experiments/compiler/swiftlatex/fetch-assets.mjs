@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -27,7 +35,11 @@ function extractArchive(zipPath, destDir) {
   if (process.platform === 'win32') {
     execFileSync(
       'powershell',
-      ['-NoProfile', '-Command', `Expand-Archive -Force -LiteralPath '${zipPath.replaceAll("'", "''")}' -DestinationPath '${destDir.replaceAll("'", "''")}'`],
+      [
+        '-NoProfile',
+        '-Command',
+        `Expand-Archive -Force -LiteralPath '${zipPath.replaceAll("'", "''")}' -DestinationPath '${destDir.replaceAll("'", "''")}'`,
+      ],
       { stdio: 'inherit' },
     );
   } else {
@@ -47,7 +59,9 @@ async function main() {
       }
       verifyFile(targetPath, file.bytes, file.sha256, file.path);
     }
-    console.log(`Verified ${manifest.files.length} pinned SwiftLaTeX ${manifest.version} local assets.`);
+    console.log(
+      `Verified ${manifest.files.length} pinned SwiftLaTeX ${manifest.version} local assets.`,
+    );
     return;
   }
 
@@ -79,13 +93,15 @@ async function main() {
       copyFileSync(srcPath, dstPath);
     }
 
-    console.log(`Fetched and verified ${manifest.files.length} SwiftLaTeX ${manifest.version} assets into vendor/.`);
+    console.log(
+      `Fetched and verified ${manifest.files.length} SwiftLaTeX ${manifest.version} assets into vendor/.`,
+    );
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 });

@@ -25,12 +25,21 @@ function findBrowserExecutable() {
   const candidates =
     process.platform === 'win32'
       ? [
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Microsoft\\Edge\\Application\\msedge.exe',
+          ),
         ]
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  return candidates.find(p => existsSync(p)) || null;
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
 function countPdfPages(pdfBuffer) {
@@ -138,15 +147,23 @@ window.addEventListener('DOMContentLoaded', run);
 }
 
 async function main() {
-  for (const required of ['busytex.wasm', 'busytex.js', 'busytex_pipeline.js', 'texlive-basic.js', 'texlive-basic.data']) {
+  for (const required of [
+    'busytex.wasm',
+    'busytex.js',
+    'busytex_pipeline.js',
+    'texlive-basic.js',
+    'texlive-basic.data',
+  ]) {
     if (!existsSync(join(vendorDir, required))) {
-      throw new Error(`Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`);
+      throw new Error(
+        `Missing local-only vendor file ${required}. Run: node experiments/compiler/busytex/fetch-assets.mjs`,
+      );
     }
   }
 
   const pdfs = {};
   let resolveReport;
-  const reportPromise = new Promise(r => {
+  const reportPromise = new Promise((r) => {
     resolveReport = r;
   });
 
@@ -156,7 +173,7 @@ async function main() {
     if (req.method === 'POST' && urlPath.startsWith('/api/pdf/')) {
       const name = urlPath.slice('/api/pdf/'.length);
       const chunks = [];
-      req.on('data', c => chunks.push(c));
+      req.on('data', (c) => chunks.push(c));
       req.on('end', () => {
         pdfs[name] = Buffer.concat(chunks);
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -167,7 +184,7 @@ async function main() {
 
     if (req.method === 'POST' && urlPath === '/api/report') {
       let raw = '';
-      req.on('data', c => (raw += c));
+      req.on('data', (c) => (raw += c));
       req.on('end', () => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end('{"ok":true}');
@@ -193,7 +210,13 @@ async function main() {
       return res.end(readFileSync(join(spikeDir, 'unicode-resume.tex')));
     }
 
-    const vendorAllowlist = new Set(['/busytex.wasm', '/busytex.js', '/busytex_pipeline.js', '/texlive-basic.js', '/texlive-basic.data']);
+    const vendorAllowlist = new Set([
+      '/busytex.wasm',
+      '/busytex.js',
+      '/busytex_pipeline.js',
+      '/texlive-basic.js',
+      '/texlive-basic.data',
+    ]);
     if (vendorAllowlist.has(urlPath)) {
       const ext = urlPath.slice(urlPath.lastIndexOf('.'));
       res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] });
@@ -204,7 +227,7 @@ async function main() {
     res.end('Not found');
   });
 
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
@@ -217,7 +240,14 @@ async function main() {
   const profileDir = mkdtempSync(join(tmpdir(), 'resumeforge-unicode-chrome-'));
   const child = spawn(
     browserPath,
-    ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profileDir}`, baseUrl],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+      `--user-data-dir=${profileDir}`,
+      baseUrl,
+    ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
@@ -245,13 +275,18 @@ async function main() {
     const pdfBuf = pdfs[name];
     const missingGlyphWarnings = (v?.log || '')
       .split('\n')
-      .filter(l => l.includes('Missing character:'));
+      .filter((l) => l.includes('Missing character:'));
     const pages = pdfBuf ? countPdfPages(pdfBuf) : 0;
     const extracted = pdfBuf ? extractTextFromPdfBytes(pdfBuf) : '';
     const check = verifyExtractedText(extracted, expected);
     const packages = extractLoadedPackages(v?.log || '');
 
-    const passed = v?.exitCode === 0 && pdfBuf?.length > 0 && missingGlyphWarnings.length === 0 && pages >= 2 && check.passed;
+    const passed =
+      v?.exitCode === 0 &&
+      pdfBuf?.length > 0 &&
+      missingGlyphWarnings.length === 0 &&
+      pages >= 2 &&
+      check.passed;
     if (!passed) allPassed = false;
 
     results[name] = {
@@ -265,8 +300,12 @@ async function main() {
     };
   }
 
-  const supportedWarnings = detectUnsupportedScripts(readFileSync(join(spikeDir, 'unicode-resume.tex'), 'utf8'));
-  const unsupportedSampleWarnings = detectUnsupportedScripts('Name: කසුන් / தமிழ் (synthetic non-Latin test)');
+  const supportedWarnings = detectUnsupportedScripts(
+    readFileSync(join(spikeDir, 'unicode-resume.tex'), 'utf8'),
+  );
+  const unsupportedSampleWarnings = detectUnsupportedScripts(
+    'Name: කසුන් / தமிழ் (synthetic non-Latin test)',
+  );
 
   console.log(
     JSON.stringify(
@@ -288,7 +327,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 });

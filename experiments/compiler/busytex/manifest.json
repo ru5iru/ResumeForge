@@ -20,9 +20,7 @@
     "allowRemoteCdn": false,
     "runtimeCdnUrls": [],
     "allowShellEscape": false,
-    "preloadDataPackages": [
-      "vendor/texlive-basic.js"
-    ],
+    "preloadDataPackages": ["vendor/texlive-basic.js"],
     "notes": "Inspected busytex_worker.js and busytex_pipeline.js: zero runtime CDN URLs (only documentation comment links). TeXlyre BusyTeX exposes browser shell-escape hooks that must remain disabled (allowShellEscape: false) per docs/SECURITY_PRIVACY.md. Modular core + texlive-basic totals 127,695,112 bytes (~121.78 MiB uncompressed), avoiding the 497.58 MiB monolithic archive."
   },
   "files": [

@@ -5,8 +5,18 @@ export interface CompileRequest {
   readonly timeoutMs: number;
 }
 export type CompileResult =
-  | { readonly jobId: string; readonly status: 'success'; readonly pdf: Uint8Array; readonly log: string }
-  | { readonly jobId: string; readonly status: 'error' | 'cancelled' | 'timeout'; readonly code: string; readonly log: string };
+  | {
+      readonly jobId: string;
+      readonly status: 'success';
+      readonly pdf: Uint8Array;
+      readonly log: string;
+    }
+  | {
+      readonly jobId: string;
+      readonly status: 'error' | 'cancelled' | 'timeout';
+      readonly code: string;
+      readonly log: string;
+    };
 export interface CompilerPort {
   initialize(): Promise<void>;
   compile(request: CompileRequest): Promise<CompileResult>;

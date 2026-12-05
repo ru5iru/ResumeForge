@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const read = p => readFileSync(new URL(p, root), 'utf8');
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
 const HEX_SHA256 = /^[0-9a-f]{64}$/;
 const HEX_GIT_SHA = /^[0-9a-f]{40}$/;
@@ -12,12 +12,23 @@ function validateSwiftLatexManifest(manifest, gitignoreText) {
   assert.equal(manifest.schemaVersion, 1, 'schemaVersion must be 1');
   assert.equal(manifest.candidate, 'swiftlatex', 'candidate must be swiftlatex');
   assert.equal(manifest.localOnly, true, 'candidate manifest must be localOnly');
-  assert(typeof manifest.version === 'string' && manifest.version.length > 0, 'manifest version required');
+  assert(
+    typeof manifest.version === 'string' && manifest.version.length > 0,
+    'manifest version required',
+  );
   assert.match(manifest.tagCommitSha, HEX_GIT_SHA, 'tagCommitSha must be a 40-char git SHA');
-  assert.match(manifest.auditedDefaultBranchSha, HEX_GIT_SHA, 'auditedDefaultBranchSha must be a 40-char git SHA');
+  assert.match(
+    manifest.auditedDefaultBranchSha,
+    HEX_GIT_SHA,
+    'auditedDefaultBranchSha must be a 40-char git SHA',
+  );
 
   assert.equal(manifest.runtimePolicy?.allowRemoteCdn, false, 'allowRemoteCdn must be false');
-  assert.deepEqual(manifest.runtimePolicy?.runtimeCdnUrls, [], 'runtimeCdnUrls must be empty (no unpinned CDN runtime URLs)');
+  assert.deepEqual(
+    manifest.runtimePolicy?.runtimeCdnUrls,
+    [],
+    'runtimeCdnUrls must be empty (no unpinned CDN runtime URLs)',
+  );
   assert.equal(
     manifest.runtimePolicy?.requiredTexliveEndpointMode,
     'same-origin-local-only',
@@ -26,25 +37,53 @@ function validateSwiftLatexManifest(manifest, gitignoreText) {
 
   assert(
     typeof manifest.archive?.url === 'string' &&
-      manifest.archive.url.startsWith('https://github.com/SwiftLaTeX/SwiftLaTeX/releases/download/'),
+      manifest.archive.url.startsWith(
+        'https://github.com/SwiftLaTeX/SwiftLaTeX/releases/download/',
+      ),
     'archive URL must point to official SwiftLaTeX GitHub release',
   );
-  assert(Number.isInteger(manifest.archive?.bytes) && manifest.archive.bytes > 0, 'archive bytes must be positive');
-  assert.match(manifest.archive?.sha256 ?? '', HEX_SHA256, 'archive sha256 must be 64-char lowercase hex');
+  assert(
+    Number.isInteger(manifest.archive?.bytes) && manifest.archive.bytes > 0,
+    'archive bytes must be positive',
+  );
+  assert.match(
+    manifest.archive?.sha256 ?? '',
+    HEX_SHA256,
+    'archive sha256 must be 64-char lowercase hex',
+  );
 
-  assert(Array.isArray(manifest.files) && manifest.files.length > 0, 'files array must be non-empty');
+  assert(
+    Array.isArray(manifest.files) && manifest.files.length > 0,
+    'files array must be non-empty',
+  );
   const seenPaths = new Set();
   for (const file of manifest.files) {
-    assert(typeof file.path === 'string' && file.path.startsWith('vendor/'), `${file.path}: must reside under vendor/`);
+    assert(
+      typeof file.path === 'string' && file.path.startsWith('vendor/'),
+      `${file.path}: must reside under vendor/`,
+    );
     assert(!file.path.includes('..'), `${file.path}: path traversal forbidden`);
     assert(!seenPaths.has(file.path), `${file.path}: duplicate manifest entry`);
     seenPaths.add(file.path);
 
-    assert.equal(file.version, manifest.version, `${file.path}: version must match manifest version`);
-    assert(Number.isInteger(file.bytes) && file.bytes > 0, `${file.path}: bytes must be positive integer`);
+    assert.equal(
+      file.version,
+      manifest.version,
+      `${file.path}: version must match manifest version`,
+    );
+    assert(
+      Number.isInteger(file.bytes) && file.bytes > 0,
+      `${file.path}: bytes must be positive integer`,
+    );
     assert.match(file.sha256 ?? '', HEX_SHA256, `${file.path}: missing or invalid sha256`);
-    assert(typeof file.provenance === 'string' && file.provenance.includes(manifest.version), `${file.path}: provenance required`);
-    assert(typeof file.license === 'string' && file.license.length > 0, `${file.path}: license required`);
+    assert(
+      typeof file.provenance === 'string' && file.provenance.includes(manifest.version),
+      `${file.path}: provenance required`,
+    );
+    assert(
+      typeof file.license === 'string' && file.license.length > 0,
+      `${file.path}: license required`,
+    );
     assert(!file.path.endsWith('.ttf'), `${file.path}: demo font files must not be pinned`);
   }
 

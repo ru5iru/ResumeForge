@@ -80,7 +80,7 @@ async function runSwiftLatexSpike() {
   }
 }
 
-window.addEventListener('error', ev => {
+window.addEventListener('error', (ev) => {
   fetch('./api/report', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

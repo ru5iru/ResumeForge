@@ -30,9 +30,9 @@ async function runBusyTexSpike() {
     const worker = new Worker('./worker.js');
     const prints = [];
 
-    const waitMessage = predicate =>
+    const waitMessage = (predicate) =>
       new Promise((resolve, reject) => {
-        worker.onmessage = ev => {
+        worker.onmessage = (ev) => {
           const msg = ev.data || {};
           if (msg.print) prints.push(String(msg.print));
           if (msg.exception) {
@@ -41,11 +41,11 @@ async function runBusyTexSpike() {
           }
           if (predicate(msg)) resolve(msg);
         };
-        worker.onerror = ev => reject(new Error(`Worker error: ${ev.message}`));
+        worker.onerror = (ev) => reject(new Error(`Worker error: ${ev.message}`));
       });
 
     const initStart = performance.now();
-    const initPromise = waitMessage(m => Boolean(m.initialized));
+    const initPromise = waitMessage((m) => Boolean(m.initialized));
     worker.postMessage({ cmd: 'init' });
     const initMsg = await initPromise;
     report.initMs = Math.round(performance.now() - initStart);
@@ -56,7 +56,7 @@ async function runBusyTexSpike() {
 
     const compileOnce = async () => {
       const start = performance.now();
-      const donePromise = waitMessage(m => Boolean(m.compiled));
+      const donePromise = waitMessage((m) => Boolean(m.compiled));
       worker.postMessage({
         cmd: 'compile',
         files: [{ path: 'main.tex', contents: texSource }],
@@ -122,7 +122,7 @@ async function runBusyTexSpike() {
   }
 }
 
-window.addEventListener('error', ev => {
+window.addEventListener('error', (ev) => {
   fetch('./api/report', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

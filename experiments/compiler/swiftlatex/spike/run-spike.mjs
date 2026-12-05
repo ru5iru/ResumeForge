@@ -23,13 +23,25 @@ function findBrowserExecutable() {
   const candidates =
     process.platform === 'win32'
       ? [
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
-          join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
-          join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+            'Google\\Chrome\\Application\\chrome.exe',
+          ),
+          join(
+            process.env.ProgramFiles || 'C:\\Program Files',
+            'Microsoft\\Edge\\Application\\msedge.exe',
+          ),
+          join(
+            process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+            'Microsoft\\Edge\\Application\\msedge.exe',
+          ),
         ]
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  return candidates.find(p => existsSync(p)) || null;
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
 function serveFile(res, filePath, ext) {
@@ -46,14 +58,16 @@ async function main() {
   const serveOnly = process.argv.includes('--serve-only');
   for (const required of ['PdfTeXEngine.js', 'swiftlatexpdftex.js', 'swiftlatexpdftex.wasm']) {
     if (!existsSync(join(vendorDir, required))) {
-      throw new Error(`Missing local-only vendor file ${required}. Run: node experiments/compiler/swiftlatex/fetch-assets.mjs`);
+      throw new Error(
+        `Missing local-only vendor file ${required}. Run: node experiments/compiler/swiftlatex/fetch-assets.mjs`,
+      );
     }
   }
 
   const requests = [];
   const texliveRequests = [];
   let resolveReport;
-  const reportPromise = new Promise(r => {
+  const reportPromise = new Promise((r) => {
     resolveReport = r;
   });
 
@@ -63,7 +77,7 @@ async function main() {
 
     if (req.method === 'POST' && urlPath === '/api/report') {
       let raw = '';
-      req.on('data', chunk => {
+      req.on('data', (chunk) => {
         raw += chunk;
       });
       req.on('end', () => {
@@ -91,7 +105,11 @@ async function main() {
     if (urlPath === '/spike.js') {
       return serveFile(res, join(spikeDir, 'spike.js'), '.js');
     }
-    if (urlPath === '/PdfTeXEngine.js' || urlPath === '/swiftlatexpdftex.js' || urlPath === '/swiftlatexpdftex.wasm') {
+    if (
+      urlPath === '/PdfTeXEngine.js' ||
+      urlPath === '/swiftlatexpdftex.js' ||
+      urlPath === '/swiftlatexpdftex.wasm'
+    ) {
       const ext = urlPath.endsWith('.wasm') ? '.wasm' : '.js';
       return serveFile(res, join(vendorDir, urlPath.slice(1)), ext);
     }
@@ -104,7 +122,7 @@ async function main() {
     res.end('Not found');
   });
 
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}/`;
 
@@ -134,7 +152,7 @@ async function main() {
   );
 
   let stderr = '';
-  child.stderr.on('data', d => {
+  child.stderr.on('data', (d) => {
     stderr += d.toString();
   });
 
@@ -168,7 +186,7 @@ async function main() {
   );
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error(err instanceof Error ? err.message : String(err));
   process.exit(1);
 });
