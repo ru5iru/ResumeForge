@@ -215,7 +215,7 @@
     ],
     "deliverable": "Navigation and main content slots",
     "acceptance": "Keyboard navigation, responsive split and narrow screen layout checked.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-021",

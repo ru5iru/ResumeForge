@@ -1,17 +1,10 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, NavLink, Route, Routes, useParams } from 'react-router';
+import { Link, Route, Routes, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
-import { Button, cn, Dialog, Field, Input } from '../components/ui';
+import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
+import { AppLayout } from './AppLayout';
 import { APP_ROUTES } from './routePaths';
-
-const NAV_ITEMS = [
-  { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
-  { to: APP_ROUTES.create, label: 'Create', end: false },
-  { to: APP_ROUTES.editor, label: 'Editor', end: false },
-  { to: APP_ROUTES.templates, label: 'Templates', end: false },
-  { to: APP_ROUTES.settings, label: 'Settings', end: false },
-] as const;
 
 function DashboardPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -34,7 +27,7 @@ function DashboardPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-[900px]">
       <header className="mb-8">
         <p className="text-xs font-semibold tracking-[0.12em] text-text-muted">
           LOCAL-FIRST RESUME BUILDER
@@ -127,7 +120,7 @@ function DashboardPage() {
           </div>
         </form>
       </Dialog>
-    </>
+    </div>
   );
 }
 
@@ -135,7 +128,7 @@ function CreatePage() {
   return (
     <section
       aria-labelledby="create-heading"
-      className="my-4 rounded-md border border-border bg-surface p-5"
+      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
     >
       <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
         Create resume
@@ -152,19 +145,38 @@ function EditorPage() {
   const { resumeId } = useParams();
 
   return (
-    <section
-      aria-labelledby="editor-heading"
-      className="my-4 rounded-md border border-border bg-surface p-5"
-    >
-      <h1 id="editor-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
-        Resume editor
-      </h1>
-      <p className="text-text-muted">
-        {resumeId
-          ? `Active resume workspace: ${resumeId}`
-          : 'Structured form editing, raw LaTeX source override, and live local PDF preview will connect here.'}
-      </p>
-    </section>
+    <div className="flex flex-col gap-4">
+      <header>
+        <h1 className="mt-0 mb-1 text-2xl font-bold text-text">Resume editor</h1>
+        <p className="m-0 text-sm text-text-muted">
+          {resumeId
+            ? `Active resume workspace: ${resumeId}`
+            : 'Structured form editing, raw LaTeX source override, and live local PDF preview will connect here.'}
+        </p>
+      </header>
+      <SplitPane
+        primaryLabel="Structured and LaTeX editor pane"
+        secondaryLabel="PDF preview and validation pane"
+        primary={
+          <div className="rounded-md border border-border bg-surface p-5">
+            <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Editor pane</h2>
+            <p className="m-0 text-sm text-text-muted">
+              Structured resume sections and direct LaTeX override controls will render in this
+              primary slot.
+            </p>
+          </div>
+        }
+        secondary={
+          <div className="rounded-md border border-border bg-surface p-5">
+            <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Preview pane</h2>
+            <p className="m-0 text-sm text-text-muted">
+              Local WebAssembly PDF preview, freshness banner, and ATS extraction checks will render
+              in this secondary slot.
+            </p>
+          </div>
+        }
+      />
+    </div>
   );
 }
 
@@ -172,7 +184,7 @@ function TemplatesPage() {
   return (
     <section
       aria-labelledby="templates-heading"
-      className="my-4 rounded-md border border-border bg-surface p-5"
+      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
     >
       <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
         Templates
@@ -189,7 +201,7 @@ function SettingsPage() {
   return (
     <section
       aria-labelledby="settings-heading"
-      className="my-4 rounded-md border border-border bg-surface p-5"
+      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
     >
       <h1 id="settings-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
         Settings
@@ -206,7 +218,7 @@ function NotFoundPage() {
   return (
     <section
       aria-labelledby="not-found-heading"
-      className="my-4 rounded-md border border-danger bg-danger-bg p-5"
+      className="mx-auto my-4 max-w-[900px] rounded-md border border-danger bg-danger-bg p-5"
     >
       <h1 id="not-found-heading" className="mt-0 mb-2 text-2xl font-bold text-danger">
         Page not found
@@ -227,38 +239,16 @@ function NotFoundPage() {
 
 export function AppRoutes() {
   return (
-    <div className="mx-auto max-w-[900px] px-4 py-6">
-      <nav aria-label="Primary" className="mb-6 flex flex-wrap gap-2 border-b border-border pb-4">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              cn(
-                'rounded-sm px-3 py-1.5 text-sm font-medium no-underline transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-                isActive
-                  ? 'bg-accent text-accent-fg'
-                  : 'bg-surface text-text hover:bg-surface-muted',
-              )
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-      <main>
-        <Routes>
-          <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
-          <Route path={APP_ROUTES.create} element={<CreatePage />} />
-          <Route path={APP_ROUTES.editor} element={<EditorPage />} />
-          <Route path={APP_ROUTES.editorWithId} element={<EditorPage />} />
-          <Route path={APP_ROUTES.templates} element={<TemplatesPage />} />
-          <Route path={APP_ROUTES.settings} element={<SettingsPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-    </div>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
+        <Route path={APP_ROUTES.create} element={<CreatePage />} />
+        <Route path={APP_ROUTES.editor} element={<EditorPage />} />
+        <Route path={APP_ROUTES.editorWithId} element={<EditorPage />} />
+        <Route path={APP_ROUTES.templates} element={<TemplatesPage />} />
+        <Route path={APP_ROUTES.settings} element={<SettingsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
