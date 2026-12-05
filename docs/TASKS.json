@@ -193,7 +193,7 @@
     ],
     "deliverable": "Button, field, dialog components; selective shadcn usage",
     "acceptance": "Keyboard, labels, focus and error states verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-019",
