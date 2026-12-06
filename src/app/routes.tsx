@@ -1,19 +1,53 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
+import { ResumeList } from '../components/dashboard';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
-import { checkStorageHealth } from '../modules/storage';
+import type { ResumeDocument } from '../modules/core';
+import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTES } from './routePaths';
 
 function DashboardPage() {
+  const [resumes, setResumes] = useState<ResumeDocument[]>([]);
+  const [loadingResumes, setLoadingResumes] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
   const [savedTitle, setSavedTitle] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  const loadResumes = useCallback(async () => {
+    setLoadingResumes(true);
+    setListError(null);
+    const result = await resumeRepository.list();
+    if (result.ok) {
+      setResumes(result.value);
+    } else {
+      setListError(result.error.message);
+    }
+    setLoadingResumes(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void resumeRepository.list().then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        setResumes(result.value);
+        setListError(null);
+      } else {
+        setListError(result.error.message);
+      }
+      setLoadingResumes(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +71,12 @@ function DashboardPage() {
         <h1 className="my-1 text-[clamp(2rem,5vw,3rem)] font-bold text-text">ResumeForge</h1>
         <p className="text-text-muted">Starter workspace · pre-MVP</p>
       </header>
+      <ResumeList
+        resumes={resumes}
+        loading={loadingResumes}
+        errorMessage={listError}
+        onRetry={() => void loadResumes()}
+      />
       <section
         aria-labelledby="status"
         className="my-4 rounded-md border border-border bg-surface p-5"

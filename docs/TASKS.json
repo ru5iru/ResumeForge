@@ -490,7 +490,7 @@
     ],
     "deliverable": "Resume cards and empty state",
     "acceptance": "List sorted; empty state links to create.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-046",
