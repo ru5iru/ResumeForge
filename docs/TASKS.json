@@ -479,7 +479,7 @@
     ],
     "deliverable": "Typed quota/storage errors and recovery paths",
     "acceptance": "Quota failure keeps editor contents and offers export; no success toast.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-045",
@@ -490,7 +490,7 @@
     ],
     "deliverable": "Resume cards and empty state",
     "acceptance": "List sorted; empty state links to create.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-046",
@@ -501,7 +501,7 @@
     ],
     "deliverable": "New document route",
     "acceptance": "Blank record created only once; cancel leaves no unwanted record.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-047",

@@ -1,19 +1,57 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useParams } from 'react-router';
+import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
+import {
+  CreateResumeForm,
+  createSingleFlightResumeCreator,
+  ResumeList,
+} from '../components/dashboard';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
-import { checkStorageHealth } from '../modules/storage';
+import type { PageSize, ResumeDocument } from '../modules/core';
+import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTES } from './routePaths';
 
 function DashboardPage() {
+  const [resumes, setResumes] = useState<ResumeDocument[]>([]);
+  const [loadingResumes, setLoadingResumes] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
   const [savedTitle, setSavedTitle] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  const loadResumes = useCallback(async () => {
+    setLoadingResumes(true);
+    setListError(null);
+    const result = await resumeRepository.list();
+    if (result.ok) {
+      setResumes(result.value);
+    } else {
+      setListError(result.error.message);
+    }
+    setLoadingResumes(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void resumeRepository.list().then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        setResumes(result.value);
+        setListError(null);
+      } else {
+        setListError(result.error.message);
+      }
+      setLoadingResumes(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +75,12 @@ function DashboardPage() {
         <h1 className="my-1 text-[clamp(2rem,5vw,3rem)] font-bold text-text">ResumeForge</h1>
         <p className="text-text-muted">Starter workspace · pre-MVP</p>
       </header>
+      <ResumeList
+        resumes={resumes}
+        loading={loadingResumes}
+        errorMessage={listError}
+        onRetry={() => void loadResumes()}
+      />
       <section
         aria-labelledby="status"
         className="my-4 rounded-md border border-border bg-surface p-5"
@@ -127,6 +171,31 @@ function DashboardPage() {
 }
 
 function CreatePage() {
+  const navigate = useNavigate();
+  const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
+  const [title, setTitle] = useState('');
+  const [pageSize, setPageSize] = useState<PageSize>('A4');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (creatorRef.current.isInFlight()) {
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMessage(null);
+    const result = await creatorRef.current.submit({ title, pageSize });
+    setSubmitting(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setErrorMessage(result.error.message);
+    }
+  }
+
   return (
     <section
       aria-labelledby="create-heading"
@@ -136,9 +205,19 @@ function CreatePage() {
         Create resume
       </h1>
       <p className="text-text-muted">
-        Paste raw text, import a UTF-8 TXT file, or start from a blank structured resume. Local
-        import and deterministic parsing will connect here in Phase 3.
+        Start from a blank structured resume locally in IndexedDB. Raw text import and deterministic
+        parsing will also connect here in Phase 3.
       </p>
+      <CreateResumeForm
+        title={title}
+        pageSize={pageSize}
+        submitting={submitting}
+        errorMessage={errorMessage}
+        onTitleChange={setTitle}
+        onPageSizeChange={setPageSize}
+        onSubmit={(event) => void handleSubmit(event)}
+        onCancel={() => void navigate(APP_ROUTES.dashboard)}
+      />
     </section>
   );
 }
