@@ -479,7 +479,7 @@
     ],
     "deliverable": "Typed quota/storage errors and recovery paths",
     "acceptance": "Quota failure keeps editor contents and offers export; no success toast.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-045",

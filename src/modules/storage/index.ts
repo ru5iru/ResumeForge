@@ -24,6 +24,18 @@ export {
 export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
 export { draftRepository } from './draftRepository';
 export type { DraftRecoveryDecision, DraftRepository, SaveDraftInput } from './draftRepository';
+export {
+  buildEmergencyResumeExport,
+  getStorageQuotaEstimate,
+  isStorageRecoveryError,
+  requestPersistentStorage,
+} from './quotaRecovery';
+export type {
+  EmergencyExportArtifact,
+  EmergencyExportPayload,
+  StorageManagerLike,
+  StorageQuotaEstimate,
+} from './quotaRecovery';
 export { mapStorageError, resumeRepository } from './resumeRepository';
 export type {
   CreateResumeInput,
