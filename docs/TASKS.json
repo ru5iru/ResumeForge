@@ -501,7 +501,7 @@
     ],
     "deliverable": "New document route",
     "acceptance": "Blank record created only once; cancel leaves no unwanted record.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-047",

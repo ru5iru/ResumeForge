@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useParams } from 'react-router';
+import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import sample from '../../fixtures/sample-resume.tex?raw';
-import { ResumeList } from '../components/dashboard';
+import {
+  CreateResumeForm,
+  createSingleFlightResumeCreator,
+  ResumeList,
+} from '../components/dashboard';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
-import type { ResumeDocument } from '../modules/core';
+import type { PageSize, ResumeDocument } from '../modules/core';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
@@ -167,6 +171,31 @@ function DashboardPage() {
 }
 
 function CreatePage() {
+  const navigate = useNavigate();
+  const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
+  const [title, setTitle] = useState('');
+  const [pageSize, setPageSize] = useState<PageSize>('A4');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (creatorRef.current.isInFlight()) {
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMessage(null);
+    const result = await creatorRef.current.submit({ title, pageSize });
+    setSubmitting(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setErrorMessage(result.error.message);
+    }
+  }
+
   return (
     <section
       aria-labelledby="create-heading"
@@ -176,9 +205,19 @@ function CreatePage() {
         Create resume
       </h1>
       <p className="text-text-muted">
-        Paste raw text, import a UTF-8 TXT file, or start from a blank structured resume. Local
-        import and deterministic parsing will connect here in Phase 3.
+        Start from a blank structured resume locally in IndexedDB. Raw text import and deterministic
+        parsing will also connect here in Phase 3.
       </p>
+      <CreateResumeForm
+        title={title}
+        pageSize={pageSize}
+        submitting={submitting}
+        errorMessage={errorMessage}
+        onTitleChange={setTitle}
+        onPageSizeChange={setPageSize}
+        onSubmit={(event) => void handleSubmit(event)}
+        onCancel={() => void navigate(APP_ROUTES.dashboard)}
+      />
     </section>
   );
 }
