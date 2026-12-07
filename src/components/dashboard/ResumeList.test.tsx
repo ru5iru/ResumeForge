@@ -1,8 +1,23 @@
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
-import { createEmptyResumeDocument } from '../../modules/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createEmptyResumeDocument, createId } from '../../modules/core';
+import { createDatabase, type ResumeForgeDatabase } from '../../modules/storage/db';
+import { createResumeRepository } from '../../modules/storage/resumeRepository';
 import { ResumeList } from './ResumeList';
+
+const openDbs: ResumeForgeDatabase[] = [];
+
+afterEach(async () => {
+  while (openDbs.length > 0) {
+    const db = openDbs.pop();
+    if (db) {
+      db.close();
+      await db.delete();
+    }
+  }
+});
 
 function renderList(element: React.ReactElement): string {
   return renderToStaticMarkup(<MemoryRouter>{element}</MemoryRouter>);
@@ -64,5 +79,47 @@ describe('ResumeList', () => {
     expect(errorHtml).toContain('role="alert"');
     expect(errorHtml).toContain('Local IndexedDB storage operation failed.');
     expect(errorHtml).toContain('Retry loading');
+  });
+
+  it('renders accessible duplicate control, busy state, status banner, and creates an independent copy', async () => {
+    const db = createDatabase({
+      name: `resumeforge-dashboard-dup-${createId()}`,
+      indexedDB: new IDBFactory(),
+      IDBKeyRange,
+    });
+    openDbs.push(db);
+    const repo = createResumeRepository(db);
+
+    const created = await repo.create({ title: 'Staff Engineer', summary: 'Original summary' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const duplicated = await repo.duplicate(created.value.id);
+    expect(duplicated.ok).toBe(true);
+    if (!duplicated.ok) return;
+
+    expect(duplicated.value.id).not.toBe(created.value.id);
+    expect(duplicated.value.title).toBe('Staff Engineer (Copy)');
+
+    // Mutating the duplicate leaves the original completely independent
+    await repo.update(duplicated.value.id, 1, { summary: 'Changed copy summary' });
+    const originalAfter = await repo.get(created.value.id);
+    expect(originalAfter.ok).toBe(true);
+    if (originalAfter.ok) {
+      expect(originalAfter.value.summary).toBe('Original summary');
+    }
+
+    const html = renderList(
+      <ResumeList
+        resumes={[created.value, duplicated.value]}
+        duplicatingId={created.value.id}
+        onDuplicate={vi.fn()}
+        actionStatus={`Created copy: ${duplicated.value.title}`}
+      />,
+    );
+
+    expect(html).toContain('aria-label="Duplicate Staff Engineer"');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('Created copy: Staff Engineer (Copy)');
   });
 });

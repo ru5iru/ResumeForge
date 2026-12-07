@@ -512,7 +512,7 @@
     ],
     "deliverable": "Dashboard duplicate control",
     "acceptance": "Duplicate independent; correct new title.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-048",

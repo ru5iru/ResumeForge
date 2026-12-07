@@ -8,6 +8,10 @@ export interface ResumeListProps {
   readonly loading?: boolean | undefined;
   readonly errorMessage?: string | null | undefined;
   readonly onRetry?: (() => void) | undefined;
+  readonly duplicatingId?: string | null | undefined;
+  readonly onDuplicate?: ((resume: ResumeDocument) => void) | undefined;
+  readonly actionStatus?: string | null | undefined;
+  readonly actionError?: string | null | undefined;
 }
 
 function compareStringsAsc(a: string, b: string): number {
@@ -34,6 +38,10 @@ export function ResumeList({
   loading = false,
   errorMessage = null,
   onRetry,
+  duplicatingId = null,
+  onDuplicate,
+  actionStatus = null,
+  actionError = null,
 }: ResumeListProps) {
   if (loading) {
     return (
@@ -91,6 +99,24 @@ export function ResumeList({
         </Link>
       </div>
 
+      {actionError ? (
+        <p
+          role="alert"
+          className="mt-0 mb-3 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
+        >
+          {actionError}
+        </p>
+      ) : null}
+
+      {actionStatus ? (
+        <p
+          role="status"
+          className="mt-0 mb-3 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success"
+        >
+          {actionStatus}
+        </p>
+      ) : null}
+
       {sorted.length === 0 ? (
         <div className="rounded-sm border border-dashed border-border bg-surface-muted p-6 text-center">
           <p className="m-0 mb-1 text-base font-semibold text-text">No resumes yet</p>
@@ -129,6 +155,18 @@ export function ResumeList({
                 >
                   Open editor
                 </Link>
+                {onDuplicate ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Duplicate ${resume.title}`}
+                    loading={duplicatingId === resume.id}
+                    disabled={duplicatingId !== null && duplicatingId !== resume.id}
+                    onClick={() => onDuplicate(resume)}
+                  >
+                    Duplicate
+                  </Button>
+                ) : null}
               </div>
             </li>
           ))}

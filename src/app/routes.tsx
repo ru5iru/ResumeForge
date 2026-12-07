@@ -18,6 +18,9 @@ function DashboardPage() {
   const [resumes, setResumes] = useState<ResumeDocument[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
@@ -35,6 +38,24 @@ function DashboardPage() {
     }
     setLoadingResumes(false);
   }, []);
+
+  async function handleDuplicate(resume: ResumeDocument) {
+    if (duplicatingId !== null) {
+      return;
+    }
+    setDuplicatingId(resume.id);
+    setActionError(null);
+    setActionStatus(null);
+    const result = await resumeRepository.duplicate(resume.id);
+    setDuplicatingId(null);
+
+    if (result.ok) {
+      setActionStatus(`Created copy: ${result.value.title}`);
+      await loadResumes();
+    } else {
+      setActionError(result.error.message);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -80,6 +101,10 @@ function DashboardPage() {
         loading={loadingResumes}
         errorMessage={listError}
         onRetry={() => void loadResumes()}
+        duplicatingId={duplicatingId}
+        onDuplicate={(resume) => void handleDuplicate(resume)}
+        actionStatus={actionStatus}
+        actionError={actionError}
       />
       <section
         aria-labelledby="status"
