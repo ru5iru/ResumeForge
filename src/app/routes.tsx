@@ -5,6 +5,7 @@ import sample from '../../fixtures/sample-resume.tex?raw';
 import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
+  DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
@@ -19,6 +20,9 @@ function DashboardPage() {
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -54,6 +58,25 @@ function DashboardPage() {
       await loadResumes();
     } else {
       setActionError(result.error.message);
+    }
+  }
+
+  async function handleConfirmDelete(resume: ResumeDocument) {
+    if (deleting) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    const result = await resumeRepository.delete(resume.id);
+    setDeleting(false);
+
+    if (result.ok) {
+      setDeleteTarget(null);
+      setActionError(null);
+      setActionStatus(`Deleted resume: ${resume.title}`);
+      await loadResumes();
+    } else {
+      setDeleteError(result.error.message);
     }
   }
 
@@ -103,8 +126,22 @@ function DashboardPage() {
         onRetry={() => void loadResumes()}
         duplicatingId={duplicatingId}
         onDuplicate={(resume) => void handleDuplicate(resume)}
+        onRequestDelete={(resume) => {
+          setDeleteError(null);
+          setDeleteTarget(resume);
+        }}
         actionStatus={actionStatus}
         actionError={actionError}
+      />
+      <DeleteResumeDialog
+        resume={deleteTarget}
+        deleting={deleting}
+        errorMessage={deleteError}
+        onCancel={() => {
+          setDeleteTarget(null);
+          setDeleteError(null);
+        }}
+        onConfirm={(resume) => void handleConfirmDelete(resume)}
       />
       <section
         aria-labelledby="status"

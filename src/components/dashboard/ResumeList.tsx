@@ -10,6 +10,7 @@ export interface ResumeListProps {
   readonly onRetry?: (() => void) | undefined;
   readonly duplicatingId?: string | null | undefined;
   readonly onDuplicate?: ((resume: ResumeDocument) => void) | undefined;
+  readonly onRequestDelete?: ((resume: ResumeDocument) => void) | undefined;
   readonly actionStatus?: string | null | undefined;
   readonly actionError?: string | null | undefined;
 }
@@ -40,6 +41,7 @@ export function ResumeList({
   onRetry,
   duplicatingId = null,
   onDuplicate,
+  onRequestDelete,
   actionStatus = null,
   actionError = null,
 }: ResumeListProps) {
@@ -165,6 +167,17 @@ export function ResumeList({
                     onClick={() => onDuplicate(resume)}
                   >
                     Duplicate
+                  </Button>
+                ) : null}
+                {onRequestDelete ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Delete ${resume.title}`}
+                    disabled={duplicatingId !== null}
+                    onClick={() => onRequestDelete(resume)}
+                  >
+                    Delete
                   </Button>
                 ) : null}
               </div>

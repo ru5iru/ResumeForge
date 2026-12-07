@@ -523,7 +523,7 @@
     ],
     "deliverable": "Accessible confirmation dialog",
     "acceptance": "Cancel leaves data; confirm removes correct record.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-049",
