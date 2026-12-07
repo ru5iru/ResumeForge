@@ -534,7 +534,7 @@
     ],
     "deliverable": "Plain text area with length limit",
     "acceptance": "Original text retained; no HTML interpretation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-050",

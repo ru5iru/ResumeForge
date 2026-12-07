@@ -8,6 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { RawResumeInput } from '../components/import';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -237,6 +238,7 @@ function CreatePage() {
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
+  const [rawResumeText, setRawResumeText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -280,6 +282,21 @@ function CreatePage() {
         onSubmit={(event) => void handleSubmit(event)}
         onCancel={() => void navigate(APP_ROUTES.dashboard)}
       />
+      <hr className="my-6 border-border" />
+      <section aria-labelledby="raw-input-heading">
+        <h2 id="raw-input-heading" className="mt-0 mb-2 text-lg font-semibold text-text">
+          Or paste existing plain text
+        </h2>
+        <p className="mt-0 mb-3 text-sm text-text-muted">
+          Prepare raw text locally for deterministic parsing. Uploaded TXT files and line-mapped
+          parsing connect in the next tasks.
+        </p>
+        <RawResumeInput
+          value={rawResumeText}
+          onChange={setRawResumeText}
+          onClear={() => setRawResumeText('')}
+        />
+      </section>
     </section>
   );
 }
