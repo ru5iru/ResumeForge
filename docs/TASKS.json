@@ -512,7 +512,7 @@
     ],
     "deliverable": "Dashboard duplicate control",
     "acceptance": "Duplicate independent; correct new title.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-048",
@@ -523,7 +523,7 @@
     ],
     "deliverable": "Accessible confirmation dialog",
     "acceptance": "Cancel leaves data; confirm removes correct record.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-049",
@@ -534,7 +534,7 @@
     ],
     "deliverable": "Plain text area with length limit",
     "acceptance": "Original text retained; no HTML interpretation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-050",

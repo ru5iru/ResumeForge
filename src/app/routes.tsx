@@ -5,8 +5,10 @@ import sample from '../../fixtures/sample-resume.tex?raw';
 import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
+  DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { RawResumeInput } from '../components/import';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -18,6 +20,12 @@ function DashboardPage() {
   const [resumes, setResumes] = useState<ResumeDocument[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
@@ -35,6 +43,43 @@ function DashboardPage() {
     }
     setLoadingResumes(false);
   }, []);
+
+  async function handleDuplicate(resume: ResumeDocument) {
+    if (duplicatingId !== null) {
+      return;
+    }
+    setDuplicatingId(resume.id);
+    setActionError(null);
+    setActionStatus(null);
+    const result = await resumeRepository.duplicate(resume.id);
+    setDuplicatingId(null);
+
+    if (result.ok) {
+      setActionStatus(`Created copy: ${result.value.title}`);
+      await loadResumes();
+    } else {
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleConfirmDelete(resume: ResumeDocument) {
+    if (deleting) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    const result = await resumeRepository.delete(resume.id);
+    setDeleting(false);
+
+    if (result.ok) {
+      setDeleteTarget(null);
+      setActionError(null);
+      setActionStatus(`Deleted resume: ${resume.title}`);
+      await loadResumes();
+    } else {
+      setDeleteError(result.error.message);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -80,6 +125,24 @@ function DashboardPage() {
         loading={loadingResumes}
         errorMessage={listError}
         onRetry={() => void loadResumes()}
+        duplicatingId={duplicatingId}
+        onDuplicate={(resume) => void handleDuplicate(resume)}
+        onRequestDelete={(resume) => {
+          setDeleteError(null);
+          setDeleteTarget(resume);
+        }}
+        actionStatus={actionStatus}
+        actionError={actionError}
+      />
+      <DeleteResumeDialog
+        resume={deleteTarget}
+        deleting={deleting}
+        errorMessage={deleteError}
+        onCancel={() => {
+          setDeleteTarget(null);
+          setDeleteError(null);
+        }}
+        onConfirm={(resume) => void handleConfirmDelete(resume)}
       />
       <section
         aria-labelledby="status"
@@ -175,6 +238,7 @@ function CreatePage() {
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
+  const [rawResumeText, setRawResumeText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -218,6 +282,21 @@ function CreatePage() {
         onSubmit={(event) => void handleSubmit(event)}
         onCancel={() => void navigate(APP_ROUTES.dashboard)}
       />
+      <hr className="my-6 border-border" />
+      <section aria-labelledby="raw-input-heading">
+        <h2 id="raw-input-heading" className="mt-0 mb-2 text-lg font-semibold text-text">
+          Or paste existing plain text
+        </h2>
+        <p className="mt-0 mb-3 text-sm text-text-muted">
+          Prepare raw text locally for deterministic parsing. Uploaded TXT files and line-mapped
+          parsing connect in the next tasks.
+        </p>
+        <RawResumeInput
+          value={rawResumeText}
+          onChange={setRawResumeText}
+          onClear={() => setRawResumeText('')}
+        />
+      </section>
     </section>
   );
 }
