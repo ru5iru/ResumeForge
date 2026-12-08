@@ -578,7 +578,7 @@
     ],
     "deliverable": "Explicit name label rule",
     "acceptance": "Unlabeled ambiguous name left for review; never guessed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-054",
