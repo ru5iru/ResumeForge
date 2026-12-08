@@ -688,7 +688,7 @@
     ],
     "deliverable": "Create resume from approved candidates",
     "acceptance": "Only approved fields saved; raw text retention choice honored.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-064",

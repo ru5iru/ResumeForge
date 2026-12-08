@@ -8,9 +8,19 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { RawResumeInput, TxtFileUpload } from '../components/import';
+import {
+  acceptAllUnambiguous,
+  commitReviewedImport,
+  createInitialReviewState,
+  ImportReviewScreen,
+  RawResumeInput,
+  TxtFileUpload,
+  validateRawResumeText,
+  type ImportReviewState,
+} from '../components/import';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
+import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
@@ -241,6 +251,10 @@ function CreatePage() {
   const [rawResumeText, setRawResumeText] = useState('');
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
+  const [committingReview, setCommittingReview] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -259,6 +273,34 @@ function CreatePage() {
       void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
     } else {
       setErrorMessage(result.error.message);
+    }
+  }
+
+  function handleParseRawText() {
+    const validation = validateRawResumeText(rawResumeText);
+    if (!validation.ok) {
+      setParseError(validation.message);
+      return;
+    }
+    setParseError(null);
+    setCommitError(null);
+    const report = parseResume(rawResumeText);
+    setReviewState(createInitialReviewState(report));
+  }
+
+  async function handleCommitReview() {
+    if (!reviewState || committingReview) {
+      return;
+    }
+    setCommittingReview(true);
+    setCommitError(null);
+    const result = await commitReviewedImport(reviewState, resumeRepository);
+    setCommittingReview(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setCommitError(result.error.message);
     }
   }
 
@@ -290,34 +332,68 @@ function CreatePage() {
           Or paste existing plain text
         </h2>
         <p className="mt-0 mb-3 text-sm text-text-muted">
-          Prepare raw text locally for deterministic parsing. Uploaded TXT files and line-mapped
-          parsing connect in the next tasks.
+          Prepare raw text locally for deterministic parsing and review before creating a resume.
         </p>
-        <TxtFileUpload
-          disabled={submitting}
-          loadedFilename={uploadedFilename}
-          errorMessage={uploadError}
-          onLoaded={(text, filename) => {
-            setRawResumeText(text);
-            setUploadedFilename(filename);
-            setUploadError(null);
-          }}
-          onError={(message) => {
-            setUploadError(message);
-          }}
-        />
-        <RawResumeInput
-          value={rawResumeText}
-          onChange={(nextText) => {
-            setRawResumeText(nextText);
-            if (uploadError) setUploadError(null);
-          }}
-          onClear={() => {
-            setRawResumeText('');
-            setUploadedFilename(null);
-            setUploadError(null);
-          }}
-        />
+        {reviewState ? (
+          <ImportReviewScreen
+            state={reviewState}
+            committing={committingReview}
+            errorMessage={commitError}
+            onChangeState={setReviewState}
+            onAcceptUnambiguous={() =>
+              setReviewState((prev) => (prev ? acceptAllUnambiguous(prev) : null))
+            }
+            onCommit={() => void handleCommitReview()}
+            onBack={() => {
+              setReviewState(null);
+              setCommitError(null);
+            }}
+          />
+        ) : (
+          <>
+            <TxtFileUpload
+              disabled={submitting}
+              loadedFilename={uploadedFilename}
+              errorMessage={uploadError}
+              onLoaded={(text, filename) => {
+                setRawResumeText(text);
+                setUploadedFilename(filename);
+                setUploadError(null);
+                setParseError(null);
+              }}
+              onError={(message) => {
+                setUploadError(message);
+              }}
+            />
+            <RawResumeInput
+              value={rawResumeText}
+              onChange={(nextText) => {
+                setRawResumeText(nextText);
+                if (uploadError) setUploadError(null);
+                if (parseError) setParseError(null);
+              }}
+              onClear={() => {
+                setRawResumeText('');
+                setUploadedFilename(null);
+                setUploadError(null);
+                setParseError(null);
+              }}
+            />
+            {parseError ? (
+              <p
+                role="alert"
+                className="mt-2 mb-0 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+              >
+                {parseError}
+              </p>
+            ) : null}
+            <div className="mt-3 flex justify-end">
+              <Button variant="secondary" disabled={submitting} onClick={handleParseRawText}>
+                Parse and review text
+              </Button>
+            </div>
+          </>
+        )}
       </section>
     </section>
   );
