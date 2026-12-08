@@ -2,6 +2,12 @@ export { extractContacts } from './contactExtractor';
 export type { ContactCandidate, ContactExtractionResult } from './contactExtractor';
 export { extractDateRangeFromText, parsePartialDateToken } from './dateExtractor';
 export type { ExtractedDateRange, ParsedDateToken } from './dateExtractor';
+export { extractExperienceBlocks } from './experienceExtractor';
+export type {
+  ExperienceCandidate,
+  ExperienceExtractionResult,
+  ParsedBulletCandidate,
+} from './experienceExtractor';
 export { classifyHeadingLine, detectSections } from './headings';
 export type { DetectedSection, HeadingClassification, SectionSegmentationResult } from './headings';
 export { extractLabeledName } from './nameExtractor';

@@ -611,7 +611,7 @@
     ],
     "deliverable": "Labeled employer/title and bullet rules",
     "acceptance": "Unknown title/company left blank; bullets retained in order.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-057",
