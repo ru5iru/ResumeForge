@@ -8,7 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { RawResumeInput } from '../components/import';
+import { RawResumeInput, TxtFileUpload } from '../components/import';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -239,6 +239,8 @@ function CreatePage() {
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
   const [rawResumeText, setRawResumeText] = useState('');
+  const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -291,10 +293,30 @@ function CreatePage() {
           Prepare raw text locally for deterministic parsing. Uploaded TXT files and line-mapped
           parsing connect in the next tasks.
         </p>
+        <TxtFileUpload
+          disabled={submitting}
+          loadedFilename={uploadedFilename}
+          errorMessage={uploadError}
+          onLoaded={(text, filename) => {
+            setRawResumeText(text);
+            setUploadedFilename(filename);
+            setUploadError(null);
+          }}
+          onError={(message) => {
+            setUploadError(message);
+          }}
+        />
         <RawResumeInput
           value={rawResumeText}
-          onChange={setRawResumeText}
-          onClear={() => setRawResumeText('')}
+          onChange={(nextText) => {
+            setRawResumeText(nextText);
+            if (uploadError) setUploadError(null);
+          }}
+          onClear={() => {
+            setRawResumeText('');
+            setUploadedFilename(null);
+            setUploadError(null);
+          }}
         />
       </section>
     </section>

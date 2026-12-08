@@ -545,7 +545,7 @@
     ],
     "deliverable": "File picker and local read",
     "acceptance": "UTF-8/BOM accepted; unsupported binary and oversized file rejected.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-051",
@@ -556,7 +556,7 @@
     ],
     "deliverable": "Line-ending and whitespace normalization",
     "acceptance": "Raw text remains unchanged; source line offsets mapped.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-052",
@@ -567,7 +567,7 @@
     ],
     "deliverable": "Alias-based section classifier",
     "acceptance": "Known headings mapped; unknown headings retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-053",
@@ -578,7 +578,7 @@
     ],
     "deliverable": "Explicit name label rule",
     "acceptance": "Unlabeled ambiguous name left for review; never guessed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-054",
@@ -589,7 +589,7 @@
     ],
     "deliverable": "Email, phone, safe URL candidates",
     "acceptance": "Multiple candidates shown; no unsupported country inference.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-055",
