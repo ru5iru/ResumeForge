@@ -677,7 +677,7 @@
     ],
     "deliverable": "Accept/edit/reject candidate fields",
     "acceptance": "No ambiguous field silently applied; source visible side-by-side.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-063",
