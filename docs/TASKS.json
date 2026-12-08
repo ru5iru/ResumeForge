@@ -556,7 +556,7 @@
     ],
     "deliverable": "Line-ending and whitespace normalization",
     "acceptance": "Raw text remains unchanged; source line offsets mapped.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-052",
