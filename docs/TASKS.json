@@ -600,7 +600,7 @@
     ],
     "deliverable": "Partial date and Present rules",
     "acceptance": "Year-only precision preserved; ambiguous numeric dates flagged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-056",
@@ -611,7 +611,7 @@
     ],
     "deliverable": "Labeled employer/title and bullet rules",
     "acceptance": "Unknown title/company left blank; bullets retained in order.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-057",
@@ -622,7 +622,7 @@
     ],
     "deliverable": "Labeled institution/qualification rules",
     "acceptance": "Unrecognized lines preserved; no degree inference.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-058",
@@ -633,7 +633,7 @@
     ],
     "deliverable": "Delimited skills and categories",
     "acceptance": "C++, C#, .NET and R&D preserved; no skill invention.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-059",
@@ -644,7 +644,7 @@
     ],
     "deliverable": "Labeled project sections",
     "acceptance": "Unknown details retained for manual review.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-060",

@@ -1,8 +1,26 @@
 export { extractContacts } from './contactExtractor';
 export type { ContactCandidate, ContactExtractionResult } from './contactExtractor';
+export { extractDateRangeFromText, parsePartialDateToken } from './dateExtractor';
+export type { ExtractedDateRange, ParsedDateToken } from './dateExtractor';
+export { extractEducationBlocks } from './educationExtractor';
+export type { EducationCandidate, EducationExtractionResult } from './educationExtractor';
+export { extractExperienceBlocks } from './experienceExtractor';
+export type {
+  ExperienceCandidate,
+  ExperienceExtractionResult,
+  ParsedBulletCandidate,
+} from './experienceExtractor';
 export { classifyHeadingLine, detectSections } from './headings';
 export type { DetectedSection, HeadingClassification, SectionSegmentationResult } from './headings';
 export { extractLabeledName } from './nameExtractor';
 export type { NameCandidate, NameExtractionResult } from './nameExtractor';
 export { normalizeLineText, normalizeParsingCopy, PARSER_RULES_VERSION } from './normalize';
 export type { NormalizedDocument, NormalizedLine, SourceLineRange } from './normalize';
+export { extractProjects } from './projectsExtractor';
+export type {
+  ProjectCandidate,
+  ProjectLinkCandidate,
+  ProjectsExtractionResult,
+} from './projectsExtractor';
+export { extractSkills, splitSkillTokens } from './skillsExtractor';
+export type { SkillGroupCandidate, SkillsExtractionResult } from './skillsExtractor';
