@@ -633,7 +633,7 @@
     ],
     "deliverable": "Delimited skills and categories",
     "acceptance": "C++, C#, .NET and R&D preserved; no skill invention.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-059",

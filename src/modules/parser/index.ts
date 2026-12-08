@@ -16,3 +16,5 @@ export { extractLabeledName } from './nameExtractor';
 export type { NameCandidate, NameExtractionResult } from './nameExtractor';
 export { normalizeLineText, normalizeParsingCopy, PARSER_RULES_VERSION } from './normalize';
 export type { NormalizedDocument, NormalizedLine, SourceLineRange } from './normalize';
+export { extractSkills, splitSkillTokens } from './skillsExtractor';
+export type { SkillGroupCandidate, SkillsExtractionResult } from './skillsExtractor';
