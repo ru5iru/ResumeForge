@@ -622,7 +622,7 @@
     ],
     "deliverable": "Labeled institution/qualification rules",
     "acceptance": "Unrecognized lines preserved; no degree inference.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-058",

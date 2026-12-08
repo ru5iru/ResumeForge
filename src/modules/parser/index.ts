@@ -2,6 +2,8 @@ export { extractContacts } from './contactExtractor';
 export type { ContactCandidate, ContactExtractionResult } from './contactExtractor';
 export { extractDateRangeFromText, parsePartialDateToken } from './dateExtractor';
 export type { ExtractedDateRange, ParsedDateToken } from './dateExtractor';
+export { extractEducationBlocks } from './educationExtractor';
+export type { EducationCandidate, EducationExtractionResult } from './educationExtractor';
 export { extractExperienceBlocks } from './experienceExtractor';
 export type {
   ExperienceCandidate,
