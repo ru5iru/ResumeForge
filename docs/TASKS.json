@@ -600,7 +600,7 @@
     ],
     "deliverable": "Partial date and Present rules",
     "acceptance": "Year-only precision preserved; ambiguous numeric dates flagged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-056",
