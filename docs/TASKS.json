@@ -666,7 +666,7 @@
     ],
     "deliverable": "Candidate source ranges and warnings",
     "acceptance": "Every nonblank line mapped or listed as unparsed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-062",
