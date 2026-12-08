@@ -589,7 +589,7 @@
     ],
     "deliverable": "Email, phone, safe URL candidates",
     "acceptance": "Multiple candidates shown; no unsupported country inference.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-055",

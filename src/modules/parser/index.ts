@@ -1,3 +1,5 @@
+export { extractContacts } from './contactExtractor';
+export type { ContactCandidate, ContactExtractionResult } from './contactExtractor';
 export { classifyHeadingLine, detectSections } from './headings';
 export type { DetectedSection, HeadingClassification, SectionSegmentationResult } from './headings';
 export { extractLabeledName } from './nameExtractor';
