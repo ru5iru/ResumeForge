@@ -8,9 +8,20 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { RawResumeInput, TxtFileUpload } from '../components/import';
+import { ManualEntryStarter } from '../components/editor';
+import {
+  acceptAllUnambiguous,
+  commitReviewedImport,
+  createInitialReviewState,
+  ImportReviewScreen,
+  RawResumeInput,
+  TxtFileUpload,
+  validateRawResumeText,
+  type ImportReviewState,
+} from '../components/import';
 import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
+import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
 import { AppLayout } from './AppLayout';
@@ -241,6 +252,10 @@ function CreatePage() {
   const [rawResumeText, setRawResumeText] = useState('');
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
+  const [committingReview, setCommittingReview] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -259,6 +274,34 @@ function CreatePage() {
       void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
     } else {
       setErrorMessage(result.error.message);
+    }
+  }
+
+  function handleParseRawText() {
+    const validation = validateRawResumeText(rawResumeText);
+    if (!validation.ok) {
+      setParseError(validation.message);
+      return;
+    }
+    setParseError(null);
+    setCommitError(null);
+    const report = parseResume(rawResumeText);
+    setReviewState(createInitialReviewState(report));
+  }
+
+  async function handleCommitReview() {
+    if (!reviewState || committingReview) {
+      return;
+    }
+    setCommittingReview(true);
+    setCommitError(null);
+    const result = await commitReviewedImport(reviewState, resumeRepository);
+    setCommittingReview(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setCommitError(result.error.message);
     }
   }
 
@@ -290,34 +333,68 @@ function CreatePage() {
           Or paste existing plain text
         </h2>
         <p className="mt-0 mb-3 text-sm text-text-muted">
-          Prepare raw text locally for deterministic parsing. Uploaded TXT files and line-mapped
-          parsing connect in the next tasks.
+          Prepare raw text locally for deterministic parsing and review before creating a resume.
         </p>
-        <TxtFileUpload
-          disabled={submitting}
-          loadedFilename={uploadedFilename}
-          errorMessage={uploadError}
-          onLoaded={(text, filename) => {
-            setRawResumeText(text);
-            setUploadedFilename(filename);
-            setUploadError(null);
-          }}
-          onError={(message) => {
-            setUploadError(message);
-          }}
-        />
-        <RawResumeInput
-          value={rawResumeText}
-          onChange={(nextText) => {
-            setRawResumeText(nextText);
-            if (uploadError) setUploadError(null);
-          }}
-          onClear={() => {
-            setRawResumeText('');
-            setUploadedFilename(null);
-            setUploadError(null);
-          }}
-        />
+        {reviewState ? (
+          <ImportReviewScreen
+            state={reviewState}
+            committing={committingReview}
+            errorMessage={commitError}
+            onChangeState={setReviewState}
+            onAcceptUnambiguous={() =>
+              setReviewState((prev) => (prev ? acceptAllUnambiguous(prev) : null))
+            }
+            onCommit={() => void handleCommitReview()}
+            onBack={() => {
+              setReviewState(null);
+              setCommitError(null);
+            }}
+          />
+        ) : (
+          <>
+            <TxtFileUpload
+              disabled={submitting}
+              loadedFilename={uploadedFilename}
+              errorMessage={uploadError}
+              onLoaded={(text, filename) => {
+                setRawResumeText(text);
+                setUploadedFilename(filename);
+                setUploadError(null);
+                setParseError(null);
+              }}
+              onError={(message) => {
+                setUploadError(message);
+              }}
+            />
+            <RawResumeInput
+              value={rawResumeText}
+              onChange={(nextText) => {
+                setRawResumeText(nextText);
+                if (uploadError) setUploadError(null);
+                if (parseError) setParseError(null);
+              }}
+              onClear={() => {
+                setRawResumeText('');
+                setUploadedFilename(null);
+                setUploadError(null);
+                setParseError(null);
+              }}
+            />
+            {parseError ? (
+              <p
+                role="alert"
+                className="mt-2 mb-0 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+              >
+                {parseError}
+              </p>
+            ) : null}
+            <div className="mt-3 flex justify-end">
+              <Button variant="secondary" disabled={submitting} onClick={handleParseRawText}>
+                Parse and review text
+              </Button>
+            </div>
+          </>
+        )}
       </section>
     </section>
   );
@@ -325,6 +402,85 @@ function CreatePage() {
 
 function EditorPage() {
   const { resumeId } = useParams();
+  const navigate = useNavigate();
+  const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
+  const [loadedState, setLoadedState] = useState<{
+    readonly forId: string | null;
+    readonly doc: ResumeDocument | null;
+    readonly error: string | null;
+  }>({ forId: null, doc: null, error: null });
+  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!resumeId) {
+      return;
+    }
+
+    let active = true;
+    void resumeRepository.get(resumeId).then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        setLoadedState({ forId: resumeId, doc: result.value, error: null });
+      } else {
+        setLoadedState({
+          forId: resumeId,
+          doc: null,
+          error: result.error.kind === 'not_found' ? null : result.error.message,
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [resumeId]);
+
+  const loading = Boolean(resumeId) && loadedState.forId !== resumeId;
+  const document = resumeId && loadedState.forId === resumeId ? loadedState.doc : null;
+  const errorMessage =
+    actionError ?? (resumeId && loadedState.forId === resumeId ? loadedState.error : null);
+
+  async function handleCreateBlankManually() {
+    if (creatorRef.current.isInFlight()) {
+      return;
+    }
+    setCreating(true);
+    setActionError(null);
+    const result = await creatorRef.current.submit();
+    setCreating(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!document || saving) {
+      return;
+    }
+    setSaving(true);
+    setActionError(null);
+    setStatusMessage(null);
+    const result = await resumeRepository.update(document.id, document.revision, {
+      title: document.title,
+      contact: document.contact,
+      summary: document.summary,
+    });
+    setSaving(false);
+
+    if (result.ok) {
+      setLoadedState({ forId: result.value.id, doc: result.value, error: null });
+      setStatusMessage(`Saved revision ${result.value.revision}`);
+    } else {
+      setActionError(result.error.message);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -333,20 +489,28 @@ function EditorPage() {
         <p className="m-0 text-sm text-text-muted">
           {resumeId
             ? `Active resume workspace: ${resumeId}`
-            : 'Structured form editing, raw LaTeX source override, and live local PDF preview will connect here.'}
+            : 'Create or edit a structured resume manually using the canonical local schema.'}
         </p>
       </header>
       <SplitPane
         primaryLabel="Structured and LaTeX editor pane"
         secondaryLabel="PDF preview and validation pane"
         primary={
-          <div className="rounded-md border border-border bg-surface p-5">
-            <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Editor pane</h2>
-            <p className="m-0 text-sm text-text-muted">
-              Structured resume sections and direct LaTeX override controls will render in this
-              primary slot.
-            </p>
-          </div>
+          <ManualEntryStarter
+            resumeId={resumeId}
+            document={document}
+            loading={loading}
+            saving={saving}
+            creating={creating}
+            statusMessage={statusMessage}
+            errorMessage={errorMessage}
+            onCreateBlank={() => void handleCreateBlankManually()}
+            onChangeDocument={(next) => {
+              setLoadedState({ forId: next.id, doc: next, error: null });
+              if (statusMessage) setStatusMessage(null);
+            }}
+            onSaveDocument={(event) => void handleSaveManual(event)}
+          />
         }
         secondary={
           <div className="rounded-md border border-border bg-surface p-5">

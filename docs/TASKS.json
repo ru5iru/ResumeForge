@@ -655,7 +655,7 @@
     ],
     "deliverable": "Labeled certifications and optional sections",
     "acceptance": "No issuer/date guesses; unparsed lines retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-061",
@@ -666,7 +666,7 @@
     ],
     "deliverable": "Candidate source ranges and warnings",
     "acceptance": "Every nonblank line mapped or listed as unparsed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-062",
@@ -677,7 +677,7 @@
     ],
     "deliverable": "Accept/edit/reject candidate fields",
     "acceptance": "No ambiguous field silently applied; source visible side-by-side.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-063",
@@ -688,7 +688,7 @@
     ],
     "deliverable": "Create resume from approved candidates",
     "acceptance": "Only approved fields saved; raw text retention choice honored.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-064",
@@ -699,7 +699,7 @@
     ],
     "deliverable": "Blank editor route",
     "acceptance": "No parser or AI needed; same schema used.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-065",

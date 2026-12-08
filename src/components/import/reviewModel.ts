@@ -1,0 +1,217 @@
+import type {
+  CertificationCandidate,
+  CustomSectionCandidate,
+  EducationCandidate,
+  ExperienceCandidate,
+  ParseResumeReport,
+  ProjectCandidate,
+  SkillGroupCandidate,
+  SourceLineRange,
+  TextEntryCandidate,
+} from '../../modules/parser';
+
+export type ReviewDecision = 'pending' | 'accepted' | 'rejected';
+
+export interface ReviewedItem<T> {
+  readonly id: string;
+  readonly label: string;
+  readonly value: T;
+  readonly ambiguous: boolean;
+  readonly decision: ReviewDecision;
+  readonly lineRange: SourceLineRange | null;
+}
+
+export interface ImportReviewState {
+  readonly report: ParseResumeReport;
+  readonly title: string;
+  readonly retainRawText: boolean;
+  readonly fullName: ReviewedItem<string>;
+  readonly email: ReviewedItem<string>;
+  readonly phone: ReviewedItem<string>;
+  readonly links: ReadonlyArray<ReviewedItem<string>>;
+  readonly summary: ReviewedItem<string> | null;
+  readonly experience: ReadonlyArray<ReviewedItem<ExperienceCandidate>>;
+  readonly education: ReadonlyArray<ReviewedItem<EducationCandidate>>;
+  readonly skills: ReadonlyArray<ReviewedItem<SkillGroupCandidate>>;
+  readonly projects: ReadonlyArray<ReviewedItem<ProjectCandidate>>;
+  readonly certifications: ReadonlyArray<ReviewedItem<CertificationCandidate>>;
+  readonly achievements: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
+  readonly languages: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
+  readonly publications: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
+  readonly customSections: ReadonlyArray<ReviewedItem<CustomSectionCandidate>>;
+}
+
+/**
+ * Builds an initial review state from a ParseResumeReport.
+ * Ambiguous fields (multiple candidates, missing labels, or blocks with unparsed lines)
+ * are explicitly flagged `ambiguous: true` and NEVER silently accepted or pre-filled with guesses.
+ */
+export function createInitialReviewState(report: ParseResumeReport): ImportReviewState {
+  const { candidates } = report;
+
+  const singleName = candidates.names.length === 1 ? candidates.names[0] : undefined;
+  const fullName: ReviewedItem<string> = {
+    id: 'contact.fullName',
+    label: 'Full name',
+    value: singleName ? singleName.value : '',
+    ambiguous: candidates.names.length !== 1,
+    decision: 'pending',
+    lineRange: singleName ? singleName.lineRange : null,
+  };
+
+  const singleEmail = candidates.emails.length === 1 ? candidates.emails[0] : undefined;
+  const email: ReviewedItem<string> = {
+    id: 'contact.email',
+    label: 'Email',
+    value: singleEmail ? singleEmail.value : '',
+    ambiguous: candidates.emails.length > 1,
+    decision: 'pending',
+    lineRange: singleEmail ? singleEmail.lineRange : null,
+  };
+
+  const singlePhone = candidates.phones.length === 1 ? candidates.phones[0] : undefined;
+  const phone: ReviewedItem<string> = {
+    id: 'contact.phone',
+    label: 'Phone',
+    value: singlePhone ? singlePhone.value : '',
+    ambiguous: candidates.phones.length > 1,
+    decision: 'pending',
+    lineRange: singlePhone ? singlePhone.lineRange : null,
+  };
+
+  return {
+    report,
+    title: singleName ? `${singleName.value} Resume` : 'Imported Resume',
+    retainRawText: false,
+    fullName,
+    email,
+    phone,
+    links: candidates.urls.map((url, idx) => ({
+      id: `contact.link.${idx}`,
+      label: `Link ${idx + 1}`,
+      value: url.value,
+      ambiguous: false,
+      decision: 'pending',
+      lineRange: url.lineRange,
+    })),
+    summary: candidates.summary
+      ? {
+          id: 'summary',
+          label: 'Summary',
+          value: candidates.summary.text,
+          ambiguous: false,
+          decision: 'pending',
+          lineRange: candidates.summary.lineRange,
+        }
+      : null,
+    experience: candidates.experience.map((item, idx) => ({
+      id: `experience.${idx}`,
+      label: item.company || item.role || `Experience block ${idx + 1}`,
+      value: item,
+      ambiguous:
+        item.company.length === 0 || item.role.length === 0 || item.unparsedLines.length > 0,
+      decision: 'pending',
+      lineRange: item.lineRange,
+    })),
+    education: candidates.education.map((item, idx) => ({
+      id: `education.${idx}`,
+      label: item.institution || item.qualification || `Education block ${idx + 1}`,
+      value: item,
+      ambiguous:
+        item.institution.length === 0 ||
+        item.qualification.length === 0 ||
+        item.unparsedLines.length > 0,
+      decision: 'pending',
+      lineRange: item.lineRange,
+    })),
+    skills: candidates.skills.map((group, idx) => ({
+      id: `skills.${idx}`,
+      label: group.label || `Skill group ${idx + 1}`,
+      value: group,
+      ambiguous: group.label.length === 0,
+      decision: 'pending',
+      lineRange: group.lineRange,
+    })),
+    projects: candidates.projects.map((project, idx) => ({
+      id: `projects.${idx}`,
+      label: project.title || `Project block ${idx + 1}`,
+      value: project,
+      ambiguous: project.title.length === 0 || project.unparsedLines.length > 0,
+      decision: 'pending',
+      lineRange: project.lineRange,
+    })),
+    certifications: candidates.certifications.map((cert, idx) => ({
+      id: `certifications.${idx}`,
+      label: cert.name || `Certification block ${idx + 1}`,
+      value: cert,
+      ambiguous: cert.name.length === 0 || cert.unparsedLines.length > 0,
+      decision: 'pending',
+      lineRange: cert.lineRange,
+    })),
+    achievements: candidates.achievements.map((entry, idx) => ({
+      id: `achievements.${idx}`,
+      label: `Achievement ${idx + 1}`,
+      value: entry,
+      ambiguous: false,
+      decision: 'pending',
+      lineRange: entry.lineRange,
+    })),
+    languages: candidates.languages.map((entry, idx) => ({
+      id: `languages.${idx}`,
+      label: `Language ${idx + 1}`,
+      value: entry,
+      ambiguous: false,
+      decision: 'pending',
+      lineRange: entry.lineRange,
+    })),
+    publications: candidates.publications.map((entry, idx) => ({
+      id: `publications.${idx}`,
+      label: `Publication ${idx + 1}`,
+      value: entry,
+      ambiguous: false,
+      decision: 'pending',
+      lineRange: entry.lineRange,
+    })),
+    customSections: candidates.customSections.map((section, idx) => ({
+      id: `custom.${idx}`,
+      label: section.heading,
+      value: section,
+      ambiguous: true,
+      decision: 'pending',
+      lineRange: section.lineRange,
+    })),
+  };
+}
+
+function autoAcceptItem<T>(item: ReviewedItem<T>, hasValue: boolean): ReviewedItem<T> {
+  if (item.ambiguous || !hasValue || item.decision !== 'pending') {
+    return item;
+  }
+  return { ...item, decision: 'accepted' };
+}
+
+/**
+ * Convenience helper that accepts only unambiguous non-empty pending items.
+ * Explicitly leaves every `ambiguous: true` item as `'pending'` so no ambiguous field is silently applied.
+ */
+export function acceptAllUnambiguous(state: ImportReviewState): ImportReviewState {
+  return {
+    ...state,
+    fullName: autoAcceptItem(state.fullName, state.fullName.value.trim().length > 0),
+    email: autoAcceptItem(state.email, state.email.value.trim().length > 0),
+    phone: autoAcceptItem(state.phone, state.phone.value.trim().length > 0),
+    links: state.links.map((item) => autoAcceptItem(item, item.value.trim().length > 0)),
+    summary: state.summary
+      ? autoAcceptItem(state.summary, state.summary.value.trim().length > 0)
+      : null,
+    experience: state.experience.map((item) => autoAcceptItem(item, true)),
+    education: state.education.map((item) => autoAcceptItem(item, true)),
+    skills: state.skills.map((item) => autoAcceptItem(item, item.value.items.length > 0)),
+    projects: state.projects.map((item) => autoAcceptItem(item, true)),
+    certifications: state.certifications.map((item) => autoAcceptItem(item, true)),
+    achievements: state.achievements.map((item) => autoAcceptItem(item, true)),
+    languages: state.languages.map((item) => autoAcceptItem(item, true)),
+    publications: state.publications.map((item) => autoAcceptItem(item, true)),
+    customSections: state.customSections, // Always ambiguous -> never auto-accepted
+  };
+}
