@@ -1,0 +1,67 @@
+import type { ChangeEvent } from 'react';
+import { MAX_TXT_FILE_BYTES, readLocalTxtFile } from './txtFileReader';
+
+export interface TxtFileUploadProps {
+  readonly disabled?: boolean | undefined;
+  readonly loadedFilename?: string | null | undefined;
+  readonly errorMessage?: string | null | undefined;
+  readonly onLoaded: (text: string, filename: string) => void;
+  readonly onError: (message: string) => void;
+}
+
+export function TxtFileUpload({
+  disabled = false,
+  loadedFilename = null,
+  errorMessage = null,
+  onLoaded,
+  onError,
+}: TxtFileUploadProps) {
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Reset input value so selecting the same file again re-triggers onChange
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+
+    const result = await readLocalTxtFile(file);
+    if (result.ok) {
+      onLoaded(result.text, result.filename);
+    } else {
+      onError(result.message);
+    }
+  }
+
+  return (
+    <div className="mb-4 flex flex-col gap-2">
+      <label htmlFor="txt-resume-upload" className="text-sm font-medium text-text">
+        Upload UTF-8 .txt file
+      </label>
+      <input
+        id="txt-resume-upload"
+        type="file"
+        accept=".txt,text/plain"
+        disabled={disabled}
+        onChange={(event) => void handleFileChange(event)}
+        className="block w-full text-sm text-text file:mr-3 file:rounded-sm file:border file:border-border file:bg-surface-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-text hover:file:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+      />
+      <p className="m-0 text-xs text-text-muted">
+        Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · UTF-8 plain text (BOM supported). Read
+        locally in your browser; nothing is uploaded.
+      </p>
+      {loadedFilename ? (
+        <p role="status" className="m-0 text-xs text-success">
+          Loaded local file: {loadedFilename}
+        </p>
+      ) : null}
+      {errorMessage ? (
+        <p
+          role="alert"
+          className="m-0 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+        >
+          {errorMessage}
+        </p>
+      ) : null}
+    </div>
+  );
+}
