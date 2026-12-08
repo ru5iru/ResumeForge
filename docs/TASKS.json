@@ -699,7 +699,7 @@
     ],
     "deliverable": "Blank editor route",
     "acceptance": "No parser or AI needed; same schema used.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-065",

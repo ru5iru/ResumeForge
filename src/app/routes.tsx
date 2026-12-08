@@ -8,6 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { ManualEntryStarter } from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -401,6 +402,85 @@ function CreatePage() {
 
 function EditorPage() {
   const { resumeId } = useParams();
+  const navigate = useNavigate();
+  const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
+  const [loadedState, setLoadedState] = useState<{
+    readonly forId: string | null;
+    readonly doc: ResumeDocument | null;
+    readonly error: string | null;
+  }>({ forId: null, doc: null, error: null });
+  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!resumeId) {
+      return;
+    }
+
+    let active = true;
+    void resumeRepository.get(resumeId).then((result) => {
+      if (!active) return;
+      if (result.ok) {
+        setLoadedState({ forId: resumeId, doc: result.value, error: null });
+      } else {
+        setLoadedState({
+          forId: resumeId,
+          doc: null,
+          error: result.error.kind === 'not_found' ? null : result.error.message,
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [resumeId]);
+
+  const loading = Boolean(resumeId) && loadedState.forId !== resumeId;
+  const document = resumeId && loadedState.forId === resumeId ? loadedState.doc : null;
+  const errorMessage =
+    actionError ?? (resumeId && loadedState.forId === resumeId ? loadedState.error : null);
+
+  async function handleCreateBlankManually() {
+    if (creatorRef.current.isInFlight()) {
+      return;
+    }
+    setCreating(true);
+    setActionError(null);
+    const result = await creatorRef.current.submit();
+    setCreating(false);
+
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!document || saving) {
+      return;
+    }
+    setSaving(true);
+    setActionError(null);
+    setStatusMessage(null);
+    const result = await resumeRepository.update(document.id, document.revision, {
+      title: document.title,
+      contact: document.contact,
+      summary: document.summary,
+    });
+    setSaving(false);
+
+    if (result.ok) {
+      setLoadedState({ forId: result.value.id, doc: result.value, error: null });
+      setStatusMessage(`Saved revision ${result.value.revision}`);
+    } else {
+      setActionError(result.error.message);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -409,20 +489,28 @@ function EditorPage() {
         <p className="m-0 text-sm text-text-muted">
           {resumeId
             ? `Active resume workspace: ${resumeId}`
-            : 'Structured form editing, raw LaTeX source override, and live local PDF preview will connect here.'}
+            : 'Create or edit a structured resume manually using the canonical local schema.'}
         </p>
       </header>
       <SplitPane
         primaryLabel="Structured and LaTeX editor pane"
         secondaryLabel="PDF preview and validation pane"
         primary={
-          <div className="rounded-md border border-border bg-surface p-5">
-            <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Editor pane</h2>
-            <p className="m-0 text-sm text-text-muted">
-              Structured resume sections and direct LaTeX override controls will render in this
-              primary slot.
-            </p>
-          </div>
+          <ManualEntryStarter
+            resumeId={resumeId}
+            document={document}
+            loading={loading}
+            saving={saving}
+            creating={creating}
+            statusMessage={statusMessage}
+            errorMessage={errorMessage}
+            onCreateBlank={() => void handleCreateBlankManually()}
+            onChangeDocument={(next) => {
+              setLoadedState({ forId: next.id, doc: next, error: null });
+              if (statusMessage) setStatusMessage(null);
+            }}
+            onSaveDocument={(event) => void handleSaveManual(event)}
+          />
         }
         secondary={
           <div className="rounded-md border border-border bg-surface p-5">
