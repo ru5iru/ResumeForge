@@ -567,7 +567,7 @@
     ],
     "deliverable": "Alias-based section classifier",
     "acceptance": "Known headings mapped; unknown headings retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-053",
