@@ -655,7 +655,7 @@
     ],
     "deliverable": "Labeled certifications and optional sections",
     "acceptance": "No issuer/date guesses; unparsed lines retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-061",

@@ -10,6 +10,17 @@ export type {
   ExperienceExtractionResult,
   ParsedBulletCandidate,
 } from './experienceExtractor';
+export {
+  extractCertifications,
+  extractOptionalListEntries,
+  extractSummaryCandidate,
+} from './extrasExtractor';
+export type {
+  CertificationCandidate,
+  CertificationsExtractionResult,
+  SummaryCandidate,
+  TextEntryCandidate,
+} from './extrasExtractor';
 export { classifyHeadingLine, detectSections } from './headings';
 export type { DetectedSection, HeadingClassification, SectionSegmentationResult } from './headings';
 export { extractLabeledName } from './nameExtractor';
