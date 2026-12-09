@@ -1216,7 +1216,7 @@
     ],
     "deliverable": "Regenerate/keep custom/return to generated options",
     "acceptance": "Template change cannot silently overwrite override.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-112",
