@@ -42,6 +42,14 @@ export type {
   EducationRowFieldErrors,
   EducationRowValidationResult,
 } from './educationEditorModel';
+export { EditorAutosaveBar } from './EditorAutosaveBar';
+export type { EditorAutosaveBarProps } from './EditorAutosaveBar';
+export {
+  buildLatestDraftDownload,
+  createBeforeUnloadGuard,
+  triggerJsonDraftDownload,
+} from './editorAutosaveBridge';
+export type { BeforeUnloadEventLike } from './editorAutosaveBridge';
 export { EditorLayout } from './EditorLayout';
 export type { EditorLayoutProps } from './EditorLayout';
 export {

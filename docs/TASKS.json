@@ -897,7 +897,7 @@
     ],
     "deliverable": "Save status, retries, navigation guard",
     "acceptance": "Quota/conflict warnings visible; latest draft export available.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-083",
