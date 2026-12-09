@@ -46,5 +46,10 @@ export type {
   StorageResult,
   UpdateResumePatch,
 } from './resumeRepository';
+export {
+  createSourceOverrideRepository,
+  sourceOverrideRepository,
+} from './sourceOverrideRepository';
+export type { SaveSourceOverrideInput, SourceOverrideRepository } from './sourceOverrideRepository';
 export { versionRepository } from './versionRepository';
 export type { CreateSnapshotInput, VersionRepository } from './versionRepository';

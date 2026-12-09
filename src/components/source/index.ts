@@ -1,3 +1,5 @@
+export { createCustomSourceOverride, resolveSourceWorkspaceState } from './customSourceModel';
+export type { CustomSourceWorkspaceState } from './customSourceModel';
 export { LatexCodeEditor } from './LatexCodeEditor';
 export type { LatexCodeEditorProps } from './LatexCodeEditor';
 export {

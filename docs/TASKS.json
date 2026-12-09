@@ -1205,7 +1205,7 @@
     ],
     "deliverable": "Store override and base revision/hash",
     "acceptance": "Structured data never mutated from arbitrary TeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-111",
