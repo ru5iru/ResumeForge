@@ -1205,7 +1205,7 @@
     ],
     "deliverable": "Store override and base revision/hash",
     "acceptance": "Structured data never mutated from arbitrary TeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-111",
@@ -1216,7 +1216,7 @@
     ],
     "deliverable": "Regenerate/keep custom/return to generated options",
     "acceptance": "Template change cannot silently overwrite override.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-112",
@@ -1227,7 +1227,7 @@
     ],
     "deliverable": "Exact selected UTF-8 .tex and safe filename",
     "acceptance": "Downloaded bytes equal editor source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-113",
@@ -1238,7 +1238,7 @@
     ],
     "deliverable": "Current successful PDF bytes only",
     "acceptance": "Stale/failed compile blocks current PDF export; old version explicitly selectable.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-114",
@@ -1249,7 +1249,7 @@
     ],
     "deliverable": "Snapshot source, PDF, hashes, engine/template metadata",
     "acceptance": "Atomic commit; storage failure still permits explicit file download.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-115",

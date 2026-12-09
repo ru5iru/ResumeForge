@@ -22,6 +22,14 @@ export {
   validateMigrationRegistry,
 } from './migrations';
 export type { MigrationOpenResult, StorageMigrationStep } from './migrations';
+export { createGenerationRepository, generationRepository } from './generationRepository';
+export type {
+  GenerationFallbackDownloads,
+  GenerationRepository,
+  PersistedGenerationBundle,
+  PersistGenerationInput,
+  PersistGenerationOutcome,
+} from './generationRepository';
 export { draftRepository } from './draftRepository';
 export type { DraftRecoveryDecision, DraftRepository, SaveDraftInput } from './draftRepository';
 export {
@@ -46,5 +54,10 @@ export type {
   StorageResult,
   UpdateResumePatch,
 } from './resumeRepository';
+export {
+  createSourceOverrideRepository,
+  sourceOverrideRepository,
+} from './sourceOverrideRepository';
+export type { SaveSourceOverrideInput, SourceOverrideRepository } from './sourceOverrideRepository';
 export { versionRepository } from './versionRepository';
 export type { CreateSnapshotInput, VersionRepository } from './versionRepository';

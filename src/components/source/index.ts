@@ -1,3 +1,12 @@
+export { createCustomSourceOverride, resolveSourceWorkspaceState } from './customSourceModel';
+export type { CustomSourceWorkspaceState } from './customSourceModel';
+export { evaluateTemplateChangeGuard, resolveDivergenceAction } from './divergenceGuardModel';
+export type {
+  DivergenceResolutionAction,
+  DivergenceResolutionResult,
+  ResolveDivergenceInput,
+  TemplateChangeGuardResult,
+} from './divergenceGuardModel';
 export { LatexCodeEditor } from './LatexCodeEditor';
 export type { LatexCodeEditorProps } from './LatexCodeEditor';
 export {
@@ -10,3 +19,5 @@ export {
   tokenizeLatexLine,
 } from './latexEditorModel';
 export type { LatexEditorExtensionsOptions, LatexTokenSlice } from './latexEditorModel';
+export { SourceDivergenceGuard } from './SourceDivergenceGuard';
+export type { SourceDivergenceGuardProps } from './SourceDivergenceGuard';
