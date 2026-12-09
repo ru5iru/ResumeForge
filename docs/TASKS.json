@@ -765,7 +765,7 @@
     ],
     "deliverable": "Add/remove role cards",
     "acceptance": "Stable IDs; remove confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-071",

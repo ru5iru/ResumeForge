@@ -8,7 +8,15 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { ContactForm, EditorLayout, ManualEntryStarter, SummaryForm } from '../components/editor';
+import {
+  addExperienceRole,
+  ContactForm,
+  EditorLayout,
+  ExperienceList,
+  ManualEntryStarter,
+  removeExperienceRoleById,
+  SummaryForm,
+} from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -20,7 +28,7 @@ import {
   type ImportReviewState,
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
-import type { Contact, PageSize, ResumeDocument } from '../modules/core';
+import type { Contact, ExperienceEntry, PageSize, ResumeDocument } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -523,6 +531,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveExperience(nextEntries: ExperienceEntry[], messagePrefix: string) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      experience: nextEntries,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -582,6 +612,26 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveSummary={(summary) => void handleSaveSummary(summary)}
+            />
+          ) : document && activeSection === 'experience' ? (
+            <ExperienceList
+              key={document.id}
+              entries={document.experience}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onAddRole={() =>
+                void handleSaveExperience(
+                  addExperienceRole(document.experience),
+                  'Added experience role',
+                )
+              }
+              onRemoveRole={(id) =>
+                void handleSaveExperience(
+                  removeExperienceRoleById(document.experience, id),
+                  'Removed experience role',
+                )
+              }
             />
           ) : (
             <ManualEntryStarter

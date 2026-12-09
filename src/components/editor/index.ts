@@ -20,6 +20,15 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { ExperienceList } from './ExperienceList';
+export type { ExperienceListProps } from './ExperienceList';
+export {
+  addExperienceRole,
+  formatExperienceCardTitle,
+  formatExperienceDateSummary,
+  MAX_EXPERIENCE_ENTRIES,
+  removeExperienceRoleById,
+} from './experienceListModel';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
 export { SummaryForm } from './SummaryForm';
