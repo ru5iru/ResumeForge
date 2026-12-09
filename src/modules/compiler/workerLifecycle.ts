@@ -21,6 +21,7 @@ export interface CompilerWorkerLifecycle {
   initialize(): Promise<void>;
   scheduleCompile(request: CompileRequest): Promise<CompileResult>;
   cancelActiveJob(jobId?: string): void;
+  cancelJob(jobId: string): boolean;
   dispose(): void;
   getState(): WorkerLifecycleSnapshot;
 }
@@ -110,61 +111,68 @@ export function createCompilerWorkerLifecycle(
   }
 
   async function drainQueue(): Promise<void> {
-    while (queue.length > 0) {
-      const next = queue.shift()!;
-      if (status === 'disposed') {
-        next.resolve({
-          jobId: next.request.jobId,
-          status: 'cancelled',
-          code: 'DISPOSED',
-          log: 'Compiler lifecycle was disposed before job started.',
-        });
-        continue;
-      }
-
-      try {
-        if (!adapter || status === 'uninitialized' || status === 'initializing') {
-          await initialize();
+    try {
+      while (queue.length > 0) {
+        const next = queue.shift()!;
+        if (isDisposed()) {
+          next.resolve({
+            jobId: next.request.jobId,
+            status: 'cancelled',
+            code: 'DISPOSED',
+            log: 'Compiler lifecycle was disposed before job started.',
+          });
+          continue;
         }
-      } catch (err) {
-        next.resolve({
-          jobId: next.request.jobId,
-          status: 'error',
-          code: 'INIT_FAILED',
-          log: err instanceof Error ? err.message : String(err),
-        });
-        continue;
-      }
 
-      if (!adapter || isDisposed()) {
-        next.resolve({
-          jobId: next.request.jobId,
-          status: 'cancelled',
-          code: 'DISPOSED',
-          log: 'Compiler lifecycle was disposed before job started.',
-        });
-        continue;
-      }
-
-      const currentAdapter = adapter;
-      status = 'compiling';
-      activeJobId = next.request.jobId;
-      const result = await currentAdapter.compile(next.request);
-      activeJobId = null;
-
-      if (result.status === 'cancelled' || result.status === 'timeout') {
-        // Worker was terminated on abort/timeout -> dispose and recreate cleanly on next job
-        if (adapter === currentAdapter) {
-          disposeCurrentAdapter();
+        try {
+          if (!adapter || status === 'uninitialized' || status === 'initializing') {
+            await initialize();
+          }
+        } catch (err) {
+          next.resolve({
+            jobId: next.request.jobId,
+            status: 'error',
+            code: 'INIT_FAILED',
+            log: err instanceof Error ? err.message : String(err),
+          });
+          continue;
         }
-        if (!isDisposed()) {
-          status = 'uninitialized';
-        }
-      } else if (status === 'compiling') {
-        status = 'ready';
-      }
 
-      next.resolve(result);
+        if (!adapter || isDisposed()) {
+          next.resolve({
+            jobId: next.request.jobId,
+            status: 'cancelled',
+            code: 'DISPOSED',
+            log: 'Compiler lifecycle was disposed before job started.',
+          });
+          continue;
+        }
+
+        const currentAdapter = adapter;
+        status = 'compiling';
+        activeJobId = next.request.jobId;
+        const result = await currentAdapter.compile(next.request);
+        activeJobId = null;
+
+        if (result.status === 'cancelled' || result.status === 'timeout') {
+          // Worker was terminated on abort/timeout -> dispose and recreate cleanly on next job
+          if (adapter === currentAdapter) {
+            disposeCurrentAdapter();
+          }
+          if (!isDisposed()) {
+            status = 'uninitialized';
+          }
+        } else if (status === 'compiling') {
+          status = 'ready';
+        }
+
+        next.resolve(result);
+      }
+    } finally {
+      drainPromise = null;
+      if (queue.length > 0 && !isDisposed()) {
+        drainPromise = drainQueue();
+      }
     }
   }
 
@@ -181,9 +189,7 @@ export function createCompilerWorkerLifecycle(
     return new Promise<CompileResult>((resolve) => {
       queue.push({ request, resolve });
       if (!drainPromise) {
-        drainPromise = drainQueue().finally(() => {
-          drainPromise = null;
-        });
+        drainPromise = drainQueue();
       }
     });
   }
@@ -196,6 +202,25 @@ export function createCompilerWorkerLifecycle(
       return;
     }
     adapter.cancel(activeJobId);
+  }
+
+  function cancelJob(jobId: string): boolean {
+    if (activeJobId === jobId && adapter) {
+      adapter.cancel(jobId);
+      return true;
+    }
+    const idx = queue.findIndex((item) => item.request.jobId === jobId);
+    if (idx >= 0) {
+      const [removed] = queue.splice(idx, 1);
+      removed?.resolve({
+        jobId,
+        status: 'cancelled',
+        code: 'CANCELLED',
+        log: 'Queued compile job cancelled before execution.',
+      });
+      return true;
+    }
+    return false;
   }
 
   function dispose(): void {
@@ -221,6 +246,7 @@ export function createCompilerWorkerLifecycle(
     initialize,
     scheduleCompile,
     cancelActiveJob,
+    cancelJob,
     dispose,
     getState() {
       return {

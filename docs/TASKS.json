@@ -1128,7 +1128,7 @@
     ],
     "deliverable": "Terminate worker and recreate after abort",
     "acceptance": "Runaway job ends; next job succeeds.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-104",
