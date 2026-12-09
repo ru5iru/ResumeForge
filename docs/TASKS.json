@@ -1095,7 +1095,7 @@
     ],
     "deliverable": "Versioned manifest and integrity checks",
     "acceptance": "Corrupted or missing asset fails closed; no remote fallback.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-101",
@@ -1106,7 +1106,7 @@
     ],
     "deliverable": "Typed init/compile/progress/result/cancel messages",
     "acceptance": "Unknown messages rejected; bytes transferred safely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-102",
@@ -1117,7 +1117,7 @@
     ],
     "deliverable": "Single job scheduler and disposal",
     "acceptance": "Repeated init/dispose leaves no orphan worker.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-103",
@@ -1128,7 +1128,7 @@
     ],
     "deliverable": "Terminate worker and recreate after abort",
     "acceptance": "Runaway job ends; next job succeeds.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-104",
@@ -1139,7 +1139,7 @@
     ],
     "deliverable": "Revision/hash keyed compile coordinator",
     "acceptance": "Stale result never replaces latest preview or export.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-105",
