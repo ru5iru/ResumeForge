@@ -721,7 +721,7 @@
     ],
     "deliverable": "Zustand session state with canonical revision",
     "acceptance": "Switching resume cannot leak previous state.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-067",
