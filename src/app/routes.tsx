@@ -8,7 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { EditorLayout, ManualEntryStarter } from '../components/editor';
+import { ContactForm, EditorLayout, ManualEntryStarter } from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -20,7 +20,7 @@ import {
   type ImportReviewState,
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
-import type { PageSize, ResumeDocument } from '../modules/core';
+import type { Contact, PageSize, ResumeDocument } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -475,6 +475,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveContact(contact: Contact) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      contact,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved contact (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -517,21 +539,32 @@ function EditorPage() {
         saveStatus={saveStatus}
         onSelectSection={setActiveSection}
         formArea={
-          <ManualEntryStarter
-            resumeId={resumeId}
-            document={document}
-            loading={loading}
-            saving={saving}
-            creating={creating}
-            statusMessage={statusMessage}
-            errorMessage={errorMessage}
-            onCreateBlank={() => void handleCreateBlankManually()}
-            onChangeDocument={(next) => {
-              applyLocalEdit(() => next);
-              if (statusMessage) setStatusMessage(null);
-            }}
-            onSaveDocument={(event) => void handleSaveManual(event)}
-          />
+          document && activeSection === 'contact' ? (
+            <ContactForm
+              key={document.id}
+              initialContact={document.contact}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveContact={(contact) => void handleSaveContact(contact)}
+            />
+          ) : (
+            <ManualEntryStarter
+              resumeId={resumeId}
+              document={document}
+              loading={loading}
+              saving={saving}
+              creating={creating}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onCreateBlank={() => void handleCreateBlankManually()}
+              onChangeDocument={(next) => {
+                applyLocalEdit(() => next);
+                if (statusMessage) setStatusMessage(null);
+              }}
+              onSaveDocument={(event) => void handleSaveManual(event)}
+            />
+          )
         }
       />
     </div>

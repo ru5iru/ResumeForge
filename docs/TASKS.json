@@ -743,7 +743,7 @@
     ],
     "deliverable": "React Hook Form fields with schema validation",
     "acceptance": "Valid edits saved; invalid links not activated.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-069",

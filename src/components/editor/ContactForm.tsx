@@ -1,0 +1,288 @@
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import type { FieldErrors, Resolver } from 'react-hook-form';
+import { createId } from '../../modules/core';
+import type { Contact } from '../../modules/core';
+import { Button, Field, Input } from '../ui';
+import {
+  contactToFormValues,
+  getSafePreviewHref,
+  validateAndNormalizeContactForm,
+  type ContactFormValues,
+} from './contactFormModel';
+
+const MAX_CONTACT_LINKS = 20;
+
+const contactFormResolver: Resolver<ContactFormValues> = async (values) => {
+  const result = validateAndNormalizeContactForm(values);
+  if (result.ok) {
+    return { values, errors: {} };
+  }
+
+  const errors: FieldErrors<ContactFormValues> = {};
+  if (result.fieldErrors.fullName) {
+    errors.fullName = { type: 'validate', message: result.fieldErrors.fullName };
+  }
+  if (result.fieldErrors.email) {
+    errors.email = { type: 'validate', message: result.fieldErrors.email };
+  }
+  if (result.fieldErrors.phone) {
+    errors.phone = { type: 'validate', message: result.fieldErrors.phone };
+  }
+  if (result.fieldErrors.location) {
+    errors.location = { type: 'validate', message: result.fieldErrors.location };
+  }
+  if (result.fieldErrors.links) {
+    const linksErrors: Array<{
+      label?: { type: string; message: string };
+      url?: { type: string; message: string };
+    }> = [];
+    for (const [indexKey, rowError] of Object.entries(result.fieldErrors.links)) {
+      const idx = Number(indexKey);
+      linksErrors[idx] = {
+        ...(rowError.label ? { label: { type: 'validate', message: rowError.label } } : {}),
+        ...(rowError.url ? { url: { type: 'validate', message: rowError.url } } : {}),
+      };
+    }
+    errors.links = linksErrors;
+  }
+
+  return { values: {}, errors };
+};
+
+export interface ContactFormProps {
+  initialContact: Contact;
+  saving: boolean;
+  statusMessage?: string | null;
+  errorMessage?: string | null;
+  onSaveContact: (contact: Contact) => void | Promise<void>;
+}
+
+export function ContactForm({
+  initialContact,
+  saving,
+  statusMessage,
+  errorMessage,
+  onSaveContact,
+}: ContactFormProps) {
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ContactFormValues>({
+    defaultValues: contactToFormValues(initialContact),
+    resolver: contactFormResolver,
+    mode: 'onBlur',
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'links',
+    keyName: 'fieldKey',
+  });
+
+  const watchedLinks = useWatch({ control, name: 'links' }) ?? [];
+
+  const submitHandler = handleSubmit((values) => {
+    const result = validateAndNormalizeContactForm(values);
+    if (result.ok) {
+      void onSaveContact(result.contact);
+    }
+  });
+
+  return (
+    <section
+      aria-labelledby="contact-form-heading"
+      className="rounded-md border border-border bg-surface p-5"
+    >
+      <h2 id="contact-form-heading" className="mt-0 mb-1 text-lg font-semibold text-text">
+        Contact information
+      </h2>
+      <p className="mt-0 mb-4 text-sm text-text-muted">
+        All fields are validated against the canonical local schema. Links are activated only when
+        they use safe https, http, or mailto URLs.
+      </p>
+
+      <form
+        noValidate
+        onSubmit={(event) => void submitHandler(event)}
+        className="flex flex-col gap-4"
+      >
+        <Field
+          label="Full name"
+          hint="Displayed in your resume header."
+          {...(errors.fullName?.message ? { error: errors.fullName.message } : {})}
+        >
+          {(controlProps) => (
+            <Input
+              placeholder="e.g. Jordan Taylor"
+              disabled={saving}
+              {...controlProps}
+              {...register('fullName')}
+            />
+          )}
+        </Field>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Email" {...(errors.email?.message ? { error: errors.email.message } : {})}>
+            {(controlProps) => (
+              <Input
+                type="email"
+                placeholder="jordan@example.invalid"
+                disabled={saving}
+                {...controlProps}
+                {...register('email')}
+              />
+            )}
+          </Field>
+
+          <Field label="Phone" {...(errors.phone?.message ? { error: errors.phone.message } : {})}>
+            {(controlProps) => (
+              <Input
+                type="tel"
+                placeholder="+1 555-0100"
+                disabled={saving}
+                {...controlProps}
+                {...register('phone')}
+              />
+            )}
+          </Field>
+        </div>
+
+        <Field
+          label="Location"
+          {...(errors.location?.message ? { error: errors.location.message } : {})}
+        >
+          {(controlProps) => (
+            <Input
+              placeholder="Seattle, WA"
+              disabled={saving}
+              {...controlProps}
+              {...register('location')}
+            />
+          )}
+        </Field>
+
+        <fieldset className="m-0 rounded-sm border border-border p-4">
+          <legend className="px-1 text-sm font-semibold text-text">Links</legend>
+          <p className="mt-0 mb-3 text-xs text-text-muted">
+            Add portfolio, GitHub, LinkedIn, or mailto links. Invalid or unsafe protocols are never
+            activated.
+          </p>
+
+          {fields.length === 0 ? (
+            <p className="mt-0 mb-3 text-xs text-text-muted">No contact links added yet.</p>
+          ) : (
+            <div className="mb-3 flex flex-col gap-3">
+              {fields.map((field, index) => {
+                const rawUrl = watchedLinks[index]?.url ?? field.url ?? '';
+                const safeHref = getSafePreviewHref(rawUrl);
+                const labelError = errors.links?.[index]?.label?.message;
+                const urlError = errors.links?.[index]?.url?.message;
+
+                return (
+                  <div
+                    key={field.fieldKey}
+                    data-slot="contact-link-row"
+                    className="rounded-sm border border-border bg-surface-muted p-3"
+                  >
+                    <input type="hidden" {...register(`links.${index}.id`)} />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Field
+                        label={`Link ${index + 1} label`}
+                        {...(labelError ? { error: labelError } : {})}
+                      >
+                        {(controlProps) => (
+                          <Input
+                            placeholder="GitHub"
+                            disabled={saving}
+                            {...controlProps}
+                            {...register(`links.${index}.label`)}
+                          />
+                        )}
+                      </Field>
+
+                      <Field
+                        label={`Link ${index + 1} URL`}
+                        {...(urlError ? { error: urlError } : {})}
+                      >
+                        {(controlProps) => (
+                          <Input
+                            type="url"
+                            placeholder="https://example.invalid/profile"
+                            disabled={saving}
+                            {...controlProps}
+                            {...register(`links.${index}.url`)}
+                          />
+                        )}
+                      </Field>
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      {safeHref ? (
+                        <a
+                          href={safeHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-link-state="active"
+                          className="font-medium text-accent underline"
+                        >
+                          Preview link ({safeHref})
+                        </a>
+                      ) : (
+                        <span data-link-state="inactive" className="text-text-muted">
+                          {rawUrl.trim().length > 0
+                            ? 'Link inactive: enter a valid https://, http://, or mailto: URL'
+                            : 'Link inactive until a valid URL is entered'}
+                        </span>
+                      )}
+
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={saving}
+                        onClick={() => remove(index)}
+                      >
+                        Remove link
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={saving || fields.length >= MAX_CONTACT_LINKS}
+            onClick={() => append({ id: createId(), label: '', url: '' })}
+          >
+            Add link
+          </Button>
+        </fieldset>
+
+        {errorMessage ? (
+          <p
+            role="alert"
+            className="m-0 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+          >
+            {errorMessage}
+          </p>
+        ) : null}
+
+        {statusMessage ? (
+          <p role="status" className="m-0 text-xs font-medium text-success">
+            {statusMessage}
+          </p>
+        ) : null}
+
+        <div className="flex justify-end">
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving ? 'Saving…' : 'Save contact'}
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}

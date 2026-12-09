@@ -25,6 +25,7 @@
     "dexie": "^4.4.7",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-hook-form": "^7.93.0",
     "react-router": "^8.5.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
