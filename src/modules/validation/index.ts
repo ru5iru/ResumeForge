@@ -8,6 +8,12 @@ export type {
   ExpectedTextAnchor,
   ExpectedTextModel,
 } from './expectedTextModel';
+export {
+  evaluateFontDiagnostic,
+  FONT_DIAGNOSTIC_RULE_ID,
+  FONT_EMBEDDING_UNSUPPORTED_CAVEAT,
+} from './fontDiagnosticRule';
+export type { FontDiagnosticEvaluation, FontDiagnosticInput } from './fontDiagnosticRule';
 export { evaluateSectionHeadings, HEADINGS_RULE_ID, RECOGNIZED_ATS_HEADINGS } from './headingsRule';
 export type { HeadingsEvaluation } from './headingsRule';
 export { evaluateLayoutHeuristic, LAYOUT_HEURISTIC_RULE_ID } from './layoutHeuristicRule';
