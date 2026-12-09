@@ -1172,7 +1172,7 @@
     ],
     "deliverable": "Page navigation, zoom, fit width",
     "acceptance": "Bounds and keyboard behavior tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-108",
