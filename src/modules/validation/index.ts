@@ -6,3 +6,9 @@ export type {
   PdfTextExtractionErrorCode,
   PdfTextExtractionResult,
 } from './pdfTextExtractor';
+export {
+  normalizeExtractedPdfPages,
+  normalizeExtractedText,
+  normalizeForTokenMatch,
+} from './textNormalizer';
+export type { NormalizedExtractedPage, NormalizedExtractedPdf } from './textNormalizer';

@@ -1282,7 +1282,7 @@
     ],
     "deliverable": "Whitespace, Unicode normalization and line-break rules",
     "acceptance": "Special characters preserved; normalization tested with ligatures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-118",
