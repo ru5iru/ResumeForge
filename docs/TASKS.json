@@ -963,7 +963,7 @@
     ],
     "deliverable": "Optional sections and ordering",
     "acceptance": "Hidden/empty sections omitted; headings standard.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-089",
