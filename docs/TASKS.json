@@ -732,7 +732,7 @@
     ],
     "deliverable": "Section navigation, form area and preview placeholder",
     "acceptance": "Desktop split view and keyboard focus tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-068",

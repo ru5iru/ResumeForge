@@ -8,7 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { ManualEntryStarter } from '../components/editor';
+import { EditorLayout, ManualEntryStarter } from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -19,8 +19,9 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../components/import';
-import { Button, Dialog, Field, Input, SplitPane } from '../components/ui';
+import { Button, Dialog, Field, Input } from '../components/ui';
 import type { PageSize, ResumeDocument } from '../modules/core';
+import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
 import type { StorageHealthResult } from '../modules/storage';
@@ -404,30 +405,41 @@ function EditorPage() {
   const { resumeId } = useParams();
   const navigate = useNavigate();
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
-  const [loadedState, setLoadedState] = useState<{
+  const activeResumeId = useEditorStore((state) => state.activeResumeId);
+  const storeDocument = useEditorStore((state) => state.document);
+  const canonicalRevision = useEditorStore((state) => state.canonicalRevision);
+  const activeSection = useEditorStore((state) => state.activeSection);
+  const saveStatus = useEditorStore((state) => state.saveStatus);
+  const saveError = useEditorStore((state) => state.saveError);
+  const sessionToken = useEditorStore((state) => state.sessionToken);
+  const setActiveSection = useEditorStore((state) => state.setActiveSection);
+  const applyLocalEdit = useEditorStore((state) => state.applyLocalEdit);
+
+  const [loadResult, setLoadResult] = useState<{
     readonly forId: string | null;
-    readonly doc: ResumeDocument | null;
     readonly error: string | null;
-  }>({ forId: null, doc: null, error: null });
-  const [saving, setSaving] = useState(false);
+  }>({ forId: null, error: null });
   const [creating, setCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!resumeId) {
-      return;
+      return () => {
+        useEditorStore.getState().resetSession();
+      };
     }
 
     let active = true;
     void resumeRepository.get(resumeId).then((result) => {
       if (!active) return;
       if (result.ok) {
-        setLoadedState({ forId: resumeId, doc: result.value, error: null });
+        useEditorStore.getState().openResume(result.value);
+        setLoadResult({ forId: resumeId, error: null });
       } else {
-        setLoadedState({
+        useEditorStore.getState().resetSession();
+        setLoadResult({
           forId: resumeId,
-          doc: null,
           error: result.error.kind === 'not_found' ? null : result.error.message,
         });
       }
@@ -435,13 +447,17 @@ function EditorPage() {
 
     return () => {
       active = false;
+      useEditorStore.getState().resetSession();
     };
   }, [resumeId]);
 
-  const loading = Boolean(resumeId) && loadedState.forId !== resumeId;
-  const document = resumeId && loadedState.forId === resumeId ? loadedState.doc : null;
+  const loading = Boolean(resumeId) && loadResult.forId !== resumeId;
+  const document = resumeId && activeResumeId === resumeId ? storeDocument : null;
+  const saving = saveStatus === 'saving';
   const errorMessage =
-    actionError ?? (resumeId && loadedState.forId === resumeId ? loadedState.error : null);
+    actionError ??
+    saveError?.message ??
+    (resumeId && loadResult.forId === resumeId ? loadResult.error : null);
 
   async function handleCreateBlankManually() {
     if (creatorRef.current.isInFlight()) {
@@ -464,20 +480,22 @@ function EditorPage() {
     if (!document || saving) {
       return;
     }
-    setSaving(true);
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
     setActionError(null);
     setStatusMessage(null);
-    const result = await resumeRepository.update(document.id, document.revision, {
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
       title: document.title,
       contact: document.contact,
       summary: document.summary,
     });
-    setSaving(false);
 
     if (result.ok) {
-      setLoadedState({ forId: result.value.id, doc: result.value, error: null });
+      useEditorStore.getState().applySavedDocument(result.value, token);
       setStatusMessage(`Saved revision ${result.value.revision}`);
     } else {
+      useEditorStore.getState().applySaveError(result.error, token);
       setActionError(result.error.message);
     }
   }
@@ -492,10 +510,13 @@ function EditorPage() {
             : 'Create or edit a structured resume manually using the canonical local schema.'}
         </p>
       </header>
-      <SplitPane
-        primaryLabel="Structured and LaTeX editor pane"
-        secondaryLabel="PDF preview and validation pane"
-        primary={
+      <EditorLayout
+        document={document}
+        canonicalRevision={canonicalRevision}
+        activeSection={activeSection}
+        saveStatus={saveStatus}
+        onSelectSection={setActiveSection}
+        formArea={
           <ManualEntryStarter
             resumeId={resumeId}
             document={document}
@@ -506,20 +527,11 @@ function EditorPage() {
             errorMessage={errorMessage}
             onCreateBlank={() => void handleCreateBlankManually()}
             onChangeDocument={(next) => {
-              setLoadedState({ forId: next.id, doc: next, error: null });
+              applyLocalEdit(() => next);
               if (statusMessage) setStatusMessage(null);
             }}
             onSaveDocument={(event) => void handleSaveManual(event)}
           />
-        }
-        secondary={
-          <div className="rounded-md border border-border bg-surface p-5">
-            <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Preview pane</h2>
-            <p className="m-0 text-sm text-text-muted">
-              Local WebAssembly PDF preview, freshness banner, and ATS extraction checks will render
-              in this secondary slot.
-            </p>
-          </div>
         }
       />
     </div>
