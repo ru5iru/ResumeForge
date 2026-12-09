@@ -12,6 +12,7 @@ import {
   addExperienceRole,
   ContactForm,
   EditorLayout,
+  EducationEditor,
   ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
@@ -30,7 +31,13 @@ import {
   type ImportReviewState,
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
-import type { Contact, ExperienceEntry, PageSize, ResumeDocument } from '../modules/core';
+import type {
+  Contact,
+  EducationEntry,
+  ExperienceEntry,
+  PageSize,
+  ResumeDocument,
+} from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -555,6 +562,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveEducation(nextEntries: EducationEntry[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      education: nextEntries,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved education (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -664,6 +693,15 @@ function EditorPage() {
                   />
                 </div>
               )}
+            />
+          ) : document && activeSection === 'education' ? (
+            <EducationEditor
+              key={document.id}
+              initialEntries={document.education}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveEducation={(nextEntries) => void handleSaveEducation(nextEntries)}
             />
           ) : (
             <ManualEntryStarter

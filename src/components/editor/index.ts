@@ -12,6 +12,22 @@ export type {
   ContactLinkFieldError,
   ContactLinkFormRow,
 } from './contactFormModel';
+export { EducationEditor } from './EducationEditor';
+export type { EducationEditorProps } from './EducationEditor';
+export {
+  addEducationEntry,
+  educationEntryToFormRow,
+  MAX_EDUCATION_ENTRIES,
+  removeEducationEntryById,
+  validateAndNormalizeEducationRow,
+  validateAndNormalizeEducationRows,
+} from './educationEditorModel';
+export type {
+  EducationFormRow,
+  EducationListValidationResult,
+  EducationRowFieldErrors,
+  EducationRowValidationResult,
+} from './educationEditorModel';
 export { EditorLayout } from './EditorLayout';
 export type { EditorLayoutProps } from './EditorLayout';
 export {

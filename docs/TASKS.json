@@ -798,7 +798,7 @@
     ],
     "deliverable": "Repeatable education fields",
     "acceptance": "Year-only dates retained; add/remove verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-074",
