@@ -12,6 +12,8 @@ export type {
   PdfTextExtractionErrorCode,
   PdfTextExtractionResult,
 } from './pdfTextExtractor';
+export { evaluateReadingOrder, READING_ORDER_RULE_ID } from './readingOrderRule';
+export type { ReadingOrderEvaluation, ReadingOrderInversion } from './readingOrderRule';
 export { evaluateTextCompleteness, TEXT_COMPLETENESS_RULE_ID } from './textCompletenessRule';
 export type { AnchorMatchOutcome, TextCompletenessEvaluation } from './textCompletenessRule';
 export {

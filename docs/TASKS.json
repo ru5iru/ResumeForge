@@ -1315,7 +1315,7 @@
     ],
     "deliverable": "Ordered anchors across pages",
     "acceptance": "Deliberately swapped fixture fails or warns with evidence.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-121",
