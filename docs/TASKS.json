@@ -1403,7 +1403,7 @@
     ],
     "deliverable": "Report and extracted-text inspection",
     "acceptance": "User can review order; no universal ATS guarantee or ranking claim.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-129",
