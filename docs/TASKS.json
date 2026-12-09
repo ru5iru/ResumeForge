@@ -930,7 +930,7 @@
     ],
     "deliverable": "Pure LaTeX escaping function",
     "acceptance": "All ten special characters escaped once; input cannot insert commands.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-086",
