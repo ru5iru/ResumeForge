@@ -1392,7 +1392,7 @@
     ],
     "deliverable": "Versioned rules and severity counts",
     "acceptance": "Every check includes evidence, limitation and corrective action.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-128",

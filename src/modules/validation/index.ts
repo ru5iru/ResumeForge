@@ -39,6 +39,19 @@ export type {
 } from './pdfTextExtractor';
 export { evaluateReadingOrder, READING_ORDER_RULE_ID } from './readingOrderRule';
 export type { ReadingOrderEvaluation, ReadingOrderInversion } from './readingOrderRule';
+export {
+  aggregateValidationReport,
+  ATS_VALIDATION_DISCLAIMER,
+  PDF_TEXT_EXTRACTION_RULE_ID,
+  VALIDATION_RULES_VERSION,
+} from './reportAggregator';
+export type {
+  AggregatedValidationReport,
+  AggregateValidationInput,
+  EnrichedValidationCheck,
+  SeverityCounts,
+  StatusCounts,
+} from './reportAggregator';
 export { evaluateTextCompleteness, TEXT_COMPLETENESS_RULE_ID } from './textCompletenessRule';
 export type { AnchorMatchOutcome, TextCompletenessEvaluation } from './textCompletenessRule';
 export {
