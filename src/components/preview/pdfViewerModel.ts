@@ -108,8 +108,14 @@ export async function loadPdfDocumentFromBytes(pdfBytes: Uint8Array): Promise<Pd
  * and text-extraction tests (zero external fonts or network resources).
  */
 export function createMinimalSamplePdfBytes(text = 'ResumeForge Sample PDF'): Uint8Array {
-  const safeText = text.replace(/[()\\]/g, (ch) => `\\${ch}`);
-  const streamContent = `BT\n/F1 14 Tf\n72 720 Td\n(${safeText}) Tj\nET\n`;
+  const lines = text.split('\n');
+  const textOps = lines
+    .map((line, index) => {
+      const safeLine = line.replace(/[()\\]/g, (ch) => `\\${ch}`);
+      return index === 0 ? `72 720 Td\n(${safeLine}) Tj` : `0 -18 Td\n(${safeLine}) Tj`;
+    })
+    .join('\n');
+  const streamContent = `BT\n/F1 11 Tf\n${textOps}\nET\n`;
 
   const objects = [
     '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',

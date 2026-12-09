@@ -1370,7 +1370,7 @@
     ],
     "deliverable": "Check available font/Unicode evidence",
     "acceptance": "Unsupported font embedding inspection marked not assessed, not passed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-126",
@@ -1381,7 +1381,7 @@
     ],
     "deliverable": "Consistency and page-count guidance",
     "acceptance": "No hard one-page requirement; partial dates accepted.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-127",
@@ -1392,7 +1392,7 @@
     ],
     "deliverable": "Versioned rules and severity counts",
     "acceptance": "Every check includes evidence, limitation and corrective action.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-128",
@@ -1403,7 +1403,7 @@
     ],
     "deliverable": "Report and extracted-text inspection",
     "acceptance": "User can review order; no universal ATS guarantee or ranking claim.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-129",
@@ -1414,7 +1414,7 @@
     ],
     "deliverable": "Good, image-only, missing content, reorder and custom PDFs",
     "acceptance": "False positives/negatives documented; run in CI.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-130",
