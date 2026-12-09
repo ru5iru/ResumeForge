@@ -1,5 +1,12 @@
 export { CONTACT_READABILITY_RULE_ID, evaluateContactReadability } from './contactReadabilityRule';
 export type { ContactReadabilityEvaluation, SuppliedContactField } from './contactReadabilityRule';
+export {
+  DATE_CONSISTENCY_RULE_ID,
+  evaluateDateConsistency,
+  evaluatePageLengthGuidance,
+  PAGE_LENGTH_GUIDANCE_RULE_ID,
+} from './dateAndLengthRule';
+export type { DateConsistencyEvaluation, PageLengthEvaluation } from './dateAndLengthRule';
 export { DUPLICATE_TEXT_RULE_ID, evaluateDuplicateText } from './duplicateTextRule';
 export type { DuplicateTextEvaluation, UnexpectedDuplicateFinding } from './duplicateTextRule';
 export { buildExpectedTextModel, CUSTOM_SOURCE_EXPECTED_CONTENT_CAVEAT } from './expectedTextModel';
