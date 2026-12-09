@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { createDefaultLayoutSettings } from '../core';
+import type { LayoutSettings } from '../core';
+import { BUILTIN_TEMPLATES } from './defaultRegistry';
+import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+import { createSyntheticFullResumeFixture } from './templateTestFixture';
+
+describe('layoutPreamble & bounded layout preferences (RF-095)', () => {
+  it('applies A4 and Letter page sizes, approved fonts, and bounded spacing across all four templates', () => {
+    const fixture = createSyntheticFullResumeFixture();
+
+    for (const template of BUILTIN_TEMPLATES) {
+      const a4Doc = {
+        ...fixture,
+        layout: {
+          ...fixture.layout,
+          templateId: template.metadata.id,
+          pageSize: 'A4' as const,
+          fontId: 'lmodern' as const,
+          fontSizePt: 11,
+          marginMm: 18,
+          spacing: 'normal' as const,
+        },
+      };
+      const letterDoc = {
+        ...fixture,
+        layout: {
+          ...fixture.layout,
+          templateId: template.metadata.id,
+          pageSize: 'Letter' as const,
+          fontId: 'charter' as const,
+          fontSizePt: 10,
+          marginMm: 15,
+          spacing: 'compact' as const,
+        },
+      };
+
+      const a4Rendered = template.render(a4Doc);
+      const letterRendered = template.render(letterDoc);
+
+      expect(a4Rendered.source).toContain('\\documentclass[11pt,a4paper]{article}');
+      expect(a4Rendered.source).toContain('\\usepackage[margin=18mm]{geometry}');
+      expect(a4Rendered.source).toContain('\\linespread{1.05}');
+
+      expect(letterRendered.source).toContain('\\documentclass[10pt,letterpaper]{article}');
+      expect(letterRendered.source).toContain('\\usepackage{charter}');
+      expect(letterRendered.source).toContain('\\usepackage[margin=15mm]{geometry}');
+      expect(letterRendered.source).toContain('\\linespread{0.95}');
+    }
+
+    expect(getBoundedEntrySpacing('compact')).toBe('\\smallskip');
+    expect(getBoundedEntrySpacing('normal')).toBe('\\medskip');
+    expect(getBoundedEntrySpacing('relaxed')).toBe('\\bigskip');
+  });
+
+  it('rejects unchecked raw LaTeX commands and out-of-bounds layout values', () => {
+    const base = createDefaultLayoutSettings();
+
+    expect(() =>
+      buildBoundedLatexPreamble({
+        ...base,
+        pageSize: 'a4paper]{article}\\write18{id}' as LayoutSettings['pageSize'],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      buildBoundedLatexPreamble({
+        ...base,
+        fontId: 'lmodern}\\input{/etc/passwd' as LayoutSettings['fontId'],
+      }),
+    ).toThrow();
+
+    expect(() =>
+      buildBoundedLatexPreamble({
+        ...base,
+        marginMm: 50,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      buildBoundedLatexPreamble({
+        ...base,
+        fontSizePt: 7,
+      }),
+    ).toThrow();
+  });
+});

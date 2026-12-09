@@ -1,6 +1,7 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
 import { escapeLatexInline } from './escapeLatex';
+import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
@@ -14,9 +15,8 @@ export const PROFESSIONAL_TEMPLATE_PACKAGES = [
 ] as const;
 
 export function renderProfessionalTemplate(document: ResumeDocument): RenderedLatexTemplate {
-  const paperOption = document.layout.pageSize === 'Letter' ? 'letterpaper' : 'a4paper';
-  const fontSizePt = Math.round(document.layout.fontSizePt);
-  const marginMm = document.layout.marginMm;
+  const preamble = buildBoundedLatexPreamble(document.layout);
+  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim() || document.title.trim());
   const contactParts = renderContactLineParts(document);
@@ -27,7 +27,7 @@ export function renderProfessionalTemplate(document: ResumeDocument): RenderedLa
     (section, doc) =>
       renderStandardSectionBody(section, doc, {
         experienceTitleFirst: true,
-        entrySpacing: '\\smallskip',
+        entrySpacing,
       }),
     (escapedHeading) =>
       `\\vspace{0.55em}\n{\\large\\bfseries\\scshape ${escapedHeading}}\\\\[-0.3em]\n\\rule{\\linewidth}{0.4pt}\\\\[0.3em]`,
@@ -43,16 +43,7 @@ export function renderProfessionalTemplate(document: ResumeDocument): RenderedLa
   ].join('\n');
 
   const source = [
-    `\\documentclass[${fontSizePt}pt,${paperOption}]{article}`,
-    '\\usepackage[T1]{fontenc}',
-    '\\usepackage[utf8]{inputenc}',
-    '\\usepackage{lmodern}',
-    `\\usepackage[margin=${marginMm}mm]{geometry}`,
-    '\\usepackage[hidelinks]{hyperref}',
-    '\\input{glyphtounicode}',
-    '\\pdfgentounicode=1',
-    '\\pagestyle{empty}',
-    '\\setlength{\\parindent}{0pt}',
+    ...preamble,
     '\\begin{document}',
     headerLines,
     ...(sectionsLatex ? ['', sectionsLatex] : []),

@@ -2,6 +2,7 @@ import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
 import { formatLatexBulletText } from './bulletRenderer';
 import { escapeLatexInline } from './escapeLatex';
+import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
@@ -28,9 +29,8 @@ function renderNumberedPublications(document: ResumeDocument): string {
 }
 
 export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexTemplate {
-  const paperOption = document.layout.pageSize === 'Letter' ? 'letterpaper' : 'a4paper';
-  const fontSizePt = Math.round(document.layout.fontSizePt);
-  const marginMm = document.layout.marginMm;
+  const preamble = buildBoundedLatexPreamble(document.layout);
+  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim() || document.title.trim());
   const contactParts = renderContactLineParts(document);
@@ -45,7 +45,7 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
       return renderStandardSectionBody(section, doc, {
         experienceTitleFirst: true,
         educationDegreeFirst: true,
-        entrySpacing: '\\medskip',
+        entrySpacing,
       });
     },
     (escapedHeading) =>
@@ -60,16 +60,7 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
   ].join('\n');
 
   const source = [
-    `\\documentclass[${fontSizePt}pt,${paperOption}]{article}`,
-    '\\usepackage[T1]{fontenc}',
-    '\\usepackage[utf8]{inputenc}',
-    '\\usepackage{lmodern}',
-    `\\usepackage[margin=${marginMm}mm]{geometry}`,
-    '\\usepackage[hidelinks]{hyperref}',
-    '\\input{glyphtounicode}',
-    '\\pdfgentounicode=1',
-    '\\pagestyle{empty}',
-    '\\setlength{\\parindent}{0pt}',
+    ...preamble,
     '\\begin{document}',
     headerLines,
     ...(sectionsLatex ? ['', sectionsLatex] : []),

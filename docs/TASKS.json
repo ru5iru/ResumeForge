@@ -1040,7 +1040,7 @@
     ],
     "deliverable": "A4/Letter and bounded spacing",
     "acceptance": "Both page sizes compile; no unchecked raw commands.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-096",
@@ -1051,7 +1051,7 @@
     ],
     "deliverable": "Warnings from compiler and fixture tests",
     "acceptance": "Long bullets and 3-page resume do not silently clip or shrink.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-097",
@@ -1062,7 +1062,7 @@
     ],
     "deliverable": "Cards with synthetic previews and template settings",
     "acceptance": "Selection does not mutate resume content or override custom source silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-098",
@@ -1073,7 +1073,7 @@
     ],
     "deliverable": "All templates × special chars, empty sections, long resume, Unicode",
     "acceptance": "Compiler and text extraction pass per supported scope; failures block release.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-099",
@@ -1084,7 +1084,7 @@
     ],
     "deliverable": "CompilerPort provider implementation",
     "acceptance": "Fixture compiles with approved local assets; no stub success.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-100",
