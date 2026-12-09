@@ -24,6 +24,7 @@ import {
   ProjectsEditor,
   removeCustomSectionFromList,
   removeExperienceRoleById,
+  reorderEntries,
   SectionOrderControls,
   SectionVisibilityControls,
   SkillsEditor,
@@ -865,6 +866,12 @@ function EditorPage() {
                 void handleSaveExperience(
                   removeExperienceRoleById(document.experience, id),
                   'Removed experience role',
+                )
+              }
+              onReorderRole={(fromIndex, toIndex) =>
+                void handleSaveExperience(
+                  reorderEntries(document.experience, fromIndex, toIndex),
+                  'Reordered experience roles',
                 )
               }
               renderCardBody={(entry) => (

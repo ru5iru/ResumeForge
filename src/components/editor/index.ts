@@ -50,6 +50,8 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { moveEntryById, reorderEntries } from './entryOrderModel';
+export type { EntryMoveDirection } from './entryOrderModel';
 export { ExperienceBulletEditor } from './ExperienceBulletEditor';
 export type { ExperienceBulletEditorProps } from './ExperienceBulletEditor';
 export {

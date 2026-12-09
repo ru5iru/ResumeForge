@@ -16,6 +16,7 @@ export interface ExperienceListProps {
   initialPendingDeleteId?: string | null;
   onAddRole: () => void | Promise<void>;
   onRemoveRole: (id: string) => void | Promise<void>;
+  onReorderRole?: (fromIndex: number, toIndex: number) => void | Promise<void>;
   renderCardBody?: (entry: ExperienceEntry, index: number) => ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function ExperienceList({
   initialPendingDeleteId = null,
   onAddRole,
   onRemoveRole,
+  onReorderRole,
   renderCardBody,
 }: ExperienceListProps) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(initialPendingDeleteId);
@@ -118,15 +120,41 @@ export function ExperienceList({
                       <p className="mt-0.5 mb-0 text-xs text-text-muted">{dateSummary}</p>
                     ) : null}
                   </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={saving}
-                    aria-label={`Remove ${cardTitle}`}
-                    onClick={() => setPendingDeleteId(entry.id)}
-                  >
-                    Remove role
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {onReorderRole ? (
+                      <>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={saving || index === 0}
+                          aria-label={`Move ${cardTitle} up`}
+                          onClick={() => void onReorderRole(index, index - 1)}
+                        >
+                          Move up
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={saving || index === entries.length - 1}
+                          aria-label={`Move ${cardTitle} down`}
+                          onClick={() => void onReorderRole(index, index + 1)}
+                        >
+                          Move down
+                        </Button>
+                      </>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={saving}
+                      aria-label={`Remove ${cardTitle}`}
+                      onClick={() => setPendingDeleteId(entry.id)}
+                    >
+                      Remove role
+                    </Button>
+                  </div>
                 </div>
 
                 {renderCardBody ? <div className="mt-4">{renderCardBody(entry, index)}</div> : null}

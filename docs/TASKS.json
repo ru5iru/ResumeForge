@@ -875,7 +875,7 @@
     ],
     "deliverable": "Repeatable entry reordering",
     "acceptance": "IDs remain stable; no accidental edits.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-081",

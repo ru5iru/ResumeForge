@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ProjectEntry } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
+import { reorderEntries } from './entryOrderModel';
 import {
   addProjectBullet,
   addProjectEntry,
@@ -110,16 +111,38 @@ export function ProjectsEditor({
                   <h3 className="m-0 text-sm font-semibold text-text">
                     {entry.title.trim() || `Project ${index + 1}`}
                   </h3>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={saving}
-                    aria-label={`Remove project ${index + 1}`}
-                    onClick={() => setEntries((prev) => removeProjectEntryById(prev, entry.id))}
-                  >
-                    Remove project
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={saving || index === 0}
+                      aria-label={`Move project ${index + 1} up`}
+                      onClick={() => setEntries((prev) => reorderEntries(prev, index, index - 1))}
+                    >
+                      Move up
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={saving || index === entries.length - 1}
+                      aria-label={`Move project ${index + 1} down`}
+                      onClick={() => setEntries((prev) => reorderEntries(prev, index, index + 1))}
+                    >
+                      Move down
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={saving}
+                      aria-label={`Remove project ${index + 1}`}
+                      onClick={() => setEntries((prev) => removeProjectEntryById(prev, entry.id))}
+                    >
+                      Remove project
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
