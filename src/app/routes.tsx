@@ -13,22 +13,27 @@ import {
   addExperienceRole,
   CertificationsEditor,
   ContactForm,
+  createBeforeUnloadGuard,
   CustomSectionEditor,
+  EditorAutosaveBar,
   EditorLayout,
   EducationEditor,
   ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
+  FormattingSettingsForm,
   ManualEntryStarter,
   OptionalSectionEditor,
   ProjectsEditor,
   removeCustomSectionFromList,
   removeExperienceRoleById,
+  reorderEntries,
   SectionOrderControls,
   SectionVisibilityControls,
   SkillsEditor,
   SummaryForm,
   toggleSectionVisibility,
+  triggerJsonDraftDownload,
   type OptionalListSectionKind,
 } from '../components/editor';
 import {
@@ -50,6 +55,7 @@ import type {
   CustomSection,
   EducationEntry,
   ExperienceEntry,
+  LayoutSettings,
   PageSize,
   ProjectEntry,
   ResumeDocument,
@@ -58,8 +64,18 @@ import type {
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
-import { checkStorageHealth, resumeRepository } from '../modules/storage';
-import type { StorageHealthResult } from '../modules/storage';
+import {
+  checkStorageHealth,
+  createAutosaveService,
+  getStorageQuotaEstimate,
+  resolveConflictByDuplicate,
+  resolveConflictByReload,
+  resumeRepository,
+  type AutosaveController,
+  type StorageHealthResult,
+  type StorageQuotaEstimate,
+  type UpdateResumePatch,
+} from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { APP_ROUTES } from './routePaths';
 
@@ -444,11 +460,19 @@ function EditorPage() {
   const storeDocument = useEditorStore((state) => state.document);
   const canonicalRevision = useEditorStore((state) => state.canonicalRevision);
   const activeSection = useEditorStore((state) => state.activeSection);
+  const isDirty = useEditorStore((state) => state.isDirty);
   const saveStatus = useEditorStore((state) => state.saveStatus);
   const saveError = useEditorStore((state) => state.saveError);
+  const lastSavedAt = useEditorStore((state) => state.lastSavedAt);
   const sessionToken = useEditorStore((state) => state.sessionToken);
   const setActiveSection = useEditorStore((state) => state.setActiveSection);
   const applyLocalEdit = useEditorStore((state) => state.applyLocalEdit);
+
+  const autosaveRef = useRef<AutosaveController | null>(null);
+  const lastPatchRef = useRef<UpdateResumePatch | null>(null);
+  const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
+  const [conflictBusyAction, setConflictBusyAction] = useState<'reload' | 'duplicate' | null>(null);
+  const [conflictErrorMessage, setConflictErrorMessage] = useState<string | null>(null);
 
   const [loadResult, setLoadResult] = useState<{
     readonly forId: string | null;
@@ -493,6 +517,112 @@ function EditorPage() {
     actionError ??
     saveError?.message ??
     (resumeId && loadResult.forId === resumeId ? loadResult.error : null);
+
+  useEffect(() => {
+    if (!document) {
+      autosaveRef.current?.dispose();
+      autosaveRef.current = null;
+      return;
+    }
+
+    const controller = createAutosaveService({
+      resumeId: document.id,
+      initialRevision: document.revision,
+    });
+    autosaveRef.current = controller;
+    const detachFlush = controller.attachNavigationFlush();
+    const detachUnload = createBeforeUnloadGuard(
+      () => useEditorStore.getState().isDirty || useEditorStore.getState().saveStatus === 'saving',
+    );
+
+    return () => {
+      detachUnload();
+      detachFlush();
+      controller.dispose();
+      if (autosaveRef.current === controller) {
+        autosaveRef.current = null;
+      }
+    };
+    // Re-initialize autosave lifecycle only when active document ID changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [document?.id]);
+
+  async function persistPatch(patch: UpdateResumePatch, messagePrefix: string) {
+    if (!document || saving) {
+      return null;
+    }
+    const token = sessionToken;
+    lastPatchRef.current = patch;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, patch);
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      autosaveRef.current?.syncRevision(result.value.revision);
+      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
+      return result.value;
+    }
+
+    useEditorStore.getState().applySaveError(result.error, token);
+    setActionError(result.error.message);
+    if (result.error.kind === 'quota') {
+      void getStorageQuotaEstimate().then((estimate) => setQuotaEstimate(estimate));
+    }
+    return null;
+  }
+
+  async function handleRetrySave() {
+    if (!document) return;
+    const patch: UpdateResumePatch = lastPatchRef.current ?? {
+      title: document.title,
+      contact: document.contact,
+      summary: document.summary,
+      experience: document.experience,
+      education: document.education,
+      skills: document.skills,
+      projects: document.projects,
+      certifications: document.certifications,
+      achievements: document.achievements,
+      languages: document.languages,
+      publications: document.publications,
+      customSections: document.customSections,
+      sectionOrder: document.sectionOrder,
+      hiddenSections: document.hiddenSections,
+      layout: document.layout,
+    };
+    await persistPatch(patch, 'Retried save');
+  }
+
+  async function handleReloadLatestFromConflict() {
+    if (!document || conflictBusyAction) return;
+    setConflictBusyAction('reload');
+    setConflictErrorMessage(null);
+    const result = await resolveConflictByReload(document.id);
+    setConflictBusyAction(null);
+    if (result.ok) {
+      useEditorStore.getState().openResume(result.value);
+      setActionError(null);
+      setStatusMessage(`Reloaded latest revision ${result.value.revision}`);
+    } else {
+      setConflictErrorMessage(result.error.message);
+    }
+  }
+
+  async function handleSaveDuplicateFromConflict() {
+    if (!document || conflictBusyAction) return;
+    setConflictBusyAction('duplicate');
+    setConflictErrorMessage(null);
+    const result = await resolveConflictByDuplicate(document);
+    setConflictBusyAction(null);
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setConflictErrorMessage(result.error.message);
+    }
+  }
 
   async function handleCreateBlankManually() {
     if (creatorRef.current.isInFlight()) {
@@ -772,6 +902,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveLayout(nextLayout: LayoutSettings) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      layout: nextLayout,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved formatting settings (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -807,6 +959,25 @@ function EditorPage() {
             : 'Create or edit a structured resume manually using the canonical local schema.'}
         </p>
       </header>
+      {document ? (
+        <EditorAutosaveBar
+          document={document}
+          saveStatus={isDirty && saveStatus === 'idle' ? 'dirty' : saveStatus}
+          saveError={saveError}
+          lastSavedAt={lastSavedAt}
+          quotaEstimate={quotaEstimate}
+          conflictBusyAction={conflictBusyAction}
+          conflictErrorMessage={conflictErrorMessage}
+          onRetrySave={() => void handleRetrySave()}
+          onExportDraft={() => {
+            triggerJsonDraftDownload(document);
+            setStatusMessage('Exported latest local draft (JSON)');
+          }}
+          onReloadLatest={() => void handleReloadLatestFromConflict()}
+          onSaveAsDuplicate={() => void handleSaveDuplicateFromConflict()}
+          onDismissConflict={() => setConflictErrorMessage(null)}
+        />
+      ) : null}
       <EditorLayout
         document={document}
         canonicalRevision={canonicalRevision}
@@ -815,17 +986,27 @@ function EditorPage() {
         onSelectSection={setActiveSection}
         sidebarExtras={
           document ? (
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <SectionVisibilityControls
-                document={document}
+            <div className="flex flex-col gap-4">
+              <FormattingSettingsForm
+                key={`${document.id}-${document.revision}`}
+                layout={document.layout}
                 saving={saving}
-                onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
+                onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
               />
-              <SectionOrderControls
-                document={document}
-                saving={saving}
-                onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
-              />
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <SectionVisibilityControls
+                  document={document}
+                  saving={saving}
+                  onToggleVisibility={(sectionKey) =>
+                    void handleToggleSectionVisibility(sectionKey)
+                  }
+                />
+                <SectionOrderControls
+                  document={document}
+                  saving={saving}
+                  onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
+                />
+              </div>
             </div>
           ) : null
         }
@@ -865,6 +1046,12 @@ function EditorPage() {
                 void handleSaveExperience(
                   removeExperienceRoleById(document.experience, id),
                   'Removed experience role',
+                )
+              }
+              onReorderRole={(fromIndex, toIndex) =>
+                void handleSaveExperience(
+                  reorderEntries(document.experience, fromIndex, toIndex),
+                  'Reordered experience roles',
                 )
               }
               renderCardBody={(entry) => (

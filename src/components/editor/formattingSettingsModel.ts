@@ -1,0 +1,122 @@
+import {
+  APPROVED_FONT_IDS,
+  createDefaultLayoutSettings,
+  layoutSettingsSchema,
+  MAX_FONT_SIZE_PT,
+  MAX_MARGIN_MM,
+  MIN_FONT_SIZE_PT,
+  MIN_MARGIN_MM,
+  PAGE_SIZES,
+  SPACING_MODES,
+} from '../../modules/core';
+import type { ApprovedFontId, LayoutSettings } from '../../modules/core';
+
+export const FONT_LABELS: Readonly<Record<ApprovedFontId, string>> = {
+  lmodern: 'Latin Modern (Serif)',
+  tgtermes: 'TeX Gyre Termes (Times-style)',
+  tgheros: 'TeX Gyre Heros (Sans-serif)',
+  charter: 'Charter (Readable Serif)',
+};
+
+export interface FormattingSettingsFormValues {
+  readonly pageSize: string;
+  readonly fontId: string;
+  readonly fontSizePt: string;
+  readonly marginMm: string;
+  readonly spacing: string;
+}
+
+export interface FormattingSettingsFieldErrors {
+  readonly pageSize?: string;
+  readonly fontId?: string;
+  readonly fontSizePt?: string;
+  readonly marginMm?: string;
+  readonly spacing?: string;
+  readonly root?: string;
+}
+
+export type FormattingSettingsValidationResult =
+  | { readonly ok: true; readonly layout: LayoutSettings }
+  | { readonly ok: false; readonly fieldErrors: FormattingSettingsFieldErrors };
+
+export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSettingsFormValues {
+  return {
+    pageSize: layout.pageSize,
+    fontId: layout.fontId,
+    fontSizePt: String(layout.fontSizePt),
+    marginMm: String(layout.marginMm),
+    spacing: layout.spacing,
+  };
+}
+
+export function restoreDefaultFormattingSettings(currentLayout: LayoutSettings): LayoutSettings {
+  const defaults = createDefaultLayoutSettings();
+  return {
+    ...defaults,
+    templateId: currentLayout.templateId,
+    templateVersion: currentLayout.templateVersion,
+  };
+}
+
+export function validateFormattingSettings(
+  currentLayout: LayoutSettings,
+  values: FormattingSettingsFormValues,
+): FormattingSettingsValidationResult {
+  const fontSizeNum = Number(values.fontSizePt.trim());
+  const marginNum = Number(values.marginMm.trim());
+
+  const candidate = {
+    templateId: currentLayout.templateId,
+    templateVersion: currentLayout.templateVersion,
+    pageSize: values.pageSize,
+    fontId: values.fontId,
+    fontSizePt: values.fontSizePt.trim().length > 0 ? fontSizeNum : Number.NaN,
+    marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
+    spacing: values.spacing,
+  };
+
+  const parsed = layoutSettingsSchema.safeParse(candidate);
+  if (parsed.success) {
+    return { ok: true, layout: parsed.data };
+  }
+
+  let pageSizeError: string | undefined;
+  let fontIdError: string | undefined;
+  let fontSizePtError: string | undefined;
+  let marginMmError: string | undefined;
+  let spacingError: string | undefined;
+  let rootError: string | undefined;
+
+  for (const issue of parsed.error.issues) {
+    const head = issue.path[0];
+    if (head === 'pageSize' && !pageSizeError) {
+      pageSizeError = `Page size must be one of: ${PAGE_SIZES.join(', ')}`;
+    } else if (head === 'fontId' && !fontIdError) {
+      fontIdError = `Font must be one of: ${APPROVED_FONT_IDS.join(', ')}`;
+    } else if (head === 'fontSizePt' && !fontSizePtError) {
+      fontSizePtError = Number.isNaN(fontSizeNum)
+        ? `Font size must be between ${MIN_FONT_SIZE_PT} and ${MAX_FONT_SIZE_PT} pt`
+        : issue.message;
+    } else if (head === 'marginMm' && !marginMmError) {
+      marginMmError = Number.isNaN(marginNum)
+        ? `Margin must be an integer between ${MIN_MARGIN_MM} and ${MAX_MARGIN_MM} mm`
+        : issue.message;
+    } else if (head === 'spacing' && !spacingError) {
+      spacingError = `Spacing must be one of: ${SPACING_MODES.join(', ')}`;
+    } else if (!rootError) {
+      rootError = issue.message;
+    }
+  }
+
+  return {
+    ok: false,
+    fieldErrors: {
+      ...(pageSizeError ? { pageSize: pageSizeError } : {}),
+      ...(fontIdError ? { fontId: fontIdError } : {}),
+      ...(fontSizePtError ? { fontSizePt: fontSizePtError } : {}),
+      ...(marginMmError ? { marginMm: marginMmError } : {}),
+      ...(spacingError ? { spacing: spacingError } : {}),
+      ...(rootError ? { root: rootError } : {}),
+    },
+  };
+}

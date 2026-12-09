@@ -42,6 +42,14 @@ export type {
   EducationRowFieldErrors,
   EducationRowValidationResult,
 } from './educationEditorModel';
+export { EditorAutosaveBar } from './EditorAutosaveBar';
+export type { EditorAutosaveBarProps } from './EditorAutosaveBar';
+export {
+  buildLatestDraftDownload,
+  createBeforeUnloadGuard,
+  triggerJsonDraftDownload,
+} from './editorAutosaveBridge';
+export type { BeforeUnloadEventLike } from './editorAutosaveBridge';
 export { EditorLayout } from './EditorLayout';
 export type { EditorLayoutProps } from './EditorLayout';
 export {
@@ -50,6 +58,8 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { moveEntryById, reorderEntries } from './entryOrderModel';
+export type { EntryMoveDirection } from './entryOrderModel';
 export { ExperienceBulletEditor } from './ExperienceBulletEditor';
 export type { ExperienceBulletEditorProps } from './ExperienceBulletEditor';
 export {
@@ -104,6 +114,19 @@ export type {
 } from './optionalSectionModel';
 export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 export type { PartialDateParseResult } from './partialDateInput';
+export { FormattingSettingsForm } from './FormattingSettingsForm';
+export type { FormattingSettingsFormProps } from './FormattingSettingsForm';
+export {
+  FONT_LABELS,
+  layoutSettingsToFormValues,
+  restoreDefaultFormattingSettings,
+  validateFormattingSettings,
+} from './formattingSettingsModel';
+export type {
+  FormattingSettingsFieldErrors,
+  FormattingSettingsFormValues,
+  FormattingSettingsValidationResult,
+} from './formattingSettingsModel';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
 export { ProjectsEditor } from './ProjectsEditor';
@@ -149,6 +172,10 @@ export {
   validateSkillsSection,
 } from './skillsEditorModel';
 export type { SkillsValidationResult } from './skillsEditorModel';
+export { analyzeResumeSuggestions, LONG_BULLET_THRESHOLD } from './deterministicSuggestions';
+export type { EditorSuggestion, SuggestionKind } from './deterministicSuggestions';
+export { SuggestionsPanel } from './SuggestionsPanel';
+export type { SuggestionsPanelProps } from './SuggestionsPanel';
 export { SummaryForm } from './SummaryForm';
 export type { SummaryFormProps } from './SummaryForm';
 export {

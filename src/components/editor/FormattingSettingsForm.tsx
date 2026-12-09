@@ -1,0 +1,197 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import {
+  APPROVED_FONT_IDS,
+  MAX_FONT_SIZE_PT,
+  MAX_MARGIN_MM,
+  MIN_FONT_SIZE_PT,
+  MIN_MARGIN_MM,
+  PAGE_SIZES,
+  SPACING_MODES,
+} from '../../modules/core';
+import type { LayoutSettings } from '../../modules/core';
+import { Button, Field, Input } from '../ui';
+import {
+  FONT_LABELS,
+  layoutSettingsToFormValues,
+  restoreDefaultFormattingSettings,
+  validateFormattingSettings,
+  type FormattingSettingsFieldErrors,
+  type FormattingSettingsFormValues,
+} from './formattingSettingsModel';
+
+export interface FormattingSettingsFormProps {
+  layout: LayoutSettings;
+  saving: boolean;
+  onSaveLayout: (nextLayout: LayoutSettings) => void | Promise<void>;
+}
+
+export function FormattingSettingsForm({
+  layout,
+  saving,
+  onSaveLayout,
+}: FormattingSettingsFormProps) {
+  const [values, setValues] = useState<FormattingSettingsFormValues>(() =>
+    layoutSettingsToFormValues(layout),
+  );
+  const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const validation = validateFormattingSettings(layout, values);
+    if (!validation.ok) {
+      setErrors(validation.fieldErrors);
+      return;
+    }
+    setErrors({});
+    void onSaveLayout(validation.layout);
+  }
+
+  function handleRestoreDefaults() {
+    const defaults = restoreDefaultFormattingSettings(layout);
+    setValues(layoutSettingsToFormValues(defaults));
+    setErrors({});
+    void onSaveLayout(defaults);
+  }
+
+  return (
+    <section
+      aria-labelledby="formatting-settings-heading"
+      data-slot="formatting-settings-form"
+      className="rounded-md border border-border bg-surface p-4"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="formatting-settings-heading" className="m-0 text-sm font-semibold text-text">
+            Formatting settings
+          </h3>
+          <p className="m-0 text-xs text-text-muted">
+            Bounded page size, approved fonts, font size ({MIN_FONT_SIZE_PT}–{MAX_FONT_SIZE_PT} pt),
+            margins ({MIN_MARGIN_MM}–{MAX_MARGIN_MM} mm), and spacing.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={saving}
+          onClick={handleRestoreDefaults}
+        >
+          Restore defaults
+        </Button>
+      </div>
+
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Field label="Page size" {...(errors.pageSize ? { error: errors.pageSize } : {})}>
+            {(controlProps) => (
+              <select
+                value={values.pageSize}
+                disabled={saving}
+                onChange={(event) =>
+                  setValues((prev) => ({ ...prev, pageSize: event.target.value }))
+                }
+                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                {...controlProps}
+              >
+                {PAGE_SIZES.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field label="Approved font" {...(errors.fontId ? { error: errors.fontId } : {})}>
+            {(controlProps) => (
+              <select
+                value={values.fontId}
+                disabled={saving}
+                onChange={(event) => setValues((prev) => ({ ...prev, fontId: event.target.value }))}
+                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                {...controlProps}
+              >
+                {APPROVED_FONT_IDS.map((fontId) => (
+                  <option key={fontId} value={fontId}>
+                    {FONT_LABELS[fontId]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field label="Spacing" {...(errors.spacing ? { error: errors.spacing } : {})}>
+            {(controlProps) => (
+              <select
+                value={values.spacing}
+                disabled={saving}
+                onChange={(event) =>
+                  setValues((prev) => ({ ...prev, spacing: event.target.value }))
+                }
+                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                {...controlProps}
+              >
+                {SPACING_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {mode}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field
+            label="Font size (pt)"
+            hint={`${MIN_FONT_SIZE_PT} to ${MAX_FONT_SIZE_PT} pt in 0.5 pt steps`}
+            {...(errors.fontSizePt ? { error: errors.fontSizePt } : {})}
+          >
+            {(controlProps) => (
+              <Input
+                type="number"
+                step="0.5"
+                min={MIN_FONT_SIZE_PT}
+                max={MAX_FONT_SIZE_PT}
+                value={values.fontSizePt}
+                disabled={saving}
+                onChange={(event) =>
+                  setValues((prev) => ({ ...prev, fontSizePt: event.target.value }))
+                }
+                {...controlProps}
+              />
+            )}
+          </Field>
+
+          <Field
+            label="Margins (mm)"
+            hint={`${MIN_MARGIN_MM} to ${MAX_MARGIN_MM} mm`}
+            {...(errors.marginMm ? { error: errors.marginMm } : {})}
+          >
+            {(controlProps) => (
+              <Input
+                type="number"
+                step="1"
+                min={MIN_MARGIN_MM}
+                max={MAX_MARGIN_MM}
+                value={values.marginMm}
+                disabled={saving}
+                onChange={(event) =>
+                  setValues((prev) => ({ ...prev, marginMm: event.target.value }))
+                }
+                {...controlProps}
+              />
+            )}
+          </Field>
+        </div>
+
+        <div className="flex justify-end">
+          <Button type="submit" variant="primary" size="sm" disabled={saving}>
+            {saving ? 'Saving…' : 'Save formatting'}
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}

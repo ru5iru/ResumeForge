@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CertificationEntry } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
+import { reorderEntries } from './entryOrderModel';
 import {
   certificationEntryToFormRow,
   createEmptyCertificationRow,
@@ -107,19 +108,47 @@ export function CertificationsEditor({
                     <h3 className="m-0 text-sm font-semibold text-text">
                       {row.name.trim() || `Certification ${index + 1}`}
                     </h3>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={saving}
-                      aria-label={`Remove certification ${index + 1}`}
-                      onClick={() => {
-                        setRows((prev) => prev.filter((item) => item.id !== row.id));
-                        setRowErrors({});
-                      }}
-                    >
-                      Remove
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={saving || index === 0}
+                        aria-label={`Move certification ${index + 1} up`}
+                        onClick={() => {
+                          setRows((prev) => reorderEntries(prev, index, index - 1));
+                          setRowErrors({});
+                        }}
+                      >
+                        Move up
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={saving || index === rows.length - 1}
+                        aria-label={`Move certification ${index + 1} down`}
+                        onClick={() => {
+                          setRows((prev) => reorderEntries(prev, index, index + 1));
+                          setRowErrors({});
+                        }}
+                      >
+                        Move down
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={saving}
+                        aria-label={`Remove certification ${index + 1}`}
+                        onClick={() => {
+                          setRows((prev) => prev.filter((item) => item.id !== row.id));
+                          setRowErrors({});
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
