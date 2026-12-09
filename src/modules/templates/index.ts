@@ -1,3 +1,8 @@
+export {
+  ACADEMIC_TEMPLATE_PACKAGES,
+  academicTemplate,
+  renderAcademicTemplate,
+} from './academicTemplate';
 export { formatLatexBulletText, renderLatexBulletList } from './bulletRenderer';
 export type { LatexBulletListOptions } from './bulletRenderer';
 export {
@@ -7,6 +12,7 @@ export {
 } from './classicTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
+export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';
 export { encodeSafeLatexUrl, renderSafeHyperlink } from './hyperlink';
 export type { HyperlinkRenderResult, SafeHyperlinkOptions, SafeUrlResult } from './hyperlink';
