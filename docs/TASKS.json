@@ -941,7 +941,7 @@
     ],
     "deliverable": "Separate URL validation/encoding path",
     "acceptance": "Only approved schemes; unsafe braces/control sequences rejected; test percent/hash.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-087",
