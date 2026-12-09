@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from 'react';
+import { loadPdfDocumentFromBytes, type LoadedPdfHandle } from './pdfViewerModel';
+
+export interface PdfViewerProps {
+  readonly pdfBytes: Uint8Array | null;
+  readonly pageNumber?: number;
+  readonly scale?: number;
+  readonly initialErrorMessage?: string | null;
+  readonly onDocumentLoaded?: (numPages: number) => void;
+}
+
+export function PdfViewer({
+  pdfBytes,
+  pageNumber = 1,
+  scale = 1,
+  initialErrorMessage = null,
+  onDocumentLoaded,
+}: PdfViewerProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(initialErrorMessage);
+  const [textItems, setTextItems] = useState<readonly string[]>([]);
+  const [numPages, setNumPages] = useState<number>(0);
+
+  useEffect(() => {
+    if (!pdfBytes) {
+      return;
+    }
+
+    let cancelled = false;
+    let activeHandle: LoadedPdfHandle | null = null;
+
+    void loadPdfDocumentFromBytes(pdfBytes).then(async (result) => {
+      if (cancelled) {
+        if (result.ok) {
+          void result.pdf.destroy();
+        }
+        return;
+      }
+
+      if (!result.ok) {
+        setRenderError(result.message);
+        setTextItems([]);
+        setNumPages(0);
+        return;
+      }
+
+      activeHandle = result.pdf;
+      setRenderError(null);
+      setNumPages(result.pdf.numPages);
+      onDocumentLoaded?.(result.pdf.numPages);
+
+      try {
+        const page = await result.pdf.getPage(pageNumber);
+        if (cancelled) return;
+        setTextItems(page.textItems);
+        if (canvasRef.current) {
+          await page.renderToCanvas(canvasRef.current, scale);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setRenderError(
+            `Unable to render PDF page ${pageNumber}: ${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      if (activeHandle) {
+        void activeHandle.destroy();
+      }
+    };
+  }, [pdfBytes, pageNumber, scale, onDocumentLoaded]);
+
+  if (renderError) {
+    return (
+      <div
+        role="alert"
+        data-slot="pdf-viewer-error"
+        className="rounded-sm border border-danger bg-danger-bg p-4 text-xs text-danger"
+      >
+        {renderError}
+      </div>
+    );
+  }
+
+  if (!pdfBytes) {
+    return (
+      <div
+        data-slot="pdf-viewer-empty"
+        className="rounded-sm border border-dashed border-border bg-surface-muted p-6 text-center text-xs text-text-muted"
+      >
+        Compile your resume locally to preview the rendered PDF page and accessible text layer.
+      </div>
+    );
+  }
+
+  return (
+    <div data-slot="pdf-viewer" className="flex flex-col gap-3">
+      <div className="overflow-auto rounded-sm border border-border bg-surface-muted p-3">
+        <canvas
+          ref={canvasRef}
+          data-slot="pdf-page-canvas"
+          aria-label={`Resume PDF page ${pageNumber}${numPages > 0 ? ` of ${numPages}` : ''}`}
+          className="mx-auto block max-w-full bg-white shadow-sm"
+        />
+      </div>
+      <div
+        data-slot="pdf-text-layer"
+        aria-label={`Extracted text layer for page ${pageNumber}`}
+        className="rounded-sm border border-border bg-surface-muted p-2.5 text-xs text-text"
+      >
+        <p className="mt-0 mb-1 font-semibold text-text-muted">Accessible text layer</p>
+        <p className="m-0 whitespace-pre-wrap break-words">
+          {textItems.length > 0 ? textItems.join(' ') : 'No text extracted on this page yet.'}
+        </p>
+      </div>
+    </div>
+  );
+}

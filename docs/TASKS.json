@@ -1161,7 +1161,7 @@
     ],
     "deliverable": "Render page canvas and accessible text layer",
     "acceptance": "Real sample PDF displayed; malformed PDF error handled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-107",
