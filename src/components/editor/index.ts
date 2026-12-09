@@ -72,6 +72,22 @@ export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput
 export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
+export { SkillsEditor } from './SkillsEditor';
+export type { SkillsEditorProps } from './SkillsEditor';
+export {
+  addSkillCategory,
+  addSkillItem,
+  MAX_SKILL_CATEGORIES,
+  MAX_SKILLS_PER_CATEGORY,
+  moveSkillCategory,
+  moveSkillItem,
+  removeSkillCategoryById,
+  removeSkillItemById,
+  updateSkillCategoryLabel,
+  updateSkillItemText,
+  validateSkillsSection,
+} from './skillsEditorModel';
+export type { SkillsValidationResult } from './skillsEditorModel';
 export { SummaryForm } from './SummaryForm';
 export type { SummaryFormProps } from './SummaryForm';
 export {

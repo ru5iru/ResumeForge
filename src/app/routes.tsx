@@ -18,6 +18,7 @@ import {
   ExperienceList,
   ManualEntryStarter,
   removeExperienceRoleById,
+  SkillsEditor,
   SummaryForm,
 } from '../components/editor';
 import {
@@ -37,6 +38,7 @@ import type {
   ExperienceEntry,
   PageSize,
   ResumeDocument,
+  SkillCategory,
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
@@ -584,6 +586,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveSkills(nextSkills: SkillCategory[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      skills: nextSkills,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved skills (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -702,6 +726,15 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveEducation={(nextEntries) => void handleSaveEducation(nextEntries)}
+            />
+          ) : document && activeSection === 'skills' ? (
+            <SkillsEditor
+              key={document.id}
+              initialCategories={document.skills}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveSkills={(nextSkills) => void handleSaveSkills(nextSkills)}
             />
           ) : (
             <ManualEntryStarter
