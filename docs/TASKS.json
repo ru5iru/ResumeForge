@@ -1194,7 +1194,7 @@
     ],
     "deliverable": "LaTeX editor with line numbers and syntax",
     "acceptance": "Editing retains text; keyboard and screen-reader smoke tests.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-110",
