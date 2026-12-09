@@ -1,5 +1,7 @@
 export { CONTACT_READABILITY_RULE_ID, evaluateContactReadability } from './contactReadabilityRule';
 export type { ContactReadabilityEvaluation, SuppliedContactField } from './contactReadabilityRule';
+export { DUPLICATE_TEXT_RULE_ID, evaluateDuplicateText } from './duplicateTextRule';
+export type { DuplicateTextEvaluation, UnexpectedDuplicateFinding } from './duplicateTextRule';
 export { buildExpectedTextModel, CUSTOM_SOURCE_EXPECTED_CONTENT_CAVEAT } from './expectedTextModel';
 export type {
   ExpectedAnchorCategory,
