@@ -919,7 +919,7 @@
     ],
     "deliverable": "Representative full editing journey",
     "acceptance": "Save/reopen preserves all fields and ordering.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-085",
