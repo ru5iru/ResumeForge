@@ -172,6 +172,10 @@ export {
   validateSkillsSection,
 } from './skillsEditorModel';
 export type { SkillsValidationResult } from './skillsEditorModel';
+export { analyzeResumeSuggestions, LONG_BULLET_THRESHOLD } from './deterministicSuggestions';
+export type { EditorSuggestion, SuggestionKind } from './deterministicSuggestions';
+export { SuggestionsPanel } from './SuggestionsPanel';
+export type { SuggestionsPanelProps } from './SuggestionsPanel';
 export { SummaryForm } from './SummaryForm';
 export type { SummaryFormProps } from './SummaryForm';
 export {

@@ -908,7 +908,7 @@
     ],
     "deliverable": "Duplicate bullet, inconsistent date, long bullet warnings",
     "acceptance": "Suggestions never automatically rewrite or invent metrics.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-084",

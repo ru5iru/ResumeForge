@@ -5,6 +5,7 @@ import type { EditorSaveStatus, EditorSectionId } from '../../modules/editor';
 import { cn, SplitPane } from '../ui';
 import { buildEditorSections, getNextSectionIndex } from './editorSections';
 import { buildOrderedSourceOutline } from './sectionOrderModel';
+import { SuggestionsPanel } from './SuggestionsPanel';
 
 export interface EditorLayoutProps {
   document: ResumeDocument | null;
@@ -174,6 +175,7 @@ export function EditorLayout({
               ))}
             </ol>
           </div>
+          <SuggestionsPanel document={document} />
         </>
       ) : null}
       <p className="m-0 text-sm text-text-muted">
