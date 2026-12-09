@@ -1326,7 +1326,7 @@
     ],
     "deliverable": "Check visible supplied email/phone",
     "acceptance": "Missing supplied contact flagged; absent optional contact not failure.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-122",
