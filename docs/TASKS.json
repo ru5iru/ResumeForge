@@ -1095,7 +1095,7 @@
     ],
     "deliverable": "Versioned manifest and integrity checks",
     "acceptance": "Corrupted or missing asset fails closed; no remote fallback.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-101",
