@@ -12,6 +12,11 @@ export { encodeSafeLatexUrl, renderSafeHyperlink } from './hyperlink';
 export type { HyperlinkRenderResult, SafeHyperlinkOptions, SafeUrlResult } from './hyperlink';
 export { MODERN_TEMPLATE_PACKAGES, modernTemplate, renderModernTemplate } from './modernTemplate';
 export {
+  PROFESSIONAL_TEMPLATE_PACKAGES,
+  professionalTemplate,
+  renderProfessionalTemplate,
+} from './professionalTemplate';
+export {
   hasRenderableSectionContent,
   renderLatexSections,
   resolveRenderableSections,
