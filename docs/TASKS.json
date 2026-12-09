@@ -1271,7 +1271,7 @@
     ],
     "deliverable": "PDF.js page text and geometry adapter",
     "acceptance": "Text extraction works page-by-page; empty/image-only PDF fails.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-117",
