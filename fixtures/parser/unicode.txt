@@ -1,0 +1,13 @@
+Full Name: Renée Müller
+Email: renee.muller@example.invalid
+Phone: +49 30 5550199
+
+SUMMARY
+Research engineer collaborating with Łukasz Nowak in São Paulo and Zürich — focused on R&D.
+
+EXPERIENCE
+Company: Café Systems GmbH
+Role: Senior R&D Engineer
+Location: Zürich
+Dates: Mar 2021 – Present
+• Built Unicode-safe C++ and .NET document pipelines

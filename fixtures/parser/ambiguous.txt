@@ -1,0 +1,15 @@
+Alex Example
+Principal Systems Architect
+Email: work@example.invalid | home@example.invalid
+Phone: (555) 010-1234 / (555) 010-5678
+Links: javascript:alert(1) data:text/html,bad https://safe.example.invalid/cv
+
+EXPERIENCE
+Dates: 03/04/2022 - 05/06/2023
+- Ambiguous numeric date role
+
+Dates: 2024 - 2020
+- Reversed date range role
+
+EDUCATION
+BSc Physics, Example College

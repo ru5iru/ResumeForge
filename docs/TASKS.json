@@ -710,7 +710,7 @@
     ],
     "deliverable": "Labeled, sparse, mixed, ambiguous and Unicode fixtures",
     "acceptance": "Deterministic output and zero silent line loss in fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-066",
@@ -721,7 +721,7 @@
     ],
     "deliverable": "Zustand session state with canonical revision",
     "acceptance": "Switching resume cannot leak previous state.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-067",
@@ -732,7 +732,7 @@
     ],
     "deliverable": "Section navigation, form area and preview placeholder",
     "acceptance": "Desktop split view and keyboard focus tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-068",
@@ -743,7 +743,7 @@
     ],
     "deliverable": "React Hook Form fields with schema validation",
     "acceptance": "Valid edits saved; invalid links not activated.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-069",
@@ -754,7 +754,7 @@
     ],
     "deliverable": "Multiline summary",
     "acceptance": "Preserves line breaks; blank summary excluded.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-070",
