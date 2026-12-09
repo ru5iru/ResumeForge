@@ -122,6 +122,10 @@ export {
   validateProjectsSection,
 } from './projectsEditorModel';
 export type { ProjectsValidationResult } from './projectsEditorModel';
+export { SectionOrderControls } from './SectionOrderControls';
+export type { SectionOrderControlsProps } from './SectionOrderControls';
+export { buildOrderedSourceOutline, reorderSections } from './sectionOrderModel';
+export type { OrderedSourceSection } from './sectionOrderModel';
 export { SectionVisibilityControls } from './SectionVisibilityControls';
 export type { SectionVisibilityControlsProps } from './SectionVisibilityControls';
 export {

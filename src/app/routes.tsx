@@ -24,6 +24,7 @@ import {
   ProjectsEditor,
   removeCustomSectionFromList,
   removeExperienceRoleById,
+  SectionOrderControls,
   SectionVisibilityControls,
   SkillsEditor,
   SummaryForm,
@@ -749,6 +750,28 @@ function EditorPage() {
     }
   }
 
+  async function handleReorderSections(nextSectionOrder: SectionKey[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      sectionOrder: nextSectionOrder,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Updated section order (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -792,11 +815,18 @@ function EditorPage() {
         onSelectSection={setActiveSection}
         sidebarExtras={
           document ? (
-            <SectionVisibilityControls
-              document={document}
-              saving={saving}
-              onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
-            />
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <SectionVisibilityControls
+                document={document}
+                saving={saving}
+                onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
+              />
+              <SectionOrderControls
+                document={document}
+                saving={saving}
+                onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
+              />
+            </div>
           ) : null
         }
         formArea={

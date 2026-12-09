@@ -864,7 +864,7 @@
     ],
     "deliverable": "Keyboard up/down and optional drag controls",
     "acceptance": "Order persists and applies to source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-080",

@@ -4,6 +4,7 @@ import type { ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus, EditorSectionId } from '../../modules/editor';
 import { cn, SplitPane } from '../ui';
 import { buildEditorSections, getNextSectionIndex } from './editorSections';
+import { buildOrderedSourceOutline } from './sectionOrderModel';
 
 export interface EditorLayoutProps {
   document: ResumeDocument | null;
@@ -143,24 +144,37 @@ export function EditorLayout({
         </span>
       </div>
       {document ? (
-        <dl className="m-0 mb-4 grid grid-cols-2 gap-2 rounded-sm border border-border bg-surface-muted p-3 text-xs">
-          <div>
-            <dt className="text-text-muted">Title</dt>
-            <dd className="m-0 font-medium text-text">{document.title}</dd>
+        <>
+          <dl className="m-0 mb-4 grid grid-cols-2 gap-2 rounded-sm border border-border bg-surface-muted p-3 text-xs">
+            <div>
+              <dt className="text-text-muted">Title</dt>
+              <dd className="m-0 font-medium text-text">{document.title}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">Canonical revision</dt>
+              <dd className="m-0 font-medium text-text">{revision ?? document.revision}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">Template</dt>
+              <dd className="m-0 font-medium text-text">{document.layout.templateId}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">Page size</dt>
+              <dd className="m-0 font-medium text-text">{document.layout.pageSize}</dd>
+            </div>
+          </dl>
+          <div
+            data-slot="source-outline-preview"
+            className="mb-4 rounded-sm border border-border bg-surface-muted p-3 text-xs"
+          >
+            <p className="mt-0 mb-1.5 font-semibold text-text">Visible source section order</p>
+            <ol className="m-0 pl-4 text-text-muted">
+              {buildOrderedSourceOutline(document).map((item) => (
+                <li key={item.key}>{item.heading}</li>
+              ))}
+            </ol>
           </div>
-          <div>
-            <dt className="text-text-muted">Canonical revision</dt>
-            <dd className="m-0 font-medium text-text">{revision ?? document.revision}</dd>
-          </div>
-          <div>
-            <dt className="text-text-muted">Template</dt>
-            <dd className="m-0 font-medium text-text">{document.layout.templateId}</dd>
-          </div>
-          <div>
-            <dt className="text-text-muted">Page size</dt>
-            <dd className="m-0 font-medium text-text">{document.layout.pageSize}</dd>
-          </div>
-        </dl>
+        </>
       ) : null}
       <p className="m-0 text-sm text-text-muted">
         Local WebAssembly PDF preview, freshness banner, and ATS extraction checks will render in
