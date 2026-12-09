@@ -22,3 +22,11 @@ export {
 export type { EditorSectionNavItem } from './editorSections';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
+export { SummaryForm } from './SummaryForm';
+export type { SummaryFormProps } from './SummaryForm';
+export {
+  MAX_SUMMARY_LENGTH,
+  normalizeSummaryForSave,
+  validateSummaryForm,
+} from './summaryFormModel';
+export type { SummaryFormValidationResult, SummaryFormValues } from './summaryFormModel';

@@ -754,7 +754,7 @@
     ],
     "deliverable": "Multiline summary",
     "acceptance": "Preserves line breaks; blank summary excluded.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-070",

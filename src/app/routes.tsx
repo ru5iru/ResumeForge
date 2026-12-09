@@ -8,7 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { ContactForm, EditorLayout, ManualEntryStarter } from '../components/editor';
+import { ContactForm, EditorLayout, ManualEntryStarter, SummaryForm } from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -497,6 +497,32 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveSummary(summary: string | undefined) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      summary,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(
+        summary === undefined
+          ? `Excluded blank summary (revision ${result.value.revision})`
+          : `Saved summary (revision ${result.value.revision})`,
+      );
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -547,6 +573,15 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveContact={(contact) => void handleSaveContact(contact)}
+            />
+          ) : document && activeSection === 'summary' ? (
+            <SummaryForm
+              key={document.id}
+              initialSummary={document.summary}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveSummary={(summary) => void handleSaveSummary(summary)}
             />
           ) : (
             <ManualEntryStarter
