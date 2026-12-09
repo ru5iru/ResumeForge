@@ -1,9 +1,21 @@
+export { CONTACT_READABILITY_RULE_ID, evaluateContactReadability } from './contactReadabilityRule';
+export type { ContactReadabilityEvaluation, SuppliedContactField } from './contactReadabilityRule';
+export { DUPLICATE_TEXT_RULE_ID, evaluateDuplicateText } from './duplicateTextRule';
+export type { DuplicateTextEvaluation, UnexpectedDuplicateFinding } from './duplicateTextRule';
 export { buildExpectedTextModel, CUSTOM_SOURCE_EXPECTED_CONTENT_CAVEAT } from './expectedTextModel';
 export type {
   ExpectedAnchorCategory,
   ExpectedTextAnchor,
   ExpectedTextModel,
 } from './expectedTextModel';
+export { evaluateSectionHeadings, HEADINGS_RULE_ID, RECOGNIZED_ATS_HEADINGS } from './headingsRule';
+export type { HeadingsEvaluation } from './headingsRule';
+export { evaluateLayoutHeuristic, LAYOUT_HEURISTIC_RULE_ID } from './layoutHeuristicRule';
+export type {
+  LayoutFinding,
+  LayoutFindingKind,
+  LayoutHeuristicEvaluation,
+} from './layoutHeuristicRule';
 export { createImageOnlySamplePdfBytes, extractPdfTextByPage } from './pdfTextExtractor';
 export type {
   ExtractedPdfPage,
@@ -12,6 +24,8 @@ export type {
   PdfTextExtractionErrorCode,
   PdfTextExtractionResult,
 } from './pdfTextExtractor';
+export { evaluateReadingOrder, READING_ORDER_RULE_ID } from './readingOrderRule';
+export type { ReadingOrderEvaluation, ReadingOrderInversion } from './readingOrderRule';
 export { evaluateTextCompleteness, TEXT_COMPLETENESS_RULE_ID } from './textCompletenessRule';
 export type { AnchorMatchOutcome, TextCompletenessEvaluation } from './textCompletenessRule';
 export {
