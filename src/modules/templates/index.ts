@@ -16,6 +16,8 @@ export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';
 export { encodeSafeLatexUrl, renderSafeHyperlink } from './hyperlink';
 export type { HyperlinkRenderResult, SafeHyperlinkOptions, SafeUrlResult } from './hyperlink';
+export { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+export type { BoundedPreambleOptions } from './layoutPreamble';
 export { MODERN_TEMPLATE_PACKAGES, modernTemplate, renderModernTemplate } from './modernTemplate';
 export {
   PROFESSIONAL_TEMPLATE_PACKAGES,

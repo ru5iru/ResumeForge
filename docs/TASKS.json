@@ -1040,7 +1040,7 @@
     ],
     "deliverable": "A4/Letter and bounded spacing",
     "acceptance": "Both page sizes compile; no unchecked raw commands.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-096",

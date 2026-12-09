@@ -1,6 +1,7 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
 import { escapeLatexInline } from './escapeLatex';
+import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
@@ -14,9 +15,8 @@ export const CLASSIC_TEMPLATE_PACKAGES = [
 ] as const;
 
 export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTemplate {
-  const paperOption = document.layout.pageSize === 'Letter' ? 'letterpaper' : 'a4paper';
-  const fontSizePt = Math.round(document.layout.fontSizePt);
-  const marginMm = document.layout.marginMm;
+  const preamble = buildBoundedLatexPreamble(document.layout);
+  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim() || document.title.trim());
   const contactParts = renderContactLineParts(document);
@@ -24,7 +24,11 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
 
   const sectionsLatex = renderLatexSections(
     document,
-    (section, doc) => renderStandardSectionBody(section, doc, { experienceTitleFirst: true }),
+    (section, doc) =>
+      renderStandardSectionBody(section, doc, {
+        experienceTitleFirst: true,
+        entrySpacing,
+      }),
     (escapedHeading) => `\\section*{${escapedHeading}}\n\\vspace{-0.4em}\\hrule\\vspace{0.5em}`,
   );
 
@@ -36,16 +40,7 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
   ].join('\n');
 
   const source = [
-    `\\documentclass[${fontSizePt}pt,${paperOption}]{article}`,
-    '\\usepackage[T1]{fontenc}',
-    '\\usepackage[utf8]{inputenc}',
-    '\\usepackage{lmodern}',
-    `\\usepackage[margin=${marginMm}mm]{geometry}`,
-    '\\usepackage[hidelinks]{hyperref}',
-    '\\input{glyphtounicode}',
-    '\\pdfgentounicode=1',
-    '\\pagestyle{empty}',
-    '\\setlength{\\parindent}{0pt}',
+    ...preamble,
     '\\begin{document}',
     headerLines,
     ...(sectionsLatex ? ['', sectionsLatex] : []),
