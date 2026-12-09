@@ -1,3 +1,5 @@
+export { formatLatexBulletText, renderLatexBulletList } from './bulletRenderer';
+export type { LatexBulletListOptions } from './bulletRenderer';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';

@@ -974,7 +974,7 @@
     ],
     "deliverable": "Itemize renderer with escaped entries",
     "acceptance": "Multi-line text handled; user input cannot escape itemize.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-090",
