@@ -82,6 +82,26 @@ export {
   MAX_EXPERIENCE_ENTRIES,
   removeExperienceRoleById,
 } from './experienceListModel';
+export { CustomSectionEditor, OptionalSectionEditor } from './OptionalSectionEditor';
+export type { CustomSectionEditorProps, OptionalSectionEditorProps } from './OptionalSectionEditor';
+export {
+  addCustomSectionToList,
+  addOptionalItem,
+  MAX_CUSTOM_SECTION_ENTRIES,
+  MAX_CUSTOM_SECTIONS,
+  MAX_OPTIONAL_ITEMS,
+  removeCustomSectionFromList,
+  removeOptionalItemById,
+  syncSectionKeysWithCustomSections,
+  updateOptionalItemText,
+  validateCustomSectionsList,
+  validateOptionalItemList,
+} from './optionalSectionModel';
+export type {
+  CustomSectionsValidationResult,
+  OptionalListSectionKind,
+  OptionalListValidationResult,
+} from './optionalSectionModel';
 export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
