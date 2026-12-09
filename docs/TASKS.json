@@ -985,7 +985,7 @@
     ],
     "deliverable": "Registry with template ID/version and engine requirements",
     "acceptance": "Unknown IDs fail clearly; version pinned.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-091",

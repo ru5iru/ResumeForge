@@ -16,3 +16,15 @@ export type {
   SectionBodyRenderer,
   SectionHeadingRenderer,
 } from './sectionRenderer';
+export { createTemplateRegistry } from './templateRegistry';
+export type {
+  RenderedLatexTemplate,
+  ResumeTemplateDefinition,
+  TemplateEngine,
+  TemplateLookupError,
+  TemplateLookupErrorCode,
+  TemplateLookupResult,
+  TemplateMetadata,
+  TemplateRegistry,
+  TemplateRenderResult,
+} from './templateRegistry';
