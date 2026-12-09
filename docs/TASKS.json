@@ -831,7 +831,7 @@
     ],
     "deliverable": "Repeatable credential fields",
     "acceptance": "Optional dates and URLs supported.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-077",

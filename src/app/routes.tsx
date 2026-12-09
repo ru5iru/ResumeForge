@@ -10,6 +10,7 @@ import {
 } from '../components/dashboard';
 import {
   addExperienceRole,
+  CertificationsEditor,
   ContactForm,
   EditorLayout,
   EducationEditor,
@@ -34,6 +35,7 @@ import {
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import type {
+  CertificationEntry,
   Contact,
   EducationEntry,
   ExperienceEntry,
@@ -632,6 +634,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveCertifications(nextCertifications: CertificationEntry[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      certifications: nextCertifications,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved certifications (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -768,6 +792,15 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveProjects={(nextProjects) => void handleSaveProjects(nextProjects)}
+            />
+          ) : document && activeSection === 'certifications' ? (
+            <CertificationsEditor
+              key={document.id}
+              initialEntries={document.certifications}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveCertifications={(nextEntries) => void handleSaveCertifications(nextEntries)}
             />
           ) : (
             <ManualEntryStarter

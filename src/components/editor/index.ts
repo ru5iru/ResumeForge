@@ -1,3 +1,17 @@
+export { CertificationsEditor } from './CertificationsEditor';
+export type { CertificationsEditorProps } from './CertificationsEditor';
+export {
+  certificationEntryToFormRow,
+  createEmptyCertificationRow,
+  getSafeCertificationHref,
+  MAX_CERTIFICATION_ENTRIES,
+  validateAndNormalizeCertificationRows,
+} from './certificationsEditorModel';
+export type {
+  CertificationFormRow,
+  CertificationListValidationResult,
+  CertificationRowFieldErrors,
+} from './certificationsEditorModel';
 export { ContactForm } from './ContactForm';
 export type { ContactFormProps } from './ContactForm';
 export {
