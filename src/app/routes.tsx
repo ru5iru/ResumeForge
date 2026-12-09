@@ -19,6 +19,7 @@ import {
   ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
+  FormattingSettingsForm,
   ManualEntryStarter,
   OptionalSectionEditor,
   ProjectsEditor,
@@ -51,6 +52,7 @@ import type {
   CustomSection,
   EducationEntry,
   ExperienceEntry,
+  LayoutSettings,
   PageSize,
   ProjectEntry,
   ResumeDocument,
@@ -773,6 +775,28 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveLayout(nextLayout: LayoutSettings) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      layout: nextLayout,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved formatting settings (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -816,17 +840,27 @@ function EditorPage() {
         onSelectSection={setActiveSection}
         sidebarExtras={
           document ? (
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <SectionVisibilityControls
-                document={document}
+            <div className="flex flex-col gap-4">
+              <FormattingSettingsForm
+                key={`${document.id}-${document.revision}`}
+                layout={document.layout}
                 saving={saving}
-                onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
+                onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
               />
-              <SectionOrderControls
-                document={document}
-                saving={saving}
-                onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
-              />
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <SectionVisibilityControls
+                  document={document}
+                  saving={saving}
+                  onToggleVisibility={(sectionKey) =>
+                    void handleToggleSectionVisibility(sectionKey)
+                  }
+                />
+                <SectionOrderControls
+                  document={document}
+                  saving={saving}
+                  onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
+                />
+              </div>
             </div>
           ) : null
         }

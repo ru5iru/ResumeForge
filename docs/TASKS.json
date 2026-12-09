@@ -886,7 +886,7 @@
     ],
     "deliverable": "Page size, fonts and spacing bounds",
     "acceptance": "Invalid values rejected; defaults restored safely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-082",

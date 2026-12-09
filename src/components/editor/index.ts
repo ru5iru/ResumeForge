@@ -106,6 +106,19 @@ export type {
 } from './optionalSectionModel';
 export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 export type { PartialDateParseResult } from './partialDateInput';
+export { FormattingSettingsForm } from './FormattingSettingsForm';
+export type { FormattingSettingsFormProps } from './FormattingSettingsForm';
+export {
+  FONT_LABELS,
+  layoutSettingsToFormValues,
+  restoreDefaultFormattingSettings,
+  validateFormattingSettings,
+} from './formattingSettingsModel';
+export type {
+  FormattingSettingsFieldErrors,
+  FormattingSettingsFormValues,
+  FormattingSettingsValidationResult,
+} from './formattingSettingsModel';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
 export { ProjectsEditor } from './ProjectsEditor';
