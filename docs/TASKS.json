@@ -952,7 +952,7 @@
     ],
     "deliverable": "Pure partial-date rendering",
     "acceptance": "Year precision and Present retained; no locale drift.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-088",
