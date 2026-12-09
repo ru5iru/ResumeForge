@@ -20,6 +20,12 @@ export { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPream
 export type { BoundedPreambleOptions } from './layoutPreamble';
 export { MODERN_TEMPLATE_PACKAGES, modernTemplate, renderModernTemplate } from './modernTemplate';
 export {
+  extractCompiledPageCount,
+  findForbiddenClipOrShrinkMacros,
+  parseCompilerOverflowWarnings,
+} from './overflowHandling';
+export type { OverflowWarning, OverflowWarningKind } from './overflowHandling';
+export {
   PROFESSIONAL_TEMPLATE_PACKAGES,
   professionalTemplate,
   renderProfessionalTemplate,

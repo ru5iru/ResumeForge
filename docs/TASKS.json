@@ -1051,7 +1051,7 @@
     ],
     "deliverable": "Warnings from compiler and fixture tests",
     "acceptance": "Long bullets and 3-page resume do not silently clip or shrink.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-097",
