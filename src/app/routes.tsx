@@ -8,7 +8,19 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { ContactForm, EditorLayout, ManualEntryStarter, SummaryForm } from '../components/editor';
+import {
+  addExperienceRole,
+  ContactForm,
+  EditorLayout,
+  EducationEditor,
+  ExperienceBulletEditor,
+  ExperienceDetailForm,
+  ExperienceList,
+  ManualEntryStarter,
+  removeExperienceRoleById,
+  SkillsEditor,
+  SummaryForm,
+} from '../components/editor';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
@@ -20,7 +32,14 @@ import {
   type ImportReviewState,
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
-import type { Contact, PageSize, ResumeDocument } from '../modules/core';
+import type {
+  Contact,
+  EducationEntry,
+  ExperienceEntry,
+  PageSize,
+  ResumeDocument,
+  SkillCategory,
+} from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import { checkStorageHealth, resumeRepository } from '../modules/storage';
@@ -523,6 +542,72 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveExperience(nextEntries: ExperienceEntry[], messagePrefix: string) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      experience: nextEntries,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveEducation(nextEntries: EducationEntry[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      education: nextEntries,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved education (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveSkills(nextSkills: SkillCategory[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      skills: nextSkills,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved skills (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -582,6 +667,74 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveSummary={(summary) => void handleSaveSummary(summary)}
+            />
+          ) : document && activeSection === 'experience' ? (
+            <ExperienceList
+              key={document.id}
+              entries={document.experience}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onAddRole={() =>
+                void handleSaveExperience(
+                  addExperienceRole(document.experience),
+                  'Added experience role',
+                )
+              }
+              onRemoveRole={(id) =>
+                void handleSaveExperience(
+                  removeExperienceRoleById(document.experience, id),
+                  'Removed experience role',
+                )
+              }
+              renderCardBody={(entry) => (
+                <div className="flex flex-col gap-3">
+                  <ExperienceDetailForm
+                    entry={entry}
+                    saving={saving}
+                    onSaveEntry={(updatedEntry) =>
+                      void handleSaveExperience(
+                        document.experience.map((item) =>
+                          item.id === updatedEntry.id ? updatedEntry : item,
+                        ),
+                        'Saved experience role',
+                      )
+                    }
+                  />
+                  <ExperienceBulletEditor
+                    key={`${entry.id}-${entry.bullets.map((b) => b.id).join(',')}`}
+                    entryId={entry.id}
+                    initialBullets={entry.bullets}
+                    saving={saving}
+                    onSaveBullets={(nextBullets) =>
+                      void handleSaveExperience(
+                        document.experience.map((item) =>
+                          item.id === entry.id ? { ...item, bullets: nextBullets } : item,
+                        ),
+                        'Saved experience bullets',
+                      )
+                    }
+                  />
+                </div>
+              )}
+            />
+          ) : document && activeSection === 'education' ? (
+            <EducationEditor
+              key={document.id}
+              initialEntries={document.education}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveEducation={(nextEntries) => void handleSaveEducation(nextEntries)}
+            />
+          ) : document && activeSection === 'skills' ? (
+            <SkillsEditor
+              key={document.id}
+              initialCategories={document.skills}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveSkills={(nextSkills) => void handleSaveSkills(nextSkills)}
             />
           ) : (
             <ManualEntryStarter

@@ -12,6 +12,22 @@ export type {
   ContactLinkFieldError,
   ContactLinkFormRow,
 } from './contactFormModel';
+export { EducationEditor } from './EducationEditor';
+export type { EducationEditorProps } from './EducationEditor';
+export {
+  addEducationEntry,
+  educationEntryToFormRow,
+  MAX_EDUCATION_ENTRIES,
+  removeEducationEntryById,
+  validateAndNormalizeEducationRow,
+  validateAndNormalizeEducationRows,
+} from './educationEditorModel';
+export type {
+  EducationFormRow,
+  EducationListValidationResult,
+  EducationRowFieldErrors,
+  EducationRowValidationResult,
+} from './educationEditorModel';
 export { EditorLayout } from './EditorLayout';
 export type { EditorLayoutProps } from './EditorLayout';
 export {
@@ -20,8 +36,58 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { ExperienceBulletEditor } from './ExperienceBulletEditor';
+export type { ExperienceBulletEditorProps } from './ExperienceBulletEditor';
+export {
+  addExperienceBullet,
+  getKeyboardReorderTargetIndex,
+  MAX_EXPERIENCE_BULLETS,
+  removeExperienceBulletById,
+  reorderExperienceBullets,
+  updateExperienceBulletText,
+  validateExperienceBullets,
+} from './experienceBulletModel';
+export type { BulletValidationResult } from './experienceBulletModel';
+export { ExperienceDetailForm } from './ExperienceDetailForm';
+export type { ExperienceDetailFormProps } from './ExperienceDetailForm';
+export {
+  experienceEntryToDetailValues,
+  validateAndNormalizeExperienceDetail,
+} from './experienceDetailModel';
+export type {
+  ExperienceDetailFieldErrors,
+  ExperienceDetailFormValues,
+  ExperienceDetailValidationResult,
+} from './experienceDetailModel';
+export { ExperienceList } from './ExperienceList';
+export type { ExperienceListProps } from './ExperienceList';
+export {
+  addExperienceRole,
+  formatExperienceCardTitle,
+  formatExperienceDateSummary,
+  MAX_EXPERIENCE_ENTRIES,
+  removeExperienceRoleById,
+} from './experienceListModel';
+export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
+export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
+export { SkillsEditor } from './SkillsEditor';
+export type { SkillsEditorProps } from './SkillsEditor';
+export {
+  addSkillCategory,
+  addSkillItem,
+  MAX_SKILL_CATEGORIES,
+  MAX_SKILLS_PER_CATEGORY,
+  moveSkillCategory,
+  moveSkillItem,
+  removeSkillCategoryById,
+  removeSkillItemById,
+  updateSkillCategoryLabel,
+  updateSkillItemText,
+  validateSkillsSection,
+} from './skillsEditorModel';
+export type { SkillsValidationResult } from './skillsEditorModel';
 export { SummaryForm } from './SummaryForm';
 export type { SummaryFormProps } from './SummaryForm';
 export {

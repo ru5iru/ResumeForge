@@ -765,7 +765,7 @@
     ],
     "deliverable": "Add/remove role cards",
     "acceptance": "Stable IDs; remove confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-071",
@@ -776,7 +776,7 @@
     ],
     "deliverable": "Employer, role, location, dates",
     "acceptance": "Chronology and current-role validation shown.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-072",
@@ -787,7 +787,7 @@
     ],
     "deliverable": "Add/edit/remove/reorder bullets",
     "acceptance": "Keyboard reorder works; content preserved.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-073",
@@ -798,7 +798,7 @@
     ],
     "deliverable": "Repeatable education fields",
     "acceptance": "Year-only dates retained; add/remove verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-074",
@@ -809,7 +809,7 @@
     ],
     "deliverable": "Categories and skill items",
     "acceptance": "Punctuation retained; reorder accessible.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-075",
