@@ -1260,7 +1260,7 @@
     ],
     "deliverable": "Edit, compile, cancel, restore and export",
     "acceptance": "Artifacts match active source; no stale-job races.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-116",
