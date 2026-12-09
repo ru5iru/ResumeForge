@@ -12,6 +12,7 @@ import {
   addExperienceRole,
   ContactForm,
   EditorLayout,
+  ExperienceDetailForm,
   ExperienceList,
   ManualEntryStarter,
   removeExperienceRoleById,
@@ -632,6 +633,20 @@ function EditorPage() {
                   'Removed experience role',
                 )
               }
+              renderCardBody={(entry) => (
+                <ExperienceDetailForm
+                  entry={entry}
+                  saving={saving}
+                  onSaveEntry={(updatedEntry) =>
+                    void handleSaveExperience(
+                      document.experience.map((item) =>
+                        item.id === updatedEntry.id ? updatedEntry : item,
+                      ),
+                      'Saved experience role',
+                    )
+                  }
+                />
+              )}
             />
           ) : (
             <ManualEntryStarter

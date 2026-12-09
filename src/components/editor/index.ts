@@ -20,6 +20,17 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { ExperienceDetailForm } from './ExperienceDetailForm';
+export type { ExperienceDetailFormProps } from './ExperienceDetailForm';
+export {
+  experienceEntryToDetailValues,
+  validateAndNormalizeExperienceDetail,
+} from './experienceDetailModel';
+export type {
+  ExperienceDetailFieldErrors,
+  ExperienceDetailFormValues,
+  ExperienceDetailValidationResult,
+} from './experienceDetailModel';
 export { ExperienceList } from './ExperienceList';
 export type { ExperienceListProps } from './ExperienceList';
 export {
@@ -29,6 +40,8 @@ export {
   MAX_EXPERIENCE_ENTRIES,
   removeExperienceRoleById,
 } from './experienceListModel';
+export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
+export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
 export { SummaryForm } from './SummaryForm';

@@ -776,7 +776,7 @@
     ],
     "deliverable": "Employer, role, location, dates",
     "acceptance": "Chronology and current-role validation shown.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-072",
