@@ -1007,7 +1007,7 @@
     ],
     "deliverable": "Original one-column modern typography",
     "acceptance": "Same content and extraction parity as Classic.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-093",
