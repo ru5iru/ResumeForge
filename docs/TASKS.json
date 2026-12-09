@@ -1106,7 +1106,7 @@
     ],
     "deliverable": "Typed init/compile/progress/result/cancel messages",
     "acceptance": "Unknown messages rejected; bytes transferred safely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-102",

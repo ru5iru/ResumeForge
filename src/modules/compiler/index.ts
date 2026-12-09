@@ -25,3 +25,23 @@ export type {
   CompilerWorkerLike,
   CompilerWorkerMessageEvent,
 } from './busytexAdapter';
+export {
+  COMPILER_PROTOCOL_VERSION,
+  createTransferableSuccessResult,
+  parseWorkerRequestMessage,
+  parseWorkerResponseMessage,
+  toTransferablePdfBuffer,
+} from './workerProtocol';
+export type {
+  CompileProgressStage,
+  ProtocolParseResult,
+  WorkerCancelRequest,
+  WorkerCompileRequest,
+  WorkerFailureResultResponse,
+  WorkerInitRequest,
+  WorkerProgressResponse,
+  WorkerReadyResponse,
+  WorkerRequestMessage,
+  WorkerResponseMessage,
+  WorkerSuccessResultResponse,
+} from './workerProtocol';
