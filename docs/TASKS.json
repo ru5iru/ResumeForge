@@ -1084,7 +1084,7 @@
     ],
     "deliverable": "CompilerPort provider implementation",
     "acceptance": "Fixture compiles with approved local assets; no stub success.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-100",
