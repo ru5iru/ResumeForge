@@ -6,6 +6,8 @@ export type {
   ExpectedTextAnchor,
   ExpectedTextModel,
 } from './expectedTextModel';
+export { evaluateSectionHeadings, HEADINGS_RULE_ID, RECOGNIZED_ATS_HEADINGS } from './headingsRule';
+export type { HeadingsEvaluation } from './headingsRule';
 export { createImageOnlySamplePdfBytes, extractPdfTextByPage } from './pdfTextExtractor';
 export type {
   ExtractedPdfPage,

@@ -1337,7 +1337,7 @@
     ],
     "deliverable": "Recognizable section heading checks",
     "acceptance": "Unusual headings warning; custom mode not silently assumed compliant.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-123",
