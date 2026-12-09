@@ -1249,7 +1249,7 @@
     ],
     "deliverable": "Snapshot source, PDF, hashes, engine/template metadata",
     "acceptance": "Atomic commit; storage failure still permits explicit file download.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-115",
