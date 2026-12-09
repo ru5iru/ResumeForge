@@ -1073,7 +1073,7 @@
     ],
     "deliverable": "All templates × special chars, empty sections, long resume, Unicode",
     "acceptance": "Compiler and text extraction pass per supported scope; failures block release.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-099",
