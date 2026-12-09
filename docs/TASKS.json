@@ -710,7 +710,7 @@
     ],
     "deliverable": "Labeled, sparse, mixed, ambiguous and Unicode fixtures",
     "acceptance": "Deterministic output and zero silent line loss in fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-066",

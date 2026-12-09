@@ -1,0 +1,16 @@
+Name: Morgan Example
+Unlabeled Portfolio Tagline
+Email: morgan@example.invalid
+
+EXPERIENCE
+Company: Northwind Labs
+Role: Senior Developer
+Dates: 2021 - 2024
+- Maintained deterministic build tooling
+
+Unlabeled Consulting Engagement
+2019 - 2021
+• Delivered offline-first PWAs
+
+VOLUNTEERING
+- Local coding workshop mentor

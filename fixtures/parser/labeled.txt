@@ -1,0 +1,46 @@
+Name: Alex Example
+Email: alex@example.invalid
+Phone: +1 555-010-2000
+Links: https://github.com/alex-example
+
+SUMMARY
+Local-first systems engineer focused on deterministic compilers and offline web apps.
+
+EXPERIENCE
+Company: Acme Systems
+Role: Staff Engineer
+Location: Remote
+Dates: Jan 2022 - Present
+- Built offline WebAssembly LaTeX pipeline
+- Reduced cold-start compile latency by 40%
+
+EDUCATION
+Institution: State University
+Qualification: BSc
+Field: Computer Science
+Dates: 2016 - 2020
+
+SKILLS
+Languages: C++, C#, .NET, TypeScript
+Domains: R&D, Distributed Systems
+
+PROJECTS
+Project: ResumeForge
+Description: Browser-first LaTeX resume builder
+Technologies: TypeScript, WebAssembly, C++
+Link: https://example.invalid/resumeforge
+- Compiles locally in Web Workers
+
+CERTIFICATIONS
+Certification: Certified Kubernetes Administrator
+Issuer: CNCF
+Issued: May 2023
+
+ACHIEVEMENTS
+- Best Systems Paper 2024
+
+LANGUAGES
+- English (Fluent)
+
+PUBLICATIONS
+- Deterministic Document Pipelines in the Browser (2025)
