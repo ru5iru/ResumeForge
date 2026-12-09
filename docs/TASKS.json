@@ -853,7 +853,7 @@
     ],
     "deliverable": "Visible/hidden state controls",
     "acceptance": "Hidden data preserved; hidden output omitted.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-079",

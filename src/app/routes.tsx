@@ -24,8 +24,10 @@ import {
   ProjectsEditor,
   removeCustomSectionFromList,
   removeExperienceRoleById,
+  SectionVisibilityControls,
   SkillsEditor,
   SummaryForm,
+  toggleSectionVisibility,
   type OptionalListSectionKind,
 } from '../components/editor';
 import {
@@ -724,6 +726,29 @@ function EditorPage() {
     }
   }
 
+  async function handleToggleSectionVisibility(sectionKey: SectionKey) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const nextHidden = toggleSectionVisibility(document.hiddenSections, sectionKey);
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      hiddenSections: nextHidden,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Updated section visibility (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -765,6 +790,15 @@ function EditorPage() {
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={setActiveSection}
+        sidebarExtras={
+          document ? (
+            <SectionVisibilityControls
+              document={document}
+              saving={saving}
+              onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
+            />
+          ) : null
+        }
         formArea={
           document && activeSection === 'contact' ? (
             <ContactForm

@@ -12,6 +12,7 @@ export interface EditorLayoutProps {
   saveStatus?: EditorSaveStatus;
   onSelectSection: (section: EditorSectionId) => void;
   formArea: ReactNode;
+  sidebarExtras?: ReactNode;
   preview?: ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function EditorLayout({
   saveStatus = 'idle',
   onSelectSection,
   formArea,
+  sidebarExtras,
   preview,
 }: EditorLayoutProps) {
   const sections = buildEditorSections(document);
@@ -78,6 +80,8 @@ export function EditorLayout({
         <ul className="m-0 flex list-none flex-row gap-1 overflow-x-auto p-0 md:flex-col md:overflow-visible">
           {sections.map((section, index) => {
             const isActive = section.id === activeSection;
+            const isHidden =
+              section.id !== 'contact' && Boolean(document?.hiddenSections.includes(section.id));
             return (
               <li key={section.id} className="shrink-0">
                 <button
@@ -86,6 +90,7 @@ export function EditorLayout({
                   }}
                   type="button"
                   data-section-id={section.id}
+                  data-section-hidden={isHidden ? 'true' : undefined}
                   aria-current={isActive ? 'step' : undefined}
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => onSelectSection(section.id)}
@@ -99,6 +104,9 @@ export function EditorLayout({
                   )}
                 >
                   {section.label}
+                  {isHidden ? (
+                    <span className="ml-1 text-[0.7rem] opacity-75">(Hidden)</span>
+                  ) : null}
                 </button>
               </li>
             );
@@ -111,9 +119,10 @@ export function EditorLayout({
         aria-label={`${activeLabel} editor`}
         data-slot="editor-form-area"
         tabIndex={-1}
-        className="min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="flex min-w-0 flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         {formArea}
+        {sidebarExtras}
       </div>
     </div>
   );

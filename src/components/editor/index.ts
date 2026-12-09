@@ -122,6 +122,13 @@ export {
   validateProjectsSection,
 } from './projectsEditorModel';
 export type { ProjectsValidationResult } from './projectsEditorModel';
+export { SectionVisibilityControls } from './SectionVisibilityControls';
+export type { SectionVisibilityControlsProps } from './SectionVisibilityControls';
+export {
+  getVisibleOrderedSections,
+  isSectionHidden,
+  toggleSectionVisibility,
+} from './sectionVisibilityModel';
 export { SkillsEditor } from './SkillsEditor';
 export type { SkillsEditorProps } from './SkillsEditor';
 export {
