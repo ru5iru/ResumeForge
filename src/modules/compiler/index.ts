@@ -23,6 +23,22 @@ export type {
   LatestJobCoordinator,
   LatestJobCoordinatorState,
 } from './latestJobCoordinator';
+export { MAX_PARSED_DIAGNOSTICS, MAX_PARSED_LOG_CHARS, parseCompilerLog } from './logParser';
+export type {
+  CompilerDiagnostic,
+  CompilerDiagnosticSeverity,
+  ParsedCompilerLog,
+} from './logParser';
+export {
+  MAX_PARSED_DIAGNOSTICS,
+  MAX_PARSED_LOG_CHARS,
+  parseCompilerLog,
+} from './logParser';
+export type {
+  CompilerDiagnostic,
+  CompilerDiagnosticSeverity,
+  ParsedCompilerLog,
+} from './logParser';
 export {
   createBusyTexCompilerAdapter,
   hasValidPdfHeader,

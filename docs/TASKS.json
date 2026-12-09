@@ -1150,7 +1150,7 @@
     ],
     "deliverable": "Bounded compiler logs and line error mapping",
     "acceptance": "Invalid TeX shows actionable diagnostics; no analytics/log upload.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-106",
