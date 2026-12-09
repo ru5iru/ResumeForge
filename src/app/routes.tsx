@@ -9,17 +9,27 @@ import {
   ResumeList,
 } from '../components/dashboard';
 import {
+  addCustomSectionToList,
   addExperienceRole,
+  CertificationsEditor,
   ContactForm,
+  CustomSectionEditor,
   EditorLayout,
   EducationEditor,
   ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
   ManualEntryStarter,
+  OptionalSectionEditor,
+  ProjectsEditor,
+  removeCustomSectionFromList,
   removeExperienceRoleById,
+  SectionOrderControls,
+  SectionVisibilityControls,
   SkillsEditor,
   SummaryForm,
+  toggleSectionVisibility,
+  type OptionalListSectionKind,
 } from '../components/editor';
 import {
   acceptAllUnambiguous,
@@ -32,12 +42,18 @@ import {
   type ImportReviewState,
 } from '../components/import';
 import { Button, Dialog, Field, Input } from '../components/ui';
+import { toCustomSectionKey } from '../modules/core';
 import type {
+  BulletItem,
+  CertificationEntry,
   Contact,
+  CustomSection,
   EducationEntry,
   ExperienceEntry,
   PageSize,
+  ProjectEntry,
   ResumeDocument,
+  SectionKey,
   SkillCategory,
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
@@ -608,6 +624,154 @@ function EditorPage() {
     }
   }
 
+  async function handleSaveProjects(nextProjects: ProjectEntry[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      projects: nextProjects,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved projects (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveCertifications(nextCertifications: CertificationEntry[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      certifications: nextCertifications,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved certifications (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveOptionalList(kind: OptionalListSectionKind, nextItems: BulletItem[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const patch =
+      kind === 'achievements'
+        ? { achievements: nextItems }
+        : kind === 'languages'
+          ? { languages: nextItems }
+          : { publications: nextItems };
+    const result = await resumeRepository.update(document.id, expectedRevision, patch);
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Saved ${kind} (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleSaveCustomSections(
+    nextCustomSections: CustomSection[],
+    nextSectionOrder: SectionKey[],
+    nextHiddenSections: SectionKey[],
+    messagePrefix: string,
+    selectSection?: SectionKey,
+  ) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      customSections: nextCustomSections,
+      sectionOrder: nextSectionOrder,
+      hiddenSections: nextHiddenSections,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      if (selectSection) {
+        setActiveSection(selectSection);
+      }
+      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleToggleSectionVisibility(sectionKey: SectionKey) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const nextHidden = toggleSectionVisibility(document.hiddenSections, sectionKey);
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      hiddenSections: nextHidden,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Updated section visibility (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleReorderSections(nextSectionOrder: SectionKey[]) {
+    if (!document || saving) {
+      return;
+    }
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      sectionOrder: nextSectionOrder,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Updated section order (revision ${result.value.revision})`);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -649,6 +813,22 @@ function EditorPage() {
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={setActiveSection}
+        sidebarExtras={
+          document ? (
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <SectionVisibilityControls
+                document={document}
+                saving={saving}
+                onToggleVisibility={(sectionKey) => void handleToggleSectionVisibility(sectionKey)}
+              />
+              <SectionOrderControls
+                document={document}
+                saving={saving}
+                onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
+              />
+            </div>
+          ) : null
+        }
         formArea={
           document && activeSection === 'contact' ? (
             <ContactForm
@@ -736,6 +916,94 @@ function EditorPage() {
               errorMessage={errorMessage}
               onSaveSkills={(nextSkills) => void handleSaveSkills(nextSkills)}
             />
+          ) : document && activeSection === 'projects' ? (
+            <ProjectsEditor
+              key={document.id}
+              initialEntries={document.projects}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveProjects={(nextProjects) => void handleSaveProjects(nextProjects)}
+            />
+          ) : document && activeSection === 'certifications' ? (
+            <CertificationsEditor
+              key={document.id}
+              initialEntries={document.certifications}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveCertifications={(nextEntries) => void handleSaveCertifications(nextEntries)}
+            />
+          ) : document &&
+            (activeSection === 'achievements' ||
+              activeSection === 'languages' ||
+              activeSection === 'publications') ? (
+            <OptionalSectionEditor
+              key={`${document.id}-${activeSection}`}
+              kind={activeSection}
+              initialItems={document[activeSection]}
+              saving={saving}
+              statusMessage={statusMessage}
+              errorMessage={errorMessage}
+              onSaveItems={(nextItems) => void handleSaveOptionalList(activeSection, nextItems)}
+              onAddCustomSection={() => {
+                const added = addCustomSectionToList(
+                  document.customSections,
+                  document.sectionOrder,
+                  document.hiddenSections,
+                );
+                if (!added.createdSection) return;
+                void handleSaveCustomSections(
+                  added.customSections,
+                  added.sectionOrder,
+                  added.hiddenSections,
+                  'Added custom section',
+                  toCustomSectionKey(added.createdSection.id),
+                );
+              }}
+            />
+          ) : document && activeSection.startsWith('custom:') ? (
+            (() => {
+              const targetCustom = document.customSections.find(
+                (section) => toCustomSectionKey(section.id) === activeSection,
+              );
+              if (!targetCustom) {
+                return null;
+              }
+              return (
+                <CustomSectionEditor
+                  key={`${document.id}-${targetCustom.id}`}
+                  section={targetCustom}
+                  allCustomSections={document.customSections}
+                  saving={saving}
+                  statusMessage={statusMessage}
+                  errorMessage={errorMessage}
+                  onSaveCustomSections={(nextCustomSections) =>
+                    void handleSaveCustomSections(
+                      nextCustomSections,
+                      document.sectionOrder,
+                      document.hiddenSections,
+                      'Saved custom section',
+                    )
+                  }
+                  onRemoveCustomSection={(customId) => {
+                    const removed = removeCustomSectionFromList(
+                      document.customSections,
+                      document.sectionOrder,
+                      document.hiddenSections,
+                      customId,
+                    );
+                    void handleSaveCustomSections(
+                      removed.customSections,
+                      removed.sectionOrder,
+                      removed.hiddenSections,
+                      'Removed custom section',
+                      'achievements',
+                    );
+                  }}
+                />
+              );
+            })()
           ) : (
             <ManualEntryStarter
               resumeId={resumeId}

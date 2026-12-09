@@ -1,3 +1,17 @@
+export { CertificationsEditor } from './CertificationsEditor';
+export type { CertificationsEditorProps } from './CertificationsEditor';
+export {
+  certificationEntryToFormRow,
+  createEmptyCertificationRow,
+  getSafeCertificationHref,
+  MAX_CERTIFICATION_ENTRIES,
+  validateAndNormalizeCertificationRows,
+} from './certificationsEditorModel';
+export type {
+  CertificationFormRow,
+  CertificationListValidationResult,
+  CertificationRowFieldErrors,
+} from './certificationsEditorModel';
 export { ContactForm } from './ContactForm';
 export type { ContactFormProps } from './ContactForm';
 export {
@@ -68,10 +82,57 @@ export {
   MAX_EXPERIENCE_ENTRIES,
   removeExperienceRoleById,
 } from './experienceListModel';
+export { CustomSectionEditor, OptionalSectionEditor } from './OptionalSectionEditor';
+export type { CustomSectionEditorProps, OptionalSectionEditorProps } from './OptionalSectionEditor';
+export {
+  addCustomSectionToList,
+  addOptionalItem,
+  MAX_CUSTOM_SECTION_ENTRIES,
+  MAX_CUSTOM_SECTIONS,
+  MAX_OPTIONAL_ITEMS,
+  removeCustomSectionFromList,
+  removeOptionalItemById,
+  syncSectionKeysWithCustomSections,
+  updateOptionalItemText,
+  validateCustomSectionsList,
+  validateOptionalItemList,
+} from './optionalSectionModel';
+export type {
+  CustomSectionsValidationResult,
+  OptionalListSectionKind,
+  OptionalListValidationResult,
+} from './optionalSectionModel';
 export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
+export { ProjectsEditor } from './ProjectsEditor';
+export type { ProjectsEditorProps } from './ProjectsEditor';
+export {
+  addProjectBullet,
+  addProjectEntry,
+  addProjectLink,
+  addProjectTechnology,
+  getSafeProjectHref,
+  MAX_PROJECT_BULLETS,
+  MAX_PROJECT_ENTRIES,
+  MAX_PROJECT_LINKS,
+  MAX_PROJECT_TECHNOLOGIES,
+  removeProjectEntryById,
+  validateProjectsSection,
+} from './projectsEditorModel';
+export type { ProjectsValidationResult } from './projectsEditorModel';
+export { SectionOrderControls } from './SectionOrderControls';
+export type { SectionOrderControlsProps } from './SectionOrderControls';
+export { buildOrderedSourceOutline, reorderSections } from './sectionOrderModel';
+export type { OrderedSourceSection } from './sectionOrderModel';
+export { SectionVisibilityControls } from './SectionVisibilityControls';
+export type { SectionVisibilityControlsProps } from './SectionVisibilityControls';
+export {
+  getVisibleOrderedSections,
+  isSectionHidden,
+  toggleSectionVisibility,
+} from './sectionVisibilityModel';
 export { SkillsEditor } from './SkillsEditor';
 export type { SkillsEditorProps } from './SkillsEditor';
 export {

@@ -820,7 +820,7 @@
     ],
     "deliverable": "Repeatable project fields and bullets",
     "acceptance": "Safe links and stable IDs verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-076",
@@ -831,7 +831,7 @@
     ],
     "deliverable": "Repeatable credential fields",
     "acceptance": "Optional dates and URLs supported.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-077",
@@ -842,7 +842,7 @@
     ],
     "deliverable": "Achievements, languages, publications, custom",
     "acceptance": "No unrecognized data discarded.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-078",
@@ -853,7 +853,7 @@
     ],
     "deliverable": "Visible/hidden state controls",
     "acceptance": "Hidden data preserved; hidden output omitted.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-079",
@@ -864,7 +864,7 @@
     ],
     "deliverable": "Keyboard up/down and optional drag controls",
     "acceptance": "Order persists and applies to source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-080",
