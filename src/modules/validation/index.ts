@@ -12,6 +12,8 @@ export type {
   PdfTextExtractionErrorCode,
   PdfTextExtractionResult,
 } from './pdfTextExtractor';
+export { evaluateTextCompleteness, TEXT_COMPLETENESS_RULE_ID } from './textCompletenessRule';
+export type { AnchorMatchOutcome, TextCompletenessEvaluation } from './textCompletenessRule';
 export {
   normalizeExtractedPdfPages,
   normalizeExtractedText,

@@ -1304,7 +1304,7 @@
     ],
     "deliverable": "Check expected contact/section/bullet anchors",
     "acceptance": "Missing expected token detected; no invented content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-120",
