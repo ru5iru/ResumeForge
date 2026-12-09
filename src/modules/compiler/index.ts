@@ -25,6 +25,13 @@ export type {
   CompilerWorkerLike,
   CompilerWorkerMessageEvent,
 } from './busytexAdapter';
+export { createCompilerWorkerLifecycle } from './workerLifecycle';
+export type {
+  CompilerWorkerLifecycle,
+  CompilerWorkerLifecycleOptions,
+  WorkerLifecycleSnapshot,
+  WorkerLifecycleStatus,
+} from './workerLifecycle';
 export {
   COMPILER_PROTOCOL_VERSION,
   createTransferableSuccessResult,

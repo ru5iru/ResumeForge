@@ -1117,7 +1117,7 @@
     ],
     "deliverable": "Single job scheduler and disposal",
     "acceptance": "Repeated init/dispose leaves no orphan worker.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-103",
