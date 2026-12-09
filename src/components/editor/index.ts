@@ -72,6 +72,22 @@ export { parsePartialDateInputs, partialDateToStrings } from './partialDateInput
 export type { PartialDateParseResult } from './partialDateInput';
 export { ManualEntryStarter } from './ManualEntryStarter';
 export type { ManualEntryStarterProps } from './ManualEntryStarter';
+export { ProjectsEditor } from './ProjectsEditor';
+export type { ProjectsEditorProps } from './ProjectsEditor';
+export {
+  addProjectBullet,
+  addProjectEntry,
+  addProjectLink,
+  addProjectTechnology,
+  getSafeProjectHref,
+  MAX_PROJECT_BULLETS,
+  MAX_PROJECT_ENTRIES,
+  MAX_PROJECT_LINKS,
+  MAX_PROJECT_TECHNOLOGIES,
+  removeProjectEntryById,
+  validateProjectsSection,
+} from './projectsEditorModel';
+export type { ProjectsValidationResult } from './projectsEditorModel';
 export { SkillsEditor } from './SkillsEditor';
 export type { SkillsEditorProps } from './SkillsEditor';
 export {
