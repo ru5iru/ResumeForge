@@ -10,6 +10,12 @@ export type {
 } from './expectedTextModel';
 export { evaluateSectionHeadings, HEADINGS_RULE_ID, RECOGNIZED_ATS_HEADINGS } from './headingsRule';
 export type { HeadingsEvaluation } from './headingsRule';
+export { evaluateLayoutHeuristic, LAYOUT_HEURISTIC_RULE_ID } from './layoutHeuristicRule';
+export type {
+  LayoutFinding,
+  LayoutFindingKind,
+  LayoutHeuristicEvaluation,
+} from './layoutHeuristicRule';
 export { createImageOnlySamplePdfBytes, extractPdfTextByPage } from './pdfTextExtractor';
 export type {
   ExtractedPdfPage,

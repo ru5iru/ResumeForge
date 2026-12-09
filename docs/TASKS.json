@@ -1359,7 +1359,7 @@
     ],
     "deliverable": "Text coordinates, page density and overlap warnings",
     "acceptance": "Two-column/overlap fixture flagged; uncertain geometry marked not assessed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-125",
