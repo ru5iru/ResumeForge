@@ -1139,7 +1139,7 @@
     ],
     "deliverable": "Revision/hash keyed compile coordinator",
     "acceptance": "Stale result never replaces latest preview or export.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-105",

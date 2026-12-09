@@ -14,6 +14,15 @@ export type {
   CompilerAssetManifest,
 } from './assetLoader';
 export type { CompileRequest, CompileResult, CompilerPort } from './contract';
+export { createLatestJobCoordinator } from './latestJobCoordinator';
+export type {
+  CompiledPreviewArtifact,
+  CompileTargetKey,
+  CoordinatedCompileOutcome,
+  CoordinatedCompileRequest,
+  LatestJobCoordinator,
+  LatestJobCoordinatorState,
+} from './latestJobCoordinator';
 export {
   createBusyTexCompilerAdapter,
   hasValidPdfHeader,
