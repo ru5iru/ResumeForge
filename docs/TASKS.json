@@ -996,7 +996,7 @@
     ],
     "deliverable": "Original one-column classic source",
     "acceptance": "Compiles fixture and extracts expected anchors in order.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-092",

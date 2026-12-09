@@ -1,5 +1,10 @@
 export { formatLatexBulletText, renderLatexBulletList } from './bulletRenderer';
 export type { LatexBulletListOptions } from './bulletRenderer';
+export {
+  CLASSIC_TEMPLATE_PACKAGES,
+  classicTemplate,
+  renderClassicTemplate,
+} from './classicTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';
