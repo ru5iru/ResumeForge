@@ -1238,7 +1238,7 @@
     ],
     "deliverable": "Current successful PDF bytes only",
     "acceptance": "Stale/failed compile blocks current PDF export; old version explicitly selectable.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-114",
