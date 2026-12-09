@@ -1293,7 +1293,7 @@
     ],
     "deliverable": "Canonical visible fields and headings",
     "acceptance": "Hidden sections excluded; source override expected-content caveat explicit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-119",

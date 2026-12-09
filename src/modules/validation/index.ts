@@ -1,3 +1,9 @@
+export { buildExpectedTextModel, CUSTOM_SOURCE_EXPECTED_CONTENT_CAVEAT } from './expectedTextModel';
+export type {
+  ExpectedAnchorCategory,
+  ExpectedTextAnchor,
+  ExpectedTextModel,
+} from './expectedTextModel';
 export { createImageOnlySamplePdfBytes, extractPdfTextByPage } from './pdfTextExtractor';
 export type {
   ExtractedPdfPage,
