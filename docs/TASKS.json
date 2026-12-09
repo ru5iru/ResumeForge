@@ -787,7 +787,7 @@
     ],
     "deliverable": "Add/edit/remove/reorder bullets",
     "acceptance": "Keyboard reorder works; content preserved.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-073",

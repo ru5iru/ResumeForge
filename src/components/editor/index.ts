@@ -20,6 +20,18 @@ export {
   STANDARD_EDITOR_SECTIONS,
 } from './editorSections';
 export type { EditorSectionNavItem } from './editorSections';
+export { ExperienceBulletEditor } from './ExperienceBulletEditor';
+export type { ExperienceBulletEditorProps } from './ExperienceBulletEditor';
+export {
+  addExperienceBullet,
+  getKeyboardReorderTargetIndex,
+  MAX_EXPERIENCE_BULLETS,
+  removeExperienceBulletById,
+  reorderExperienceBullets,
+  updateExperienceBulletText,
+  validateExperienceBullets,
+} from './experienceBulletModel';
+export type { BulletValidationResult } from './experienceBulletModel';
 export { ExperienceDetailForm } from './ExperienceDetailForm';
 export type { ExperienceDetailFormProps } from './ExperienceDetailForm';
 export {

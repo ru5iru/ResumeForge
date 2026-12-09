@@ -12,6 +12,7 @@ import {
   addExperienceRole,
   ContactForm,
   EditorLayout,
+  ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
   ManualEntryStarter,
@@ -634,18 +635,34 @@ function EditorPage() {
                 )
               }
               renderCardBody={(entry) => (
-                <ExperienceDetailForm
-                  entry={entry}
-                  saving={saving}
-                  onSaveEntry={(updatedEntry) =>
-                    void handleSaveExperience(
-                      document.experience.map((item) =>
-                        item.id === updatedEntry.id ? updatedEntry : item,
-                      ),
-                      'Saved experience role',
-                    )
-                  }
-                />
+                <div className="flex flex-col gap-3">
+                  <ExperienceDetailForm
+                    entry={entry}
+                    saving={saving}
+                    onSaveEntry={(updatedEntry) =>
+                      void handleSaveExperience(
+                        document.experience.map((item) =>
+                          item.id === updatedEntry.id ? updatedEntry : item,
+                        ),
+                        'Saved experience role',
+                      )
+                    }
+                  />
+                  <ExperienceBulletEditor
+                    key={`${entry.id}-${entry.bullets.map((b) => b.id).join(',')}`}
+                    entryId={entry.id}
+                    initialBullets={entry.bullets}
+                    saving={saving}
+                    onSaveBullets={(nextBullets) =>
+                      void handleSaveExperience(
+                        document.experience.map((item) =>
+                          item.id === entry.id ? { ...item, bullets: nextBullets } : item,
+                        ),
+                        'Saved experience bullets',
+                      )
+                    }
+                  />
+                </div>
               )}
             />
           ) : (
