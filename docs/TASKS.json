@@ -1150,7 +1150,7 @@
     ],
     "deliverable": "Bounded compiler logs and line error mapping",
     "acceptance": "Invalid TeX shows actionable diagnostics; no analytics/log upload.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-106",
@@ -1161,7 +1161,7 @@
     ],
     "deliverable": "Render page canvas and accessible text layer",
     "acceptance": "Real sample PDF displayed; malformed PDF error handled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-107",
@@ -1172,7 +1172,7 @@
     ],
     "deliverable": "Page navigation, zoom, fit width",
     "acceptance": "Bounds and keyboard behavior tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-108",
@@ -1183,7 +1183,7 @@
     ],
     "deliverable": "Compile, cancel, status, last-successful preview",
     "acceptance": "Outdated preview clearly labeled; export cannot mismatch source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-109",
@@ -1194,7 +1194,7 @@
     ],
     "deliverable": "LaTeX editor with line numbers and syntax",
     "acceptance": "Editing retains text; keyboard and screen-reader smoke tests.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-110",
