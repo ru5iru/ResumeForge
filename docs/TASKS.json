@@ -1062,7 +1062,7 @@
     ],
     "deliverable": "Cards with synthetic previews and template settings",
     "acceptance": "Selection does not mutate resume content or override custom source silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-098",

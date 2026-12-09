@@ -46,6 +46,7 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../components/import';
+import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
 import type {
@@ -61,6 +62,7 @@ import type {
   ResumeDocument,
   SectionKey,
   SkillCategory,
+  TemplateId,
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
@@ -1215,6 +1217,53 @@ function EditorPage() {
 }
 
 function TemplatesPage() {
+  const activeDocument = useEditorStore((state) => state.document);
+  const canonicalRevision = useEditorStore((state) => state.canonicalRevision);
+  const sessionToken = useEditorStore((state) => state.sessionToken);
+  const [previewSelectedId, setPreviewSelectedId] = useState<TemplateId>('classic');
+  const [busy, setBusy] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
+
+  const selectedTemplateId = activeDocument?.layout.templateId ?? previewSelectedId;
+
+  async function handleSelectTemplate(templateId: TemplateId) {
+    setWarningMessage(null);
+    setStatusMessage(null);
+
+    if (!activeDocument) {
+      setPreviewSelectedId(templateId);
+      setStatusMessage(`Previewing ${templateId} template. Open a resume in the editor to apply.`);
+      return;
+    }
+
+    const evaluation = evaluateTemplateSelection(activeDocument, templateId);
+    if (evaluation.kind === 'error') {
+      setWarningMessage(evaluation.message);
+      return;
+    }
+    if (evaluation.kind === 'requires_custom_source_confirmation') {
+      setWarningMessage(evaluation.reason);
+      return;
+    }
+
+    setBusy(true);
+    const expectedRevision = canonicalRevision ?? activeDocument.revision;
+    const result = await resumeRepository.update(activeDocument.id, expectedRevision, {
+      layout: evaluation.nextLayout,
+    });
+    setBusy(false);
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, sessionToken);
+      setStatusMessage(
+        `Applied ${templateId} template to "${result.value.title}" without altering resume content.`,
+      );
+    } else {
+      setWarningMessage(result.error.message);
+    }
+  }
+
   return (
     <section
       aria-labelledby="templates-heading"
@@ -1223,10 +1272,22 @@ function TemplatesPage() {
       <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
         Templates
       </h1>
-      <p className="text-text-muted">
-        Classic, Modern, Professional, and Academic single-column ATS-oriented LaTeX templates will
-        be selectable here without altering your resume facts.
+      <p className="mt-0 mb-4 text-text-muted">
+        Classic, Modern, Professional, and Academic single-column ATS-oriented LaTeX templates.
+        Selecting a template updates layout metadata only and never mutates resume facts or
+        overrides custom source silently.
       </p>
+      {statusMessage ? (
+        <p role="status" className="mt-0 mb-3 text-xs font-medium text-success">
+          {statusMessage}
+        </p>
+      ) : null}
+      <TemplateGallery
+        selectedTemplateId={selectedTemplateId}
+        busy={busy}
+        warningMessage={warningMessage}
+        onSelectTemplate={(id) => void handleSelectTemplate(id)}
+      />
     </section>
   );
 }
