@@ -4,6 +4,15 @@ export { PdfViewerControls } from './PdfViewerControls';
 export type { PdfViewerControlsProps } from './PdfViewerControls';
 export { createMinimalSamplePdfBytes, loadPdfDocumentFromBytes } from './pdfViewerModel';
 export type { LoadedPdfHandle, LoadedPdfPage, PdfLoadResult } from './pdfViewerModel';
+export { PreviewCompilePane } from './PreviewCompilePane';
+export type { PreviewCompilePaneProps } from './PreviewCompilePane';
+export {
+  canExportCompiledPdf,
+  evaluatePreviewFreshness,
+  getPreviewStatusLabel,
+  OUTDATED_PREVIEW_BANNER_MESSAGE,
+} from './previewCompileModel';
+export type { CompileUiStatus, PreviewFreshness } from './previewCompileModel';
 export {
   applyViewerControlKeyDown,
   clampPageNumber,

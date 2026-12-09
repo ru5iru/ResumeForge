@@ -1183,7 +1183,7 @@
     ],
     "deliverable": "Compile, cancel, status, last-successful preview",
     "acceptance": "Outdated preview clearly labeled; export cannot mismatch source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-109",
