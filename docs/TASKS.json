@@ -1414,7 +1414,7 @@
     ],
     "deliverable": "Good, image-only, missing content, reorder and custom PDFs",
     "acceptance": "False positives/negatives documented; run in CI.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-130",
