@@ -1227,7 +1227,7 @@
     ],
     "deliverable": "Exact selected UTF-8 .tex and safe filename",
     "acceptance": "Downloaded bytes equal editor source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-113",
