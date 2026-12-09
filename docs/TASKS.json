@@ -930,7 +930,7 @@
     ],
     "deliverable": "Pure LaTeX escaping function",
     "acceptance": "All ten special characters escaped once; input cannot insert commands.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-086",
@@ -941,7 +941,7 @@
     ],
     "deliverable": "Separate URL validation/encoding path",
     "acceptance": "Only approved schemes; unsafe braces/control sequences rejected; test percent/hash.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-087",
@@ -952,7 +952,7 @@
     ],
     "deliverable": "Pure partial-date rendering",
     "acceptance": "Year precision and Present retained; no locale drift.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-088",
@@ -963,7 +963,7 @@
     ],
     "deliverable": "Optional sections and ordering",
     "acceptance": "Hidden/empty sections omitted; headings standard.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-089",
@@ -974,7 +974,7 @@
     ],
     "deliverable": "Itemize renderer with escaped entries",
     "acceptance": "Multi-line text handled; user input cannot escape itemize.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-090",
