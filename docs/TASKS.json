@@ -1260,7 +1260,7 @@
     ],
     "deliverable": "Edit, compile, cancel, restore and export",
     "acceptance": "Artifacts match active source; no stale-job races.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-116",
@@ -1271,7 +1271,7 @@
     ],
     "deliverable": "PDF.js page text and geometry adapter",
     "acceptance": "Text extraction works page-by-page; empty/image-only PDF fails.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-117",
@@ -1282,7 +1282,7 @@
     ],
     "deliverable": "Whitespace, Unicode normalization and line-break rules",
     "acceptance": "Special characters preserved; normalization tested with ligatures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-118",
@@ -1293,7 +1293,7 @@
     ],
     "deliverable": "Canonical visible fields and headings",
     "acceptance": "Hidden sections excluded; source override expected-content caveat explicit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-119",
@@ -1304,7 +1304,7 @@
     ],
     "deliverable": "Check expected contact/section/bullet anchors",
     "acceptance": "Missing expected token detected; no invented content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-120",
