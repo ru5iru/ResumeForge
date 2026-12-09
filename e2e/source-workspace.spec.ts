@@ -6,6 +6,10 @@ test('source workspace route loads cleanly and supports IndexedDB override/artif
   const pageErrors: string[] = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  // Ensure application IndexedDB schema is initialized before inspecting stores
+  await page.goto('/#/settings');
+  await expect(page.getByRole('status')).toContainText('IndexedDB ready · 6 object stores');
+
   await page.goto('/#/editor');
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
   await expect(page.locator('[data-slot="split-primary"]')).toBeVisible();
