@@ -24,6 +24,13 @@ export type {
   BackupScope,
   EncodedBackupArtifact,
 } from './backupEnvelope';
+export { parseBackupJson } from './backupParser';
+export type {
+  BackupParseErrorCode,
+  BackupParseIssue,
+  BackupParseResult,
+  ParseBackupOptions,
+} from './backupParser';
 export { buildFullBackupExport } from './fullBackupExport';
 export type { FullBackupExportInput, FullBackupExportOutcome } from './fullBackupExport';
 export { buildSingleResumeBackupExport } from './singleResumeExport';

@@ -1458,7 +1458,7 @@
     ],
     "deliverable": "Strict schema and size checks; safe JSON parsing",
     "acceptance": "Malformed/future-version/oversized backup rejected without writes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-134",
