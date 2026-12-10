@@ -1,5 +1,6 @@
 export { ConflictResolutionDialog } from './ConflictResolutionDialog';
 export type { ConflictResolutionDialogProps } from './ConflictResolutionDialog';
+export { SettingsWorkspace } from './SettingsWorkspace';
 export { StorageQuotaBanner } from './StorageQuotaBanner';
 export type { StorageQuotaBannerProps } from './StorageQuotaBanner';
 export { StorageSettingsPanel } from './StorageSettingsPanel';

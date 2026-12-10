@@ -1799,7 +1799,7 @@
     ],
     "deliverable": "Mount single/full JSON backup export, backup upload with RestorePreviewDialog and transactional restore, StorageSettingsPanel, and OfflineReadinessIndicator in SettingsPage",
     "acceptance": "User can export/restore backups with plaintext warning and conflict preview, inspect/request persistent storage, view offline readiness, and delete all local data only after explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-165",
