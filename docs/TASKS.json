@@ -1711,7 +1711,7 @@
     ],
     "deliverable": "Native packaging ADR and threat model",
     "acceptance": "Choose browser WASM reuse or local compiler; OS support and licenses documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-157",
