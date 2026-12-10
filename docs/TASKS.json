@@ -1502,7 +1502,7 @@
     ],
     "deliverable": "Local icons and installable metadata",
     "acceptance": "Manifest validates; no external assets.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-138",
