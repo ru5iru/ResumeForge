@@ -1645,7 +1645,7 @@
     ],
     "deliverable": "Eviction, quota, multi-tab and migration scenarios",
     "acceptance": "No silent data loss; recovery/export behavior verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-151",
@@ -1656,7 +1656,7 @@
     ],
     "deliverable": "Open PDFs and extract via independent native tool",
     "acceptance": "All four templates pass Poppler and browser extraction fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-152",
@@ -1667,7 +1667,7 @@
     ],
     "deliverable": "Install, editor modes, backup, offline and limitations",
     "acceptance": "Fresh user can complete workflow without developer tools.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-153",
@@ -1678,7 +1678,7 @@
     ],
     "deliverable": "Static HTTPS, CSP, cache headers, rollback",
     "acceptance": "Preview production build and rollback tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-154",
@@ -1689,7 +1689,7 @@
     ],
     "deliverable": "Evidence references and final status",
     "acceptance": "No pending blocking tasks; CI green; license owner sign-off.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-155",
