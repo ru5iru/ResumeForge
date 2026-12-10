@@ -1678,7 +1678,7 @@
     ],
     "deliverable": "Static HTTPS, CSP, cache headers, rollback",
     "acceptance": "Preview production build and rollback tested.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-154",

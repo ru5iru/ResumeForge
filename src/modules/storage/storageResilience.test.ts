@@ -69,7 +69,7 @@ describe('Storage resilience scenarios (RF-150)', () => {
     const restored = await executeTransactionalRestore({
       envelope: parsed.envelope,
       decodedArtifacts: parsed.decodedArtifacts,
-      mode: 'merge',
+      mode: 'merge-keep-existing',
       explicitConfirmation: true,
       db: freshDb,
     });
@@ -139,7 +139,7 @@ describe('Storage resilience scenarios (RF-150)', () => {
       resumeId: created.value.id,
       resumeTitle: created.value.title,
       compileJobId: 'job-quota-1',
-      sourceMode: 'structured',
+      sourceMode: 'generated',
       source: texSource,
       pdfBytes,
       pageCount: 1,

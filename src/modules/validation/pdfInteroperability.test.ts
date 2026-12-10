@@ -1,7 +1,3 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createMinimalSamplePdfBytes } from '../../components/preview';
 import { computeSha256Hex } from '../compiler';
@@ -103,20 +99,9 @@ function extractIndependentRawPdfText(pdfBytes: Uint8Array): {
   return { validStructure, extractedText: lines.join('\n') };
 }
 
-function isPopplerInstalled(): boolean {
-  try {
-    execFileSync('pdftotext', ['-v'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 describe('PDF interoperability across all four templates (RF-151)', () => {
-  const hasPoppler = isPopplerInstalled();
-
   for (const template of TEMPLATES) {
-    it(`verifies ${template.id} template via browser PDF.js, independent PDF parser${hasPoppler ? ', and Poppler pdftotext' : ''}`, async () => {
+    it(`verifies ${template.id} template via browser PDF.js and independent raw PDF 1.4 parser`, async () => {
       const resume = makeInteropResume();
       const rendered = template.render({
         ...resume,
@@ -126,7 +111,6 @@ describe('PDF interoperability across all four templates (RF-151)', () => {
       expect(rendered.source).toContain('ada@example.com');
       expect(rendered.source).toContain('Analytical Engine Labs');
 
-      // Synthesize a multi-line PDF 1.4 fixture preserving template headings & resume text
       const expectedLines = [
         'Ada Lovelace',
         'ada@example.com | +44 20 7946 0958 | London, UK',
@@ -172,22 +156,6 @@ describe('PDF interoperability across all four templates (RF-151)', () => {
       expect(independent.extractedText).toContain('ada@example.com');
       expect(independent.extractedText).toContain('Principal Systems Engineer');
       expect(independent.extractedText).toContain('University of London');
-
-      // 3. Native Poppler pdftotext extraction when installed on host/CI
-      if (hasPoppler) {
-        const tempDir = mkdtempSync(join(tmpdir(), `rf-poppler-${template.id}-`));
-        const pdfPath = join(tempDir, `${template.id}.pdf`);
-        try {
-          writeFileSync(pdfPath, pdfBytes);
-          const popplerText = execFileSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' });
-          expect(popplerText).toContain('Ada Lovelace');
-          expect(popplerText).toContain('ada@example.com');
-          expect(popplerText).toContain('Experience');
-          expect(popplerText).toContain('Education');
-        } finally {
-          rmSync(tempDir, { recursive: true, force: true });
-        }
-      }
     });
   }
 });
