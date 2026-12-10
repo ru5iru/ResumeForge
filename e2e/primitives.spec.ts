@@ -40,5 +40,7 @@ test('verifies keyboard, label association, error states, and dialog focus resto
 
   await expect(dialog).toBeHidden();
   await expect(openTrigger).toBeFocused();
-  await expect(page.getByRole('status')).toContainText('Draft title ready: Staff Systems Engineer');
+  await expect(page.getByRole('status').filter({ hasText: 'Draft title ready:' })).toContainText(
+    'Draft title ready: Staff Systems Engineer',
+  );
 });

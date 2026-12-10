@@ -1,5 +1,7 @@
 export { createCustomSourceOverride, resolveSourceWorkspaceState } from './customSourceModel';
 export type { CustomSourceWorkspaceState } from './customSourceModel';
+export { EditorSourceWorkspace } from './EditorSourceWorkspace';
+export type { ActiveSourceSnapshot, EditorSourceWorkspaceProps } from './EditorSourceWorkspace';
 export { evaluateTemplateChangeGuard, resolveDivergenceAction } from './divergenceGuardModel';
 export type {
   DivergenceResolutionAction,

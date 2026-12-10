@@ -29,7 +29,9 @@ test('network capture across main routes with synthetic data shows only same-ori
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
 
   await page.goto('/#/settings');
-  await expect(page.getByRole('status')).toContainText('IndexedDB ready');
+  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toContainText(
+    'IndexedDB ready',
+  );
 
   const appOrigin = new URL(page.url()).origin;
   const externalRequests = seenRequests.filter((url) => {

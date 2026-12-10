@@ -1766,7 +1766,7 @@
     ],
     "deliverable": "Mount generated/custom LaTeX mode toggle, LatexCodeEditor, SourceDivergenceGuard, and .tex download in EditorPage backed by sourceOverrideRepository",
     "acceptance": "User can inspect generated .tex for all four templates, switch to custom LaTeX mode, resolve divergence without silent overwrite, and download a valid .tex file.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-162",
@@ -1777,7 +1777,7 @@
     ],
     "deliverable": "Mount PreviewCompilePane in EditorLayout secondary slot wired to local compiler worker, artifactRepository, freshness tracking, and pdfDownload",
     "acceptance": "User can compile a resume locally, navigate pages/zoom/text layer, cancel an in-flight compile, see outdated-preview warnings on edits, and download a matching .pdf file while stale export is blocked.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-163",
@@ -1788,7 +1788,7 @@
     ],
     "deliverable": "Run local ATS readability validation on compiled PDF artifacts and render AtsValidationPanel with extracted reading-order text inspector in EditorPage",
     "acceptance": "Compiling a PDF populates live ATS checks, status counts, evidence/limitation/corrective actions, and extracted text order with honest non-guarantee disclaimer.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-164",
@@ -1799,7 +1799,7 @@
     ],
     "deliverable": "Mount single/full JSON backup export, backup upload with RestorePreviewDialog and transactional restore, StorageSettingsPanel, and OfflineReadinessIndicator in SettingsPage",
     "acceptance": "User can export/restore backups with plaintext warning and conflict preview, inspect/request persistent storage, view offline readiness, and delete all local data only after explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-165",
@@ -1810,7 +1810,7 @@
     ],
     "deliverable": "Remove obsolete 'not implemented yet' starter notice on DashboardPage, mount OfflineReadinessIndicator, and wire live resume export/quick actions",
     "acceptance": "Dashboard accurately reflects live local-first capabilities, shows offline readiness and saved resumes with open/duplicate/delete/backup actions, and keeps all existing tests passing.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-166",

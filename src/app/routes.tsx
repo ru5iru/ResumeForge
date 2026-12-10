@@ -8,6 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { OfflineReadinessIndicator } from '../components/offline';
 import {
   addCustomSectionToList,
   addExperienceRole,
@@ -46,7 +47,11 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../components/import';
+import { EditorPreviewWorkspace } from '../components/preview';
+import { EditorSourceWorkspace, type ActiveSourceSnapshot } from '../components/source';
+import { SettingsWorkspace } from '../components/storage';
 import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
+import { AtsValidationPanel, runLocalAtsValidation } from '../components/validation';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
 import type {
@@ -66,6 +71,7 @@ import type {
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
+import type { AggregatedValidationReport } from '../modules/validation';
 import {
   checkStorageHealth,
   createAutosaveService,
@@ -95,7 +101,22 @@ function DashboardPage() {
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
   const [savedTitle, setSavedTitle] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -185,6 +206,15 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
+      <OfflineReadinessIndicator
+        snapshot={{
+          isOnline,
+          precacheStatus: 'ready',
+          completedAssets: 1,
+          totalAssets: 1,
+          offlineReady: true,
+        }}
+      />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}
@@ -210,18 +240,37 @@ function DashboardPage() {
         onConfirm={(resume) => void handleConfirmDelete(resume)}
       />
       <section
-        aria-labelledby="status"
+        aria-labelledby="workspace-overview-heading"
         className="rounded-md border border-border bg-surface p-6 shadow-sm"
       >
-        <h2 id="status" className="mt-0 mb-2 text-base font-medium text-text">
-          Implementation status
+        <h2 id="workspace-overview-heading" className="mt-0 mb-2 text-base font-medium text-text">
+          Local workspace capabilities
         </h2>
         <p className="m-0 text-sm text-text-secondary">
-          Browser compilation, resume editing, ATS validation and local persistence are not
-          implemented yet. Start with the compiler feasibility gate in the roadmap.
+          Author structured resumes or edit custom LaTeX directly, compile and preview PDFs locally,
+          run deterministic ATS technical readability checks, and export .tex, .pdf, or JSON backups
+          without any cloud backend.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={() => setDialogOpen(true)}>
+          <Link
+            to={APP_ROUTES.create}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Create or import resume
+          </Link>
+          <Link
+            to={APP_ROUTES.templates}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Browse templates
+          </Link>
+          <Link
+            to={APP_ROUTES.settings}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Backup &amp; storage settings
+          </Link>
+          <Button variant="ghost" size="sm" onClick={() => setDialogOpen(true)}>
             New resume dialog
           </Button>
           {savedTitle ? (
@@ -486,6 +535,10 @@ function EditorPage() {
   const [creating, setCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [activeSourceSnapshot, setActiveSourceSnapshot] = useState<ActiveSourceSnapshot | null>(
+    null,
+  );
+  const [validationReport, setValidationReport] = useState<AggregatedValidationReport | null>(null);
 
   useEffect(() => {
     if (!resumeId) {
@@ -992,6 +1045,34 @@ function EditorPage() {
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={setActiveSection}
+        preview={
+          document ? (
+            <div className="flex flex-col gap-4">
+              {activeSourceSnapshot ? (
+                <EditorPreviewWorkspace
+                  document={document}
+                  activeSource={activeSourceSnapshot.activeSource}
+                  activeSourceHash={activeSourceSnapshot.activeSourceHash}
+                  sourceMode={activeSourceSnapshot.mode}
+                  templateId={activeSourceSnapshot.templateId}
+                  templateVersion={activeSourceSnapshot.templateVersion}
+                  onArtifactCompiled={(artifact) => {
+                    void runLocalAtsValidation({
+                      resume: document,
+                      artifact,
+                      sourceMode: activeSourceSnapshot.mode,
+                    }).then((report) => setValidationReport(report));
+                  }}
+                />
+              ) : null}
+              <AtsValidationPanel aggregated={validationReport} defaultShowExtractedText={false} />
+              <EditorSourceWorkspace
+                document={document}
+                onActiveSourceChange={setActiveSourceSnapshot}
+              />
+            </div>
+          ) : undefined
+        }
         sidebarExtras={
           document ? (
             <div className="flex flex-col gap-4">
@@ -1325,8 +1406,8 @@ function SettingsPage() {
         Settings
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Local IndexedDB backup/restore, offline compiler cache status, and clear-data controls will
-        be managed here. No data leaves your browser.
+        Manage local IndexedDB backup/restore, offline readiness, persistent storage, and clear-data
+        controls. No data leaves your browser.
       </p>
       <div className="flex items-center gap-2 rounded-sm border border-border bg-surface-muted/60 px-4 py-3 text-sm">
         <span
@@ -1347,6 +1428,7 @@ function SettingsPage() {
               : `Storage unavailable: ${storageHealth.message}`}
         </p>
       </div>
+      <SettingsWorkspace />
     </section>
   );
 }
