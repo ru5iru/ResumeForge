@@ -1425,7 +1425,7 @@
     ],
     "deliverable": "Versioned JSON metadata and artifact encoding policy",
     "acceptance": "Version, IDs, hashes and all resume data included; plaintext warning.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-131",
@@ -1436,7 +1436,7 @@
     ],
     "deliverable": "JSON export including override and settings",
     "acceptance": "Round-trip reproduces canonical fields; Unicode retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-132",
@@ -1447,7 +1447,7 @@
     ],
     "deliverable": "All resumes/versions/settings with optional artifacts",
     "acceptance": "Size bounded; clear artifact omission policy; no hidden network.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-133",
@@ -1458,7 +1458,7 @@
     ],
     "deliverable": "Strict schema and size checks; safe JSON parsing",
     "acceptance": "Malformed/future-version/oversized backup rejected without writes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-134",
@@ -1469,7 +1469,7 @@
     ],
     "deliverable": "Counts, conflict and merge/replace choices",
     "acceptance": "No data changes until explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-135",
