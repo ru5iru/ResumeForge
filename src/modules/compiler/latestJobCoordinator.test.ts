@@ -10,6 +10,10 @@ describe('createLatestJobCoordinator (RF-104)', () => {
     const pdfRev2 = new TextEncoder().encode('%PDF-1.4\n%rev2\n%%EOF');
 
     let resolveRev1!: (result: CompileResult) => void;
+    let markRev1Started!: () => void;
+    const rev1Started = new Promise<void>((resolve) => {
+      markRev1Started = resolve;
+    });
     let callCount = 0;
 
     // Adapter where job 1 resolves LATE (after job 2 has already succeeded)
@@ -20,6 +24,7 @@ describe('createLatestJobCoordinator (RF-104)', () => {
         if (callCount === 1) {
           return new Promise<CompileResult>((resolve) => {
             resolveRev1 = resolve;
+            markRev1Started();
           });
         }
         return Promise.resolve({
@@ -51,8 +56,8 @@ describe('createLatestJobCoordinator (RF-104)', () => {
       templateVersion: '1.0.0',
     });
 
-    // Wait a tick for p1 to enter adapter.compile
-    await new Promise((r) => setTimeout(r, 10));
+    // Wait deterministically until p1 has entered adapter.compile
+    await rev1Started;
 
     // Submit rev 2 while rev 1 is still in flight
     const p2 = coordinator.compileLatest({
