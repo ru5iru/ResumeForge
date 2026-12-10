@@ -1557,7 +1557,7 @@
     ],
     "deliverable": "Deployment policy; no third-party connect, narrow worker/WASM allowance",
     "acceptance": "Compiler works; third-party beacon/fetch blocked; no remote fallback.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-143",
