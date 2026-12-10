@@ -1535,7 +1535,7 @@
     ],
     "deliverable": "Readiness vs online status and retry",
     "acceptance": "Network loss before setup shows honest blocker; editing still works.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-141",
