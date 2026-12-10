@@ -1645,7 +1645,7 @@
     ],
     "deliverable": "Eviction, quota, multi-tab and migration scenarios",
     "acceptance": "No silent data loss; recovery/export behavior verified.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-151",
