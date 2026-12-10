@@ -1491,7 +1491,7 @@
     ],
     "deliverable": "Estimate usage, persist request, delete controls",
     "acceptance": "Unavailable API handled; deleting all requires explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-137",
