@@ -1436,7 +1436,7 @@
     ],
     "deliverable": "JSON export including override and settings",
     "acceptance": "Round-trip reproduces canonical fields; Unicode retained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-132",
