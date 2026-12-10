@@ -1535,7 +1535,7 @@
     ],
     "deliverable": "Readiness vs online status and retry",
     "acceptance": "Network loss before setup shows honest blocker; editing still works.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-141",
@@ -1546,7 +1546,7 @@
     ],
     "deliverable": "New worker activation after save/confirmation",
     "acceptance": "Updates preserve DB and do not break in-flight compilation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-142",
@@ -1557,7 +1557,7 @@
     ],
     "deliverable": "Deployment policy; no third-party connect, narrow worker/WASM allowance",
     "acceptance": "Compiler works; third-party beacon/fetch blocked; no remote fallback.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-143",
@@ -1568,7 +1568,7 @@
     ],
     "deliverable": "No telemetry, remote fonts or user content logs",
     "acceptance": "Network capture with synthetic data shows only expected same-origin assets.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-144",
@@ -1579,7 +1579,7 @@
     ],
     "deliverable": "Installed app, edit, compile, validate, export, reopen",
     "acceptance": "Chrome/Edge offline run passes; Firefox browser run recorded; no backend.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-145",

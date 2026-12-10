@@ -17,9 +17,19 @@ test('public/sw.js enforces versioned shell precache, offline navigation fallbac
   assert.match(source, /request\.mode\s*===\s*'navigate'/);
   assert.match(source, /cache\.match\('\.\/index\.html'\)/);
   assert.equal(/https?:\/\//i.test(source), false, 'sw.js must not contain external URLs');
+  assert.match(
+    source,
+    /RESUMEFORGE_ACTIVATE_UPDATE/,
+    'sw.js must gate skipWaiting behind explicit RESUMEFORGE_ACTIVATE_UPDATE message (RF-141)',
+  );
+  // Ensure install handler does NOT call skipWaiting unconditionally
+  const installBlock = source.slice(
+    source.indexOf("addEventListener('install'"),
+    source.indexOf("addEventListener('message'"),
+  );
   assert.equal(
-    /skipWaiting\s*\(/i.test(source),
+    /skipWaiting\s*\(/i.test(installBlock),
     false,
-    'sw.js must not force immediate skipWaiting before safe update confirmation (RF-141)',
+    'install listener must not call skipWaiting() automatically',
   );
 });

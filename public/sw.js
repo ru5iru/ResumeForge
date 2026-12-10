@@ -19,6 +19,12 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL_CACHE_NAME).then((cache) => cache.addAll(SHELL_PRECACHE_URLS)));
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'RESUMEFORGE_ACTIVATE_UPDATE') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
