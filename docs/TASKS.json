@@ -1756,5 +1756,115 @@
     "deliverable": "Checked main-only Pages workflow, repository Pages configuration, preview runbook and engineering evidence",
     "acceptance": "npm ci and npm run check pass; production assets load under /ResumeForge/; Pages uses Actions; PR checks cannot deploy; owner review and first main deployment remain integration gates.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-161",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "Wire LaTeX source editor, divergence guard, and .tex export into EditorPage",
+    "dependsOn": [
+      "RF-159"
+    ],
+    "deliverable": "Mount generated/custom LaTeX mode toggle, LatexCodeEditor, SourceDivergenceGuard, and .tex download in EditorPage backed by sourceOverrideRepository",
+    "acceptance": "User can inspect generated .tex for all four templates, switch to custom LaTeX mode, resolve divergence without silent overwrite, and download a valid .tex file.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-162",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "Wire local PDF compilation, preview pane, and PDF export into EditorPage",
+    "dependsOn": [
+      "RF-161"
+    ],
+    "deliverable": "Mount PreviewCompilePane in EditorLayout secondary slot wired to local compiler worker, artifactRepository, freshness tracking, and pdfDownload",
+    "acceptance": "User can compile a resume locally, navigate pages/zoom/text layer, cancel an in-flight compile, see outdated-preview warnings on edits, and download a matching .pdf file while stale export is blocked.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-163",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "Wire ATS technical readability panel into EditorPage",
+    "dependsOn": [
+      "RF-162"
+    ],
+    "deliverable": "Run local ATS readability validation on compiled PDF artifacts and render AtsValidationPanel with extracted reading-order text inspector in EditorPage",
+    "acceptance": "Compiling a PDF populates live ATS checks, status counts, evidence/limitation/corrective actions, and extracted text order with honest non-guarantee disclaimer.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-164",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "Wire backup export, restore preview, storage settings, and offline status into SettingsPage",
+    "dependsOn": [
+      "RF-163"
+    ],
+    "deliverable": "Mount single/full JSON backup export, backup upload with RestorePreviewDialog and transactional restore, StorageSettingsPanel, and OfflineReadinessIndicator in SettingsPage",
+    "acceptance": "User can export/restore backups with plaintext warning and conflict preview, inspect/request persistent storage, view offline readiness, and delete all local data only after explicit confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-165",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "Replace pre-MVP placeholders on DashboardPage with live workspace overview",
+    "dependsOn": [
+      "RF-164"
+    ],
+    "deliverable": "Remove obsolete 'not implemented yet' starter notice on DashboardPage, mount OfflineReadinessIndicator, and wire live resume export/quick actions",
+    "acceptance": "Dashboard accurately reflects live local-first capabilities, shows offline readiness and saved resumes with open/duplicate/delete/backup actions, and keeps all existing tests passing.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-166",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "QA Round 1: Dashboard, Create, Guided Import, and Parser E2E verification",
+    "dependsOn": [
+      "RF-165"
+    ],
+    "deliverable": "End-to-end Playwright QA coverage and defect fixes for Dashboard CRUD, UTF-8 .txt upload, raw text paste, deterministic parser, and ImportReviewScreen commit flow",
+    "acceptance": "Positive and negative paths (empty, oversized, invalid file, ambiguous/unparsed lines, accept/reject/edit, duplicate/delete confirmation) pass in Playwright E2E with synthetic fixtures.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-167",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "QA Round 2: Structured Editor, Formatting, Section Controls, and Templates E2E verification",
+    "dependsOn": [
+      "RF-166"
+    ],
+    "deliverable": "End-to-end Playwright QA coverage and defect fixes for all structured sections, link sanitization, partial dates, skills punctuation, section visibility/ordering, formatting bounds, and all four templates",
+    "acceptance": "All structured sections, reordering, visibility toggles, formatting bounds, and template switches persist across reloads without data loss, truncation, or layout overflow.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-168",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "QA Round 3: LaTeX Source, Divergence Guard, PDF Compile, Preview, and .tex/.pdf Export E2E verification",
+    "dependsOn": [
+      "RF-167"
+    ],
+    "deliverable": "End-to-end Playwright QA coverage and defect fixes for generated/custom LaTeX editing, divergence guard resolution, local PDF compilation, viewer controls, and real .tex/.pdf downloads",
+    "acceptance": "Browser downloads produce valid .tex and .pdf files matching active source; custom source is never silently overwritten; stale PDF export stays blocked until recompiled.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-169",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "QA Round 4: ATS Validation, Backup/Restore, Storage Settings, and Multi-Tab Conflict E2E verification",
+    "dependsOn": [
+      "RF-168"
+    ],
+    "deliverable": "End-to-end Playwright QA coverage and defect fixes for AtsValidationPanel, JSON backup round-trip, hostile backup rejection, RestorePreviewDialog modes, StorageSettingsPanel, and ConflictResolutionDialog",
+    "acceptance": "Backup export/restore round-trip is lossless; malformed backups fail without writes; delete-all requires explicit confirmation; multi-tab conflict preserves edits safely.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-170",
+    "phase": "11 · Live feature wiring and full-feature QA",
+    "title": "QA Round 5: Full-app Offline PWA, Privacy/CSP, Accessibility, Theme Sweep, and QA Sign-Off",
+    "dependsOn": [
+      "RF-169"
+    ],
+    "deliverable": "Final full-app regression sweep across light/dark themes and desktop/mobile viewports, offline/CSP/WCAG AA verification, and updated docs/USER_GUIDE.md and docs/RELEASE_CHECKLIST.md",
+    "acceptance": "npm run check and npm run test:e2e pass 100% with zero regressions across all live features and documented QA sign-off.",
+    "status": "TODO"
   }
 ]
