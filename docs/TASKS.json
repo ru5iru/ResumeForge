@@ -1623,7 +1623,7 @@
     ],
     "deliverable": "Lockfile audit and third-party notices",
     "acceptance": "No unresolved high/critical exploitable issues without approved risk exception.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-149",
