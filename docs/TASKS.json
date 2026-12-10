@@ -1612,7 +1612,7 @@
     ],
     "deliverable": "TeX injection, runaway, unsafe links, hostile backup",
     "acceptance": "Failures contained; no network/external file access.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-148",
