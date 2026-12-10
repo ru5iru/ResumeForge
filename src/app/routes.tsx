@@ -46,6 +46,7 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../components/import';
+import { EditorSourceWorkspace } from '../components/source';
 import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
@@ -992,6 +993,13 @@ function EditorPage() {
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={setActiveSection}
+        preview={
+          document ? (
+            <div className="flex flex-col gap-4">
+              <EditorSourceWorkspace document={document} />
+            </div>
+          ) : undefined
+        }
         sidebarExtras={
           document ? (
             <div className="flex flex-col gap-4">

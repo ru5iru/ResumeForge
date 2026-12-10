@@ -1766,7 +1766,7 @@
     ],
     "deliverable": "Mount generated/custom LaTeX mode toggle, LatexCodeEditor, SourceDivergenceGuard, and .tex download in EditorPage backed by sourceOverrideRepository",
     "acceptance": "User can inspect generated .tex for all four templates, switch to custom LaTeX mode, resolve divergence without silent overwrite, and download a valid .tex file.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-162",
