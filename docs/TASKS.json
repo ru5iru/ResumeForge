@@ -1579,7 +1579,7 @@
     ],
     "deliverable": "Installed app, edit, compile, validate, export, reopen",
     "acceptance": "Chrome/Edge offline run passes; Firefox browser run recorded; no backend.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-145",
