@@ -1601,7 +1601,7 @@
     ],
     "deliverable": "Cold load, warm compile, memory and size evidence",
     "acceptance": "Meet agreed gate budgets or document explicit owner waiver.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-147",

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-10",
+  "budgets": {
+    "maxIndexHtmlBytes": 4096,
+    "maxJsGzipBytes": 262144,
+    "maxCssGzipBytes": 16384,
+    "maxPwaIconsTotalBytes": 16384,
+    "maxColdShellLoadMs": 5000,
+    "maxWarmCompileMs": 15000,
+    "maxJsHeapUsedMb": 256
+  },
+  "ownerWaivers": []
+}
