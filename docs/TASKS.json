@@ -1733,7 +1733,7 @@
     ],
     "deliverable": "Import/export between browser and native",
     "acceptance": "Round-trip backup matches; separate origin storage explained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-159",
