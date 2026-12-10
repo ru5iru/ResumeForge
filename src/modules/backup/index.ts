@@ -24,5 +24,7 @@ export type {
   BackupScope,
   EncodedBackupArtifact,
 } from './backupEnvelope';
+export { buildFullBackupExport } from './fullBackupExport';
+export type { FullBackupExportInput, FullBackupExportOutcome } from './fullBackupExport';
 export { buildSingleResumeBackupExport } from './singleResumeExport';
 export type { ExportSingleResumeInput, SingleResumeExportResult } from './singleResumeExport';

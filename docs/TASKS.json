@@ -1447,7 +1447,7 @@
     ],
     "deliverable": "All resumes/versions/settings with optional artifacts",
     "acceptance": "Size bounded; clear artifact omission policy; no hidden network.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-133",
