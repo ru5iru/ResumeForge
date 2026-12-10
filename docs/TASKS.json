@@ -1865,6 +1865,6 @@
     ],
     "deliverable": "Final full-app regression sweep across light/dark themes and desktop/mobile viewports, offline/CSP/WCAG AA verification, and updated docs/USER_GUIDE.md and docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% with zero regressions across all live features and documented QA sign-off.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]

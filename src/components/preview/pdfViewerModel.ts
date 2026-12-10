@@ -1,5 +1,5 @@
-import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { hasValidPdfHeader } from '../../modules/compiler';
+import { loadPdfJsWithWorker } from '../../modules/validation/pdfjsLoader';
 
 export interface LoadedPdfPage {
   readonly pageNumber: number;
@@ -45,12 +45,10 @@ export async function loadPdfDocumentFromBytes(pdfBytes: Uint8Array): Promise<Pd
   }
 
   try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerSrc) {
-      pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-    }
+    const { pdfjs, worker } = await loadPdfJsWithWorker();
     const loadingTask = pdfjs.getDocument({
       data: pdfBytes.slice(),
+      ...(worker ? { worker } : {}),
       disableAutoFetch: true,
       disableStream: true,
       useSystemFonts: false,

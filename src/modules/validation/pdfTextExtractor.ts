@@ -1,5 +1,5 @@
-import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { hasValidPdfHeader } from '../compiler';
+import { loadPdfJsWithWorker } from './pdfjsLoader';
 
 export interface ExtractedTextItem {
   readonly text: string;
@@ -61,12 +61,10 @@ export async function extractPdfTextByPage(pdfBytes: Uint8Array): Promise<PdfTex
     };
   }
 
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-  }
+  const { pdfjs, worker } = await loadPdfJsWithWorker();
   const loadingTask = pdfjs.getDocument({
     data: pdfBytes.slice(),
+    ...(worker ? { worker } : {}),
     disableAutoFetch: true,
     disableStream: true,
     useSystemFonts: false,
