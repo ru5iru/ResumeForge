@@ -1700,7 +1700,7 @@
     ],
     "deliverable": "Version/changelog and reproducible archive",
     "acceptance": "Tag points to verified commit; no real resumes or secrets packaged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-156",
