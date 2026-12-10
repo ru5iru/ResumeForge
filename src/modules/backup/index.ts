@@ -1,0 +1,26 @@
+export {
+  ARTIFACT_ENCODING_POLICIES,
+  artifactEncodingPolicySchema,
+  BACKUP_ENVELOPE_FORMAT,
+  BACKUP_SCHEMA_VERSION,
+  BACKUP_SCOPES,
+  backupEnvelopeSchema,
+  backupPayloadSchema,
+  backupPreferenceSchema,
+  backupScopeSchema,
+  computeBackupPayloadHash,
+  decodeBase64ToBytes,
+  encodeBytesToBase64,
+  encodedBackupArtifactSchema,
+  MAX_BACKUP_BYTES,
+  MAX_EMBEDDED_ARTIFACT_BYTES,
+  PLAINTEXT_BACKUP_WARNING,
+} from './backupEnvelope';
+export type {
+  ArtifactEncodingPolicy,
+  BackupEnvelope,
+  BackupPayload,
+  BackupPreferenceRecord,
+  BackupScope,
+  EncodedBackupArtifact,
+} from './backupEnvelope';

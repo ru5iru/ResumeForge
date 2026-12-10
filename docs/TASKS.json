@@ -1425,7 +1425,7 @@
     ],
     "deliverable": "Versioned JSON metadata and artifact encoding policy",
     "acceptance": "Version, IDs, hashes and all resume data included; plaintext warning.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-131",
