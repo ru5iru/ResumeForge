@@ -1480,7 +1480,7 @@
     ],
     "deliverable": "Validate all rows then atomic restore",
     "acceptance": "Conflict and mid-restore failure leave previous data intact.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-136",

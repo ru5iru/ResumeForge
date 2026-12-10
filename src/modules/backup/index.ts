@@ -42,3 +42,9 @@ export type {
 } from './restorePreview';
 export { buildSingleResumeBackupExport } from './singleResumeExport';
 export type { ExportSingleResumeInput, SingleResumeExportResult } from './singleResumeExport';
+export { executeTransactionalRestore } from './transactionalRestore';
+export type {
+  RestoreAppliedCounts,
+  RestoreExecutionInput,
+  RestoreExecutionResult,
+} from './transactionalRestore';
