@@ -1480,7 +1480,7 @@
     ],
     "deliverable": "Validate all rows then atomic restore",
     "acceptance": "Conflict and mid-restore failure leave previous data intact.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-136",
@@ -1491,7 +1491,7 @@
     ],
     "deliverable": "Estimate usage, persist request, delete controls",
     "acceptance": "Unavailable API handled; deleting all requires explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-137",
@@ -1502,7 +1502,7 @@
     ],
     "deliverable": "Local icons and installable metadata",
     "acceptance": "Manifest validates; no external assets.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-138",
@@ -1513,7 +1513,7 @@
     ],
     "deliverable": "Versioned app shell precache",
     "acceptance": "Offline navigation works after setup; secure context requirement documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-139",
@@ -1524,7 +1524,7 @@
     ],
     "deliverable": "Approved asset and package cache",
     "acceptance": "Offline readiness shown only after integrity-checked assets complete.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-140",

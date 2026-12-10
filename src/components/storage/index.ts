@@ -2,3 +2,12 @@ export { ConflictResolutionDialog } from './ConflictResolutionDialog';
 export type { ConflictResolutionDialogProps } from './ConflictResolutionDialog';
 export { StorageQuotaBanner } from './StorageQuotaBanner';
 export type { StorageQuotaBannerProps } from './StorageQuotaBanner';
+export { StorageSettingsPanel } from './StorageSettingsPanel';
+export type { StorageSettingsPanelProps } from './StorageSettingsPanel';
+export {
+  canDeleteAllLocalData,
+  DELETE_ALL_CONFIRMATION_PHRASE,
+  describePersistenceState,
+  describeQuotaEstimate,
+  formatByteSize,
+} from './storageSettingsModel';
