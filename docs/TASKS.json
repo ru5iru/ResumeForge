@@ -1832,7 +1832,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for all structured sections, link sanitization, partial dates, skills punctuation, section visibility/ordering, formatting bounds, and all four templates",
     "acceptance": "All structured sections, reordering, visibility toggles, formatting bounds, and template switches persist across reloads without data loss, truncation, or layout overflow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-168",
