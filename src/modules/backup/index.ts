@@ -33,5 +33,12 @@ export type {
 } from './backupParser';
 export { buildFullBackupExport } from './fullBackupExport';
 export type { FullBackupExportInput, FullBackupExportOutcome } from './fullBackupExport';
+export { buildRestorePreview, canExecuteRestore } from './restorePreview';
+export type {
+  RestoreMode,
+  RestorePreviewCounts,
+  RestorePreviewSummary,
+  ResumeRestoreConflict,
+} from './restorePreview';
 export { buildSingleResumeBackupExport } from './singleResumeExport';
 export type { ExportSingleResumeInput, SingleResumeExportResult } from './singleResumeExport';

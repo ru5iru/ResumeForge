@@ -1469,7 +1469,7 @@
     ],
     "deliverable": "Counts, conflict and merge/replace choices",
     "acceptance": "No data changes until explicit confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-135",
