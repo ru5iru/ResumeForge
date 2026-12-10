@@ -1513,7 +1513,7 @@
     ],
     "deliverable": "Versioned app shell precache",
     "acceptance": "Offline navigation works after setup; secure context requirement documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-139",
