@@ -1788,7 +1788,7 @@
     ],
     "deliverable": "Run local ATS readability validation on compiled PDF artifacts and render AtsValidationPanel with extracted reading-order text inspector in EditorPage",
     "acceptance": "Compiling a PDF populates live ATS checks, status counts, evidence/limitation/corrective actions, and extracted text order with honest non-guarantee disclaimer.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-164",

@@ -49,6 +49,7 @@ import {
 import { EditorPreviewWorkspace } from '../components/preview';
 import { EditorSourceWorkspace, type ActiveSourceSnapshot } from '../components/source';
 import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
+import { AtsValidationPanel, runLocalAtsValidation } from '../components/validation';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
 import type {
@@ -68,6 +69,7 @@ import type {
 } from '../modules/core';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
+import type { AggregatedValidationReport } from '../modules/validation';
 import {
   checkStorageHealth,
   createAutosaveService,
@@ -491,6 +493,7 @@ function EditorPage() {
   const [activeSourceSnapshot, setActiveSourceSnapshot] = useState<ActiveSourceSnapshot | null>(
     null,
   );
+  const [validationReport, setValidationReport] = useState<AggregatedValidationReport | null>(null);
 
   useEffect(() => {
     if (!resumeId) {
@@ -1008,8 +1011,16 @@ function EditorPage() {
                   sourceMode={activeSourceSnapshot.mode}
                   templateId={activeSourceSnapshot.templateId}
                   templateVersion={activeSourceSnapshot.templateVersion}
+                  onArtifactCompiled={(artifact) => {
+                    void runLocalAtsValidation({
+                      resume: document,
+                      artifact,
+                      sourceMode: activeSourceSnapshot.mode,
+                    }).then((report) => setValidationReport(report));
+                  }}
                 />
               ) : null}
+              <AtsValidationPanel aggregated={validationReport} defaultShowExtractedText={false} />
               <EditorSourceWorkspace
                 document={document}
                 onActiveSourceChange={setActiveSourceSnapshot}
