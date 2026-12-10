@@ -46,7 +46,8 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../components/import';
-import { EditorSourceWorkspace } from '../components/source';
+import { EditorPreviewWorkspace } from '../components/preview';
+import { EditorSourceWorkspace, type ActiveSourceSnapshot } from '../components/source';
 import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
@@ -487,6 +488,9 @@ function EditorPage() {
   const [creating, setCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [activeSourceSnapshot, setActiveSourceSnapshot] = useState<ActiveSourceSnapshot | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!resumeId) {
@@ -996,7 +1000,20 @@ function EditorPage() {
         preview={
           document ? (
             <div className="flex flex-col gap-4">
-              <EditorSourceWorkspace document={document} />
+              {activeSourceSnapshot ? (
+                <EditorPreviewWorkspace
+                  document={document}
+                  activeSource={activeSourceSnapshot.activeSource}
+                  activeSourceHash={activeSourceSnapshot.activeSourceHash}
+                  sourceMode={activeSourceSnapshot.mode}
+                  templateId={activeSourceSnapshot.templateId}
+                  templateVersion={activeSourceSnapshot.templateVersion}
+                />
+              ) : null}
+              <EditorSourceWorkspace
+                document={document}
+                onActiveSourceChange={setActiveSourceSnapshot}
+              />
             </div>
           ) : undefined
         }

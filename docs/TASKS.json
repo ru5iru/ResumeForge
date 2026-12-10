@@ -1777,7 +1777,7 @@
     ],
     "deliverable": "Mount PreviewCompilePane in EditorLayout secondary slot wired to local compiler worker, artifactRepository, freshness tracking, and pdfDownload",
     "acceptance": "User can compile a resume locally, navigate pages/zoom/text layer, cancel an in-flight compile, see outdated-preview warnings on edits, and download a matching .pdf file while stale export is blocked.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-163",
