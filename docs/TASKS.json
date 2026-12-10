@@ -1843,7 +1843,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for generated/custom LaTeX editing, divergence guard resolution, local PDF compilation, viewer controls, and real .tex/.pdf downloads",
     "acceptance": "Browser downloads produce valid .tex and .pdf files matching active source; custom source is never silently overwritten; stale PDF export stays blocked until recompiled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-169",
