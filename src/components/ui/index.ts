@@ -1,9 +1,24 @@
+export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { cn } from './cn';
-export { Button } from './Button';
-export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';
-export { Field, Input, Textarea } from './Field';
-export type { FieldControlProps, FieldProps, InputProps, TextareaProps } from './Field';
-export { Dialog } from './Dialog';
-export type { DialogProps } from './Dialog';
-export { SplitPane } from './SplitPane';
-export type { SplitPaneProps } from './SplitPane';
+export { Dialog, type DialogProps } from './Dialog';
+export {
+  Field,
+  Input,
+  Textarea,
+  type FieldControlProps,
+  type FieldProps,
+  type InputProps,
+  type TextareaProps,
+} from './Field';
+export {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  FolioMarkIcon,
+  MinusIcon,
+  PlusIcon,
+  type IconProps,
+} from './Icons';
+export { SplitPane, type SplitPaneProps } from './SplitPane';

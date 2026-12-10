@@ -64,12 +64,12 @@ export function SummaryForm({
   return (
     <section
       aria-labelledby="summary-form-heading"
-      className="rounded-md border border-border bg-surface p-5"
+      className="rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h2 id="summary-form-heading" className="mt-0 mb-1 text-lg font-semibold text-text">
+      <h2 id="summary-form-heading" className="mt-0 mb-1 text-base font-medium text-text">
         Professional summary
       </h2>
-      <p className="mt-0 mb-4 text-sm text-text-muted">
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
         Write a concise multiline summary. Line breaks are preserved as entered; leaving the summary
         blank excludes this section from the saved resume.
       </p>

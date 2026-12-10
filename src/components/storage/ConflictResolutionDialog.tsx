@@ -55,22 +55,23 @@ export function ConflictResolutionDialog({
         </>
       }
     >
-      <div className="space-y-3 text-sm text-text">
-        <p className="m-0">{revisionSummary}</p>
-        <ul className="m-0 list-disc space-y-1 pl-5 text-text-muted">
+      <div className="space-y-3 text-sm text-text-secondary">
+        <p className="m-0 tabular-nums">{revisionSummary}</p>
+        <ul className="m-0 list-disc space-y-2 pl-5">
           <li>
-            <strong className="text-text">Save my edits as a copy</strong> creates a separate resume
-            containing your unsaved changes while keeping the other tab&apos;s newer version intact.
+            <strong className="font-medium text-text">Save my edits as a copy</strong> creates a
+            separate resume containing your unsaved changes while keeping the other tab&apos;s newer
+            version intact.
           </li>
           <li>
-            <strong className="text-text">Reload latest version</strong> loads the newer saved
-            revision and discards unsaved edits in this tab.
+            <strong className="font-medium text-text">Reload latest version</strong> loads the newer
+            saved revision and discards unsaved edits in this tab.
           </li>
         </ul>
         {errorMessage ? (
           <div
             role="alert"
-            className="rounded-md border border-danger bg-surface-subtle px-3 py-2 text-sm text-danger"
+            className="rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger"
           >
             {errorMessage}
           </div>

@@ -1,3 +1,4 @@
+import { Button } from '../ui';
 import type { DivergenceResolutionAction } from './divergenceGuardModel';
 
 export interface SourceDivergenceGuardProps {
@@ -22,35 +23,23 @@ export function SourceDivergenceGuard({
 
   return (
     <div
-      className="rf-divergence-guard"
       role="region"
       aria-label="Custom LaTeX divergence guard"
       data-slot="source-divergence-guard"
       data-reason={reason}
+      className="flex flex-col gap-3 rounded-md border border-warning/40 bg-warning-bg p-4"
     >
-      <p className="rf-divergence-guard-message">{explanation}</p>
-      <div className="rf-divergence-guard-actions">
-        <button
-          type="button"
-          className="rf-button rf-button-primary"
-          onClick={() => onResolve('keep-custom')}
-        >
+      <p className="m-0 text-sm text-text">{explanation}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="primary" size="sm" onClick={() => onResolve('keep-custom')}>
           Keep custom source
-        </button>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
-          onClick={() => onResolve('regenerate-custom')}
-        >
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => onResolve('regenerate-custom')}>
           Regenerate into custom
-        </button>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
-          onClick={() => onResolve('return-to-generated')}
-        >
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => onResolve('return-to-generated')}>
           Return to generated mode
-        </button>
+        </Button>
       </div>
     </div>
   );

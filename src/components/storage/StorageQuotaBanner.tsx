@@ -35,19 +35,19 @@ export function StorageQuotaBanner({
     <section
       role="alert"
       aria-live="assertive"
-      className="rounded-md border border-danger bg-danger-bg p-4 text-sm text-text"
+      className="rounded-md border border-danger/40 bg-danger-bg p-4 text-sm text-text"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h2 className="m-0 text-base font-semibold text-danger">{heading}</h2>
-          <p className="m-0 text-text">
+          <h2 className="m-0 text-base font-medium text-danger">{heading}</h2>
+          <p className="m-0 text-text-secondary">
             {error.message} Your current editor contents are still preserved in memory and have not
             been cleared.
           </p>
           {quotaEstimate?.supported &&
           quotaEstimate.usageBytes !== null &&
           quotaEstimate.quotaBytes !== null ? (
-            <p className="m-0 text-xs text-text-muted">
+            <p className="rf-folio m-0">
               Estimated local usage: {formatMegabytes(quotaEstimate.usageBytes)} of{' '}
               {formatMegabytes(quotaEstimate.quotaBytes)}
               {quotaEstimate.percentUsed !== null ? ` (${quotaEstimate.percentUsed}%)` : ''}.

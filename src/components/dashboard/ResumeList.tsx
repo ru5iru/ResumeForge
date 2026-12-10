@@ -49,9 +49,9 @@ export function ResumeList({
     return (
       <section
         aria-labelledby="resumes-heading"
-        className="my-4 rounded-md border border-border bg-surface p-5"
+        className="rounded-md border border-border bg-surface p-6 shadow-sm"
       >
-        <h2 id="resumes-heading" className="mt-0 mb-2 text-lg font-semibold text-text">
+        <h2 id="resumes-heading" className="mt-0 mb-2 text-lg font-medium text-text">
           Your resumes
         </h2>
         <p role="status" className="m-0 text-sm text-text-muted">
@@ -65,12 +65,12 @@ export function ResumeList({
     return (
       <section
         aria-labelledby="resumes-heading"
-        className="my-4 rounded-md border border-danger bg-danger-bg p-5"
+        className="rounded-md border border-danger/40 bg-danger-bg p-6"
       >
-        <h2 id="resumes-heading" className="mt-0 mb-2 text-lg font-semibold text-danger">
+        <h2 id="resumes-heading" className="mt-0 mb-2 text-lg font-medium text-danger">
           Your resumes
         </h2>
-        <p role="alert" className="m-0 mb-3 text-sm text-text">
+        <p role="alert" className="m-0 mb-4 text-sm text-text">
           {errorMessage}
         </p>
         {onRetry ? (
@@ -87,15 +87,22 @@ export function ResumeList({
   return (
     <section
       aria-labelledby="resumes-heading"
-      className="my-4 rounded-md border border-border bg-surface p-5"
+      className="rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="resumes-heading" className="m-0 text-lg font-semibold text-text">
-          Your resumes
-        </h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <h2 id="resumes-heading" className="m-0 text-lg font-medium text-text">
+            Your resumes
+          </h2>
+          {sorted.length > 0 ? <span className="rf-folio">{sorted.length} saved</span> : null}
+        </div>
         <Link
           to={APP_ROUTES.create}
-          className="inline-flex items-center rounded-sm bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg no-underline hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          className={
+            sorted.length > 0
+              ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+              : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+          }
         >
           New resume
         </Link>
@@ -104,7 +111,7 @@ export function ResumeList({
       {actionError ? (
         <p
           role="alert"
-          className="mt-0 mb-3 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
+          className="mt-0 mb-4 rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger"
         >
           {actionError}
         </p>
@@ -113,47 +120,47 @@ export function ResumeList({
       {actionStatus ? (
         <p
           role="status"
-          className="mt-0 mb-3 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success"
+          className="mt-0 mb-4 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success"
         >
           {actionStatus}
         </p>
       ) : null}
 
       {sorted.length === 0 ? (
-        <div className="rounded-sm border border-dashed border-border bg-surface-muted p-6 text-center">
-          <p className="m-0 mb-1 text-base font-semibold text-text">No resumes yet</p>
-          <p className="m-0 mb-4 text-sm text-text-muted">
+        <div className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8 text-center">
+          <p className="m-0 mb-2 text-base font-medium text-text">No resumes yet</p>
+          <p className="mx-auto mt-0 mb-6 max-w-md text-sm text-text-secondary">
             Create a blank structured resume or import existing text. Everything stays locally in
             your browser.
           </p>
           <Link
             to={APP_ROUTES.create}
-            className="inline-flex items-center rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-fg no-underline hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Create your first resume
           </Link>
         </div>
       ) : (
-        <ul aria-label="Saved resumes" className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+        <ul aria-label="Saved resumes" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
           {sorted.map((resume) => (
             <li
               key={resume.id}
-              className="flex flex-col justify-between gap-3 rounded-sm border border-border bg-surface-muted p-4"
+              className="flex flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4"
             >
               <div>
-                <h3 className="m-0 text-base font-semibold text-text">{resume.title}</h3>
-                <p className="mt-1 mb-0 text-xs text-text-muted">
+                <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
+                <p className="rf-folio mt-2 mb-0">
                   Revision {resume.revision} · {resume.layout.templateId} · {resume.layout.pageSize}
                 </p>
-                <p className="mt-1 mb-0 text-xs text-text-muted">
+                <p className="rf-folio mt-1 mb-0">
                   Updated{' '}
                   <time dateTime={resume.updatedAt}>{formatUtcDisplay(resume.updatedAt)}</time>
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
                 <Link
                   to={`${APP_ROUTES.editor}/${resume.id}`}
-                  className="inline-flex items-center rounded-sm border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text no-underline hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
                   Open editor
                 </Link>

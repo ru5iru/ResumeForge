@@ -35,7 +35,7 @@ export function RawResumeInput({
             disabled={disabled}
             rows={10}
             spellCheck={false}
-            placeholder="Paste your existing plain-text resume here…"
+            placeholder="Paste existing plain-text resume"
             onChange={(event) => onChange(event.target.value)}
             className="font-mono text-xs leading-relaxed"
             {...controlProps}
@@ -43,8 +43,8 @@ export function RawResumeInput({
         )}
       </Field>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-        <p className="m-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="rf-folio m-0">
           {value.length.toLocaleString('en-US')} / {maxLength.toLocaleString('en-US')} characters ·{' '}
           {lineCount} {lineCount === 1 ? 'line' : 'lines'}
         </p>

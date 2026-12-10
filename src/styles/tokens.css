@@ -1,115 +1,139 @@
 /* Local-only design tokens for ResumeForge (light & dark themes).
- * Zero external font URLs or CDN imports: system font stacks only.
+ * World: Typesetter's drafting desk — warm-neutral paper/graphite ramp,
+ * carbon ink text roles, and Prussian drafting ink accent.
+ * Zero external font URLs or CDN imports: local system font stacks only.
  */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces */
-  --rf-bg: #f8fafc;
+  /* Surfaces (warm-neutral paper ramp) */
+  --rf-bg: #f6f5f1;
   --rf-surface: #ffffff;
-  --rf-surface-muted: #f1f5f9;
+  --rf-surface-muted: #efede7;
+  --rf-surface-active: #e6e3db;
 
-  /* Typography */
-  --rf-text: #0f172a;
-  --rf-text-muted: #475569;
+  /* Typography roles (primary, secondary, muted — all >= 4.5:1) */
+  --rf-text: #1c1917;
+  --rf-text-secondary: #4a4640;
+  --rf-text-muted: #635e57;
 
-  /* Borders & focus */
-  --rf-border: #cbd5e1;
-  --rf-border-strong: #64748b;
-  --rf-focus-ring: #1d4ed8;
+  /* Borders & focus (quiet hairlines + AA-compliant control border) */
+  --rf-border: #e4e1d9;
+  --rf-border-strong: #858077;
+  --rf-focus-ring: #1d4e6b;
 
-  /* Brand accent */
-  --rf-accent: #1d4ed8;
-  --rf-accent-hover: #1e40af;
+  /* Single accent: Prussian drafting ink */
+  --rf-accent: #1d4e6b;
+  --rf-accent-hover: #163d54;
+  --rf-accent-subtle: #e8f0f5;
   --rf-accent-fg: #ffffff;
 
-  /* Semantic status */
+  /* Semantic status (toned to sit inside the neutral ramp) */
   --rf-success: #166534;
-  --rf-success-bg: #f0fdf4;
-  --rf-warning: #92400e;
-  --rf-warning-bg: #fffbeb;
-  --rf-danger: #b91c1c;
-  --rf-danger-bg: #fef2f2;
-  --rf-info: #1e40af;
-  --rf-info-bg: #eff6ff;
+  --rf-success-bg: #eef7f0;
+  --rf-warning: #854d0e;
+  --rf-warning-bg: #faf5e6;
+  --rf-danger: #b42318;
+  --rf-danger-bg: #fdf1f0;
+  --rf-info: #1d4e6b;
+  --rf-info-bg: #edf3f7;
 
-  /* Local system font stacks */
+  /* Local system font stacks (strictly CSP self-only) */
   --rf-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rf-font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --rf-font-mono:
     ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 
-  /* Radii */
-  --rf-radius-sm: 0.375rem;
-  --rf-radius-md: 0.625rem;
-  --rf-radius-lg: 0.875rem;
+  /* Nested radii on 4px grid */
+  --rf-radius-xs: 0.25rem; /* 4px: keycaps, folio tags */
+  --rf-radius-sm: 0.5rem; /* 8px: buttons, inputs, rows */
+  --rf-radius-md: 0.75rem; /* 12px: cards, sections */
+  --rf-radius-lg: 1rem; /* 16px: dialogs, major panels */
+
+  /* Neutral light-mode elevation */
+  --rf-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --rf-shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08);
+
+  /* Motion */
+  --rf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rf-duration-fast: 140ms;
+  --rf-duration-base: 200ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    /* Surfaces */
-    --rf-bg: #0b1120;
-    --rf-surface: #111827;
-    --rf-surface-muted: #1e293b;
+    /* Surfaces (warm carbon graphite ramp) */
+    --rf-bg: #141413;
+    --rf-surface: #1c1b19;
+    --rf-surface-muted: #242320;
+    --rf-surface-active: #2d2b28;
 
-    /* Typography */
-    --rf-text: #f8fafc;
-    --rf-text-muted: #cbd5e1;
+    /* Typography roles */
+    --rf-text: #efeae2;
+    --rf-text-secondary: #b6afa5;
+    --rf-text-muted: #948d83;
 
     /* Borders & focus */
-    --rf-border: #334155;
-    --rf-border-strong: #94a3b8;
-    --rf-focus-ring: #60a5fa;
+    --rf-border: #2c2a27;
+    --rf-border-strong: #7d776e;
+    --rf-focus-ring: #7eb4d6;
 
-    /* Brand accent */
-    --rf-accent: #60a5fa;
-    --rf-accent-hover: #93c5fd;
-    --rf-accent-fg: #0b1120;
+    /* Single accent */
+    --rf-accent: #7eb4d6;
+    --rf-accent-hover: #9bc6e0;
+    --rf-accent-subtle: #1d2b36;
+    --rf-accent-fg: #121518;
 
     /* Semantic status */
-    --rf-success: #86efac;
-    --rf-success-bg: #052e16;
-    --rf-warning: #fcd34d;
-    --rf-warning-bg: #422006;
-    --rf-danger: #fca5a5;
-    --rf-danger-bg: #450a0a;
-    --rf-info: #93c5fd;
-    --rf-info-bg: #172554;
+    --rf-success: #6ee7a8;
+    --rf-success-bg: #13261c;
+    --rf-warning: #f5c969;
+    --rf-warning-bg: #2b210e;
+    --rf-danger: #f28b82;
+    --rf-danger-bg: #2c1515;
+    --rf-info: #7eb4d6;
+    --rf-info-bg: #16232d;
+
+    /* Dark depth comes from surface steps + hairlines */
+    --rf-shadow-sm: none;
+    --rf-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces */
-  --rf-bg: #0b1120;
-  --rf-surface: #111827;
-  --rf-surface-muted: #1e293b;
+  --rf-bg: #141413;
+  --rf-surface: #1c1b19;
+  --rf-surface-muted: #242320;
+  --rf-surface-active: #2d2b28;
 
-  /* Typography */
-  --rf-text: #f8fafc;
-  --rf-text-muted: #cbd5e1;
+  --rf-text: #efeae2;
+  --rf-text-secondary: #b6afa5;
+  --rf-text-muted: #948d83;
 
-  /* Borders & focus */
-  --rf-border: #334155;
-  --rf-border-strong: #94a3b8;
-  --rf-focus-ring: #60a5fa;
+  --rf-border: #2c2a27;
+  --rf-border-strong: #7d776e;
+  --rf-focus-ring: #7eb4d6;
 
-  /* Brand accent */
-  --rf-accent: #60a5fa;
-  --rf-accent-hover: #93c5fd;
-  --rf-accent-fg: #0b1120;
+  --rf-accent: #7eb4d6;
+  --rf-accent-hover: #9bc6e0;
+  --rf-accent-subtle: #1d2b36;
+  --rf-accent-fg: #121518;
 
-  /* Semantic status */
-  --rf-success: #86efac;
-  --rf-success-bg: #052e16;
-  --rf-warning: #fcd34d;
-  --rf-warning-bg: #422006;
-  --rf-danger: #fca5a5;
-  --rf-danger-bg: #450a0a;
-  --rf-info: #93c5fd;
-  --rf-info-bg: #172554;
+  --rf-success: #6ee7a8;
+  --rf-success-bg: #13261c;
+  --rf-warning: #f5c969;
+  --rf-warning-bg: #2b210e;
+  --rf-danger: #f28b82;
+  --rf-danger-bg: #2c1515;
+  --rf-info: #7eb4d6;
+  --rf-info-bg: #16232d;
+
+  --rf-shadow-sm: none;
+  --rf-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
 }

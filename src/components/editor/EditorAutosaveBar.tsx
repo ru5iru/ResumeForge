@@ -2,7 +2,7 @@ import type { ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus } from '../../modules/editor';
 import type { StorageError, StorageQuotaEstimate } from '../../modules/storage';
 import { ConflictResolutionDialog, StorageQuotaBanner } from '../storage';
-import { Button } from '../ui';
+import { Button, cn } from '../ui';
 
 const STATUS_LABELS: Readonly<Record<EditorSaveStatus, string>> = {
   idle: 'Ready',
@@ -11,6 +11,18 @@ const STATUS_LABELS: Readonly<Record<EditorSaveStatus, string>> = {
   saved: 'Saved locally',
   error: 'Save failed',
 };
+
+const STATUS_DOTS: Readonly<Record<EditorSaveStatus, string>> = {
+  idle: 'bg-text-muted',
+  dirty: 'bg-warning',
+  saving: 'bg-info',
+  saved: 'bg-success',
+  error: 'bg-danger',
+};
+
+function formatTimestamp(iso: string): string {
+  return iso.replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
+}
 
 export interface EditorAutosaveBarProps {
   readonly document: ResumeDocument;
@@ -45,17 +57,31 @@ export function EditorAutosaveBar({
 
   return (
     <div data-slot="editor-autosave-bar" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
           <span
             role="status"
             data-save-status={saveStatus}
-            className="rounded-sm border border-border bg-surface-muted px-2 py-0.5 font-semibold text-text"
+            className="inline-flex items-center gap-2 font-medium text-text"
           >
+            <span
+              aria-hidden="true"
+              className={cn('h-2 w-2 rounded-xs', STATUS_DOTS[saveStatus])}
+            />
             {STATUS_LABELS[saveStatus]}
           </span>
-          <span className="text-text-muted">Revision {document.revision}</span>
-          {lastSavedAt ? <span className="text-text-muted">Updated {lastSavedAt}</span> : null}
+          <span aria-hidden="true" className="text-border-strong">
+            ·
+          </span>
+          <span className="rf-folio">Revision {document.revision}</span>
+          {lastSavedAt ? (
+            <>
+              <span aria-hidden="true" className="text-border-strong">
+                ·
+              </span>
+              <span className="rf-folio">Updated {formatTimestamp(lastSavedAt)}</span>
+            </>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

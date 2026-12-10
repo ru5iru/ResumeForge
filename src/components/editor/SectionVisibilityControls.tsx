@@ -22,15 +22,15 @@ export function SectionVisibilityControls({
     <section
       aria-labelledby="section-visibility-heading"
       data-slot="section-visibility-controls"
-      className="rounded-md border border-border bg-surface p-4"
+      className="rounded-md border border-border bg-surface p-5 shadow-sm"
     >
-      <h3 id="section-visibility-heading" className="mt-0 mb-1 text-sm font-semibold text-text">
+      <h3 id="section-visibility-heading" className="mt-0 mb-1 text-sm font-medium text-text">
         Section visibility
       </h3>
-      <p className="mt-0 mb-3 text-xs text-text-muted">
+      <p className="mt-0 mb-4 text-xs text-text-muted">
         Hidden sections are omitted from generated output while preserving all stored data.
       </p>
-      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {document.sectionOrder.map((key) => {
           const label = sectionLabels.get(key) ?? key;
           const hidden = isSectionHidden(document.hiddenSections, key);
@@ -39,18 +39,25 @@ export function SectionVisibilityControls({
               key={key}
               data-section-key={key}
               data-visibility={hidden ? 'hidden' : 'visible'}
-              className="flex items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted px-2.5 py-1.5 text-xs"
+              className="flex min-h-10 items-center justify-between gap-3 rounded-sm border border-border bg-surface-muted/50 px-3 py-1 text-xs"
             >
-              <span className={hidden ? 'text-text-muted line-through' : 'font-medium text-text'}>
+              <span
+                className={
+                  hidden
+                    ? 'truncate text-text-muted line-through'
+                    : 'truncate font-medium text-text'
+                }
+              >
                 {label}
               </span>
               <Button
                 type="button"
-                variant="secondary"
+                variant={hidden ? 'ghost' : 'secondary'}
                 size="sm"
                 disabled={saving}
                 aria-pressed={hidden}
                 aria-label={hidden ? `Show ${label} section` : `Hide ${label} section`}
+                className="shrink-0"
                 onClick={() => void onToggleVisibility(key)}
               >
                 {hidden ? 'Hidden' : 'Visible'}

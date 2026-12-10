@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DragEvent, KeyboardEvent } from 'react';
 import type { ResumeDocument, SectionKey } from '../../modules/core';
-import { Button } from '../ui';
+import { ArrowDownIcon, ArrowUpIcon, Button } from '../ui';
 import { buildEditorSections } from './editorSections';
 import { getKeyboardReorderTargetIndex } from './experienceBulletModel';
 import { reorderSections } from './sectionOrderModel';
@@ -63,16 +63,17 @@ export function SectionOrderControls({
     <section
       aria-labelledby="section-order-heading"
       data-slot="section-order-controls"
-      className="rounded-md border border-border bg-surface p-4"
+      className="rounded-md border border-border bg-surface p-5 shadow-sm"
     >
-      <h3 id="section-order-heading" className="mt-0 mb-1 text-sm font-semibold text-text">
+      <h3 id="section-order-heading" className="mt-0 mb-1 text-sm font-medium text-text">
         Section order
       </h3>
-      <p className="mt-0 mb-3 text-xs text-text-muted">
-        Reorder sections with Move up / Move down, Alt+Arrow keys, or drag-and-drop. The order
-        persists and applies directly to generated source.
+      <p className="mt-0 mb-4 text-xs text-text-muted">
+        Reorder with buttons, <kbd className="rf-kbd">Alt</kbd> + <kbd className="rf-kbd">↑</kbd> /{' '}
+        <kbd className="rf-kbd">↓</kbd>, or drag-and-drop. The order persists and applies directly
+        to generated source.
       </p>
-      <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
+      <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {order.map((key, index) => {
           const label = sectionLabels.get(key) ?? key;
           return (
@@ -87,12 +88,13 @@ export function SectionOrderControls({
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => handleDrop(index, event)}
               onDragEnd={() => setDragIndex(null)}
-              className="flex items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted px-2.5 py-1.5 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="flex min-h-10 items-center justify-between gap-3 rounded-sm border border-border bg-surface-muted/50 px-3 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              <span className="font-medium text-text">
-                {index + 1}. {label}
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="rf-folio w-5 shrink-0 text-right">{index + 1}.</span>
+                <span className="truncate font-medium text-text">{label}</span>
               </span>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   type="button"
                   variant="secondary"
@@ -101,7 +103,8 @@ export function SectionOrderControls({
                   aria-label={`Move ${label} up`}
                   onClick={() => handleMove(index, index - 1)}
                 >
-                  Move up
+                  <ArrowUpIcon size={14} />
+                  <span>Move up</span>
                 </Button>
                 <Button
                   type="button"
@@ -111,7 +114,8 @@ export function SectionOrderControls({
                   aria-label={`Move ${label} down`}
                   onClick={() => handleMove(index, index + 1)}
                 >
-                  Move down
+                  <ArrowDownIcon size={14} />
+                  <span>Move down</span>
                 </Button>
               </div>
             </li>

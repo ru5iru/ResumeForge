@@ -50,16 +50,16 @@ export function DeleteResumeDialog({
         </>
       }
     >
-      <div className="space-y-3 text-sm text-text">
+      <div className="space-y-3 text-sm text-text-secondary">
         <p className="m-0">
           This action removes only{' '}
-          <strong className="text-text">{resume ? resume.title : 'this resume'}</strong> from local
-          IndexedDB storage and cannot be undone. Other saved resumes are not affected.
+          <strong className="font-medium text-text">{resume ? resume.title : 'this resume'}</strong>{' '}
+          from local IndexedDB storage and cannot be undone. Other saved resumes are not affected.
         </p>
         {errorMessage ? (
           <div
             role="alert"
-            className="rounded-sm border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
+            className="rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger"
           >
             {errorMessage}
           </div>
