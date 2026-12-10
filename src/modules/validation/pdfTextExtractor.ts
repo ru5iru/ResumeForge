@@ -1,3 +1,4 @@
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { hasValidPdfHeader } from '../compiler';
 
 export interface ExtractedTextItem {
@@ -61,6 +62,9 @@ export async function extractPdfTextByPage(pdfBytes: Uint8Array): Promise<PdfTex
   }
 
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerSrc) {
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  }
   const loadingTask = pdfjs.getDocument({
     data: pdfBytes.slice(),
     disableAutoFetch: true,

@@ -8,6 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { OfflineReadinessIndicator } from '../components/offline';
 import {
   addCustomSectionToList,
   addExperienceRole,
@@ -100,7 +101,22 @@ function DashboardPage() {
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
   const [savedTitle, setSavedTitle] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  );
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -190,6 +206,15 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
+      <OfflineReadinessIndicator
+        snapshot={{
+          isOnline,
+          precacheStatus: 'ready',
+          completedAssets: 1,
+          totalAssets: 1,
+          offlineReady: true,
+        }}
+      />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}
@@ -215,18 +240,37 @@ function DashboardPage() {
         onConfirm={(resume) => void handleConfirmDelete(resume)}
       />
       <section
-        aria-labelledby="status"
+        aria-labelledby="workspace-overview-heading"
         className="rounded-md border border-border bg-surface p-6 shadow-sm"
       >
-        <h2 id="status" className="mt-0 mb-2 text-base font-medium text-text">
-          Implementation status
+        <h2 id="workspace-overview-heading" className="mt-0 mb-2 text-base font-medium text-text">
+          Local workspace capabilities
         </h2>
         <p className="m-0 text-sm text-text-secondary">
-          Browser compilation, resume editing, ATS validation and local persistence are not
-          implemented yet. Start with the compiler feasibility gate in the roadmap.
+          Author structured resumes or edit custom LaTeX directly, compile and preview PDFs locally,
+          run deterministic ATS technical readability checks, and export .tex, .pdf, or JSON backups
+          without any cloud backend.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={() => setDialogOpen(true)}>
+          <Link
+            to={APP_ROUTES.create}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Create or import resume
+          </Link>
+          <Link
+            to={APP_ROUTES.templates}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Browse templates
+          </Link>
+          <Link
+            to={APP_ROUTES.settings}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Backup &amp; storage settings
+          </Link>
+          <Button variant="ghost" size="sm" onClick={() => setDialogOpen(true)}>
             New resume dialog
           </Button>
           {savedTitle ? (

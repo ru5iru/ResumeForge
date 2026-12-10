@@ -75,8 +75,30 @@ export function SettingsWorkspace() {
   }, []);
 
   useEffect(() => {
-    void refreshStorageInfo();
-  }, [refreshStorageInfo]);
+    let active = true;
+    const storageApi = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+    const supported = Boolean(storageApi && typeof storageApi.persist === 'function');
+
+    void getStorageQuotaEstimate().then(async (estimate) => {
+      if (!active) return;
+      setQuotaEstimate(estimate);
+      setPersistApiSupported(supported);
+      if (storageApi && typeof storageApi.persisted === 'function') {
+        try {
+          const isPersisted = await storageApi.persisted();
+          if (active) setPersisted(isPersisted);
+        } catch {
+          if (active) setPersisted(null);
+        }
+      } else {
+        setPersisted(null);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleExportFullBackup() {
     if (busy) return;

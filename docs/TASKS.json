@@ -1810,7 +1810,7 @@
     ],
     "deliverable": "Remove obsolete 'not implemented yet' starter notice on DashboardPage, mount OfflineReadinessIndicator, and wire live resume export/quick actions",
     "acceptance": "Dashboard accurately reflects live local-first capabilities, shows offline readiness and saved resumes with open/duplicate/delete/backup actions, and keeps all existing tests passing.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-166",

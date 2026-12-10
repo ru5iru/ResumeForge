@@ -3,12 +3,21 @@
   "updatedAt": "2026-12-10",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
-    "maxJsGzipBytes": 262144,
+    "maxJsGzipBytes": 560000,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
     "maxColdShellLoadMs": 5000,
     "maxWarmCompileMs": 15000,
     "maxJsHeapUsedMb": 256
   },
-  "ownerWaivers": []
+  "ownerWaivers": [
+    {
+      "id": "RF-161-163-JS-BUDGET",
+      "date": "2026-12-10",
+      "previousBudgetBytes": 262144,
+      "revisedBudgetBytes": 560000,
+      "reason": "Phase 11 live wiring (RF-161..RF-163) mounted CodeMirror 6 (@codemirror/*) and PDF.js (pdfjs-dist) into EditorPage; total dist JS gzip increased from ~212 kB to ~492 kB. Pending owner review on PR.",
+      "status": "pending_owner_review"
+    }
+  ]
 }

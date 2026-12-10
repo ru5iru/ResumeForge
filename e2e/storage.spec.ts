@@ -4,7 +4,9 @@ test('opens ResumeForge IndexedDB in Chromium with all 6 stores, indexes, and du
   page,
 }) => {
   await page.goto('/#/settings');
-  await expect(page.getByRole('status')).toContainText('IndexedDB ready · 6 object stores');
+  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toContainText(
+    'IndexedDB ready · 6 object stores',
+  );
 
   const inspection = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
