@@ -1700,7 +1700,7 @@
     ],
     "deliverable": "Version/changelog and reproducible archive",
     "acceptance": "Tag points to verified commit; no real resumes or secrets packaged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-156",
@@ -1711,7 +1711,7 @@
     ],
     "deliverable": "Native packaging ADR and threat model",
     "acceptance": "Choose browser WASM reuse or local compiler; OS support and licenses documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-157",
@@ -1722,7 +1722,7 @@
     ],
     "deliverable": "Tauri shell with minimum capabilities",
     "acceptance": "Install/uninstall and local workspace verified; no broad filesystem access.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-158",
@@ -1733,7 +1733,7 @@
     ],
     "deliverable": "Import/export between browser and native",
     "acceptance": "Round-trip backup matches; separate origin storage explained.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-159",
@@ -1744,7 +1744,7 @@
     ],
     "deliverable": "Signing, update and OS packaging evidence",
     "acceptance": "Release owner accepts signing and distribution model before publishing.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-160",
