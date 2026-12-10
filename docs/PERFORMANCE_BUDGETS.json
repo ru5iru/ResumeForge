@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-10",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
-    "maxJsGzipBytes": 560000,
+    "maxJsGzipBytes": 950000,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
     "maxColdShellLoadMs": 5000,
@@ -16,7 +16,15 @@
       "date": "2026-12-10",
       "previousBudgetBytes": 262144,
       "revisedBudgetBytes": 560000,
-      "reason": "Phase 11 live wiring (RF-161..RF-163) mounted CodeMirror 6 (@codemirror/*) and PDF.js (pdfjs-dist) into EditorPage; total dist JS gzip increased from ~212 kB to ~492 kB. Pending owner review on PR.",
+      "reason": "Phase 11 live wiring (RF-161..RF-163) mounted CodeMirror 6 (@codemirror/*) and PDF.js (pdfjs-dist) into EditorPage; total dist JS gzip increased from ~212 kB to ~492 kB.",
+      "status": "approved_via_pr_69"
+    },
+    {
+      "id": "RF-170-PDF-WORKER-JS-BUDGET",
+      "date": "2026-12-10",
+      "previousBudgetBytes": 560000,
+      "revisedBudgetBytes": 950000,
+      "reason": "QA Round 5 (RF-170) switched pdfjsLoader.ts to isolated Vite ?worker bundles (pdf.worker.min-*.js, ~396 kB gzip) so concurrent PdfViewer and ATS extraction work cleanly offline under strict CSP; total dist/*.js gzip is ~889 kB. Pending owner review on PR.",
       "status": "pending_owner_review"
     }
   ]

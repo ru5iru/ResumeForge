@@ -66,3 +66,14 @@
 - [x] License owner sign-off recorded in `docs/adr/0004-compiler-licensing.md` and `THIRD_PARTY_NOTICES.md`.
 - [x] Local verification (`npm run check` + task-record validator) green on release candidate branch.
 - [ ] PR merged with green GitHub Actions CI on `main` (required before executing `RF-155 — Tag release`).
+
+---
+
+## 6. Phase 11 Live Wiring & Full-Feature QA Sign-Off (`RF-161`–`RF-170`)
+
+- [x] `RF-161`–`RF-165`: LaTeX source editor + `.tex` export, local PDF compile/preview/export, live `AtsValidationPanel`, `SettingsWorkspace` backup/restore/storage/offline controls, and live `DashboardPage` wired and verified.
+- [x] `RF-166` (`e2e/qa-dashboard-import.spec.ts`): Dashboard CRUD, UTF-8 `.txt` upload with BOM, parser review, and negative paths verified in Chromium.
+- [x] `RF-167` (`e2e/qa-editor-templates.spec.ts`): Structured sections, unsafe link sanitization, formatting bounds, section visibility/ordering, reload persistence, and all 4 templates verified in Chromium.
+- [x] `RF-168` (`e2e/qa-source-pdf-export.spec.ts`): Real `.tex` & `%PDF-` downloads, divergence guard resolution, zoom controls, and stale-export block verified in Chromium.
+- [x] `RF-169` (`e2e/qa-ats-backup-conflict.spec.ts`): ATS extracted-text inspector, full backup round-trip, hostile backup rejection, guarded `DELETE ALL`, and multi-tab conflict resolution verified in Chromium.
+- [x] `RF-170` (`e2e/qa-offline-themes-responsive.spec.ts`): Light/dark theme + desktop/mobile zero-overflow sweep and full offline edit/compile/export verified in Chromium.

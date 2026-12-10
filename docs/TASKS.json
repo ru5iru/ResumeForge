@@ -1821,7 +1821,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for Dashboard CRUD, UTF-8 .txt upload, raw text paste, deterministic parser, and ImportReviewScreen commit flow",
     "acceptance": "Positive and negative paths (empty, oversized, invalid file, ambiguous/unparsed lines, accept/reject/edit, duplicate/delete confirmation) pass in Playwright E2E with synthetic fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-167",
@@ -1832,7 +1832,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for all structured sections, link sanitization, partial dates, skills punctuation, section visibility/ordering, formatting bounds, and all four templates",
     "acceptance": "All structured sections, reordering, visibility toggles, formatting bounds, and template switches persist across reloads without data loss, truncation, or layout overflow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-168",
@@ -1843,7 +1843,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for generated/custom LaTeX editing, divergence guard resolution, local PDF compilation, viewer controls, and real .tex/.pdf downloads",
     "acceptance": "Browser downloads produce valid .tex and .pdf files matching active source; custom source is never silently overwritten; stale PDF export stays blocked until recompiled.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-169",
@@ -1854,7 +1854,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for AtsValidationPanel, JSON backup round-trip, hostile backup rejection, RestorePreviewDialog modes, StorageSettingsPanel, and ConflictResolutionDialog",
     "acceptance": "Backup export/restore round-trip is lossless; malformed backups fail without writes; delete-all requires explicit confirmation; multi-tab conflict preserves edits safely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-170",
@@ -1865,6 +1865,6 @@
     ],
     "deliverable": "Final full-app regression sweep across light/dark themes and desktop/mobile viewports, offline/CSP/WCAG AA verification, and updated docs/USER_GUIDE.md and docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% with zero regressions across all live features and documented QA sign-off.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]
