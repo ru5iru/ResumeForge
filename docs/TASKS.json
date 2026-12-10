@@ -1568,7 +1568,7 @@
     ],
     "deliverable": "No telemetry, remote fonts or user content logs",
     "acceptance": "Network capture with synthetic data shows only expected same-origin assets.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-144",
