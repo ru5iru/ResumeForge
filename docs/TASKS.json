@@ -1722,7 +1722,7 @@
     ],
     "deliverable": "Tauri shell with minimum capabilities",
     "acceptance": "Install/uninstall and local workspace verified; no broad filesystem access.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-158",
