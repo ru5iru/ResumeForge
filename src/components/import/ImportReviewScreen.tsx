@@ -32,7 +32,7 @@ function DecisionControls({
   readonly onSelect: (decision: ReviewDecision) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         variant={decision === 'accepted' ? 'primary' : 'secondary'}
         size="sm"
@@ -76,12 +76,12 @@ export function ImportReviewScreen({
 
   return (
     <section aria-labelledby="import-review-heading" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="import-review-heading" className="m-0 text-xl font-bold text-text">
+          <h2 id="import-review-heading" className="m-0 text-xl font-medium text-text">
             Review parsed candidates
           </h2>
-          <p className="mt-1 mb-0 text-sm text-text-muted">
+          <p className="mt-1 mb-0 text-sm text-text-secondary">
             Accept, edit, or reject each candidate below. Ambiguous fields are never applied
             automatically.
           </p>
@@ -99,12 +99,12 @@ export function ImportReviewScreen({
       {report.warnings.length > 0 ? (
         <div
           role="alert"
-          className="rounded-sm border border-border bg-surface-muted p-3 text-xs text-text"
+          className="rounded-sm border border-warning/40 bg-warning-bg p-4 text-xs text-text"
         >
-          <p className="mt-0 mb-1.5 font-semibold text-text">
+          <p className="mt-0 mb-2 font-medium text-warning">
             Parser review notes ({report.warnings.length})
           </p>
-          <ul className="m-0 list-disc space-y-1 pl-4 text-text-muted">
+          <ul className="m-0 list-disc space-y-1 pl-4 text-text-secondary">
             {report.warnings.map((warning, idx) => (
               <li key={idx}>{warning}</li>
             ))}
@@ -116,7 +116,7 @@ export function ImportReviewScreen({
         primaryLabel="Parsed candidate fields for review"
         secondaryLabel="Original raw source text"
         primary={
-          <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4">
+          <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5 shadow-sm">
             <Field id="review-resume-title" label="New resume title">
               {(controlProps) => (
                 <Input
@@ -138,12 +138,15 @@ export function ImportReviewScreen({
             ).map(([key, item]) => (
               <div
                 key={item.id}
-                className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted p-3"
+                className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted/50 p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-text">
-                    {item.label} · {formatLineRange(item)}
-                    {item.ambiguous ? ' · Needs review (ambiguous)' : ''}
+                  <span className="flex flex-wrap items-baseline gap-2 text-xs text-text">
+                    <strong className="font-medium">{item.label}</strong>
+                    <span className="rf-folio">{formatLineRange(item)}</span>
+                    {item.ambiguous ? (
+                      <span className="text-warning">Needs review (ambiguous)</span>
+                    ) : null}
                   </span>
                   <DecisionControls
                     decision={item.decision}
@@ -173,10 +176,11 @@ export function ImportReviewScreen({
 
             {/* Summary */}
             {state.summary ? (
-              <div className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted p-3">
+              <div className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted/50 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-text">
-                    Summary · {formatLineRange(state.summary)}
+                  <span className="flex flex-wrap items-baseline gap-2 text-xs text-text">
+                    <strong className="font-medium">Summary</strong>
+                    <span className="rf-folio">{formatLineRange(state.summary)}</span>
                   </span>
                   <DecisionControls
                     decision={state.summary.decision}
@@ -205,7 +209,7 @@ export function ImportReviewScreen({
               </div>
             ) : null}
 
-            {/* Section candidate summaries (experience, education, skills, projects, certifications, custom) */}
+            {/* Section candidate summaries */}
             {(
               [
                 ['Experience', 'experience', state.experience],
@@ -218,15 +222,18 @@ export function ImportReviewScreen({
             ).map(([heading, key, items]) =>
               items.length > 0 ? (
                 <div key={key} className="space-y-2">
-                  <h3 className="m-0 text-sm font-semibold text-text">{heading}</h3>
+                  <h3 className="m-0 text-sm font-medium text-text">{heading}</h3>
                   {items.map((item, idx) => (
                     <div
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted p-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
                     >
-                      <span className="text-text">
-                        <strong>{item.label}</strong> · {formatLineRange(item)}
-                        {item.ambiguous ? ' · Needs review (ambiguous)' : ''}
+                      <span className="flex flex-wrap items-baseline gap-2 text-text">
+                        <strong className="font-medium">{item.label}</strong>
+                        <span className="rf-folio">{formatLineRange(item)}</span>
+                        {item.ambiguous ? (
+                          <span className="text-warning">Needs review (ambiguous)</span>
+                        ) : null}
                       </span>
                       <DecisionControls
                         decision={item.decision}
@@ -251,11 +258,11 @@ export function ImportReviewScreen({
 
             {/* Unparsed lines explicitly visible */}
             {report.unparsedLines.length > 0 ? (
-              <div className="rounded-sm border border-dashed border-border bg-surface-muted p-3 text-xs">
-                <p className="mt-0 mb-1.5 font-semibold text-text">
+              <div className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 p-3 text-xs">
+                <p className="mt-0 mb-2 font-medium text-text">
                   Unparsed lines retained for manual entry ({report.unparsedLines.length})
                 </p>
-                <ul className="m-0 list-none space-y-1 p-0 font-mono text-text-muted">
+                <ul className="m-0 list-none space-y-1 p-0 font-mono text-text-muted tabular-nums">
                   {report.unparsedLines.map((line) => (
                     <li key={line.lineNumber}>
                       L{line.lineNumber}: {line.raw}
@@ -266,12 +273,13 @@ export function ImportReviewScreen({
             ) : null}
 
             {/* Explicit raw-text retention opt-in */}
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary">
               <input
                 type="checkbox"
                 checked={state.retainRawText}
                 disabled={committing}
                 onChange={(e) => onChangeState({ ...state, retainRawText: e.target.checked })}
+                className="h-4 w-4 accent-accent"
               />
               <span>Keep original raw import text as a hidden reference section</span>
             </label>
@@ -279,7 +287,7 @@ export function ImportReviewScreen({
             {errorMessage ? (
               <div
                 role="alert"
-                className="rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+                className="rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-xs text-danger"
               >
                 {errorMessage}
               </div>
@@ -293,13 +301,14 @@ export function ImportReviewScreen({
           </div>
         }
         secondary={
-          <div className="rounded-md border border-border bg-surface p-4">
-            <h3 className="mt-0 mb-2 text-sm font-semibold text-text">
-              Original source text ({report.document.lines.length} lines)
-            </h3>
+          <div className="rounded-md border border-border bg-surface p-5 shadow-sm">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
+              <h3 className="m-0 text-sm font-medium text-text">Original source text</h3>
+              <span className="rf-folio">{report.document.lines.length} lines</span>
+            </div>
             <ol
               aria-label="Original source lines"
-              className="m-0 max-h-[34rem] list-none overflow-auto rounded-sm bg-surface-muted p-3 font-mono text-xs leading-relaxed text-text"
+              className="m-0 max-h-[34rem] list-none overflow-auto rounded-sm border border-border bg-surface-muted/60 p-3 font-mono text-xs leading-relaxed text-text tabular-nums"
             >
               {report.document.lines.map((line) => (
                 <li key={line.lineNumber} className="flex gap-3 whitespace-pre-wrap break-words">

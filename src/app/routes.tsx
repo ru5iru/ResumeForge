@@ -177,13 +177,13 @@ function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[900px]">
-      <header className="mb-8">
-        <p className="text-xs font-semibold tracking-[0.12em] text-text-muted">
-          LOCAL-FIRST RESUME BUILDER
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <header>
+        <p className="rf-folio mt-0 mb-2">Local-first resume workbench</p>
+        <h1 className="m-0 text-3xl font-medium tracking-[-0.015em] text-text">ResumeForge</h1>
+        <p className="mt-2 mb-0 text-sm text-text-secondary">
+          Browser-local structured and LaTeX resume authoring
         </p>
-        <h1 className="my-1 text-[clamp(2rem,5vw,3rem)] font-bold text-text">ResumeForge</h1>
-        <p className="text-text-muted">Starter workspace · pre-MVP</p>
       </header>
       <ResumeList
         resumes={resumes}
@@ -211,21 +211,21 @@ function DashboardPage() {
       />
       <section
         aria-labelledby="status"
-        className="my-4 rounded-md border border-border bg-surface p-5"
+        className="rounded-md border border-border bg-surface p-6 shadow-sm"
       >
-        <h2 id="status" className="mt-0 mb-2 text-lg font-semibold text-text">
+        <h2 id="status" className="mt-0 mb-2 text-base font-medium text-text">
           Implementation status
         </h2>
-        <p className="text-text">
+        <p className="m-0 text-sm text-text-secondary">
           Browser compilation, resume editing, ATS validation and local persistence are not
           implemented yet. Start with the compiler feasibility gate in the roadmap.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="primary" onClick={() => setDialogOpen(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setDialogOpen(true)}>
             New resume dialog
           </Button>
           {savedTitle ? (
-            <p role="status" className="m-0 text-sm text-success">
+            <p role="status" className="m-0 text-sm font-medium text-success">
               Draft title ready: {savedTitle}
             </p>
           ) : null}
@@ -233,17 +233,20 @@ function DashboardPage() {
       </section>
       <section
         aria-labelledby="fixture"
-        className="my-4 rounded-md border border-border bg-surface p-5"
+        className="rounded-md border border-border bg-surface p-6 shadow-sm"
       >
-        <h2 id="fixture" className="mt-0 mb-2 text-lg font-semibold text-text">
-          LaTeX proof-of-concept fixture
-        </h2>
-        <p className="mb-3 text-text-muted">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="fixture" className="m-0 text-base font-medium text-text">
+            LaTeX proof-of-concept fixture
+          </h2>
+          <span className="rf-folio">sample-resume.tex</span>
+        </div>
+        <p className="mt-0 mb-4 text-sm text-text-secondary">
           Synthetic example for testing compilation and text extraction. No personal data is used.
         </p>
         <pre
           tabIndex={0}
-          className="overflow-x-auto whitespace-pre-wrap break-words rounded-sm bg-surface-muted p-4 font-mono text-[0.83rem] text-text"
+          className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-sm border border-border bg-surface-muted/60 p-4 font-mono text-xs leading-relaxed text-text"
         >
           {sample}
         </pre>
@@ -362,12 +365,12 @@ function CreatePage() {
   return (
     <section
       aria-labelledby="create-heading"
-      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
+      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
+      <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Create resume
       </h1>
-      <p className="text-text-muted">
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
         Start from a blank structured resume locally in IndexedDB. Raw text import and deterministic
         parsing will also connect here in Phase 3.
       </p>
@@ -383,10 +386,10 @@ function CreatePage() {
       />
       <hr className="my-6 border-border" />
       <section aria-labelledby="raw-input-heading">
-        <h2 id="raw-input-heading" className="mt-0 mb-2 text-lg font-semibold text-text">
+        <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
           Or paste existing plain text
         </h2>
-        <p className="mt-0 mb-3 text-sm text-text-muted">
+        <p className="mt-0 mb-4 text-sm text-text-secondary">
           Prepare raw text locally for deterministic parsing and review before creating a resume.
         </p>
         {reviewState ? (
@@ -953,13 +956,16 @@ function EditorPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="mt-0 mb-1 text-2xl font-bold text-text">Resume editor</h1>
-        <p className="m-0 text-sm text-text-muted">
-          {resumeId
-            ? `Active resume workspace: ${resumeId}`
-            : 'Create or edit a structured resume manually using the canonical local schema.'}
-        </p>
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h1 className="mt-0 mb-1 text-2xl font-medium text-text">Resume editor</h1>
+          <p className="m-0 text-sm text-text-secondary">
+            {resumeId
+              ? `Active resume workspace: ${resumeId}`
+              : 'Create or edit a structured resume manually using the canonical local schema.'}
+          </p>
+        </div>
+        {document ? <span className="rf-folio">{document.title}</span> : null}
       </header>
       {document ? (
         <EditorAutosaveBar
@@ -995,7 +1001,7 @@ function EditorPage() {
                 saving={saving}
                 onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
               />
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <div className="flex flex-col gap-4">
                 <SectionVisibilityControls
                   document={document}
                   saving={saving}
@@ -1267,12 +1273,12 @@ function TemplatesPage() {
   return (
     <section
       aria-labelledby="templates-heading"
-      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
+      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
+      <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Templates
       </h1>
-      <p className="mt-0 mb-4 text-text-muted">
+      <p className="mt-0 mb-6 text-sm text-text-secondary">
         Classic, Modern, Professional, and Academic single-column ATS-oriented LaTeX templates.
         Selecting a template updates layout metadata only and never mutates resume facts or
         overrides custom source silently.
@@ -1313,17 +1319,27 @@ function SettingsPage() {
   return (
     <section
       aria-labelledby="settings-heading"
-      className="mx-auto my-4 max-w-[900px] rounded-md border border-border bg-surface p-5"
+      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h1 id="settings-heading" className="mt-0 mb-2 text-2xl font-bold text-text">
+      <h1 id="settings-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Settings
       </h1>
-      <p className="text-text-muted">
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
         Local IndexedDB backup/restore, offline compiler cache status, and clear-data controls will
         be managed here. No data leaves your browser.
       </p>
-      <div className="mt-4 rounded-sm border border-border bg-surface-muted p-3 text-sm">
-        <p role="status" className="m-0 text-text">
+      <div className="flex items-center gap-2 rounded-sm border border-border bg-surface-muted/60 px-4 py-3 text-sm">
+        <span
+          aria-hidden="true"
+          className={
+            storageHealth === null
+              ? 'h-2 w-2 shrink-0 rounded-xs bg-text-muted'
+              : storageHealth.ok
+                ? 'h-2 w-2 shrink-0 rounded-xs bg-success'
+                : 'h-2 w-2 shrink-0 rounded-xs bg-danger'
+          }
+        />
+        <p role="status" className="m-0 text-text tabular-nums">
           {storageHealth === null
             ? 'Checking local IndexedDB storage…'
             : storageHealth.ok
@@ -1339,18 +1355,18 @@ function NotFoundPage() {
   return (
     <section
       aria-labelledby="not-found-heading"
-      className="mx-auto my-4 max-w-[900px] rounded-md border border-danger bg-danger-bg p-5"
+      className="mx-auto w-full max-w-3xl rounded-md border border-danger/40 bg-danger-bg p-6"
     >
-      <h1 id="not-found-heading" className="mt-0 mb-2 text-2xl font-bold text-danger">
+      <h1 id="not-found-heading" className="mt-0 mb-2 text-2xl font-medium text-danger">
         Page not found
       </h1>
-      <p className="mb-4 text-text">
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
         The requested route does not exist in ResumeForge. Return to the dashboard to continue
         working locally.
       </p>
       <Link
         to={APP_ROUTES.dashboard}
-        className="inline-flex items-center rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-fg no-underline hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         Back to Dashboard
       </Link>

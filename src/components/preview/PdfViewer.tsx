@@ -78,7 +78,7 @@ export function PdfViewer({
       <div
         role="alert"
         data-slot="pdf-viewer-error"
-        className="rounded-sm border border-danger bg-danger-bg p-4 text-xs text-danger"
+        className="rounded-sm border border-danger/40 bg-danger-bg p-4 text-xs text-danger"
       >
         {renderError}
       </div>
@@ -89,7 +89,7 @@ export function PdfViewer({
     return (
       <div
         data-slot="pdf-viewer-empty"
-        className="rounded-sm border border-dashed border-border bg-surface-muted p-6 text-center text-xs text-text-muted"
+        className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8 text-center text-xs text-text-secondary"
       >
         Compile your resume locally to preview the rendered PDF page and accessible text layer.
       </div>
@@ -97,22 +97,26 @@ export function PdfViewer({
   }
 
   return (
-    <div data-slot="pdf-viewer" className="flex flex-col gap-3">
-      <div className="overflow-auto rounded-sm border border-border bg-surface-muted p-3">
+    <div data-slot="pdf-viewer" className="flex flex-col gap-4">
+      {/* Rendered PDF sheet resting on calm drafting mat */}
+      <div className="overflow-auto rounded-sm border border-border bg-surface-muted p-4">
         <canvas
           ref={canvasRef}
           data-slot="pdf-page-canvas"
           aria-label={`Resume PDF page ${pageNumber}${numPages > 0 ? ` of ${numPages}` : ''}`}
-          className="mx-auto block max-w-full bg-white shadow-sm"
+          className="mx-auto block max-w-full bg-white shadow-md"
         />
       </div>
       <div
         data-slot="pdf-text-layer"
         aria-label={`Extracted text layer for page ${pageNumber}`}
-        className="rounded-sm border border-border bg-surface-muted p-2.5 text-xs text-text"
+        className="rounded-sm border border-border bg-surface-muted/60 p-3 text-xs text-text"
       >
-        <p className="mt-0 mb-1 font-semibold text-text-muted">Accessible text layer</p>
-        <p className="m-0 whitespace-pre-wrap break-words">
+        <div className="mb-1 flex items-baseline justify-between gap-2">
+          <p className="m-0 font-medium text-text-secondary">Accessible text layer</p>
+          <span className="rf-folio">p. {pageNumber}</span>
+        </div>
+        <p className="m-0 whitespace-pre-wrap break-words text-text-secondary">
           {textItems.length > 0 ? textItems.join(' ') : 'No text extracted on this page yet.'}
         </p>
       </div>

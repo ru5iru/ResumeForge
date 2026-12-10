@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { PageSize } from '../../modules/core';
-import { Button, Field, Input } from '../ui';
+import { Button, cn, Field, Input } from '../ui';
 
 export interface CreateResumeFormProps {
   readonly title: string;
@@ -34,7 +34,7 @@ export function CreateResumeForm({
           <Input
             value={title}
             disabled={submitting}
-            placeholder="e.g. Senior Systems Engineer"
+            placeholder="Senior Systems Engineer"
             onChange={(event) => onTitleChange(event.target.value)}
             {...controlProps}
           />
@@ -42,31 +42,40 @@ export function CreateResumeForm({
       </Field>
 
       <fieldset className="m-0 border-0 p-0">
-        <legend className="mb-1.5 text-sm font-medium text-text">Page size</legend>
+        <legend className="mb-2 text-sm font-medium text-text">Page size</legend>
         <div className="flex flex-wrap gap-3">
-          {(['A4', 'Letter'] as const).map((size) => (
-            <label
-              key={size}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-border bg-surface-muted px-3 py-1.5 text-sm text-text"
-            >
-              <input
-                type="radio"
-                name="pageSize"
-                value={size}
-                checked={pageSize === size}
-                disabled={submitting}
-                onChange={() => onPageSizeChange(size)}
-              />
-              <span>{size}</span>
-            </label>
-          ))}
+          {(['A4', 'Letter'] as const).map((size) => {
+            const checked = pageSize === size;
+            return (
+              <label
+                key={size}
+                className={cn(
+                  'rf-interactive inline-flex h-9 cursor-pointer items-center gap-2 rounded-sm border px-3 text-sm',
+                  checked
+                    ? 'border-accent bg-accent-subtle text-accent'
+                    : 'border-border-strong bg-surface text-text hover:bg-surface-muted',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="pageSize"
+                  value={size}
+                  checked={checked}
+                  disabled={submitting}
+                  onChange={() => onPageSizeChange(size)}
+                  className="accent-accent"
+                />
+                <span className="font-medium">{size}</span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
 
       {errorMessage ? (
         <div
           role="alert"
-          className="rounded-sm border border-danger bg-danger-bg px-3 py-2 text-sm text-danger"
+          className="rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger"
         >
           {errorMessage}
         </div>

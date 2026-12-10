@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
-import { Button, cn } from '../components/ui';
+import { Button, cn, FolioMarkIcon } from '../components/ui';
 import { APP_ROUTES } from './routePaths';
 
 const NAV_ITEMS = [
@@ -26,24 +26,26 @@ export function AppLayout() {
       <a
         href="#main-content"
         onClick={handleSkipToMain}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg focus:no-underline"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg focus:no-underline"
       >
         Skip to main content
       </a>
 
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex min-h-14 w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-2">
           <div className="flex items-center gap-3">
             <Link
               to={APP_ROUTES.dashboard}
               onClick={() => setMenuOpen(false)}
-              className="text-base font-bold text-text no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="inline-flex items-center gap-2 text-base font-medium text-text no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              ResumeForge
+              <FolioMarkIcon size={18} className="shrink-0 text-accent" />
+              <span>ResumeForge</span>
             </Link>
-            <span className="rounded-sm border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-text-muted">
-              Local-only
+            <span aria-hidden="true" className="text-border-strong">
+              /
             </span>
+            <span className="rf-folio">local-only</span>
           </div>
 
           <Button
@@ -61,7 +63,7 @@ export function AppLayout() {
             id="primary-nav"
             aria-label="Primary"
             className={cn(
-              'w-full flex-col gap-1 pt-2 md:flex md:w-auto md:flex-row md:items-center md:gap-1.5 md:pt-0',
+              'w-full flex-col gap-1 py-2 md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:py-0',
               menuOpen ? 'flex' : 'hidden',
             )}
           >
@@ -73,9 +75,11 @@ export function AppLayout() {
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-sm px-3 py-1.5 text-sm font-medium no-underline transition-colors',
+                    'rf-interactive inline-flex h-8 items-center rounded-sm border px-3 text-sm font-medium no-underline',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-                    isActive ? 'bg-accent text-accent-fg' : 'text-text hover:bg-surface-muted',
+                    isActive
+                      ? 'border-border bg-accent-subtle text-accent'
+                      : 'border-transparent text-text-secondary hover:bg-surface-muted hover:text-text',
                   )
                 }
               >
@@ -89,15 +93,15 @@ export function AppLayout() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         <Outlet />
       </main>
 
       <footer className="border-t border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-text-muted">
-          <span>ResumeForge · Browser-local LaTeX resume builder</span>
-          <span>No cloud backend, analytics, or external font requests</span>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-text-muted">
+          <span>ResumeForge · Browser-local LaTeX resume workbench</span>
+          <span className="rf-folio">No cloud backend · No telemetry · Zero external fonts</span>
         </div>
       </footer>
     </div>

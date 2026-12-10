@@ -4,6 +4,7 @@ import {
   type RestoreMode,
   type RestorePreviewSummary,
 } from '../../modules/backup';
+import { Button } from '../ui';
 
 export interface RestorePreviewDialogProps {
   readonly preview: RestorePreviewSummary;
@@ -27,122 +28,152 @@ export function RestorePreviewDialog({
 
   return (
     <section
-      className="rf-restore-preview"
       role="region"
       aria-label="Backup restore preview"
       data-slot="restore-preview"
       data-conflict-count={preview.counts.conflictingResumes}
+      className="flex flex-col gap-5 rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <header className="rf-restore-preview-header">
-        <h2>Restore backup preview</h2>
-        <p className="rf-restore-preview-meta">
+      <header className="border-b border-border pb-4">
+        <h2 className="m-0 text-lg font-medium text-text">Restore backup preview</h2>
+        <p className="rf-folio mt-1 mb-0">
           Scope: {preview.scope} · Exported: {preview.exportedAt}
         </p>
       </header>
 
-      <p className="rf-restore-warning" role="note" data-slot="restore-plaintext-warning">
+      <p
+        role="note"
+        data-slot="restore-plaintext-warning"
+        className="m-0 rounded-sm border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-text"
+      >
         {preview.plaintextWarning}
       </p>
 
-      <dl className="rf-restore-counts" data-slot="restore-counts">
+      <dl
+        data-slot="restore-counts"
+        className="m-0 grid grid-cols-2 gap-3 rounded-sm border border-border bg-surface-muted/60 p-4 text-xs sm:grid-cols-3 lg:grid-cols-4"
+      >
         <div>
-          <dt>Resumes in backup</dt>
-          <dd>{preview.counts.resumes}</dd>
+          <dt className="text-text-muted">Resumes in backup</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.resumes}
+          </dd>
         </div>
         <div>
-          <dt>New resumes</dt>
-          <dd>{preview.counts.newResumes}</dd>
+          <dt className="text-text-muted">New resumes</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.newResumes}
+          </dd>
         </div>
         <div>
-          <dt>Conflicts with local resumes</dt>
-          <dd>{preview.counts.conflictingResumes}</dd>
+          <dt className="text-text-muted">Conflicts with local resumes</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.conflictingResumes}
+          </dd>
         </div>
         <div>
-          <dt>Custom LaTeX overrides</dt>
-          <dd>{preview.counts.sourceOverrides}</dd>
+          <dt className="text-text-muted">Custom LaTeX overrides</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.sourceOverrides}
+          </dd>
         </div>
         <div>
-          <dt>Version snapshots</dt>
-          <dd>{preview.counts.versions}</dd>
+          <dt className="text-text-muted">Version snapshots</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.versions}
+          </dd>
         </div>
         <div>
-          <dt>Embedded PDF artifacts</dt>
-          <dd>
+          <dt className="text-text-muted">Embedded PDF artifacts</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
             {preview.counts.artifacts} (omitted: {preview.counts.omittedArtifacts})
           </dd>
         </div>
         <div>
-          <dt>Preferences</dt>
-          <dd>{preview.counts.preferences}</dd>
+          <dt className="text-text-muted">Preferences</dt>
+          <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
+            {preview.counts.preferences}
+          </dd>
         </div>
       </dl>
 
       {preview.conflicts.length > 0 ? (
-        <div className="rf-restore-conflicts" data-slot="restore-conflicts">
-          <h3>Conflicting resumes ({preview.conflicts.length})</h3>
-          <ul>
+        <div
+          data-slot="restore-conflicts"
+          className="rounded-sm border border-warning/40 bg-warning-bg/60 p-4 text-xs"
+        >
+          <h3 className="mt-0 mb-2 text-sm font-medium text-warning">
+            Conflicting resumes ({preview.conflicts.length})
+          </h3>
+          <ul className="m-0 list-disc space-y-1 pl-4 text-text-secondary tabular-nums">
             {preview.conflicts.map((conflict) => (
               <li key={conflict.resumeId}>
-                <strong>{conflict.incomingTitle}</strong> (backup rev {conflict.incomingRevision})
-                conflicts with local <strong>{conflict.existingTitle}</strong> (local rev{' '}
-                {conflict.existingRevision})
+                <strong className="font-medium text-text">{conflict.incomingTitle}</strong> (backup
+                rev {conflict.incomingRevision}) conflicts with local{' '}
+                <strong className="font-medium text-text">{conflict.existingTitle}</strong> (local
+                rev {conflict.existingRevision})
               </li>
             ))}
           </ul>
         </div>
       ) : null}
 
-      <fieldset className="rf-restore-mode-fieldset">
-        <legend>Restore mode</legend>
-        <label>
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-2 text-sm font-medium text-text">Restore mode</legend>
+        <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-border bg-surface-muted/40 p-3 text-xs text-text">
           <input
             type="radio"
             name="restore-mode"
             value="merge-keep-existing"
             checked={selectedMode === 'merge-keep-existing'}
             onChange={() => setSelectedMode('merge-keep-existing')}
+            className="mt-0.5 accent-accent"
           />
-          Merge — add new resumes and keep existing local copies on conflict
+          <span>Merge — add new resumes and keep existing local copies on conflict</span>
         </label>
-        <label>
+        <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-border bg-surface-muted/40 p-3 text-xs text-text">
           <input
             type="radio"
             name="restore-mode"
             value="merge-overwrite-conflicts"
             checked={selectedMode === 'merge-overwrite-conflicts'}
             onChange={() => setSelectedMode('merge-overwrite-conflicts')}
+            className="mt-0.5 accent-accent"
           />
-          Merge — overwrite conflicting local resumes with backup copies
+          <span>Merge — overwrite conflicting local resumes with backup copies</span>
         </label>
-        <label>
+        <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-danger/30 bg-danger-bg/40 p-3 text-xs text-text">
           <input
             type="radio"
             name="restore-mode"
             value="replace-all"
             checked={selectedMode === 'replace-all'}
             onChange={() => setSelectedMode('replace-all')}
+            className="mt-0.5 accent-danger"
           />
-          Replace all — erase current local data ({preview.existingResumeCount} resume(s)) and
-          restore only this backup
+          <span>
+            Replace all — erase current local data ({preview.existingResumeCount} resume(s)) and
+            restore only this backup
+          </span>
         </label>
       </fieldset>
 
-      <label className="rf-restore-confirm-check">
+      <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary">
         <input
           type="checkbox"
           checked={explicitConfirmation}
           onChange={(event) => setExplicitConfirmation(event.target.checked)}
+          className="h-4 w-4 accent-accent"
         />
-        I confirm that I want to apply this restore mode to my local ResumeForge data.
+        <span>I confirm that I want to apply this restore mode to my local ResumeForge data.</span>
       </label>
 
-      <div className="rf-restore-actions">
-        <button type="button" className="rf-button rf-button-secondary" onClick={onCancel}>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className="rf-button rf-button-primary"
+        </Button>
+        <Button
+          variant="primary"
           disabled={!confirmEnabled}
           onClick={() => {
             if (confirmEnabled) {
@@ -151,7 +182,7 @@ export function RestorePreviewDialog({
           }}
         >
           Confirm restore
-        </button>
+        </Button>
       </div>
     </section>
   );

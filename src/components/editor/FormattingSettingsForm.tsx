@@ -26,6 +26,9 @@ export interface FormattingSettingsFormProps {
   onSaveLayout: (nextLayout: LayoutSettings) => void | Promise<void>;
 }
 
+const SELECT_CLASSES =
+  'rf-interactive h-9 w-full rounded-sm border border-border-strong bg-surface px-3 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50';
+
 export function FormattingSettingsForm({
   layout,
   saving,
@@ -58,14 +61,14 @@ export function FormattingSettingsForm({
     <section
       aria-labelledby="formatting-settings-heading"
       data-slot="formatting-settings-form"
-      className="rounded-md border border-border bg-surface p-4"
+      className="rounded-md border border-border bg-surface p-5 shadow-sm"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id="formatting-settings-heading" className="m-0 text-sm font-semibold text-text">
+          <h3 id="formatting-settings-heading" className="m-0 text-sm font-medium text-text">
             Formatting settings
           </h3>
-          <p className="m-0 text-xs text-text-muted">
+          <p className="mt-1 mb-0 text-xs text-text-muted tabular-nums">
             Bounded page size, approved fonts, font size ({MIN_FONT_SIZE_PT}–{MAX_FONT_SIZE_PT} pt),
             margins ({MIN_MARGIN_MM}–{MAX_MARGIN_MM} mm), and spacing.
           </p>
@@ -81,8 +84,26 @@ export function FormattingSettingsForm({
         </Button>
       </div>
 
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Field label="Approved font" {...(errors.fontId ? { error: errors.fontId } : {})}>
+          {(controlProps) => (
+            <select
+              value={values.fontId}
+              disabled={saving}
+              onChange={(event) => setValues((prev) => ({ ...prev, fontId: event.target.value }))}
+              className={SELECT_CLASSES}
+              {...controlProps}
+            >
+              {APPROVED_FONT_IDS.map((fontId) => (
+                <option key={fontId} value={fontId}>
+                  {FONT_LABELS[fontId]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Page size" {...(errors.pageSize ? { error: errors.pageSize } : {})}>
             {(controlProps) => (
               <select
@@ -91,30 +112,12 @@ export function FormattingSettingsForm({
                 onChange={(event) =>
                   setValues((prev) => ({ ...prev, pageSize: event.target.value }))
                 }
-                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                className={SELECT_CLASSES}
                 {...controlProps}
               >
                 {PAGE_SIZES.map((size) => (
                   <option key={size} value={size}>
                     {size}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-
-          <Field label="Approved font" {...(errors.fontId ? { error: errors.fontId } : {})}>
-            {(controlProps) => (
-              <select
-                value={values.fontId}
-                disabled={saving}
-                onChange={(event) => setValues((prev) => ({ ...prev, fontId: event.target.value }))}
-                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
-                {...controlProps}
-              >
-                {APPROVED_FONT_IDS.map((fontId) => (
-                  <option key={fontId} value={fontId}>
-                    {FONT_LABELS[fontId]}
                   </option>
                 ))}
               </select>
@@ -129,7 +132,7 @@ export function FormattingSettingsForm({
                 onChange={(event) =>
                   setValues((prev) => ({ ...prev, spacing: event.target.value }))
                 }
-                className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
+                className={SELECT_CLASSES}
                 {...controlProps}
               >
                 {SPACING_MODES.map((mode) => (
@@ -142,7 +145,7 @@ export function FormattingSettingsForm({
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Font size (pt)"
             hint={`${MIN_FONT_SIZE_PT} to ${MAX_FONT_SIZE_PT} pt in 0.5 pt steps`}
@@ -156,6 +159,7 @@ export function FormattingSettingsForm({
                 max={MAX_FONT_SIZE_PT}
                 value={values.fontSizePt}
                 disabled={saving}
+                className="tabular-nums"
                 onChange={(event) =>
                   setValues((prev) => ({ ...prev, fontSizePt: event.target.value }))
                 }
@@ -177,6 +181,7 @@ export function FormattingSettingsForm({
                 max={MAX_MARGIN_MM}
                 value={values.marginMm}
                 disabled={saving}
+                className="tabular-nums"
                 onChange={(event) =>
                   setValues((prev) => ({ ...prev, marginMm: event.target.value }))
                 }

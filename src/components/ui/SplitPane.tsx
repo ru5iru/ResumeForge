@@ -17,7 +17,7 @@ export function SplitPane({
   className,
 }: SplitPaneProps) {
   return (
-    <div className={cn('grid grid-cols-1 gap-4 lg:grid-cols-2', className)}>
+    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-2', className)}>
       <section aria-label={primaryLabel} data-slot="split-primary" className="min-w-0">
         {primary}
       </section>

@@ -73,10 +73,10 @@ export function ExperienceBulletEditor({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="m-0 text-sm font-semibold text-text">Impact bullets</h4>
-          <p className="m-0 text-xs text-text-muted">
-            Use Move up / Move down buttons or Alt+ArrowUp / Alt+ArrowDown to reorder bullets by
-            keyboard.
+          <h4 className="m-0 text-sm font-medium text-text">Impact bullets</h4>
+          <p className="mt-1 mb-0 text-xs text-text-muted">
+            Use buttons or <kbd className="rf-kbd">Alt</kbd> + <kbd className="rf-kbd">↑</kbd> /{' '}
+            <kbd className="rf-kbd">↓</kbd> to reorder bullets by keyboard.
           </p>
         </div>
         <Button

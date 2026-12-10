@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { Button } from './Button';
 import { cn } from './cn';
+import { CloseIcon } from './Icons';
 
 export interface DialogProps {
   open: boolean;
@@ -67,29 +68,30 @@ export function Dialog({
       }}
       onClick={handleBackdropClick}
       className={cn(
-        'm-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-text shadow-lg',
-        'backdrop:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+        'm-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-text shadow-md',
+        'backdrop:bg-black/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
         <div>
-          <h2 id={titleId} className="m-0 text-lg font-semibold text-text">
+          <h2 id={titleId} className="m-0 text-base font-medium text-text">
             {title}
           </h2>
           {description ? (
-            <p id={descriptionId} className="mt-1 mb-0 text-sm text-text-muted">
+            <p id={descriptionId} className="mt-1 mb-0 text-sm text-text-secondary">
               {description}
             </p>
           ) : null}
         </div>
         <Button variant="ghost" size="sm" aria-label="Close dialog" onClick={onClose}>
-          Close
+          <CloseIcon size={16} />
+          <span>Close</span>
         </Button>
       </div>
-      <div className="px-5 py-4">{children}</div>
+      <div className="px-6 py-5">{children}</div>
       {footer ? (
-        <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
+        <div className="flex items-center justify-end gap-2 border-t border-border bg-surface-muted/40 px-6 py-3">
           {footer}
         </div>
       ) : null}

@@ -42,7 +42,7 @@ export function Field({
   };
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={inputId} className="text-sm font-medium text-text">
         {label}
         {required ? (
@@ -67,7 +67,7 @@ export function Field({
 }
 
 const CONTROL_BASE_CLASSES =
-  'w-full rounded-sm border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50';
+  'rf-interactive w-full rounded-sm border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
@@ -81,6 +81,7 @@ export function Input({ className, ref, ...rest }: InputProps) {
       ref={ref}
       className={cn(
         CONTROL_BASE_CLASSES,
+        'h-9',
         hasError ? 'border-danger' : 'border-border-strong',
         className,
       )}

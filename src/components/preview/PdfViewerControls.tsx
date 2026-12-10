@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { Button, ChevronLeftIcon, ChevronRightIcon, MinusIcon, PlusIcon } from '../ui';
 import {
   applyViewerControlKeyDown,
   clampPageNumber,
@@ -70,17 +71,17 @@ export function PdfViewerControls({
 
   return (
     <div
-      className="rf-pdf-controls"
       role="toolbar"
       aria-label="PDF preview controls"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       data-slot="pdf-viewer-controls"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-surface-muted/60 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
     >
-      <div className="rf-pdf-controls-group">
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
+      <div className="flex items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canPrev}
           aria-label="Previous page"
           onClick={() =>
@@ -92,14 +93,15 @@ export function PdfViewerControls({
             })
           }
         >
-          Prev
-        </button>
-        <span className="rf-pdf-page-status" aria-live="polite">
+          <ChevronLeftIcon size={16} />
+          <span>Prev</span>
+        </Button>
+        <span className="rf-folio px-1" aria-live="polite">
           Page {safePage} of {safeTotal}
         </span>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canNext}
           aria-label="Next page"
           onClick={() =>
@@ -111,14 +113,15 @@ export function PdfViewerControls({
             })
           }
         >
-          Next
-        </button>
+          <span>Next</span>
+          <ChevronRightIcon size={16} />
+        </Button>
       </div>
 
-      <div className="rf-pdf-controls-group">
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
+      <div className="flex items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canZoomOut}
           aria-label="Zoom out"
           onClick={() =>
@@ -130,14 +133,14 @@ export function PdfViewerControls({
             })
           }
         >
-          −
-        </button>
-        <span className="rf-pdf-zoom-status" aria-label="Current zoom level">
+          <MinusIcon size={16} />
+        </Button>
+        <span className="rf-folio min-w-12 text-center" aria-label="Current zoom level">
           {formatZoomPercent(safeScale)}
         </span>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canZoomIn}
           aria-label="Zoom in"
           onClick={() =>
@@ -149,11 +152,11 @@ export function PdfViewerControls({
             })
           }
         >
-          +
-        </button>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
+          <PlusIcon size={16} />
+        </Button>
+        <Button
+          variant={fitMode === 'fit-width' ? 'primary' : 'secondary'}
+          size="sm"
           disabled={disabled}
           aria-pressed={fitMode === 'fit-width'}
           onClick={() => {
@@ -177,8 +180,9 @@ export function PdfViewerControls({
             }
           }}
         >
-          Fit width
-        </button>
+          <span>Fit width</span>
+          <kbd className="rf-kbd hidden sm:inline-flex">0</kbd>
+        </Button>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import type {
   CompilerDiagnostic,
   CompileTargetKey,
 } from '../../modules/compiler';
+import { Button } from '../ui';
 import { PdfViewer } from './PdfViewer';
 import { PdfViewerControls } from './PdfViewerControls';
 import {
@@ -24,6 +25,11 @@ export interface PreviewCompilePaneProps {
   readonly onCompile: () => void;
   readonly onCancel: () => void;
   readonly onExportPdf?: (artifact: CompiledPreviewArtifact) => void;
+}
+
+function formatSeverity(severity: string): string {
+  if (!severity) return 'Notice';
+  return severity.charAt(0).toUpperCase() + severity.slice(1).toLowerCase();
 }
 
 export function PreviewCompilePane({
@@ -50,32 +56,25 @@ export function PreviewCompilePane({
 
   return (
     <section
-      className="rf-preview-compile-pane"
       aria-label="PDF preview and compile controls"
       data-slot="preview-compile-pane"
       data-freshness={freshness}
+      className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5 shadow-sm"
     >
-      <div className="rf-preview-compile-bar" data-slot="preview-compile-controls">
-        <div className="rf-preview-compile-actions">
-          <button
-            type="button"
-            className="rf-button rf-button-primary"
-            disabled={isCompiling}
-            onClick={onCompile}
-          >
+      <div
+        data-slot="preview-compile-controls"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" size="sm" disabled={isCompiling} onClick={onCompile}>
             Compile PDF
-          </button>
-          <button
-            type="button"
-            className="rf-button rf-button-secondary"
-            disabled={!isCompiling}
-            onClick={onCancel}
-          >
+          </Button>
+          <Button variant="secondary" size="sm" disabled={!isCompiling} onClick={onCancel}>
             Cancel
-          </button>
-          <button
-            type="button"
-            className="rf-button rf-button-secondary"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={!exportAllowed}
             title={
               exportAllowed
@@ -89,36 +88,36 @@ export function PreviewCompilePane({
             }}
           >
             Export PDF
-          </button>
+          </Button>
         </div>
 
-        <span
-          className="rf-preview-compile-status"
-          data-slot="preview-compile-status"
-          aria-live="polite"
-        >
+        <span className="rf-folio" data-slot="preview-compile-status" aria-live="polite">
           {statusLabel}
         </span>
       </div>
 
       {freshness === 'outdated' ? (
         <div
-          className="rf-preview-outdated-banner"
           role="status"
           data-slot="outdated-preview-banner"
+          className="rounded-sm border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-text"
         >
           {OUTDATED_PREVIEW_BANNER_MESSAGE}
         </div>
       ) : null}
 
       {errorMessage || diagnostics.length > 0 ? (
-        <div className="rf-compile-diagnostics" role="alert" data-slot="compile-diagnostics">
-          {errorMessage ? <p className="rf-compile-error-summary">{errorMessage}</p> : null}
+        <div
+          role="alert"
+          data-slot="compile-diagnostics"
+          className="flex flex-col gap-2 rounded-sm border border-danger/40 bg-danger-bg p-4 text-xs text-danger"
+        >
+          {errorMessage ? <p className="m-0 font-medium">{errorMessage}</p> : null}
           {diagnostics.length > 0 ? (
-            <ul className="rf-compile-diagnostics-list">
+            <ul className="m-0 list-disc space-y-1 pl-4 font-mono tabular-nums">
               {diagnostics.map((diag, idx) => (
                 <li key={`${diag.severity}-${diag.line ?? 'none'}-${idx}`}>
-                  <strong>{diag.severity.toUpperCase()}</strong>
+                  <strong className="font-medium">{formatSeverity(diag.severity)}</strong>
                   {diag.line !== null ? ` (line ${diag.line})` : ''}: {diag.message}
                 </li>
               ))}

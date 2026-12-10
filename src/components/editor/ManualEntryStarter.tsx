@@ -46,9 +46,9 @@ export function ManualEntryStarter({
 
   if (!document) {
     return (
-      <div className="rounded-md border border-border bg-surface p-5">
-        <h2 className="mt-0 mb-2 text-lg font-semibold text-text">Manual resume editor</h2>
-        <p className="mt-0 mb-4 text-sm text-text-muted">
+      <div className="rounded-md border border-border bg-surface p-6 shadow-sm">
+        <h2 className="mt-0 mb-2 text-base font-medium text-text">Manual resume editor</h2>
+        <p className="mt-0 mb-4 text-sm text-text-secondary">
           {resumeId
             ? 'No saved local resume was found for this ID. Start a blank canonical resume manually without using the parser.'
             : 'Start directly with a blank canonical resume. No text import, parser, or AI is required.'}
@@ -83,8 +83,8 @@ export function ManualEntryStarter({
       className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 text-lg font-semibold text-text">Manual resume editor</h2>
-        <span className="text-xs text-text-muted">
+        <h2 className="m-0 text-base font-medium text-text">Manual resume editor</h2>
+        <span className="rf-folio">
           Schema v{document.schemaVersion} · Revision {document.revision}
         </span>
       </div>

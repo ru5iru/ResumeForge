@@ -53,14 +53,14 @@ export function ExperienceList({
   return (
     <section
       aria-labelledby="experience-list-heading"
-      className="rounded-md border border-border bg-surface p-5"
+      className="rounded-md border border-border bg-surface p-6 shadow-sm"
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="experience-list-heading" className="mt-0 mb-1 text-lg font-semibold text-text">
+          <h2 id="experience-list-heading" className="mt-0 mb-1 text-base font-medium text-text">
             Experience
           </h2>
-          <p className="m-0 text-sm text-text-muted">
+          <p className="m-0 text-sm text-text-secondary">
             Add or remove roles. Each role keeps a stable canonical ID; removing a role requires
             confirmation.
           </p>
@@ -120,7 +120,7 @@ export function ExperienceList({
                       <p className="mt-0.5 mb-0 text-xs text-text-muted">{dateSummary}</p>
                     ) : null}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     {onReorderRole ? (
                       <>
                         <Button

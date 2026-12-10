@@ -79,16 +79,22 @@ export function LatexCodeEditor({
 
   return (
     <div
-      className="rf-latex-editor"
       data-slot="latex-code-editor"
       data-line-count={lineCount}
       data-readonly={readOnly ? 'true' : 'false'}
+      className="overflow-hidden rounded-md border border-border bg-surface shadow-sm"
     >
-      <div className="rf-latex-editor-host" ref={hostRef} />
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-muted/60 px-3 py-2">
+        <span className="rf-folio">LaTeX source</span>
+        <span className="rf-folio">
+          {lineCount} {lineCount === 1 ? 'line' : 'lines'}
+          {readOnly ? ' · read-only' : ''}
+        </span>
+      </div>
+      <div className="min-h-64 font-mono text-xs text-text" ref={hostRef} />
       {!editorMounted ? (
         <textarea
           {...(id ? { id } : {})}
-          className="rf-latex-editor-fallback"
           value={value}
           readOnly={readOnly}
           aria-label={contentAttrs['aria-label']}
@@ -96,6 +102,7 @@ export function LatexCodeEditor({
           aria-multiline="true"
           {...(readOnly ? { 'aria-readonly': 'true' as const } : {})}
           onChange={(event) => onChange?.(event.target.value)}
+          className="block min-h-64 w-full resize-y border-0 bg-surface p-4 font-mono text-xs leading-relaxed text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         />
       ) : null}
     </div>

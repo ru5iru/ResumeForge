@@ -43,21 +43,21 @@ export function TxtFileUpload({
         accept=".txt,text/plain"
         disabled={disabled}
         onChange={(event) => void handleFileChange(event)}
-        className="block w-full text-sm text-text file:mr-3 file:rounded-sm file:border file:border-border file:bg-surface-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-text hover:file:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="block w-full text-sm text-text-secondary file:mr-3 file:h-8 file:cursor-pointer file:rounded-sm file:border file:border-border-strong file:bg-surface file:px-3 file:text-xs file:font-medium file:text-text file:shadow-sm hover:file:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       />
-      <p className="m-0 text-xs text-text-muted">
+      <p className="rf-folio m-0">
         Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · UTF-8 plain text (BOM supported). Read
         locally in your browser; nothing is uploaded.
       </p>
       {loadedFilename ? (
-        <p role="status" className="m-0 text-xs text-success">
+        <p role="status" className="m-0 text-xs font-medium text-success">
           Loaded local file: {loadedFilename}
         </p>
       ) : null}
       {errorMessage ? (
         <p
           role="alert"
-          className="m-0 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+          className="m-0 rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-xs text-danger"
         >
           {errorMessage}
         </p>

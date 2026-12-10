@@ -9,23 +9,21 @@ export interface ErrorFallbackProps {
 
 export function ErrorFallback({ onReload, onReturnHome }: ErrorFallbackProps) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-10 text-text">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-6 py-12 text-text">
       <main
         role="alert"
         aria-labelledby="error-boundary-heading"
-        className="w-full max-w-lg rounded-lg border border-danger bg-surface p-6"
+        className="w-full max-w-lg rounded-md border border-danger/40 bg-surface p-6 shadow-sm"
       >
-        <p className="mt-0 mb-2 text-xs font-semibold tracking-[0.12em] text-danger">
-          APPLICATION RECOVERY
-        </p>
-        <h1 id="error-boundary-heading" className="mt-0 mb-3 text-2xl font-bold text-text">
+        <p className="rf-folio mt-0 mb-2 text-danger">Application recovery</p>
+        <h1 id="error-boundary-heading" className="mt-0 mb-3 text-2xl font-medium text-text">
           Something went wrong
         </h1>
-        <p className="mt-0 mb-3 text-sm text-text">
+        <p className="mt-0 mb-3 text-sm text-text-secondary">
           ResumeForge encountered an unexpected display error. Your data remains local in this
           browser and was not transmitted anywhere.
         </p>
-        <p className="mt-0 mb-5 text-xs text-text-muted">
+        <p className="mt-0 mb-6 text-xs text-text-muted">
           Technical error details are intentionally omitted so personal resume content is never
           exposed on screen or in error output.
         </p>

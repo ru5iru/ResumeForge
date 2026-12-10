@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { StorageQuotaEstimate } from '../../modules/storage';
+import { Button, Input } from '../ui';
 import {
   canDeleteAllLocalData,
   DELETE_ALL_CONFIRMATION_PHRASE,
@@ -36,53 +37,83 @@ export function StorageSettingsPanel({
 
   return (
     <section
-      className="rf-storage-settings"
       aria-label="Local storage settings"
       data-slot="storage-settings-panel"
+      className="flex flex-col gap-4"
     >
-      <div className="rf-storage-card" data-slot="storage-usage-section">
-        <h3>Storage usage</h3>
-        <p data-slot="storage-usage-summary">{describeQuotaEstimate(quotaEstimate)}</p>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
-          disabled={busy}
-          onClick={onRefreshEstimate}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          data-slot="storage-usage-section"
+          className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-5 shadow-sm"
         >
-          Refresh usage estimate
-        </button>
-      </div>
+          <div>
+            <h3 className="mt-0 mb-1 text-base font-medium text-text">Storage usage</h3>
+            <p
+              data-slot="storage-usage-summary"
+              className="m-0 text-sm text-text-secondary tabular-nums"
+            >
+              {describeQuotaEstimate(quotaEstimate)}
+            </p>
+          </div>
+          <div>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={onRefreshEstimate}>
+              Refresh usage estimate
+            </Button>
+          </div>
+        </div>
 
-      <div className="rf-storage-card" data-slot="storage-persistence-section">
-        <h3>Persistent storage</h3>
-        <p data-slot="storage-persistence-summary">
-          {describePersistenceState(persisted, persistApiSupported)}
-        </p>
-        <button
-          type="button"
-          className="rf-button rf-button-secondary"
-          disabled={!canRequestPersist}
-          onClick={onRequestPersist}
+        <div
+          data-slot="storage-persistence-section"
+          className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-5 shadow-sm"
         >
-          Request persistent storage
-        </button>
+          <div>
+            <h3 className="mt-0 mb-1 text-base font-medium text-text">Persistent storage</h3>
+            <p data-slot="storage-persistence-summary" className="m-0 text-sm text-text-secondary">
+              {describePersistenceState(persisted, persistApiSupported)}
+            </p>
+          </div>
+          <div>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!canRequestPersist}
+              onClick={onRequestPersist}
+            >
+              Request persistent storage
+            </Button>
+          </div>
+        </div>
       </div>
 
       {statusMessage ? (
-        <p className="rf-storage-status" role="status" data-slot="storage-settings-status">
+        <p
+          role="status"
+          data-slot="storage-settings-status"
+          className="m-0 rounded-sm border border-border bg-surface-muted px-4 py-3 text-xs font-medium text-success"
+        >
           {statusMessage}
         </p>
       ) : null}
 
-      <div className="rf-storage-card rf-storage-danger" data-slot="storage-delete-section">
-        <h3>Delete all local data</h3>
-        <p>
-          Permanently erases all local resumes, custom LaTeX overrides, version snapshots, compiled
-          PDFs, drafts, and preferences from this browser. Export a backup first if needed.
-        </p>
-        <label className="rf-storage-delete-input">
-          Type <strong>{DELETE_ALL_CONFIRMATION_PHRASE}</strong> to confirm:
-          <input
+      <div
+        data-slot="storage-delete-section"
+        className="flex flex-col gap-4 rounded-md border border-danger/40 bg-danger-bg/60 p-5"
+      >
+        <div>
+          <h3 className="mt-0 mb-1 text-base font-medium text-danger">Delete all local data</h3>
+          <p className="m-0 text-sm text-text-secondary">
+            Permanently erases all local resumes, custom LaTeX overrides, version snapshots,
+            compiled PDFs, drafts, and preferences from this browser. Export a backup first if
+            needed.
+          </p>
+        </div>
+
+        <label className="flex max-w-sm flex-col gap-2 text-xs text-text">
+          <span>
+            Type <strong className="font-mono font-medium">{DELETE_ALL_CONFIRMATION_PHRASE}</strong>{' '}
+            to confirm:
+          </span>
+          <Input
             type="text"
             value={confirmPhrase}
             placeholder={DELETE_ALL_CONFIRMATION_PHRASE}
@@ -90,26 +121,33 @@ export function StorageSettingsPanel({
             onChange={(event) => setConfirmPhrase(event.target.value)}
           />
         </label>
-        <label className="rf-storage-delete-check">
+
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary">
           <input
             type="checkbox"
             checked={confirmChecked}
             onChange={(event) => setConfirmChecked(event.target.checked)}
+            className="h-4 w-4 accent-danger"
           />
-          I understand all local ResumeForge data in this browser will be permanently erased.
+          <span>
+            I understand all local ResumeForge data in this browser will be permanently erased.
+          </span>
         </label>
-        <button
-          type="button"
-          className="rf-button rf-button-danger"
-          disabled={!deleteAllowed}
-          onClick={() => {
-            if (deleteAllowed) {
-              onDeleteAllLocalData();
-            }
-          }}
-        >
-          Delete all local data
-        </button>
+
+        <div>
+          <Button
+            variant="danger"
+            size="sm"
+            disabled={!deleteAllowed}
+            onClick={() => {
+              if (deleteAllowed) {
+                onDeleteAllLocalData();
+              }
+            }}
+          >
+            Delete all local data
+          </Button>
+        </div>
       </div>
     </section>
   );

@@ -93,12 +93,12 @@ export function ContactForm({
   return (
     <section
       aria-labelledby="contact-form-heading"
-      className="rounded-md border border-border bg-surface p-5"
+      className="rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h2 id="contact-form-heading" className="mt-0 mb-1 text-lg font-semibold text-text">
+      <h2 id="contact-form-heading" className="mt-0 mb-1 text-base font-medium text-text">
         Contact information
       </h2>
-      <p className="mt-0 mb-4 text-sm text-text-muted">
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
         All fields are validated against the canonical local schema. Links are activated only when
         they use safe https, http, or mailto URLs.
       </p>
@@ -164,7 +164,7 @@ export function ContactForm({
         </Field>
 
         <fieldset className="m-0 rounded-sm border border-border p-4">
-          <legend className="px-1 text-sm font-semibold text-text">Links</legend>
+          <legend className="px-1 text-sm font-medium text-text">Links</legend>
           <p className="mt-0 mb-3 text-xs text-text-muted">
             Add portfolio, GitHub, LinkedIn, or mailto links. Invalid or unsafe protocols are never
             activated.
