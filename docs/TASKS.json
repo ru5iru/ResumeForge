@@ -1524,7 +1524,7 @@
     ],
     "deliverable": "Approved asset and package cache",
     "acceptance": "Offline readiness shown only after integrity-checked assets complete.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-140",

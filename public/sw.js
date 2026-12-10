@@ -1,3 +1,4 @@
+/* global self, caches, URL, fetch, Response */
 // ResumeForge versioned app-shell Service Worker (RF-138)
 // Same-origin GET-only caching; requires a secure context (HTTPS or localhost).
 
