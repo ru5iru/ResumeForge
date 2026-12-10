@@ -1667,7 +1667,7 @@
     ],
     "deliverable": "Install, editor modes, backup, offline and limitations",
     "acceptance": "Fresh user can complete workflow without developer tools.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-153",
