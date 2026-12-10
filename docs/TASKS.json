@@ -1634,7 +1634,7 @@
     ],
     "deliverable": "Chrome/Edge Windows; Firefox browser mode; optional macOS",
     "acceptance": "All supported matrix flows pass; unsupported features documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-150",
