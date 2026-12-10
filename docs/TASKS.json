@@ -1590,7 +1590,7 @@
     ],
     "deliverable": "Automated and manual keyboard/contrast tests",
     "acceptance": "No critical accessibility failures in main workflows.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-146",
@@ -1601,7 +1601,7 @@
     ],
     "deliverable": "Cold load, warm compile, memory and size evidence",
     "acceptance": "Meet agreed gate budgets or document explicit owner waiver.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-147",
@@ -1612,7 +1612,7 @@
     ],
     "deliverable": "TeX injection, runaway, unsafe links, hostile backup",
     "acceptance": "Failures contained; no network/external file access.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-148",
@@ -1623,7 +1623,7 @@
     ],
     "deliverable": "Lockfile audit and third-party notices",
     "acceptance": "No unresolved high/critical exploitable issues without approved risk exception.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-149",
@@ -1634,7 +1634,7 @@
     ],
     "deliverable": "Chrome/Edge Windows; Firefox browser mode; optional macOS",
     "acceptance": "All supported matrix flows pass; unsupported features documented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-150",
