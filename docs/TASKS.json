@@ -1656,7 +1656,7 @@
     ],
     "deliverable": "Open PDFs and extract via independent native tool",
     "acceptance": "All four templates pass Poppler and browser extraction fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-152",
