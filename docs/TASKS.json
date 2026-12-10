@@ -1689,7 +1689,7 @@
     ],
     "deliverable": "Evidence references and final status",
     "acceptance": "No pending blocking tasks; CI green; license owner sign-off.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-155",
