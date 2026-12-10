@@ -1821,7 +1821,7 @@
     ],
     "deliverable": "End-to-end Playwright QA coverage and defect fixes for Dashboard CRUD, UTF-8 .txt upload, raw text paste, deterministic parser, and ImportReviewScreen commit flow",
     "acceptance": "Positive and negative paths (empty, oversized, invalid file, ambiguous/unparsed lines, accept/reject/edit, duplicate/delete confirmation) pass in Playwright E2E with synthetic fixtures.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-167",
