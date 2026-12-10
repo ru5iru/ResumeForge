@@ -14,6 +14,19 @@ export type {
   CompilerPrecacheStatus,
 } from './compilerPrecache';
 export {
+  activateWaitingServiceWorker,
+  evaluateSafeUpdateReadiness,
+  SW_ACTIVATE_UPDATE_MESSAGE_TYPE,
+} from './safeUpdateFlow';
+export type {
+  SafeUpdateActivationDeps,
+  SafeUpdateActivationResult,
+  SafeUpdateBlockReason,
+  SafeUpdatePreconditions,
+  SafeUpdateReadiness,
+  WaitingServiceWorkerLike,
+} from './safeUpdateFlow';
+export {
   registerShellServiceWorker,
   SECURE_CONTEXT_REQUIREMENT_NOTE,
   SHELL_SW_URL,

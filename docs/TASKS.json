@@ -1546,7 +1546,7 @@
     ],
     "deliverable": "New worker activation after save/confirmation",
     "acceptance": "Updates preserve DB and do not break in-flight compilation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-142",
