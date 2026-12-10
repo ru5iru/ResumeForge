@@ -1744,7 +1744,7 @@
     ],
     "deliverable": "Signing, update and OS packaging evidence",
     "acceptance": "Release owner accepts signing and distribution model before publishing.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-160",
