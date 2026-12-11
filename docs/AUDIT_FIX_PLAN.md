@@ -1,6 +1,6 @@
-# Post-audit fix plan (RF-187 – RF-228)
+# Post-audit fix plan (RF-187 – RF-239)
 
-Source: two audits on 2026-12-11 of `main` at `0a7516c`, run against a local production build. Findings F1–F5 and U1–U13 are listed in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md). This file says how each task should be done. It is a plan, not evidence: nothing here is implemented, and each task still needs its own `docs/evidence/RF-NNN.md` when started.
+Source: three audits on 2026-12-11 of `main` at `0a7516c`, run against a local production build. Findings F1–F5 and U1–U13 are listed in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md). This file says how each task should be done. It is a plan, not evidence: nothing here is implemented, and each task still needs its own `docs/evidence/RF-NNN.md` when started.
 
 ## How to use this plan
 
@@ -14,7 +14,7 @@ Source: two audits on 2026-12-11 of `main` at `0a7516c`, run against a local pro
 1. **Phase 14 first.** It stops the app telling users things that are false, and it is small.
 2. **Phase 15 before 16.** Data loss hurts today; the compiler is large and risky.
 3. **Phase 16 before 17.** Offline caching has to cache the real compiler assets.
-4. **Phase 18 and 19 last.** They change layouts that phases 15–17 touch, so doing them earlier means rework.
+4. **Phases 18, 19 and 20 last.** They change layouts that phases 15–17 touch, so doing them earlier means rework.
 
 Phase 19 is human-centred and can be pulled forward task by task if the owner prefers, but dependencies in `TASKS.json` would need an approved update.
 
@@ -223,6 +223,45 @@ Phase 19 is human-centred and can be pulled forward task by task if the owner pr
 
 **RF-228 Sign off human worst-case scenarios**
 - Approach: turn every audit script into a Playwright spec: Word paste, wrong file types, empty export, blocked storage, quota full, deleted in another tab, 390 px touch targets, keyboard-only flow, odd file names. Add them to `docs/RELEASE_CHECKLIST.md` for manual repetition.
+
+---
+
+## Phase 20 · Overlooked flows
+
+Found in the third audit. Findings V1–V13 are in the roadmap.
+
+**RF-229 Set page titles and announce route changes**
+- Files: `src/app/AppLayout.tsx`, route components in `routes.tsx`. Observed: every route, including the editor, keeps the title `ResumeForge`, and the editor h1 is a generic `Resume editor`. Approach: a small `usePageTitle` hook called by each route; title updates when the resume is renamed (RF-206). Tests: unit test per route; e2e asserts titles after navigation and after rename. Pairs with RF-225 focus work.
+
+**RF-230 Validate empty and incomplete entries in every section**
+- Files: `EducationEditor.tsx`, `ExperienceDetailForm.tsx`, `ProjectsEditor.tsx`, `CertificationsEditor.tsx`, their `*Model.ts` files, `src/modules/core/*`. Observed: Save education with no institution answered `Saved education (revision 2)`. Approach: shared entry-validation helper next to RF-218 field messages; empty untouched entries are discarded on save with a note instead of stored. Tests: one per section.
+
+**RF-231 Guard in-app navigation while changes are unsaved**
+- Files: `editorAutosaveBridge.ts`, `AppLayout.tsx`, router. Observed: typing in Summary then clicking Dashboard gave no prompt and the text was gone on return. Approach: the autosave dirty flag from RF-192 blocks hash navigation (confirm dialog, Save and leave, Leave, Stay). Browser tab close already uses the unload guard. Tests: link click, Back button, route change while a save is pending.
+
+**RF-232 Make the Templates page say which resume it changes**
+- Files: `src/components/templates/*`, `routes.tsx` Templates route. Observed: with three resumes, Use Academic silently applied to the most recently created one (`Gamma CV`) with no picker. Approach: a select defaulting to the last opened resume, plus a preview of that resume in the chosen template after RF-199. Tests: apply to a non-default resume; with no resumes the page offers Create.
+
+**RF-233 Handle PDF viewer load failure offline**
+- Files: `src/components/preview/*`, lazy imports of PDF.js, `public/sw.js`. Observed: going offline mid-session and pressing Compile PDF showed `Unable to render PDF document: Failed to fetch dyn...` while the page still said Offline ready. Approach: precache the chunk in RF-204 and wrap the lazy import in an error boundary with a friendly retry. Tests: set offline in Playwright before first Compile and after.
+
+**RF-234 Stop ATS checks passing near-empty resumes**
+- Files: `src/modules/validation/*`, `AtsValidationPanel.tsx`, `deterministicSuggestions.ts`. Observed: a resume with a name and email (16 extracted characters) showed Pass 6, Warn 0, Fail 0. Approach: minimum thresholds (sections present, characters, one entry) produce a Not assessed state with next steps; keep the non-guarantee wording. Tests: empty, minimal and normal fixtures.
+
+**RF-235 Make custom LaTeX mode explicit in the structured forms**
+- Files: `EditorSourceWorkspace`, `SourceDivergenceGuard`, `EditorLayout.tsx`. Observed: in custom mode a changed name was not in the exported `.tex`; the only notice sits in the source area, far from the form. Approach: sticky banner above the forms plus an indicator in the preview header; do not disable fields. Tests: banner appears and disappears with mode; edit keeps stored data intact.
+
+**RF-236 Rewrite restore and backup wording in plain language**
+- Files: `RestorePreviewDialog.tsx`, `src/modules/backup/*`, `StorageSettingsPanel.tsx`. Observed: errors read `Malformed backup JSON: Unexpected token o...` and `Unsupported backup format. Expected "resumeforge-backup"`; the preview shows `Scope: full-backup` and `Exported: 2026-12-11T23:01:30.783Z`; focus stays on the page body. Approach: map error codes to messages, format dates locally, add an Export first option for Replace all. Tests: malformed, wrong format, oversized and valid files in every mode.
+
+**RF-237 Unify terminology and name duplicates clearly**
+- Files: `routes.tsx`, `ResumeList.tsx`, `createResumeAction.ts`, editor header. Observed: Dashboard `New resume`, nav `Create` and page `Create blank resume` name one action; editor `Export latest draft (JSON)` versus Settings `Export full backup`; Duplicate produced two identical titles. Approach: a short glossary in the task record, then rename and add a `Copy of` prefix with a number on repeats. Tests: label snapshot test across routes.
+
+**RF-238 Make the mobile PDF preview readable**
+- Files: `PreviewCompilePane`, `PdfViewer`. Observed: after Compile on an iPhone profile the page rendered about 266 px wide, too small to read. Approach: Full screen preview button with larger default scale and touch zoom; keep the page count and export controls. Tests: iPhone profile asserts canvas width and the full-screen toggle.
+
+**RF-239 Sign off third-audit scenarios**
+- Approach: convert the audit scripts into Playwright specs named `rf239-*.spec.ts`; add manual steps to the release checklist; update the audit findings table with results. No new behaviour.
 
 ---
 

@@ -2504,5 +2504,126 @@
     "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228",
     "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
     "status": "TODO"
+  },
+  {
+    "id": "RF-229",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Set page titles and announce route changes",
+    "dependsOn": [
+      "RF-228"
+    ],
+    "deliverable": "Set document.title per route and per resume (for example Alpha CV - Editor - ResumeForge); make the editor heading show the resume name (V1). Plan: AUDIT_FIX_PLAN.md, RF-229",
+    "acceptance": "Every route and the 404 screen has a distinct tab title; browser history entries are distinguishable; the editor heading names the open resume.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-230",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Validate empty and incomplete entries in every section",
+    "dependsOn": [
+      "RF-229"
+    ],
+    "deliverable": "Require the minimum meaningful fields per entry (institution, employer or role, project name, certification name) with inline messages; stop reporting success for empty entries (V3). Plan: AUDIT_FIX_PLAN.md, RF-230",
+    "acceptance": "Saving an empty Education, Experience, Project or Certification entry is refused with a specific message or the empty entry is dropped with a visible note.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-231",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Guard in-app navigation while changes are unsaved",
+    "dependsOn": [
+      "RF-230"
+    ],
+    "deliverable": "Ask before leaving when typed input has not been persisted, covering links, the Back button and route changes; the guard disappears once autosave confirms (V4). Plan: AUDIT_FIX_PLAN.md, RF-231",
+    "acceptance": "Typing in Summary then clicking Dashboard either saves first or asks Leave without saving; nothing typed is lost silently.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-232",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make the Templates page say which resume it changes",
+    "dependsOn": [
+      "RF-231"
+    ],
+    "deliverable": "Add a resume picker or move template choice into the editor only; show the target resume name before applying and navigate or confirm after (V5). Plan: AUDIT_FIX_PLAN.md, RF-232",
+    "acceptance": "With three resumes the user can see and choose which one a template applies to; the result states the resume name and offers Open editor.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-233",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Handle PDF viewer load failure offline",
+    "dependsOn": [
+      "RF-232"
+    ],
+    "deliverable": "Preload the PDF viewer chunk with the app shell, and turn a failed dynamic import into a plain message with Retry; update the offline indicator when a dependency fails (V6). Plan: AUDIT_FIX_PLAN.md, RF-233",
+    "acceptance": "With the network off after load, Compile shows either a working PDF or a plain explanation and Retry, never Failed to fetch dynamically imported module.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-234",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Stop ATS checks passing near-empty resumes",
+    "dependsOn": [
+      "RF-233"
+    ],
+    "deliverable": "Add a content-sufficiency rule that reports Not enough content to assess before showing Pass, and say what is missing (V7). Plan: AUDIT_FIX_PLAN.md, RF-234",
+    "acceptance": "A resume with only a name and email shows a clear not-enough-content state, not Pass 6.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-235",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make custom LaTeX mode explicit in the structured forms",
+    "dependsOn": [
+      "RF-234"
+    ],
+    "deliverable": "When custom mode is active, show a banner at the top of the form area stating that edits to these fields will not change the PDF, with Return to generated mode and Compare actions (V8). Plan: AUDIT_FIX_PLAN.md, RF-235",
+    "acceptance": "A user editing the form in custom mode is told at the point of editing that the output will not change and how to change that.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-236",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Rewrite restore and backup wording in plain language",
+    "dependsOn": [
+      "RF-235"
+    ],
+    "deliverable": "Replace raw parser errors and internal terms with plain explanations, show readable dates, summarise what will change per mode, offer an automatic backup before Replace all, and move focus to the preview (V10). Plan: AUDIT_FIX_PLAN.md, RF-236",
+    "acceptance": "Choosing a wrong or corrupt file explains what is wrong and what a valid file is; every restore mode states exactly what will be added, replaced or erased.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-237",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Unify terminology and name duplicates clearly",
+    "dependsOn": [
+      "RF-236"
+    ],
+    "deliverable": "One name per action across screens (Create or New resume, Export backup or Export draft, Open or Editor) and duplicate titles such as Copy of Alpha CV (V11). Plan: AUDIT_FIX_PLAN.md, RF-237",
+    "acceptance": "The same action has the same label everywhere; a duplicated resume is distinguishable from its source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-238",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make the mobile PDF preview readable",
+    "dependsOn": [
+      "RF-237"
+    ],
+    "deliverable": "Give the preview a full-screen view with pinch zoom and a Fit width default on phones (V13). Plan: AUDIT_FIX_PLAN.md, RF-238",
+    "acceptance": "On a 390 px phone the compiled page is readable without leaving the app.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-239",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Sign off third-audit scenarios",
+    "dependsOn": [
+      "RF-238"
+    ],
+    "deliverable": "Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239",
+    "acceptance": "All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md.",
+    "status": "TODO"
   }
 ]
