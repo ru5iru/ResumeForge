@@ -134,6 +134,7 @@ export function ImportReviewScreen({
                 ['fullName', state.fullName],
                 ['email', state.email],
                 ['phone', state.phone],
+                ['location', state.location],
               ] as const
             ).map(([key, item]) => (
               <div
@@ -173,6 +174,36 @@ export function ImportReviewScreen({
                 />
               </div>
             ))}
+
+            {/* Contact links */}
+            {state.links.length > 0 ? (
+              <div className="space-y-2">
+                <h3 className="m-0 text-sm font-medium text-text">Links</h3>
+                {state.links.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
+                  >
+                    <span className="flex flex-wrap items-baseline gap-2 text-text">
+                      <strong className="font-medium">{item.label}</strong>
+                      <span className="break-all text-text-secondary">{item.value}</span>
+                      <span className="rf-folio">{formatLineRange(item)}</span>
+                    </span>
+                    <DecisionControls
+                      decision={item.decision}
+                      label={`${item.label} (${item.value})`}
+                      disabled={committing}
+                      onSelect={(decision) =>
+                        onChangeState({
+                          ...state,
+                          links: updateItemList(state.links, idx, decision),
+                        })
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
 
             {/* Summary */}
             {state.summary ? (
@@ -217,6 +248,9 @@ export function ImportReviewScreen({
                 ['Skills', 'skills', state.skills],
                 ['Projects', 'projects', state.projects],
                 ['Certifications', 'certifications', state.certifications],
+                ['Achievements', 'achievements', state.achievements],
+                ['Languages', 'languages', state.languages],
+                ['Publications', 'publications', state.publications],
                 ['Custom sections', 'customSections', state.customSections],
               ] as const
             ).map(([heading, key, items]) =>

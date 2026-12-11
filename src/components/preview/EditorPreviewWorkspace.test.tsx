@@ -91,4 +91,93 @@ describe('localPreviewCompiler (RF-162)', () => {
     if (outcome.ok) return;
     expect(outcome.cancelled).toBe(true);
   });
+
+  it('renders project links and certification expiry dates, omits empty section headings, and differentiates templates', async () => {
+    const doc = createEmptyResumeDocument('Full Scenario');
+    doc.contact.fullName = 'Alex Rivera';
+    doc.contact.location = 'San Francisco, CA';
+    doc.projects = [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        title: 'ResumeForge Workbench',
+        description: 'Offline builder',
+        technologies: [{ id: '22222222-2222-4222-8222-222222222222', text: 'TypeScript' }],
+        links: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            label: 'GitHub',
+            url: 'https://github.com/alex-rivera-demo/resumeforge-workbench',
+          },
+        ],
+        bullets: [],
+      },
+    ];
+    doc.certifications = [
+      {
+        id: '44444444-4444-4444-8444-444444444444',
+        name: 'Certified Kubernetes Administrator',
+        issuer: 'CNCF',
+        issued: { year: 2023, month: 4 },
+        expires: { year: 2026, month: 4 },
+      },
+    ];
+
+    const classicRendered = defaultTemplateRegistry.render(doc);
+    expect(classicRendered.ok).toBe(true);
+    if (!classicRendered.ok) return;
+
+    const classicPdf = await compileResumeToLocalPdf({
+      document: doc,
+      target: {
+        resumeId: doc.id,
+        revision: doc.revision,
+        sourceHash: SAMPLE_HASH,
+        templateId: 'classic',
+        templateVersion: classicRendered.value.templateVersion,
+      },
+      source: classicRendered.value.source,
+      mode: 'generated',
+    });
+    expect(classicPdf.ok).toBe(true);
+    if (!classicPdf.ok) return;
+
+    const extracted = await extractPdfTextByPage(classicPdf.artifact.pdf);
+    expect(extracted.ok).toBe(true);
+    if (!extracted.ok) return;
+    expect(extracted.extracted.fullText).toContain('San Francisco, CA');
+    expect(extracted.extracted.fullText).toContain(
+      'https://github.com/alex-rivera-demo/resumeforge-workbench',
+    );
+    expect(extracted.extracted.fullText).toContain('Expires 2026-04');
+
+    const modernDoc = {
+      ...doc,
+      layout: { ...doc.layout, templateId: 'modern' as const },
+    };
+    const modernRendered = defaultTemplateRegistry.render(modernDoc);
+    expect(modernRendered.ok).toBe(true);
+    if (!modernRendered.ok) return;
+
+    const modernPdf = await compileResumeToLocalPdf({
+      document: modernDoc,
+      target: {
+        resumeId: modernDoc.id,
+        revision: modernDoc.revision,
+        sourceHash: SAMPLE_HASH,
+        templateId: 'modern',
+        templateVersion: modernRendered.value.templateVersion,
+      },
+      source: modernRendered.value.source,
+      mode: 'generated',
+    });
+    expect(modernPdf.ok).toBe(true);
+    if (!modernPdf.ok) return;
+
+    // Classic uses Times-Roman serif while Modern uses Helvetica sans-serif + accent color
+    const classicRaw = new TextDecoder().decode(classicPdf.artifact.pdf);
+    const modernRaw = new TextDecoder().decode(modernPdf.artifact.pdf);
+    expect(classicRaw).toContain('/Times-Roman');
+    expect(modernRaw).toContain('/Helvetica');
+    expect(modernRaw).not.toEqual(classicRaw);
+  });
 });

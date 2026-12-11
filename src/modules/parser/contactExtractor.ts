@@ -10,12 +10,14 @@ export interface ContactExtractionResult {
   readonly emails: ReadonlyArray<ContactCandidate>;
   readonly phones: ReadonlyArray<ContactCandidate>;
   readonly urls: ReadonlyArray<ContactCandidate>;
+  readonly locations: ReadonlyArray<ContactCandidate>;
   readonly warnings: ReadonlyArray<string>;
 }
 
 const EMAIL_TOKEN_PATTERN = /(?:mailto:)?([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi;
 const HTTP_URL_PATTERN = /\bhttps?:\/\/[^\s<>"{}|\\^`[\]]+/gi;
 const UNSAFE_SCHEME_PATTERN = /\b(?:javascript|data|file|vbscript):[^\s<>"]*/gi;
+const EXPLICIT_LOCATION_LABEL_PATTERN = /^(?:location|city|address|based\s+in)\s*:\s*(.+)$/i;
 // Matches candidate phone runs with optional leading +, digits, spaces, hyphens, parens, dots
 const PHONE_CANDIDATE_PATTERN =
   /(?<![A-Za-z0-9/])((?:\+|\()?\d[\d\s().-]{6,22}\d)(?![A-Za-z0-9/])/g;
@@ -59,11 +61,13 @@ export function extractContacts(lines: ReadonlyArray<NormalizedLine>): ContactEx
   const emails: ContactCandidate[] = [];
   const phones: ContactCandidate[] = [];
   const urls: ContactCandidate[] = [];
+  const locations: ContactCandidate[] = [];
   const warnings: string[] = [];
 
   const seenEmails = new Set<string>();
   const seenPhones = new Set<string>();
   const seenUrls = new Set<string>();
+  const seenLocations = new Set<string>();
 
   for (const line of lines) {
     if (line.isBlank) {
@@ -129,6 +133,21 @@ export function extractContacts(lines: ReadonlyArray<NormalizedLine>): ContactEx
       }
       phoneMatch = PHONE_CANDIDATE_PATTERN.exec(lineWithoutUrls);
     }
+
+    // 5. Extract explicitly labeled location lines (never guess unlabeled text)
+    const locationMatch = EXPLICIT_LOCATION_LABEL_PATTERN.exec(line.normalized);
+    if (locationMatch?.[1]) {
+      const candidateLocation = locationMatch[1].trim();
+      const lowerLocation = candidateLocation.toLowerCase();
+      if (
+        candidateLocation.length > 0 &&
+        candidateLocation.length <= 160 &&
+        !seenLocations.has(lowerLocation)
+      ) {
+        seenLocations.add(lowerLocation);
+        locations.push({ value: candidateLocation, lineRange });
+      }
+    }
   }
 
   if (emails.length > 1) {
@@ -139,11 +158,17 @@ export function extractContacts(lines: ReadonlyArray<NormalizedLine>): ContactEx
       `Found ${phones.length} phone candidates; all candidates retained verbatim without country inference.`,
     );
   }
+  if (locations.length > 1) {
+    warnings.push(
+      `Found ${locations.length} location candidates; all candidates retained for review.`,
+    );
+  }
 
   return {
     emails,
     phones,
     urls,
+    locations,
     warnings,
   };
 }

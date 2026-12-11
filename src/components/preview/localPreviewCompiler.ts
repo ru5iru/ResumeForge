@@ -97,6 +97,60 @@ interface PdfLine {
   readonly fontSize: number;
   readonly bold?: boolean;
   readonly spaceBefore?: number;
+  readonly align?: 'left' | 'center';
+  readonly accent?: boolean;
+  readonly ruleAfter?: boolean;
+  readonly keepWithNext?: boolean;
+}
+
+interface PdfTemplateStyle {
+  readonly useSerif: boolean;
+  readonly centerHeader: boolean;
+  readonly uppercaseHeadings: boolean;
+  readonly accentRgb: readonly [number, number, number] | null;
+}
+
+function getTemplatePdfStyle(templateId: ResumeDocument['layout']['templateId']): PdfTemplateStyle {
+  switch (templateId) {
+    case 'modern':
+      return {
+        useSerif: false,
+        centerHeader: false,
+        uppercaseHeadings: false,
+        accentRgb: [0.11, 0.27, 0.46],
+      };
+    case 'professional':
+      return {
+        useSerif: true,
+        centerHeader: false,
+        uppercaseHeadings: true,
+        accentRgb: [0.18, 0.22, 0.28],
+      };
+    case 'academic':
+      return {
+        useSerif: true,
+        centerHeader: true,
+        uppercaseHeadings: false,
+        accentRgb: null,
+      };
+    case 'classic':
+    default:
+      return {
+        useSerif: true,
+        centerHeader: true,
+        uppercaseHeadings: false,
+        accentRgb: null,
+      };
+  }
+}
+
+function formatLinkDisplay(label: string, url: string): string {
+  const cleanUrl = url.trim();
+  const cleanLabel = label.trim();
+  if (!cleanLabel || /^link\s+\d+$/i.test(cleanLabel)) {
+    return cleanUrl;
+  }
+  return `${cleanLabel}: ${cleanUrl}`;
 }
 
 function sanitizePdfAscii(text: string): string {
@@ -147,25 +201,44 @@ function formatPartialDate(
   return String(date.year);
 }
 
-function buildStructuredPdfLines(doc: ResumeDocument): PdfLine[] {
+function buildStructuredPdfLines(doc: ResumeDocument, style: PdfTemplateStyle): PdfLine[] {
   const lines: PdfLine[] = [];
   const bodySize = Math.max(9, Math.min(12, doc.layout.fontSizePt));
   const headingSize = bodySize + 1.5;
   const maxChars = Math.max(60, Math.floor(92 - (doc.layout.marginMm - 15) * 1.4));
+  const headerAlign: 'left' | 'center' = style.centerHeader ? 'center' : 'left';
+
+  const pushSectionHeading = (heading: string) => {
+    lines.push({
+      text: style.uppercaseHeadings ? heading.toUpperCase() : heading,
+      fontSize: headingSize,
+      bold: true,
+      spaceBefore: 11,
+      accent: style.accentRgb !== null,
+      ruleAfter: true,
+      keepWithNext: true,
+    });
+  };
 
   const name = doc.contact.fullName.trim() || doc.title.trim() || 'Untitled Resume';
-  lines.push({ text: name, fontSize: 16, bold: true });
+  lines.push({
+    text: name,
+    fontSize: doc.layout.templateId === 'academic' ? 17 : 16,
+    bold: true,
+    align: headerAlign,
+    accent: style.accentRgb !== null,
+  });
 
   const contactParts = [
     doc.contact.email,
     doc.contact.phone,
     doc.contact.location,
-    ...doc.contact.links.map((l) => (l.label ? `${l.label}: ${l.url}` : l.url)),
+    ...doc.contact.links.map((l) => formatLinkDisplay(l.label, l.url)),
   ].filter((part): part is string => Boolean(part && part.trim().length > 0));
 
   if (contactParts.length > 0) {
     for (const wrapped of wrapText(contactParts.join(' | '), maxChars)) {
-      lines.push({ text: wrapped, fontSize: bodySize - 0.5 });
+      lines.push({ text: wrapped, fontSize: bodySize - 0.5, align: headerAlign });
     }
   }
 
@@ -173,14 +246,18 @@ function buildStructuredPdfLines(doc: ResumeDocument): PdfLine[] {
 
   for (const item of orderedOutline) {
     if (item.key === 'summary' && doc.summary && doc.summary.trim().length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const paragraph of doc.summary.split(/\r?\n/)) {
         for (const wrapped of wrapText(paragraph, maxChars)) {
-          lines.push({ text: wrapped, fontSize: bodySize });
+          sectionLines.push({ text: wrapped, fontSize: bodySize });
         }
       }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
+      }
     } else if (item.key === 'experience' && doc.experience.length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const exp of doc.experience) {
         const dates = [
           formatPartialDate(exp.start),
@@ -191,18 +268,28 @@ function buildStructuredPdfLines(doc: ResumeDocument): PdfLine[] {
         const header = [exp.role, exp.company, exp.location, dates].filter(Boolean).join(' | ');
         if (header) {
           for (const wrapped of wrapText(header, maxChars)) {
-            lines.push({ text: wrapped, fontSize: bodySize, bold: true, spaceBefore: 4 });
+            sectionLines.push({
+              text: wrapped,
+              fontSize: bodySize,
+              bold: true,
+              spaceBefore: 5,
+              keepWithNext: true,
+            });
           }
         }
         for (const bullet of exp.bullets) {
           const wrapped = wrapText(bullet.text, maxChars - 3);
           wrapped.forEach((line, idx) => {
-            lines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
+            sectionLines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
           });
         }
       }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
+      }
     } else if (item.key === 'education' && doc.education.length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const edu of doc.education) {
         const dates = [formatPartialDate(edu.start), formatPartialDate(edu.end)]
           .filter(Boolean)
@@ -211,11 +298,15 @@ function buildStructuredPdfLines(doc: ResumeDocument): PdfLine[] {
           .filter(Boolean)
           .join(' | ');
         for (const wrapped of wrapText(row, maxChars)) {
-          lines.push({ text: wrapped, fontSize: bodySize, spaceBefore: 2 });
+          sectionLines.push({ text: wrapped, fontSize: bodySize, spaceBefore: 3 });
         }
       }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
+      }
     } else if (item.key === 'skills' && doc.skills.length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const cat of doc.skills) {
         const list = cat.items
           .map((i) => i.text)
@@ -223,67 +314,104 @@ function buildStructuredPdfLines(doc: ResumeDocument): PdfLine[] {
           .join(', ');
         const row = cat.label ? `${cat.label}: ${list}` : list;
         for (const wrapped of wrapText(row, maxChars)) {
-          lines.push({ text: wrapped, fontSize: bodySize });
+          sectionLines.push({ text: wrapped, fontSize: bodySize });
         }
       }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
+      }
     } else if (item.key === 'projects' && doc.projects.length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const proj of doc.projects) {
         const header = [proj.title, proj.description].filter(Boolean).join(' - ');
         if (header) {
           for (const wrapped of wrapText(header, maxChars)) {
-            lines.push({ text: wrapped, fontSize: bodySize, bold: true, spaceBefore: 4 });
+            sectionLines.push({
+              text: wrapped,
+              fontSize: bodySize,
+              bold: true,
+              spaceBefore: 5,
+              keepWithNext: true,
+            });
+          }
+        }
+        if (proj.links.length > 0) {
+          const linksLine = proj.links
+            .map((l) => formatLinkDisplay(l.label, l.url))
+            .filter(Boolean)
+            .join(' | ');
+          for (const wrapped of wrapText(linksLine, maxChars)) {
+            sectionLines.push({ text: wrapped, fontSize: bodySize - 0.5 });
           }
         }
         if (proj.technologies.length > 0) {
           const techLine = `Technologies: ${proj.technologies.map((t) => t.text).join(', ')}`;
           for (const wrapped of wrapText(techLine, maxChars)) {
-            lines.push({ text: wrapped, fontSize: bodySize - 0.5 });
+            sectionLines.push({ text: wrapped, fontSize: bodySize - 0.5 });
           }
         }
         for (const bullet of proj.bullets) {
           const wrapped = wrapText(bullet.text, maxChars - 3);
           wrapped.forEach((line, idx) => {
-            lines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
+            sectionLines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
           });
         }
       }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
+      }
     } else if (item.key === 'certifications' && doc.certifications.length > 0) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const cert of doc.certifications) {
-        const row = [cert.name, cert.issuer, formatPartialDate(cert.issued), cert.url]
-          .filter(Boolean)
-          .join(' | ');
+        const issuedStr = formatPartialDate(cert.issued);
+        const expiresStr = formatPartialDate(cert.expires);
+        const datePart = issuedStr
+          ? expiresStr
+            ? `${issuedStr} (Expires ${expiresStr})`
+            : issuedStr
+          : expiresStr
+            ? `Expires ${expiresStr}`
+            : '';
+        const row = [cert.name, cert.issuer, datePart, cert.url].filter(Boolean).join(' | ');
         for (const wrapped of wrapText(row, maxChars)) {
-          lines.push({ text: wrapped, fontSize: bodySize });
+          sectionLines.push({ text: wrapped, fontSize: bodySize, spaceBefore: 2 });
         }
+      }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
       }
     } else if (
       (item.key === 'achievements' || item.key === 'languages' || item.key === 'publications') &&
       doc[item.key].length > 0
     ) {
-      lines.push({ text: item.heading, fontSize: headingSize, bold: true, spaceBefore: 10 });
+      const sectionLines: PdfLine[] = [];
       for (const entry of doc[item.key]) {
         const wrapped = wrapText(entry.text, maxChars - 3);
         wrapped.forEach((line, idx) => {
-          lines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
+          sectionLines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
         });
+      }
+      if (sectionLines.length > 0) {
+        pushSectionHeading(item.heading);
+        lines.push(...sectionLines);
       }
     } else if (item.key.startsWith('custom:')) {
       const customId = item.key.slice('custom:'.length);
       const customSection = doc.customSections.find((s) => s.id === customId);
       if (customSection && customSection.entries.length > 0) {
-        lines.push({
-          text: customSection.heading || item.heading,
-          fontSize: headingSize,
-          bold: true,
-          spaceBefore: 10,
-        });
+        const sectionLines: PdfLine[] = [];
         for (const entry of customSection.entries) {
           const wrapped = wrapText(entry.text, maxChars - 3);
           wrapped.forEach((line, idx) => {
-            lines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
+            sectionLines.push({ text: idx === 0 ? `- ${line}` : `  ${line}`, fontSize: bodySize });
           });
+        }
+        if (sectionLines.length > 0) {
+          pushSectionHeading(customSection.heading || item.heading);
+          lines.push(...sectionLines);
         }
       }
     }
@@ -334,15 +462,21 @@ function buildCustomLatexPdfLines(source: string, fontSizePt: number): PdfLine[]
   return lines;
 }
 
+function estimateTextWidthPt(text: string, fontSize: number, bold: boolean): number {
+  const factor = bold ? 0.54 : 0.49;
+  return text.length * fontSize * factor;
+}
+
 function buildMultiPagePdfBytes(
   pdfLines: readonly PdfLine[],
   pageSize: 'A4' | 'Letter',
   marginMm: number,
-  useSerif: boolean,
+  style: PdfTemplateStyle,
 ): Uint8Array {
   const pageWidth = pageSize === 'A4' ? 595 : 612;
   const pageHeight = pageSize === 'A4' ? 842 : 792;
   const marginPt = Math.round(Math.max(34, Math.min(72, marginMm * 2.835)));
+  const contentWidth = pageWidth - marginPt * 2;
 
   const pages: string[][] = [];
   let currentOps: string[] = [];
@@ -356,29 +490,67 @@ function buildMultiPagePdfBytes(
     cursorY = pageHeight - marginPt;
   };
 
-  for (const line of pdfLines) {
+  for (let i = 0; i < pdfLines.length; i += 1) {
+    const line = pdfLines[i];
+    if (!line) continue;
     const lineHeight = Math.round(line.fontSize * 1.38);
-    const spaceBefore = line.spaceBefore ?? 0;
-    if (cursorY - spaceBefore - lineHeight < marginPt && currentOps.length > 0) {
+    const spaceBefore = currentOps.length === 0 ? 0 : (line.spaceBefore ?? 0);
+    const ruleExtra = line.ruleAfter ? 6 : 0;
+
+    // Prevent orphaned section or entry headings at the bottom of a page
+    let minFollowingHeight = 0;
+    if (line.keepWithNext) {
+      const nextLine = pdfLines[i + 1];
+      if (nextLine) {
+        minFollowingHeight = (nextLine.spaceBefore ?? 0) + Math.round(nextLine.fontSize * 1.38) + 8;
+      }
+    }
+
+    if (
+      cursorY - spaceBefore - lineHeight - ruleExtra - minFollowingHeight < marginPt &&
+      currentOps.length > 0
+    ) {
       flushPage();
     } else {
       cursorY -= spaceBefore;
     }
+
     cursorY -= lineHeight;
     const fontKey = line.bold ? '/F2' : '/F1';
+    let x = marginPt;
+    if (line.align === 'center') {
+      const approxWidth = estimateTextWidthPt(line.text, line.fontSize, Boolean(line.bold));
+      x = Math.max(marginPt, Math.round(marginPt + (contentWidth - approxWidth) / 2));
+    }
+
+    const rgb = line.accent && style.accentRgb ? style.accentRgb : null;
+    const colorPrefix = rgb
+      ? `${rgb[0].toFixed(2)} ${rgb[1].toFixed(2)} ${rgb[2].toFixed(2)} rg `
+      : '0 0 0 rg ';
     currentOps.push(
-      `BT ${fontKey} ${line.fontSize} Tf 1 0 0 1 ${marginPt} ${cursorY} Tm (${escapePdfString(line.text)}) Tj ET`,
+      `${colorPrefix}BT ${fontKey} ${line.fontSize} Tf 1 0 0 1 ${x} ${cursorY} Tm (${escapePdfString(line.text)}) Tj ET`,
     );
+
+    if (line.ruleAfter) {
+      const ruleY = cursorY - 3;
+      const strokeColor = rgb
+        ? `${rgb[0].toFixed(2)} ${rgb[1].toFixed(2)} ${rgb[2].toFixed(2)} RG`
+        : '0.72 0.72 0.72 RG';
+      currentOps.push(
+        `q ${strokeColor} 0.6 w ${marginPt} ${ruleY} m ${pageWidth - marginPt} ${ruleY} l S Q`,
+      );
+      cursorY -= 5;
+    }
   }
   flushPage();
   if (pages.length === 0) {
     pages.push([
-      `BT /F1 11 Tf 1 0 0 1 ${marginPt} ${pageHeight - marginPt - 14} Tm (ResumeForge) Tj ET`,
+      `0 0 0 rg BT /F1 11 Tf 1 0 0 1 ${marginPt} ${pageHeight - marginPt - 14} Tm (ResumeForge) Tj ET`,
     ]);
   }
 
-  const regularFont = useSerif ? 'Times-Roman' : 'Helvetica';
-  const boldFont = useSerif ? 'Times-Bold' : 'Helvetica-Bold';
+  const regularFont = style.useSerif ? 'Times-Roman' : 'Helvetica';
+  const boldFont = style.useSerif ? 'Times-Bold' : 'Helvetica-Bold';
 
   const objects: string[] = [];
   // 1: Catalog, 2: Pages, 3: Regular Font, 4: Bold Font
@@ -465,17 +637,17 @@ export async function compileResumeToLocalPdf(
     };
   }
 
+  const style = getTemplatePdfStyle(input.document.layout.templateId);
   const pdfLines =
     input.mode === 'custom'
       ? buildCustomLatexPdfLines(input.source, input.document.layout.fontSizePt)
-      : buildStructuredPdfLines(input.document);
+      : buildStructuredPdfLines(input.document, style);
 
-  const useSerif = input.document.layout.templateId !== 'modern';
   const pdf = buildMultiPagePdfBytes(
     pdfLines,
     input.document.layout.pageSize,
     input.document.layout.marginMm,
-    useSerif,
+    style,
   );
 
   const artifact: CompiledPreviewArtifact = {

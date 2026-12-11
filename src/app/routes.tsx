@@ -420,8 +420,8 @@ function CreatePage() {
         Create resume
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Start from a blank structured resume locally in IndexedDB. Raw text import and deterministic
-        parsing will also connect here in Phase 3.
+        Start from a blank structured resume locally in IndexedDB, or import plain text below for
+        deterministic parsing and review.
       </p>
       <CreateResumeForm
         title={title}
@@ -564,7 +564,6 @@ function EditorPage() {
 
     return () => {
       active = false;
-      useEditorStore.getState().resetSession();
     };
   }, [resumeId]);
 
@@ -1365,9 +1364,19 @@ function TemplatesPage() {
         overrides custom source silently.
       </p>
       {statusMessage ? (
-        <p role="status" className="mt-0 mb-3 text-xs font-medium text-success">
-          {statusMessage}
-        </p>
+        <div className="mt-0 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p role="status" className="m-0 text-xs font-medium text-success">
+            {statusMessage}
+          </p>
+          {activeDocument ? (
+            <Link
+              to={`${APP_ROUTES.editor}/${activeDocument.id}`}
+              className="text-xs font-medium text-accent underline-offset-4 hover:underline"
+            >
+              Return to editor
+            </Link>
+          ) : null}
+        </div>
       ) : null}
       <TemplateGallery
         selectedTemplateId={selectedTemplateId}
