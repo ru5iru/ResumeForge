@@ -1887,7 +1887,7 @@
     ],
     "deliverable": "Exhaustive E2E and component tests plus defect fixes for Button variants/disabled/keyboard activation, Field/Input labels/hints/errors/ARIA, Dialog focus trap/Escape/backdrop/focus restoration, and SplitPane desktop/mobile layout",
     "acceptance": "All shared UI primitives and dialogs satisfy keyboard accessibility, focus management, disabled-state guards, and responsive layout assertions.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-173",
