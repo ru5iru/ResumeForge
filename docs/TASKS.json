@@ -1964,7 +1964,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ProjectsEditor CRUD/technologies/sanitized links/bullets, OptionalSectionEditor (Achievements, Languages, Publications), and CustomSectionEditor create/rename/entry CRUD/delete",
     "acceptance": "All Projects, Optional, and Custom section controls persist cleanly across reloads and render safely into structured output.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-180",
