@@ -50,7 +50,11 @@ import {
 import { EditorPreviewWorkspace } from '../components/preview';
 import { EditorSourceWorkspace, type ActiveSourceSnapshot } from '../components/source';
 import { SettingsWorkspace } from '../components/storage';
-import { evaluateTemplateSelection, TemplateGallery } from '../components/templates';
+import {
+  evaluateTemplateSelection,
+  InlineTemplateSelector,
+  TemplateGallery,
+} from '../components/templates';
 import { AtsValidationPanel, runLocalAtsValidation } from '../components/validation';
 import { Button, Dialog, Field, Input } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
@@ -539,6 +543,9 @@ function EditorPage() {
     null,
   );
   const [validationReport, setValidationReport] = useState<AggregatedValidationReport | null>(null);
+  const [templateWarning, setTemplateWarning] = useState<string | null>(null);
+  const [pendingAutoCompileTemplateId, setPendingAutoCompileTemplateId] =
+    useState<TemplateId | null>(null);
 
   useEffect(() => {
     if (!resumeId) {
@@ -981,6 +988,54 @@ function EditorPage() {
     }
   }
 
+  async function handleSelectInlineTemplate(nextTemplateId: TemplateId) {
+    if (!document || saving) {
+      return;
+    }
+    setTemplateWarning(null);
+    if (nextTemplateId === document.layout.templateId) {
+      if (activeSourceSnapshot?.mode === 'generated') {
+        setPendingAutoCompileTemplateId(nextTemplateId);
+      }
+      return;
+    }
+
+    if (activeSourceSnapshot?.mode === 'custom') {
+      setTemplateWarning(
+        'Custom LaTeX source mode is active. Switch back to generated mode or confirm in the source panel before applying a new template.',
+      );
+      return;
+    }
+
+    const evaluation = evaluateTemplateSelection(document, nextTemplateId);
+    if (evaluation.kind === 'error') {
+      setTemplateWarning(evaluation.message);
+      return;
+    }
+    if (evaluation.kind === 'requires_custom_source_confirmation') {
+      setTemplateWarning(evaluation.reason);
+      return;
+    }
+
+    const token = sessionToken;
+    useEditorStore.getState().markSaving(token);
+    setActionError(null);
+    setStatusMessage(null);
+    const expectedRevision = canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, expectedRevision, {
+      layout: evaluation.nextLayout,
+    });
+
+    if (result.ok) {
+      useEditorStore.getState().applySavedDocument(result.value, token);
+      setStatusMessage(`Applied ${nextTemplateId} template (revision ${result.value.revision})`);
+      setPendingAutoCompileTemplateId(nextTemplateId);
+    } else {
+      useEditorStore.getState().applySaveError(result.error, token);
+      setTemplateWarning(result.error.message);
+    }
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document || saving) {
@@ -1047,6 +1102,13 @@ function EditorPage() {
         preview={
           document ? (
             <div className="flex flex-col gap-4">
+              <InlineTemplateSelector
+                selectedTemplateId={document.layout.templateId}
+                busy={saving}
+                hasCustomSourceOverride={activeSourceSnapshot?.mode === 'custom'}
+                warningMessage={templateWarning}
+                onSelectTemplate={(nextId) => void handleSelectInlineTemplate(nextId)}
+              />
               {activeSourceSnapshot ? (
                 <EditorPreviewWorkspace
                   document={document}
@@ -1055,6 +1117,8 @@ function EditorPage() {
                   sourceMode={activeSourceSnapshot.mode}
                   templateId={activeSourceSnapshot.templateId}
                   templateVersion={activeSourceSnapshot.templateVersion}
+                  autoCompileTemplateId={pendingAutoCompileTemplateId}
+                  onAutoCompileTriggered={() => setPendingAutoCompileTemplateId(null)}
                   onArtifactCompiled={(artifact) => {
                     void runLocalAtsValidation({
                       resume: document,

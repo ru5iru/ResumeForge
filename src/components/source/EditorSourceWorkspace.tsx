@@ -49,7 +49,10 @@ export function EditorSourceWorkspace({
   const [override, setOverride] = useState<SourceOverride | null>(null);
   const [draftCustomSource, setDraftCustomSource] = useState<string>('');
   const [generatedHash, setGeneratedHash] = useState<Sha256Hex>(FALLBACK_HASH);
-  const [activeHash, setActiveHash] = useState<Sha256Hex>(FALLBACK_HASH);
+  const [hashedActive, setHashedActive] = useState<{
+    readonly source: string;
+    readonly hash: Sha256Hex;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export function EditorSourceWorkspace({
     let active = true;
     void computeSha256Hex(new TextEncoder().encode(displayedSource)).then((hex) => {
       if (active) {
-        setActiveHash(hex as Sha256Hex);
+        setHashedActive({ source: displayedSource, hash: hex as Sha256Hex });
       }
     });
     return () => {
@@ -105,10 +108,13 @@ export function EditorSourceWorkspace({
   }, [displayedSource]);
 
   useEffect(() => {
+    if (!hashedActive || hashedActive.source !== displayedSource) {
+      return;
+    }
     onActiveSourceChange?.({
       mode: workspace.mode,
       activeSource: displayedSource,
-      activeSourceHash: activeHash,
+      activeSourceHash: hashedActive.hash,
       templateId: document.layout.templateId,
       templateVersion,
       diverged: workspace.diverged,
@@ -117,7 +123,7 @@ export function EditorSourceWorkspace({
     onActiveSourceChange,
     workspace.mode,
     displayedSource,
-    activeHash,
+    hashedActive,
     document.layout.templateId,
     templateVersion,
     workspace.diverged,

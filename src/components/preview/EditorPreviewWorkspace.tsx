@@ -27,6 +27,8 @@ export interface EditorPreviewWorkspaceProps {
     signal?: AbortSignal,
   ) => Promise<LocalCompileOutcome>;
   readonly onArtifactCompiled?: (artifact: CompiledPreviewArtifact) => void;
+  readonly autoCompileTemplateId?: TemplateId | null;
+  readonly onAutoCompileTriggered?: () => void;
 }
 
 export function EditorPreviewWorkspace({
@@ -38,6 +40,8 @@ export function EditorPreviewWorkspace({
   templateVersion,
   compileFn = compileResumeToLocalPdf,
   onArtifactCompiled,
+  autoCompileTemplateId = null,
+  onAutoCompileTriggered,
 }: EditorPreviewWorkspaceProps) {
   const [compileStatus, setCompileStatus] = useState<CompileUiStatus>('idle');
   const [lastSuccessfulArtifact, setLastSuccessfulArtifact] =
@@ -47,6 +51,9 @@ export function EditorPreviewWorkspace({
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sequenceRef = useRef(0);
+  const lastAutoCompiledKeyRef = useRef<string | null>(null);
+  const handleCompileRef = useRef<() => void>(() => {});
+  const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
 
   const expectedTarget = useMemo<CompileTargetKey>(
     () => ({
@@ -110,6 +117,41 @@ export function EditorPreviewWorkspace({
       setDiagnostics(outcome.diagnostics);
     });
   }, [activeSource, compileFn, document, expectedTarget, onArtifactCompiled, sourceMode]);
+
+  useEffect(() => {
+    handleCompileRef.current = handleCompile;
+  }, [handleCompile]);
+
+  useEffect(() => {
+    onAutoCompileTriggeredRef.current = onAutoCompileTriggered;
+  }, [onAutoCompileTriggered]);
+
+  useEffect(() => {
+    if (
+      autoCompileTemplateId &&
+      sourceMode === 'generated' &&
+      templateId === autoCompileTemplateId &&
+      document.layout.templateId === autoCompileTemplateId
+    ) {
+      const compileKey = `${document.id}:${document.revision}:${templateId}:${activeSourceHash}`;
+      if (lastAutoCompiledKeyRef.current === compileKey) {
+        return;
+      }
+      lastAutoCompiledKeyRef.current = compileKey;
+      queueMicrotask(() => {
+        onAutoCompileTriggeredRef.current?.();
+        handleCompileRef.current();
+      });
+    }
+  }, [
+    activeSourceHash,
+    autoCompileTemplateId,
+    document.id,
+    document.layout.templateId,
+    document.revision,
+    sourceMode,
+    templateId,
+  ]);
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
