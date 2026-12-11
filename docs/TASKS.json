@@ -1975,7 +1975,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for SectionOrderControls up/down boundaries, SectionVisibilityControls hide/show toggles, FormattingSettingsForm page size/font/margin/spacing bounds, and TemplateGallery Classic/Modern/Professional/Academic switching",
     "acceptance": "Section order, visibility omissions, formatting bounds, and all four template switches reflect accurately in generated LaTeX and persist across reloads.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-181",
