@@ -1866,5 +1866,170 @@
     "deliverable": "Final full-app regression sweep across light/dark themes and desktop/mobile viewports, offline/CSP/WCAG AA verification, and updated docs/USER_GUIDE.md and docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% with zero regressions across all live features and documented QA sign-off.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-171",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "App Shell, Routing, Navigation, Theme Switcher, and Offline Bar interaction suite",
+    "dependsOn": [
+      "RF-170"
+    ],
+    "deliverable": "Exhaustive E2E and component tests plus defect fixes for all routes, nav links, skip-to-content link, Light/Dark/System theme toggle persistence, OfflineReadinessIndicator online/offline/retry states, and AppLayout landmarks",
+    "acceptance": "Every route, nav link, unknown-hash fallback, theme mode, reload persistence, and offline/retry button passes in Playwright E2E and Vitest with zero regressions.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-172",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Shared UI Primitives and Dialogs interaction and keyboard suite",
+    "dependsOn": [
+      "RF-171"
+    ],
+    "deliverable": "Exhaustive E2E and component tests plus defect fixes for Button variants/disabled/keyboard activation, Field/Input labels/hints/errors/ARIA, Dialog focus trap/Escape/backdrop/focus restoration, and SplitPane desktop/mobile layout",
+    "acceptance": "All shared UI primitives and dialogs satisfy keyboard accessibility, focus management, disabled-state guards, and responsive layout assertions.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-173",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Dashboard CRUD, Create Form, Resume List, and Delete Dialog interaction suite",
+    "dependsOn": [
+      "RF-172"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for CreateResumeForm validation/cancel/single-flight submit, ResumeList empty state/open/duplicate/quick-backup actions, and DeleteResumeDialog cancel/Escape/confirm deletion",
+    "acceptance": "All Dashboard buttons, validation errors (empty/whitespace/max-length), single-flight double-click guards, and IndexedDB persistence/deletion flows pass cleanly.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-174",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Guided Import: Raw Text Paste and .txt File Upload interaction suite",
+    "dependsOn": [
+      "RF-173"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for RawResumeInput paste/edit/clear/parse/validation and TxtFileUpload valid UTF-8, non-.txt, 0-byte, oversized, invalid UTF-8/binary rejection, and re-upload reset",
+    "acceptance": "Every positive and negative import input path produces deterministic feedback without crashing or mutating IndexedDB prematurely.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-175",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Guided Import: Deterministic Parser and Import Review Screen interaction suite",
+    "dependsOn": [
+      "RF-174"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for ImportReviewScreen field edits, item accept/reject, Accept all unambiguous, unclassified/ambiguous line edit/assign/discard, Cancel/Back without writes, and Commit to Editor",
+    "acceptance": "Ambiguous lines remain reviewable without invented facts, Cancel writes zero records, and Commit creates a persisted resume opening in EditorPage.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-176",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Editor Chrome, Autosave Bar, Unload Guard, and Contact/Summary Forms suite",
+    "dependsOn": [
+      "RF-175"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for EditorLayout navigation, EditorAutosaveBar states/retry/emergency JSON draft download, beforeunload guard, ContactForm fields/links/URL sanitization, and SummaryForm persistence",
+    "acceptance": "Every Contact and Summary field, unsafe URL rejection (javascript:/data:), autosave transition, and emergency draft download passes across reloads.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-177",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Experience List, Detail Form, Bullets, and Manual Entry Starter suite",
+    "dependsOn": [
+      "RF-176"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for ManualEntryStarter, ExperienceList add/select/reorder/delete with boundary disabled states, ExperienceDetailForm partial dates/Present toggle/invalid-range warning, and ExperienceBulletEditor CRUD",
+    "acceptance": "Every Experience and Bullet button, date control, reorder boundary, and deletion persists cleanly across reloads without data loss.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-178",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Education, Skills, and Certifications Editors interaction suite",
+    "dependsOn": [
+      "RF-177"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for EducationEditor CRUD/dates/reorder, SkillsEditor categories/items with punctuation and LaTeX-sensitive chars (C++, C#, .NET, % & $ # _), and CertificationsEditor CRUD/sanitized URLs",
+    "acceptance": "All Education, Skills, and Certifications fields, special characters, reorder controls, and deletions persist across reloads and escape safely in LaTeX.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-179",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Projects, Optional Sections, and Custom Sections Editors interaction suite",
+    "dependsOn": [
+      "RF-178"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for ProjectsEditor CRUD/technologies/sanitized links/bullets, OptionalSectionEditor (Achievements, Languages, Publications), and CustomSectionEditor create/rename/entry CRUD/delete",
+    "acceptance": "All Projects, Optional, and Custom section controls persist cleanly across reloads and render safely into structured output.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-180",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Section Order, Visibility Controls, Formatting Settings, and Template Gallery suite",
+    "dependsOn": [
+      "RF-179"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for SectionOrderControls up/down boundaries, SectionVisibilityControls hide/show toggles, FormattingSettingsForm page size/font/margin/spacing bounds, and TemplateGallery Classic/Modern/Professional/Academic switching",
+    "acceptance": "Section order, visibility omissions, formatting bounds, and all four template switches reflect accurately in generated LaTeX and persist across reloads.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-181",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "LaTeX Source Workspace, Divergence Guard, and .tex Export interaction suite",
+    "dependsOn": [
+      "RF-180"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for EditorSourceWorkspace Generated/Custom mode toggle, LatexCodeEditor edits/diagnostics/forbidden \\write18 and path-traversal rejection, SourceDivergenceGuard Keep/Regenerate flows, and .tex download",
+    "acceptance": "Custom LaTeX is never silently overwritten, forbidden TeX constructs fail safely with diagnostics, and .tex download matches active source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-182",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "PDF Compile, Canvas Render, Viewer Controls, and .pdf Export interaction suite",
+    "dependsOn": [
+      "RF-181"
+    ],
+    "deliverable": "Fix PreviewCompilePane/PdfViewer unstable onDocumentLoaded render-teardown loop and add exhaustive E2E/unit tests for non-blank painted PDF canvas pixels, Compile/Cancel/Export PDF freshness gating, Zoom/Fit/Page controls, keyboard shortcuts, text layer, and malformed PDF errors",
+    "acceptance": "Compiled PDFs paint visible non-blank pixels onto the viewer canvas in dev and preview builds with zero worker-restart loops; all viewer buttons, shortcuts, stale-export blocks, and .pdf downloads pass.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-183",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "ATS Technical Readability Panel and Deterministic Suggestions interaction suite",
+    "dependsOn": [
+      "RF-182"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for AtsValidationPanel rule expansion, pass/warn/fail counts, contact/headings/reading-order/completeness/layout/font checks, extracted text inspector, custom-source caveat, non-guarantee disclaimer, and SuggestionsPanel resolution",
+    "acceptance": "ATS checks populate accurately from compiled PDFs with honest technical-readability framing and deterministic suggestions update live without inventing facts.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-184",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Settings, Backup/Restore, Storage Quota, and Multi-Tab Conflict interaction suite",
+    "dependsOn": [
+      "RF-183"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for StorageSettingsPanel usage/persist/backup/delete-all confirmation, RestorePreviewDialog all 3 modes and hostile/malformed/oversized JSON rejection, ConflictResolutionDialog Reload/Conflict Copy, and StorageQuotaBanner emergency export",
+    "acceptance": "All backup/restore modes, hostile-file rejections, delete-all confirmations, quota fallbacks, and multi-tab conflict resolutions pass without silent data loss.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-185",
+    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "title": "Error Boundary, Full-Workflow Offline PWA, Privacy/CSP, and Responsive Keyboard suite",
+    "dependsOn": [
+      "RF-184"
+    ],
+    "deliverable": "Exhaustive E2E tests plus defect fixes for ErrorBoundary crash recovery, complete offline workflow (create/edit/compile painted PDF/ATS/export with zero third-party network calls), desktop and narrow-viewport responsive checks, keyboard-only traversal, and updated docs/RELEASE_CHECKLIST.md",
+    "acceptance": "npm run check and npm run test:e2e pass 100% across all Phase 12 suites with zero third-party requests, zero regressions, and updated release evidence.",
+    "status": "TODO"
   }
 ]
