@@ -12,7 +12,7 @@ import {
   type ResumeRepository,
   type StorageResult,
 } from '../../modules/storage';
-import type { ImportReviewState } from './reviewModel';
+import { inferLinkLabel, type ImportReviewState } from './reviewModel';
 
 export const RAW_IMPORT_NOTES_HEADING = 'Original Import Notes';
 
@@ -30,6 +30,10 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
   const phone =
     state.phone.decision === 'accepted' && state.phone.value.trim().length > 0
       ? state.phone.value.trim()
+      : undefined;
+  const location =
+    state.location.decision === 'accepted' && state.location.value.trim().length > 0
+      ? state.location.value.trim()
       : undefined;
 
   const links = state.links
@@ -90,7 +94,7 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
       technologies: value.technologies.map((text) => ({ id: createId(), text })),
       links: value.links.map((link, idx) => ({
         id: createId(),
-        label: `Link ${idx + 1}`,
+        label: inferLinkLabel(link.url, idx),
         url: link.url,
       })),
       bullets: value.bullets.map((bullet) => ({
@@ -165,6 +169,7 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
       fullName,
       ...(email !== undefined ? { email } : {}),
       ...(phone !== undefined ? { phone } : {}),
+      ...(location !== undefined ? { location } : {}),
       links,
     },
     ...(summary !== undefined ? { summary } : {}),

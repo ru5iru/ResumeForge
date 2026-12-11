@@ -53,4 +53,50 @@ describe('ImportReviewScreen and reviewModel', () => {
     expect(html).toContain('Alex Example');
     expect(html).toContain('Unparsed lines retained for manual entry');
   });
+
+  it('renders Location, Links (with inferred labels), Achievements, Languages, and Publications for individual review', () => {
+    const raw = [
+      'Name: Alex Rivera',
+      'Email: alex.rivera@example.invalid',
+      'Location: San Francisco, CA',
+      'https://github.com/alex-rivera-demo',
+      'https://linkedin.com/in/alex-rivera-demo',
+      '',
+      'Achievements',
+      '- Open Source Tooling Award',
+      '',
+      'Languages',
+      '- English (Native)',
+      '',
+      'Publications',
+      '- Rivera, A. (2024). Offline Pipelines.',
+    ].join('\n');
+
+    const report = parseResume(raw);
+    const initial = createInitialReviewState(report);
+
+    expect(initial.location.value).toBe('San Francisco, CA');
+    expect(initial.location.ambiguous).toBe(false);
+    expect(initial.links.map((l) => l.label)).toEqual(['GitHub', 'LinkedIn']);
+
+    const html = renderToStaticMarkup(
+      <ImportReviewScreen
+        state={initial}
+        onChangeState={vi.fn()}
+        onAcceptUnambiguous={vi.fn()}
+        onCommit={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+
+    expect(html).toContain('San Francisco, CA');
+    expect(html).toContain('GitHub');
+    expect(html).toContain('LinkedIn');
+    expect(html).toContain('Achievements');
+    expect(html).toContain('Open Source Tooling Award');
+    expect(html).toContain('Languages');
+    expect(html).toContain('English (Native)');
+    expect(html).toContain('Publications');
+    expect(html).toContain('Rivera, A. (2024). Offline Pipelines.');
+  });
 });

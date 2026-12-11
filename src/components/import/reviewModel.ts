@@ -21,6 +21,25 @@ export interface ReviewedItem<T> {
   readonly lineRange: SourceLineRange | null;
 }
 
+export function inferLinkLabel(url: string, fallbackIndex: number): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+    if (host === 'github.com' || host.endsWith('.github.com')) return 'GitHub';
+    if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return 'LinkedIn';
+    if (host === 'gitlab.com' || host.endsWith('.gitlab.com')) return 'GitLab';
+    if (host === 'bitbucket.org' || host.endsWith('.bitbucket.org')) return 'Bitbucket';
+    return 'Website';
+  } catch {
+    return `Link ${fallbackIndex + 1}`;
+  }
+}
+
+function summarizeTextEntry(text: string, fallback: string): string {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return fallback;
+  return trimmed.length > 90 ? `${trimmed.slice(0, 87)}...` : trimmed;
+}
+
 export interface ImportReviewState {
   readonly report: ParseResumeReport;
   readonly title: string;
@@ -28,6 +47,7 @@ export interface ImportReviewState {
   readonly fullName: ReviewedItem<string>;
   readonly email: ReviewedItem<string>;
   readonly phone: ReviewedItem<string>;
+  readonly location: ReviewedItem<string>;
   readonly links: ReadonlyArray<ReviewedItem<string>>;
   readonly summary: ReviewedItem<string> | null;
   readonly experience: ReadonlyArray<ReviewedItem<ExperienceCandidate>>;
@@ -79,6 +99,16 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     lineRange: singlePhone ? singlePhone.lineRange : null,
   };
 
+  const singleLocation = candidates.locations.length === 1 ? candidates.locations[0] : undefined;
+  const location: ReviewedItem<string> = {
+    id: 'contact.location',
+    label: 'Location',
+    value: singleLocation ? singleLocation.value : '',
+    ambiguous: candidates.locations.length > 1,
+    decision: 'pending',
+    lineRange: singleLocation ? singleLocation.lineRange : null,
+  };
+
   return {
     report,
     title: singleName ? `${singleName.value} Resume` : 'Imported Resume',
@@ -86,9 +116,10 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     fullName,
     email,
     phone,
+    location,
     links: candidates.urls.map((url, idx) => ({
       id: `contact.link.${idx}`,
-      label: `Link ${idx + 1}`,
+      label: inferLinkLabel(url.value, idx),
       value: url.value,
       ambiguous: false,
       decision: 'pending',
@@ -150,7 +181,7 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     })),
     achievements: candidates.achievements.map((entry, idx) => ({
       id: `achievements.${idx}`,
-      label: `Achievement ${idx + 1}`,
+      label: summarizeTextEntry(entry.text, `Achievement ${idx + 1}`),
       value: entry,
       ambiguous: false,
       decision: 'pending',
@@ -158,7 +189,7 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     })),
     languages: candidates.languages.map((entry, idx) => ({
       id: `languages.${idx}`,
-      label: `Language ${idx + 1}`,
+      label: summarizeTextEntry(entry.text, `Language ${idx + 1}`),
       value: entry,
       ambiguous: false,
       decision: 'pending',
@@ -166,7 +197,7 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     })),
     publications: candidates.publications.map((entry, idx) => ({
       id: `publications.${idx}`,
-      label: `Publication ${idx + 1}`,
+      label: summarizeTextEntry(entry.text, `Publication ${idx + 1}`),
       value: entry,
       ambiguous: false,
       decision: 'pending',
@@ -200,6 +231,7 @@ export function acceptAllUnambiguous(state: ImportReviewState): ImportReviewStat
     fullName: autoAcceptItem(state.fullName, state.fullName.value.trim().length > 0),
     email: autoAcceptItem(state.email, state.email.value.trim().length > 0),
     phone: autoAcceptItem(state.phone, state.phone.value.trim().length > 0),
+    location: autoAcceptItem(state.location, state.location.value.trim().length > 0),
     links: state.links.map((item) => autoAcceptItem(item, item.value.trim().length > 0)),
     summary: state.summary
       ? autoAcceptItem(state.summary, state.summary.value.trim().length > 0)

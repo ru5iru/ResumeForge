@@ -38,6 +38,7 @@ export interface ParsedResumeCandidates {
   readonly emails: ReadonlyArray<ContactCandidate>;
   readonly phones: ReadonlyArray<ContactCandidate>;
   readonly urls: ReadonlyArray<ContactCandidate>;
+  readonly locations: ReadonlyArray<ContactCandidate>;
   readonly summary: SummaryCandidate | null;
   readonly experience: ReadonlyArray<ExperienceCandidate>;
   readonly education: ReadonlyArray<EducationCandidate>;
@@ -104,6 +105,9 @@ export function parseResume(rawText: string): ParseResumeReport {
   }
   for (const url of contactResult.urls) {
     markRange('contact.links', url.lineRange, url.value);
+  }
+  for (const location of contactResult.locations) {
+    markRange('contact.location', location.lineRange, location.value);
   }
 
   // 2. Detected sections
@@ -273,6 +277,7 @@ export function parseResume(rawText: string): ParseResumeReport {
       emails: contactResult.emails,
       phones: contactResult.phones,
       urls: contactResult.urls,
+      locations: contactResult.locations,
       summary,
       experience,
       education,

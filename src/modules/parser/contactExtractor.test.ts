@@ -51,4 +51,15 @@ describe('extractContacts', () => {
     expect(result.phones).toEqual([]);
     expect(result.warnings.filter((w) => w.includes('unsafe URL scheme'))).toHaveLength(3);
   });
+
+  it('extracts explicitly labeled locations and never guesses unlabeled lines', () => {
+    const doc = normalizeParsingCopy(
+      ['Location: San Francisco, CA', 'Seattle, WA (unlabeled line)'].join('\n'),
+    );
+
+    const result = extractContacts(doc.lines);
+    expect(result.locations).toEqual([
+      { value: 'San Francisco, CA', lineRange: { startLine: 1, endLine: 1 } },
+    ]);
+  });
 });
