@@ -1909,7 +1909,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for RawResumeInput paste/edit/clear/parse/validation and TxtFileUpload valid UTF-8, non-.txt, 0-byte, oversized, invalid UTF-8/binary rejection, and re-upload reset",
     "acceptance": "Every positive and negative import input path produces deterministic feedback without crashing or mutating IndexedDB prematurely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-175",
