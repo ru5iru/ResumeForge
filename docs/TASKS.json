@@ -1931,7 +1931,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EditorLayout navigation, EditorAutosaveBar states/retry/emergency JSON draft download, beforeunload guard, ContactForm fields/links/URL sanitization, and SummaryForm persistence",
     "acceptance": "Every Contact and Summary field, unsafe URL rejection (javascript:/data:), autosave transition, and emergency draft download passes across reloads.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-177",
@@ -1942,7 +1942,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ManualEntryStarter, ExperienceList add/select/reorder/delete with boundary disabled states, ExperienceDetailForm partial dates/Present toggle/invalid-range warning, and ExperienceBulletEditor CRUD",
     "acceptance": "Every Experience and Bullet button, date control, reorder boundary, and deletion persists cleanly across reloads without data loss.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-178",
@@ -1953,7 +1953,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EducationEditor CRUD/dates/reorder, SkillsEditor categories/items with punctuation and LaTeX-sensitive chars (C++, C#, .NET, % & $ # _), and CertificationsEditor CRUD/sanitized URLs",
     "acceptance": "All Education, Skills, and Certifications fields, special characters, reorder controls, and deletions persist across reloads and escape safely in LaTeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-179",
@@ -1964,7 +1964,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ProjectsEditor CRUD/technologies/sanitized links/bullets, OptionalSectionEditor (Achievements, Languages, Publications), and CustomSectionEditor create/rename/entry CRUD/delete",
     "acceptance": "All Projects, Optional, and Custom section controls persist cleanly across reloads and render safely into structured output.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-180",
@@ -1975,7 +1975,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for SectionOrderControls up/down boundaries, SectionVisibilityControls hide/show toggles, FormattingSettingsForm page size/font/margin/spacing bounds, and TemplateGallery Classic/Modern/Professional/Academic switching",
     "acceptance": "Section order, visibility omissions, formatting bounds, and all four template switches reflect accurately in generated LaTeX and persist across reloads.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-181",
