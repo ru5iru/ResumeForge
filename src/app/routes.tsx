@@ -1102,7 +1102,7 @@ function EditorPage() {
         formArea={
           document && activeSection === 'contact' ? (
             <ContactForm
-              key={document.id}
+              key={`${document.id}:${document.revision}`}
               initialContact={document.contact}
               saving={saving}
               statusMessage={statusMessage}
@@ -1111,7 +1111,7 @@ function EditorPage() {
             />
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
-              key={document.id}
+              key={`${document.id}:${document.revision}`}
               initialSummary={document.summary}
               saving={saving}
               statusMessage={statusMessage}

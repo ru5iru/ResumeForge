@@ -2019,7 +2019,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for StorageSettingsPanel usage/persist/backup/delete-all confirmation, RestorePreviewDialog all 3 modes and hostile/malformed/oversized JSON rejection, ConflictResolutionDialog Reload/Conflict Copy, and StorageQuotaBanner emergency export",
     "acceptance": "All backup/restore modes, hostile-file rejections, delete-all confirmations, quota fallbacks, and multi-tab conflict resolutions pass without silent data loss.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-185",
