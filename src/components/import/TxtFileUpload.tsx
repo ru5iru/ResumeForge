@@ -1,4 +1,6 @@
 import type { ChangeEvent } from 'react';
+import { Button } from '../ui';
+import { triggerSampleResumeTxtDownload } from './sampleResumeTemplate';
 import { MAX_TXT_FILE_BYTES, readLocalTxtFile } from './txtFileReader';
 
 export interface TxtFileUploadProps {
@@ -7,6 +9,7 @@ export interface TxtFileUploadProps {
   readonly errorMessage?: string | null | undefined;
   readonly onLoaded: (text: string, filename: string) => void;
   readonly onError: (message: string) => void;
+  readonly onDownloadSample?: (() => void) | undefined;
 }
 
 export function TxtFileUpload({
@@ -15,6 +18,7 @@ export function TxtFileUpload({
   errorMessage = null,
   onLoaded,
   onError,
+  onDownloadSample = triggerSampleResumeTxtDownload,
 }: TxtFileUploadProps) {
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -34,9 +38,20 @@ export function TxtFileUpload({
 
   return (
     <div className="mb-4 flex flex-col gap-2">
-      <label htmlFor="txt-resume-upload" className="text-sm font-medium text-text">
-        Upload UTF-8 .txt file
-      </label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor="txt-resume-upload" className="text-sm font-medium text-text">
+          Upload UTF-8 .txt file
+        </label>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled}
+          onClick={onDownloadSample}
+        >
+          Download sample .txt
+        </Button>
+      </div>
       <input
         id="txt-resume-upload"
         type="file"
@@ -46,8 +61,8 @@ export function TxtFileUpload({
         className="block w-full text-sm text-text-secondary file:mr-3 file:h-8 file:cursor-pointer file:rounded-sm file:border file:border-border-strong file:bg-surface file:px-3 file:text-xs file:font-medium file:text-text file:shadow-sm hover:file:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       />
       <p className="rf-folio m-0">
-        Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · UTF-8 plain text (BOM supported). Read
-        locally in your browser; nothing is uploaded.
+        Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · UTF-8 plain text (BOM supported). Need a
+        starting format? Download the sample .txt, edit your details locally, and upload it back.
       </p>
       {loadedFilename ? (
         <p role="status" className="m-0 text-xs font-medium text-success">

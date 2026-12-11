@@ -2031,5 +2031,16 @@
     "deliverable": "Exhaustive E2E tests plus defect fixes for ErrorBoundary crash recovery, complete offline workflow (create/edit/compile painted PDF/ATS/export with zero third-party network calls), desktop and narrow-viewport responsive checks, keyboard-only traversal, and updated docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% across all Phase 12 suites with zero third-party requests, zero regressions, and updated release evidence.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-186",
+    "phase": "13 · Post-QA feature enhancements",
+    "title": "Add downloadable editable sample .txt template to Guided Import",
+    "dependsOn": [
+      "RF-185"
+    ],
+    "deliverable": "Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update",
+    "acceptance": "Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage.",
+    "status": "DONE"
   }
 ]
