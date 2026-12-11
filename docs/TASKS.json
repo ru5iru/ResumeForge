@@ -1931,7 +1931,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EditorLayout navigation, EditorAutosaveBar states/retry/emergency JSON draft download, beforeunload guard, ContactForm fields/links/URL sanitization, and SummaryForm persistence",
     "acceptance": "Every Contact and Summary field, unsafe URL rejection (javascript:/data:), autosave transition, and emergency draft download passes across reloads.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-177",
