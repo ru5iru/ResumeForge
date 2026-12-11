@@ -1953,7 +1953,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EducationEditor CRUD/dates/reorder, SkillsEditor categories/items with punctuation and LaTeX-sensitive chars (C++, C#, .NET, % & $ # _), and CertificationsEditor CRUD/sanitized URLs",
     "acceptance": "All Education, Skills, and Certifications fields, special characters, reorder controls, and deletions persist across reloads and escape safely in LaTeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-179",
