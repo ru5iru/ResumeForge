@@ -17,9 +17,16 @@ export function PdfViewer({
   onDocumentLoaded,
 }: PdfViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onDocumentLoadedRef = useRef(onDocumentLoaded);
   const [renderError, setRenderError] = useState<string | null>(initialErrorMessage);
   const [textItems, setTextItems] = useState<readonly string[]>([]);
   const [numPages, setNumPages] = useState<number>(0);
+  const [canvasRendered, setCanvasRendered] = useState<boolean>(false);
+  const [renderedScale, setRenderedScale] = useState<number>(0);
+
+  useEffect(() => {
+    onDocumentLoadedRef.current = onDocumentLoaded;
+  }, [onDocumentLoaded]);
 
   useEffect(() => {
     if (!pdfBytes) {
@@ -41,13 +48,14 @@ export function PdfViewer({
         setRenderError(result.message);
         setTextItems([]);
         setNumPages(0);
+        setCanvasRendered(false);
         return;
       }
 
       activeHandle = result.pdf;
       setRenderError(null);
       setNumPages(result.pdf.numPages);
-      onDocumentLoaded?.(result.pdf.numPages);
+      onDocumentLoadedRef.current?.(result.pdf.numPages);
 
       try {
         const page = await result.pdf.getPage(pageNumber);
@@ -55,9 +63,14 @@ export function PdfViewer({
         setTextItems(page.textItems);
         if (canvasRef.current) {
           await page.renderToCanvas(canvasRef.current, scale);
+          if (!cancelled) {
+            setCanvasRendered(true);
+            setRenderedScale(scale);
+          }
         }
       } catch (err) {
         if (!cancelled) {
+          setCanvasRendered(false);
           setRenderError(
             `Unable to render PDF page ${pageNumber}: ${err instanceof Error ? err.message : String(err)}`,
           );
@@ -71,7 +84,7 @@ export function PdfViewer({
         void activeHandle.destroy();
       }
     };
-  }, [pdfBytes, pageNumber, scale, onDocumentLoaded]);
+  }, [pdfBytes, pageNumber, scale]);
 
   if (renderError) {
     return (
@@ -103,6 +116,8 @@ export function PdfViewer({
         <canvas
           ref={canvasRef}
           data-slot="pdf-page-canvas"
+          data-rendered={canvasRendered ? 'true' : 'false'}
+          data-rendered-scale={String(renderedScale)}
           aria-label={`Resume PDF page ${pageNumber}${numPages > 0 ? ` of ${numPages}` : ''}`}
           className="mx-auto block max-w-full bg-white shadow-md"
         />

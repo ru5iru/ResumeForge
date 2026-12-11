@@ -1986,7 +1986,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EditorSourceWorkspace Generated/Custom mode toggle, LatexCodeEditor edits/diagnostics/forbidden \\write18 and path-traversal rejection, SourceDivergenceGuard Keep/Regenerate flows, and .tex download",
     "acceptance": "Custom LaTeX is never silently overwritten, forbidden TeX constructs fail safely with diagnostics, and .tex download matches active source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-182",
@@ -1997,7 +1997,7 @@
     ],
     "deliverable": "Fix PreviewCompilePane/PdfViewer unstable onDocumentLoaded render-teardown loop and add exhaustive E2E/unit tests for non-blank painted PDF canvas pixels, Compile/Cancel/Export PDF freshness gating, Zoom/Fit/Page controls, keyboard shortcuts, text layer, and malformed PDF errors",
     "acceptance": "Compiled PDFs paint visible non-blank pixels onto the viewer canvas in dev and preview builds with zero worker-restart loops; all viewer buttons, shortcuts, stale-export blocks, and .pdf downloads pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-183",
@@ -2008,7 +2008,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for AtsValidationPanel rule expansion, pass/warn/fail counts, contact/headings/reading-order/completeness/layout/font checks, extracted text inspector, custom-source caveat, non-guarantee disclaimer, and SuggestionsPanel resolution",
     "acceptance": "ATS checks populate accurately from compiled PDFs with honest technical-readability framing and deterministic suggestions update live without inventing facts.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-184",
@@ -2019,7 +2019,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for StorageSettingsPanel usage/persist/backup/delete-all confirmation, RestorePreviewDialog all 3 modes and hostile/malformed/oversized JSON rejection, ConflictResolutionDialog Reload/Conflict Copy, and StorageQuotaBanner emergency export",
     "acceptance": "All backup/restore modes, hostile-file rejections, delete-all confirmations, quota fallbacks, and multi-tab conflict resolutions pass without silent data loss.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-185",
@@ -2030,6 +2030,6 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ErrorBoundary crash recovery, complete offline workflow (create/edit/compile painted PDF/ATS/export with zero third-party network calls), desktop and narrow-viewport responsive checks, keyboard-only traversal, and updated docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% across all Phase 12 suites with zero third-party requests, zero regressions, and updated release evidence.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]
