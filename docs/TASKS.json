@@ -1920,7 +1920,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ImportReviewScreen field edits, item accept/reject, Accept all unambiguous, unclassified/ambiguous line edit/assign/discard, Cancel/Back without writes, and Commit to Editor",
     "acceptance": "Ambiguous lines remain reviewable without invented facts, Cancel writes zero records, and Commit creates a persisted resume opening in EditorPage.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-176",
