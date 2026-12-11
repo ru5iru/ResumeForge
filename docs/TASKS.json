@@ -2008,7 +2008,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for AtsValidationPanel rule expansion, pass/warn/fail counts, contact/headings/reading-order/completeness/layout/font checks, extracted text inspector, custom-source caveat, non-guarantee disclaimer, and SuggestionsPanel resolution",
     "acceptance": "ATS checks populate accurately from compiled PDFs with honest technical-readability framing and deterministic suggestions update live without inventing facts.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-184",
