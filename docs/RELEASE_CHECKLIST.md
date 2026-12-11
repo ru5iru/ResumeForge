@@ -20,6 +20,8 @@
 - **Phase 8 · Backup, Privacy & PWA Offline (`RF-130`–`RF-144`):** `DONE`
 - **Phase 9 · Release Hardening (`RF-145`–`RF-154`):** `DONE` (`RF-155` Tag release is the sole remaining release-execution step)
 - **Phase 10 · Optional Native Packaging (`RF-156`–`RF-159`):** Post-MVP optional (not blocking MVP release)
+- **Phase 11 · Live Feature Wiring & Full-Feature QA (`RF-161`–`RF-170`):** `DONE`
+- **Phase 12 · Exhaustive Interaction, Negative-Path, and Defect-Fix Verification (`RF-171`–`RF-185`):** `DONE` (theme switcher wired, `PdfViewer` canvas render-loop fixed & pixel-verified, `ContactForm`/`SummaryForm` conflict-reload staleness fixed, 38+ Chromium E2E tests green)
 
 **Pending blocking MVP tasks:** **0**
 

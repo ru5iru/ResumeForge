@@ -2030,6 +2030,6 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ErrorBoundary crash recovery, complete offline workflow (create/edit/compile painted PDF/ATS/export with zero third-party network calls), desktop and narrow-viewport responsive checks, keyboard-only traversal, and updated docs/RELEASE_CHECKLIST.md",
     "acceptance": "npm run check and npm run test:e2e pass 100% across all Phase 12 suites with zero third-party requests, zero regressions, and updated release evidence.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]
