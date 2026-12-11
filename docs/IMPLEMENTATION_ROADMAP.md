@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**214 atomic tasks · 19 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**228 atomic tasks · 20 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -29,6 +29,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 16 · Ship the approved BusyTeX compiler (ADR-0002) | RF-197–RF-202 | 6 |
 | 17 · Working offline PWA | RF-203–RF-205 | 3 |
 | 18 · Missing UI, usability, accessibility and performance | RF-206–RF-214 | 9 |
+| 19 · Human-centred usability and worst-case recovery | RF-215–RF-228 | 14 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -329,7 +330,29 @@ Audit of `main` at `0a7516c`, run as a local production build; the live deployme
 | F4 — No autosave | Unsaved input is lost on section switch, reload and saves from other panels | RF-191, RF-192 |
 | F5 — Offline mode does not work | Service worker never registered; shell precache lacks JavaScript and CSS; status values are hard-coded | RF-187, RF-203, RF-204 |
 
-RF-187–RF-214 are fixes only. New features from the audit (job-description matching, PDF/DOCX import, DOCX export, cover letters) are not scheduled.
+RF-187–RF-228 are fixes only. New features from the audit (job-description matching, PDF/DOCX import, DOCX export, cover letters) are not scheduled.
+
+### Second audit: real-user and worst-case scenarios (2026-12-11)
+
+Scenarios were run in a browser as a person would use the app, including mistakes, interruptions and hostile conditions. Fixed by phase 19 unless noted.
+
+| Finding | Observed | Fixed by |
+|---|---|---|
+| U1 — No route for PDF or Word resumes | Only .txt is accepted; a .pdf or .docx gets a terse refusal and no drag-and-drop exists | RF-215 |
+| U2 — Word and PDF paste parses badly | ● and ○ bullets, tab-separated contact lines and an all-caps name are not recognised; the name became a custom section | RF-216 |
+| U3 — Empty results are accepted silently | Gibberish import creates a blank resume; empty or nameless resumes export without warning | RF-217 |
+| U4 — Validation is generic | An empty name and a phone of call me maybe save; a 500-character title fails with Resume document failed validation | RF-218 |
+| U5 — Status messages contradict | After a failed Summary save the bar still shows Saved contact (revision 2) | RF-219 |
+| U6 — Resumes look identical | Three Untitled Resume cards, UTC times, no preview, delete cannot be undone | RF-220 |
+| U7 — Deleted or unknown resume | An unknown ID offers Start blank resume manually; saving after another tab deleted it fails with Resume record was not found | RF-221 |
+| U8 — Blocked storage | Message says Could not open or migrate local IndexedDB storage while the page still says Offline ready | RF-222 |
+| U9 — No data-safety nudges | Persistent storage is never requested and no backup reminder or last-backup date exists | RF-223 |
+| U10 — Mobile ergonomics | 69 of 77 controls are under 44 px; 9 inputs are under 16 px; section tabs cut off at Educati; the page is 4,376 px tall | RF-224 |
+| U11 — Focus and announcements | After route changes focus drops to the page start; save results are not announced | RF-225 |
+| U12 — File names | A title with accents, quotes and emoji downloaded as download | RF-226 |
+| U13 — No first-run guidance | A blank editor is a wall of forms with no next step | RF-227 |
+
+Checked and fine: quota-full recovery offers backup and retry; 200% zoom has no horizontal scroll; keyboard order is logical; Enter in the title field creates the resume; double-clicking Create makes one resume.
 
 ## 14 · Truthful status and silent-corruption guard
 
@@ -393,6 +416,27 @@ RF-187–RF-214 are fixes only. New features from the audit (job-description mat
 | RF-212 — Fix editor accessibility violations | Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast | axe reports zero violations on every route in light and dark themes. | RF-211 |
 | RF-213 — Lazy-load heavy modules | Code-split PDF.js, CodeMirror and secondary routes | Main bundle is under half of the 1.1 MB baseline and offline tests still pass. | RF-212 |
 | RF-214 — Sign off post-audit fixes | Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist | npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site. | RF-213 |
+
+## 19 · Human-centred usability and worst-case recovery
+
+**Exit gate:** A first-time user, a user with a Word or PDF resume, and a user in a hostile situation (blocked storage, deleted data, small phone, keyboard only) each reach a working resume or a clear next step without losing work.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-215 — Guide people who only have a PDF or Word resume | Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1) | Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats. | RF-214 |
+| RF-216 — Normalize pasted Word and PDF text before parsing | Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2) | Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented. | RF-215 |
+| RF-217 — Warn before creating or exporting an empty resume | Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3) | An empty or nameless resume cannot be exported without an explicit, specific confirmation. | RF-216 |
+| RF-218 — Show field-level validation with friendly wording | Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4) | Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success. | RF-217 |
+| RF-219 — Clear stale and contradictory status messages | Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5) | A failed save never appears together with a success message from an earlier save; messages clear on the next edit. | RF-218 |
+| RF-220 — Make saved resumes distinguishable and deletion recoverable | Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6) | Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash. | RF-219 |
+| RF-221 — Recover when a resume is missing or deleted elsewhere | Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7) | Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content. | RF-220 |
+| RF-222 — Explain and recover from blocked storage | Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8) | With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording. | RF-221 |
+| RF-223 — Add data-safety nudges | Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9) | A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings. | RF-222 |
+| RF-224 — Fix mobile ergonomics | Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10) | On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away. | RF-223 |
+| RF-225 — Move focus and announce changes for keyboard and screen-reader users | Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11) | After navigation focus is on the new heading; save results are announced; tab order is logical on every route. | RF-224 |
+| RF-226 — Make export file names and downloads safe | ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12) | Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox. | RF-225 |
+| RF-227 — Guide the first resume | After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13) | A new user sees what to do next at every step and can finish a first export without reading documentation. | RF-226 |
+| RF-228 — Sign off human worst-case scenarios | Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14) | All scenarios pass in CI and the release checklist lists them for manual repetition. | RF-227 |
 
 ## Execution rules
 

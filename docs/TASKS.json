@@ -2350,5 +2350,159 @@
     "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist",
     "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
     "status": "TODO"
+  },
+  {
+    "id": "RF-215",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Guide people who only have a PDF or Word resume",
+    "dependsOn": [
+      "RF-214"
+    ],
+    "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1)",
+    "acceptance": "Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-216",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Normalize pasted Word and PDF text before parsing",
+    "dependsOn": [
+      "RF-215"
+    ],
+    "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2)",
+    "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-217",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Warn before creating or exporting an empty resume",
+    "dependsOn": [
+      "RF-216"
+    ],
+    "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3)",
+    "acceptance": "An empty or nameless resume cannot be exported without an explicit, specific confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-218",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Show field-level validation with friendly wording",
+    "dependsOn": [
+      "RF-217"
+    ],
+    "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4)",
+    "acceptance": "Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-219",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Clear stale and contradictory status messages",
+    "dependsOn": [
+      "RF-218"
+    ],
+    "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5)",
+    "acceptance": "A failed save never appears together with a success message from an earlier save; messages clear on the next edit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-220",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Make saved resumes distinguishable and deletion recoverable",
+    "dependsOn": [
+      "RF-219"
+    ],
+    "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6)",
+    "acceptance": "Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-221",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Recover when a resume is missing or deleted elsewhere",
+    "dependsOn": [
+      "RF-220"
+    ],
+    "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7)",
+    "acceptance": "Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-222",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Explain and recover from blocked storage",
+    "dependsOn": [
+      "RF-221"
+    ],
+    "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8)",
+    "acceptance": "With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-223",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Add data-safety nudges",
+    "dependsOn": [
+      "RF-222"
+    ],
+    "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9)",
+    "acceptance": "A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-224",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Fix mobile ergonomics",
+    "dependsOn": [
+      "RF-223"
+    ],
+    "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10)",
+    "acceptance": "On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-225",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Move focus and announce changes for keyboard and screen-reader users",
+    "dependsOn": [
+      "RF-224"
+    ],
+    "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11)",
+    "acceptance": "After navigation focus is on the new heading; save results are announced; tab order is logical on every route.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-226",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Make export file names and downloads safe",
+    "dependsOn": [
+      "RF-225"
+    ],
+    "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12)",
+    "acceptance": "Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-227",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Guide the first resume",
+    "dependsOn": [
+      "RF-226"
+    ],
+    "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13)",
+    "acceptance": "A new user sees what to do next at every step and can finish a first export without reading documentation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-228",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Sign off human worst-case scenarios",
+    "dependsOn": [
+      "RF-227"
+    ],
+    "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14)",
+    "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
+    "status": "TODO"
   }
 ]
