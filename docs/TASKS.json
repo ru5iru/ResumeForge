@@ -1876,7 +1876,7 @@
     ],
     "deliverable": "Exhaustive E2E and component tests plus defect fixes for all routes, nav links, skip-to-content link, Light/Dark/System theme toggle persistence, OfflineReadinessIndicator online/offline/retry states, and AppLayout landmarks",
     "acceptance": "Every route, nav link, unknown-hash fallback, theme mode, reload persistence, and offline/retry button passes in Playwright E2E and Vitest with zero regressions.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-172",
