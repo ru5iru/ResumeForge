@@ -1986,7 +1986,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for EditorSourceWorkspace Generated/Custom mode toggle, LatexCodeEditor edits/diagnostics/forbidden \\write18 and path-traversal rejection, SourceDivergenceGuard Keep/Regenerate flows, and .tex download",
     "acceptance": "Custom LaTeX is never silently overwritten, forbidden TeX constructs fail safely with diagnostics, and .tex download matches active source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-182",
