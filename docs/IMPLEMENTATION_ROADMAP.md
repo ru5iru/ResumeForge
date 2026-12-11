@@ -303,6 +303,12 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | RF-184 — Settings, Backup/Restore, Storage Quota, and Multi-Tab Conflict interaction suite | Exhaustive E2E tests plus defect fixes for StorageSettingsPanel usage/persist/backup/delete-all confirmation, RestorePreviewDialog all 3 modes and hostile/malformed/oversized JSON rejection, ConflictResolutionDialog Reload/Conflict Copy, and StorageQuotaBanner emergency export | All backup/restore modes, hostile-file rejections, delete-all confirmations, quota fallbacks, and multi-tab conflict resolutions pass without silent data loss. | RF-183 |
 | RF-185 — Error Boundary, Full-Workflow Offline PWA, Privacy/CSP, and Responsive Keyboard suite | Exhaustive E2E tests plus defect fixes for ErrorBoundary crash recovery, complete offline workflow (create/edit/compile painted PDF/ATS/export with zero third-party network calls), desktop and narrow-viewport responsive checks, keyboard-only traversal, and updated docs/RELEASE_CHECKLIST.md | npm run check and npm run test:e2e pass 100% across all Phase 12 suites with zero third-party requests, zero regressions, and updated release evidence. | RF-184 |
 
+## 13 · Post-QA feature enhancements
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-186 — Add downloadable editable sample .txt template to Guided Import | Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update | Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage. | RF-185 |
+
 ## Execution rules
 
 Use `docs/TASKS.json` as the machine-readable backlog. Use TODO, IN_PROGRESS, BLOCKED or DONE. Every started task must have `docs/evidence/RF-NNN.md` using the mandatory learning-record template. DONE on a task branch requires local acceptance PASS; next-task eligibility requires accepted integration on main. Blocked gates must include honest evidence and next actions. Follow [AGENTS.md](../AGENTS.md), [SKILL.md](../SKILL.md), [development workflow](DEVELOPMENT_WORKFLOW.md), [Git workflow](GIT_WORKFLOW.md) and [task documentation](TASK_DOCUMENTATION.md).

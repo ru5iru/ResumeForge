@@ -100,10 +100,17 @@ describe('readLocalTxtFile, decodeTxtBytes, and TxtFileUpload', () => {
       />,
     );
     expect(html).toContain('Upload UTF-8 .txt file');
+    expect(html).toContain('Download sample .txt');
+    expect(html).toContain('type="button"');
     expect(html).toContain('accept=".txt,text/plain"');
     expect(html).toContain('role="status"');
     expect(html).toContain('Loaded local file: resume.txt');
     expect(html).toContain('role="alert"');
     expect(html).toContain('File is too large.');
+
+    const disabledHtml = renderToStaticMarkup(
+      <TxtFileUpload disabled onLoaded={vi.fn()} onError={vi.fn()} />,
+    );
+    expect(disabledHtml).toContain('disabled=""');
   });
 });

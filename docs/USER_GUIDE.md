@@ -26,7 +26,7 @@ ResumeForge is a local-first, offline-capable resume builder and LaTeX PDF compi
 ### Starting a Resume
 
 - **New blank resume:** From the Dashboard, click **Create Resume**, enter a title, and open the editor.
-- **Import existing text:** Click **Import**, then either paste plain resume text or upload a `.txt` file.
+- **Import existing text:** Click **Import**, then either paste plain resume text or upload a `.txt` file. Need a starting format? Click **Download sample .txt** (`resumeforge-sample-resume.txt`), replace the placeholder details in any local text editor, and upload it back.
 - **Review imported content:** ResumeForge parses your text deterministically without inventing or altering facts. Any ambiguous lines are placed in the **Unclassified / Review** area so you can assign, edit, or discard them before committing.
 
 ### Editor Modes
