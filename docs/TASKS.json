@@ -2042,5 +2042,313 @@
     "deliverable": "Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update",
     "acceptance": "Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-187",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Report real offline and compiler status",
+    "dependsOn": [
+      "RF-186"
+    ],
+    "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5)",
+    "acceptance": "With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-188",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Block silent character loss in PDF export",
+    "dependsOn": [
+      "RF-187"
+    ],
+    "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2)",
+    "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-189",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Remove developer scaffolding from Dashboard",
+    "dependsOn": [
+      "RF-188"
+    ],
+    "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable",
+    "acceptance": "Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-190",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Correct capability claims in documentation",
+    "dependsOn": [
+      "RF-189"
+    ],
+    "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section",
+    "acceptance": "Every documented capability is reproducible in the built app or listed as a known issue.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-191",
+    "phase": "15 · Protect user data",
+    "title": "Keep unsaved input when another panel saves",
+    "dependsOn": [
+      "RF-190"
+    ],
+    "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4)",
+    "acceptance": "Type in Contact, toggle section visibility and change template: the typed value remains.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-192",
+    "phase": "15 · Protect user data",
+    "title": "Autosave structured editor changes",
+    "dependsOn": [
+      "RF-191"
+    ],
+    "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4)",
+    "acceptance": "E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-193",
+    "phase": "15 · Protect user data",
+    "title": "Preserve custom LaTeX drafts",
+    "dependsOn": [
+      "RF-192"
+    ],
+    "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted",
+    "acceptance": "An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-194",
+    "phase": "15 · Protect user data",
+    "title": "Keep the open resume through the Editor nav link",
+    "dependsOn": [
+      "RF-193"
+    ],
+    "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen",
+    "acceptance": "Open a resume, visit Settings, choose Editor: the same resume opens.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-195",
+    "phase": "15 · Protect user data",
+    "title": "Keep unmatched lines in import review",
+    "dependsOn": [
+      "RF-194"
+    ],
+    "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3)",
+    "acceptance": "Accepting every card never loses a source line; employer, role and institution can be filled in before commit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-196",
+    "phase": "15 · Protect user data",
+    "title": "Suggest unlabeled import fields for confirmation",
+    "dependsOn": [
+      "RF-195"
+    ],
+    "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation",
+    "acceptance": "Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-197",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Complete licensing obligations for BusyTeX distribution",
+    "dependsOn": [
+      "RF-196"
+    ],
+    "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004",
+    "acceptance": "Owner approval recorded; required notices ship with the deployed site before any compiler binary does.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-198",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Publish pinned BusyTeX assets with the site",
+    "dependsOn": [
+      "RF-197"
+    ],
+    "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git",
+    "acceptance": "CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-199",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Compile preview and export with the BusyTeX worker",
+    "dependsOn": [
+      "RF-198"
+    ],
+    "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1)",
+    "acceptance": "The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-200",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Handle characters pdfLaTeX cannot typeset",
+    "dependsOn": [
+      "RF-199"
+    ],
+    "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2)",
+    "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-201",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Verify formatting settings change real output",
+    "dependsOn": [
+      "RF-200"
+    ],
+    "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct",
+    "acceptance": "Each setting measurably changes the compiled PDF or is removed from the UI.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-202",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Revalidate ATS checks on compiled PDFs",
+    "dependsOn": [
+      "RF-201"
+    ],
+    "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause",
+    "acceptance": "ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-203",
+    "phase": "17 · Working offline PWA",
+    "title": "Register the service worker under the base path",
+    "dependsOn": [
+      "RF-202"
+    ],
+    "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5)",
+    "acceptance": "A registration exists on the production build served from a subpath.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-204",
+    "phase": "17 · Working offline PWA",
+    "title": "Precache the app shell and compiler assets",
+    "dependsOn": [
+      "RF-203"
+    ],
+    "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state",
+    "acceptance": "E2E: go offline, reload the page, edit, compile and export successfully.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-205",
+    "phase": "17 · Working offline PWA",
+    "title": "Prompt for safe updates and add install icons",
+    "dependsOn": [
+      "RF-204"
+    ],
+    "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons",
+    "acceptance": "A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-206",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Add resume rename and single-resume backup export",
+    "dependsOn": [
+      "RF-205"
+    ],
+    "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder",
+    "acceptance": "Rename persists across reload; a single-resume export restores into an empty profile.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-207",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Add version history with restore",
+    "dependsOn": [
+      "RF-206"
+    ],
+    "deliverable": "Snapshot list, comparison and restore on top of the existing version repository",
+    "acceptance": "Snapshots are created, listed and restored without losing the current content.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-208",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Put resumes first on the Dashboard",
+    "dependsOn": [
+      "RF-207"
+    ],
+    "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state",
+    "acceptance": "Creating, importing and opening a resume each take one action from the Dashboard.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-209",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Split the editor into Content, Design and Preview",
+    "dependsOn": [
+      "RF-208"
+    ],
+    "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px",
+    "acceptance": "Preview stays visible while editing on desktop; section names are not truncated on mobile.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-210",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Use plain language and recoverable destructive actions",
+    "dependsOn": [
+      "RF-209"
+    ],
+    "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted",
+    "acceptance": "No internal identifiers are visible; deleted entries can be restored.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-211",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Give import its own step and show true template previews",
+    "dependsOn": [
+      "RF-210"
+    ],
+    "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output",
+    "acceptance": "Import is reachable directly and thumbnails match exported PDFs.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-212",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Fix editor accessibility violations",
+    "dependsOn": [
+      "RF-211"
+    ],
+    "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast",
+    "acceptance": "axe reports zero violations on every route in light and dark themes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-213",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Lazy-load heavy modules",
+    "dependsOn": [
+      "RF-212"
+    ],
+    "deliverable": "Code-split PDF.js, CodeMirror and secondary routes",
+    "acceptance": "Main bundle is under half of the 1.1 MB baseline and offline tests still pass.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-214",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Sign off post-audit fixes",
+    "dependsOn": [
+      "RF-213"
+    ],
+    "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist",
+    "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
+    "status": "TODO"
   }
 ]

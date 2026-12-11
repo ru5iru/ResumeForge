@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**160 atomic tasks · 11 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**214 atomic tasks · 19 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -21,6 +21,14 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 8 · Backup, privacy and offline | RF-130–RF-144 | 15 |
 | 9 · Release hardening | RF-145–RF-155 | 11 |
 | 10 · Optional native packaging (post-MVP) | RF-156–RF-159 | 4 |
+| 11 · Live feature wiring and full-feature QA | RF-161–RF-170 | 10 |
+| 12 · Exhaustive interaction, negative-path, and defect-fix verification | RF-171–RF-185 | 15 |
+| 13 · Post-QA feature enhancements | RF-186–RF-186 | 1 |
+| 14 · Truthful status and silent-corruption guard | RF-187–RF-190 | 4 |
+| 15 · Protect user data | RF-191–RF-196 | 6 |
+| 16 · Ship the approved BusyTeX compiler (ADR-0002) | RF-197–RF-202 | 6 |
+| 17 · Working offline PWA | RF-203–RF-205 | 3 |
+| 18 · Missing UI, usability, accessibility and performance | RF-206–RF-214 | 9 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -308,6 +316,83 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-186 — Add downloadable editable sample .txt template to Guided Import | Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update | Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage. | RF-185 |
+
+## Post-MVP audit findings (2026-12-11)
+
+Audit of `main` at `0a7516c`, run as a local production build; the live deployment was not reachable from the audit environment. The existing lint, typecheck, unit, repository and end-to-end checks passed, so each fix below needs a regression test that would have caught it.
+
+| Finding | Observed | Fixed by |
+|---|---|---|
+| F1 — PDF is not compiled from LaTeX | `localPreviewCompiler.ts` writes the PDF by hand; the BusyTeX engine selected in ADR-0002 is not wired in and no assets ship | RF-197–RF-199 |
+| F2 — Characters silently disappear | `José Müller` exports as `Jos M ller`; `€20k` as `20k`; Sinhala vanishes. In `.tex`, `≥` or Sinhala stops pdfLaTeX | RF-188, RF-200 |
+| F3 — Import loses employers and roles | Accepting `Senior Engineer, Acme Ltd` saves an empty company and role | RF-195, RF-196 |
+| F4 — No autosave | Unsaved input is lost on section switch, reload and saves from other panels | RF-191, RF-192 |
+| F5 — Offline mode does not work | Service worker never registered; shell precache lacks JavaScript and CSS; status values are hard-coded | RF-187, RF-203, RF-204 |
+
+RF-187–RF-214 are fixes only. New features from the audit (job-description matching, PDF/DOCX import, DOCX export, cover letters) are not scheduled.
+
+## 14 · Truthful status and silent-corruption guard
+
+**Exit gate:** No screen or document claims a capability the app does not have, and no export silently drops text.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-187 — Report real offline and compiler status | Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5) | With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states. | RF-186 |
+| RF-188 — Block silent character loss in PDF export | Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2) | Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message. | RF-187 |
+| RF-189 — Remove developer scaffolding from Dashboard | Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable | Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated. | RF-188 |
+| RF-190 — Correct capability claims in documentation | Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section | Every documented capability is reproducible in the built app or listed as a known issue. | RF-189 |
+
+## 15 · Protect user data
+
+**Exit gate:** Typed, imported or custom text survives section switches, saves in other panels and reload.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-191 — Keep unsaved input when another panel saves | Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4) | Type in Contact, toggle section visibility and change template: the typed value remains. | RF-190 |
+| RF-192 — Autosave structured editor changes | Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4) | E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes. | RF-191 |
+| RF-193 — Preserve custom LaTeX drafts | Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted | An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently. | RF-192 |
+| RF-194 — Keep the open resume through the Editor nav link | Editor navigation returns to the last open resume; with none, show a resume picker or start screen | Open a resume, visit Settings, choose Editor: the same resume opens. | RF-193 |
+| RF-195 — Keep unmatched lines in import review | Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3) | Accepting every card never loses a source line; employer, role and institution can be filled in before commit. | RF-194 |
+| RF-196 — Suggest unlabeled import fields for confirmation | Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation | Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented. | RF-195 |
+
+## 16 · Ship the approved BusyTeX compiler (ADR-0002)
+
+**Exit gate:** The preview and downloaded PDF are compiled from the displayed LaTeX by the engine selected in ADR-0002, under the licensing terms of ADR-0004.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-197 — Complete licensing obligations for BusyTeX distribution | Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004 | Owner approval recorded; required notices ship with the deployed site before any compiler binary does. | RF-196 |
+| RF-198 — Publish pinned BusyTeX assets with the site | Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git | CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget. | RF-197 |
+| RF-199 — Compile preview and export with the BusyTeX worker | Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1) | The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics. | RF-198 |
+| RF-200 — Handle characters pdfLaTeX cannot typeset | Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2) | Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed. | RF-199 |
+| RF-201 — Verify formatting settings change real output | Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct | Each setting measurably changes the compiled PDF or is removed from the UI. | RF-200 |
+| RF-202 — Revalidate ATS checks on compiled PDFs | Rerun the ATS rules against real compiler output and make corrective actions name the actual cause | ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly. | RF-201 |
+
+## 17 · Working offline PWA
+
+**Exit gate:** After one online visit, a reload with the network off loads the app and compiles a PDF on the deployed site.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-203 — Register the service worker under the base path | Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5) | A registration exists on the production build served from a subpath. | RF-202 |
+| RF-204 — Precache the app shell and compiler assets | Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state | E2E: go offline, reload the page, edit, compile and export successfully. | RF-203 |
+| RF-205 — Prompt for safe updates and add install icons | Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons | A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge. | RF-204 |
+
+## 18 · Missing UI, usability, accessibility and performance
+
+**Exit gate:** Every user-facing capability in storage has a UI, and automated accessibility checks report no violations.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-206 — Add resume rename and single-resume backup export | Rename from editor and dashboard; expose the existing single-resume backup builder | Rename persists across reload; a single-resume export restores into an empty profile. | RF-205 |
+| RF-207 — Add version history with restore | Snapshot list, comparison and restore on top of the existing version repository | Snapshots are created, listed and restored without losing the current content. | RF-206 |
+| RF-208 — Put resumes first on the Dashboard | Resume list at the top with search, sort, local-time timestamps and a first-run empty state | Creating, importing and opening a resume each take one action from the Dashboard. | RF-207 |
+| RF-209 — Split the editor into Content, Design and Preview | Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px | Preview stays visible while editing on desktop; section names are not truncated on mobile. | RF-208 |
+| RF-210 — Use plain language and recoverable destructive actions | Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted | No internal identifiers are visible; deleted entries can be restored. | RF-209 |
+| RF-211 — Give import its own step and show true template previews | Separate import from blank creation; generate template thumbnails from real compiled output | Import is reachable directly and thumbnails match exported PDFs. | RF-210 |
+| RF-212 — Fix editor accessibility violations | Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast | axe reports zero violations on every route in light and dark themes. | RF-211 |
+| RF-213 — Lazy-load heavy modules | Code-split PDF.js, CodeMirror and secondary routes | Main bundle is under half of the 1.1 MB baseline and offline tests still pass. | RF-212 |
+| RF-214 — Sign off post-audit fixes | Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist | npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site. | RF-213 |
 
 ## Execution rules
 
