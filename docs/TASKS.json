@@ -2050,7 +2050,7 @@
     "dependsOn": [
       "RF-186"
     ],
-    "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5)",
+    "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5). Plan: AUDIT_FIX_PLAN.md, RF-187",
     "acceptance": "With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states.",
     "status": "TODO"
   },
@@ -2061,7 +2061,7 @@
     "dependsOn": [
       "RF-187"
     ],
-    "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2)",
+    "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188",
     "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
     "status": "TODO"
   },
@@ -2072,7 +2072,7 @@
     "dependsOn": [
       "RF-188"
     ],
-    "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable",
+    "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable. Plan: AUDIT_FIX_PLAN.md, RF-189",
     "acceptance": "Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated.",
     "status": "TODO"
   },
@@ -2083,7 +2083,7 @@
     "dependsOn": [
       "RF-189"
     ],
-    "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section",
+    "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section. Plan: AUDIT_FIX_PLAN.md, RF-190",
     "acceptance": "Every documented capability is reproducible in the built app or listed as a known issue.",
     "status": "TODO"
   },
@@ -2094,7 +2094,7 @@
     "dependsOn": [
       "RF-190"
     ],
-    "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4)",
+    "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4). Plan: AUDIT_FIX_PLAN.md, RF-191",
     "acceptance": "Type in Contact, toggle section visibility and change template: the typed value remains.",
     "status": "TODO"
   },
@@ -2105,7 +2105,7 @@
     "dependsOn": [
       "RF-191"
     ],
-    "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4)",
+    "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4). Plan: AUDIT_FIX_PLAN.md, RF-192",
     "acceptance": "E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes.",
     "status": "TODO"
   },
@@ -2116,7 +2116,7 @@
     "dependsOn": [
       "RF-192"
     ],
-    "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted",
+    "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted. Plan: AUDIT_FIX_PLAN.md, RF-193",
     "acceptance": "An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently.",
     "status": "TODO"
   },
@@ -2127,7 +2127,7 @@
     "dependsOn": [
       "RF-193"
     ],
-    "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen",
+    "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen. Plan: AUDIT_FIX_PLAN.md, RF-194",
     "acceptance": "Open a resume, visit Settings, choose Editor: the same resume opens.",
     "status": "TODO"
   },
@@ -2138,7 +2138,7 @@
     "dependsOn": [
       "RF-194"
     ],
-    "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3)",
+    "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3). Plan: AUDIT_FIX_PLAN.md, RF-195",
     "acceptance": "Accepting every card never loses a source line; employer, role and institution can be filled in before commit.",
     "status": "TODO"
   },
@@ -2149,7 +2149,7 @@
     "dependsOn": [
       "RF-195"
     ],
-    "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation",
+    "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation. Plan: AUDIT_FIX_PLAN.md, RF-196",
     "acceptance": "Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented.",
     "status": "TODO"
   },
@@ -2160,7 +2160,7 @@
     "dependsOn": [
       "RF-196"
     ],
-    "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004",
+    "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004. Plan: AUDIT_FIX_PLAN.md, RF-197",
     "acceptance": "Owner approval recorded; required notices ship with the deployed site before any compiler binary does.",
     "status": "TODO"
   },
@@ -2171,7 +2171,7 @@
     "dependsOn": [
       "RF-197"
     ],
-    "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git",
+    "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git. Plan: AUDIT_FIX_PLAN.md, RF-198",
     "acceptance": "CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget.",
     "status": "TODO"
   },
@@ -2182,7 +2182,7 @@
     "dependsOn": [
       "RF-198"
     ],
-    "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1)",
+    "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1). Plan: AUDIT_FIX_PLAN.md, RF-199",
     "acceptance": "The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics.",
     "status": "TODO"
   },
@@ -2193,7 +2193,7 @@
     "dependsOn": [
       "RF-199"
     ],
-    "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2)",
+    "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
     "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
     "status": "TODO"
   },
@@ -2204,7 +2204,7 @@
     "dependsOn": [
       "RF-200"
     ],
-    "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct",
+    "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct. Plan: AUDIT_FIX_PLAN.md, RF-201",
     "acceptance": "Each setting measurably changes the compiled PDF or is removed from the UI.",
     "status": "TODO"
   },
@@ -2215,7 +2215,7 @@
     "dependsOn": [
       "RF-201"
     ],
-    "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause",
+    "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause. Plan: AUDIT_FIX_PLAN.md, RF-202",
     "acceptance": "ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly.",
     "status": "TODO"
   },
@@ -2226,7 +2226,7 @@
     "dependsOn": [
       "RF-202"
     ],
-    "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5)",
+    "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5). Plan: AUDIT_FIX_PLAN.md, RF-203",
     "acceptance": "A registration exists on the production build served from a subpath.",
     "status": "TODO"
   },
@@ -2237,7 +2237,7 @@
     "dependsOn": [
       "RF-203"
     ],
-    "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state",
+    "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state. Plan: AUDIT_FIX_PLAN.md, RF-204",
     "acceptance": "E2E: go offline, reload the page, edit, compile and export successfully.",
     "status": "TODO"
   },
@@ -2248,7 +2248,7 @@
     "dependsOn": [
       "RF-204"
     ],
-    "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons",
+    "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons. Plan: AUDIT_FIX_PLAN.md, RF-205",
     "acceptance": "A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge.",
     "status": "TODO"
   },
@@ -2259,7 +2259,7 @@
     "dependsOn": [
       "RF-205"
     ],
-    "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder",
+    "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder. Plan: AUDIT_FIX_PLAN.md, RF-206",
     "acceptance": "Rename persists across reload; a single-resume export restores into an empty profile.",
     "status": "TODO"
   },
@@ -2270,7 +2270,7 @@
     "dependsOn": [
       "RF-206"
     ],
-    "deliverable": "Snapshot list, comparison and restore on top of the existing version repository",
+    "deliverable": "Snapshot list, comparison and restore on top of the existing version repository. Plan: AUDIT_FIX_PLAN.md, RF-207",
     "acceptance": "Snapshots are created, listed and restored without losing the current content.",
     "status": "TODO"
   },
@@ -2281,7 +2281,7 @@
     "dependsOn": [
       "RF-207"
     ],
-    "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state",
+    "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state. Plan: AUDIT_FIX_PLAN.md, RF-208",
     "acceptance": "Creating, importing and opening a resume each take one action from the Dashboard.",
     "status": "TODO"
   },
@@ -2292,7 +2292,7 @@
     "dependsOn": [
       "RF-208"
     ],
-    "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px",
+    "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px. Plan: AUDIT_FIX_PLAN.md, RF-209",
     "acceptance": "Preview stays visible while editing on desktop; section names are not truncated on mobile.",
     "status": "TODO"
   },
@@ -2303,7 +2303,7 @@
     "dependsOn": [
       "RF-209"
     ],
-    "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted",
+    "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted. Plan: AUDIT_FIX_PLAN.md, RF-210",
     "acceptance": "No internal identifiers are visible; deleted entries can be restored.",
     "status": "TODO"
   },
@@ -2314,7 +2314,7 @@
     "dependsOn": [
       "RF-210"
     ],
-    "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output",
+    "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output. Plan: AUDIT_FIX_PLAN.md, RF-211",
     "acceptance": "Import is reachable directly and thumbnails match exported PDFs.",
     "status": "TODO"
   },
@@ -2325,7 +2325,7 @@
     "dependsOn": [
       "RF-211"
     ],
-    "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast",
+    "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast. Plan: AUDIT_FIX_PLAN.md, RF-212",
     "acceptance": "axe reports zero violations on every route in light and dark themes.",
     "status": "TODO"
   },
@@ -2336,7 +2336,7 @@
     "dependsOn": [
       "RF-212"
     ],
-    "deliverable": "Code-split PDF.js, CodeMirror and secondary routes",
+    "deliverable": "Code-split PDF.js, CodeMirror and secondary routes. Plan: AUDIT_FIX_PLAN.md, RF-213",
     "acceptance": "Main bundle is under half of the 1.1 MB baseline and offline tests still pass.",
     "status": "TODO"
   },
@@ -2347,7 +2347,7 @@
     "dependsOn": [
       "RF-213"
     ],
-    "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist",
+    "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist. Plan: AUDIT_FIX_PLAN.md, RF-214",
     "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
     "status": "TODO"
   },
@@ -2358,7 +2358,7 @@
     "dependsOn": [
       "RF-214"
     ],
-    "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1)",
+    "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1). Plan: AUDIT_FIX_PLAN.md, RF-215",
     "acceptance": "Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats.",
     "status": "TODO"
   },
@@ -2369,7 +2369,7 @@
     "dependsOn": [
       "RF-215"
     ],
-    "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2)",
+    "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
     "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
     "status": "TODO"
   },
@@ -2380,7 +2380,7 @@
     "dependsOn": [
       "RF-216"
     ],
-    "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3)",
+    "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3). Plan: AUDIT_FIX_PLAN.md, RF-217",
     "acceptance": "An empty or nameless resume cannot be exported without an explicit, specific confirmation.",
     "status": "TODO"
   },
@@ -2391,7 +2391,7 @@
     "dependsOn": [
       "RF-217"
     ],
-    "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4)",
+    "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4). Plan: AUDIT_FIX_PLAN.md, RF-218",
     "acceptance": "Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success.",
     "status": "TODO"
   },
@@ -2402,7 +2402,7 @@
     "dependsOn": [
       "RF-218"
     ],
-    "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5)",
+    "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5). Plan: AUDIT_FIX_PLAN.md, RF-219",
     "acceptance": "A failed save never appears together with a success message from an earlier save; messages clear on the next edit.",
     "status": "TODO"
   },
@@ -2413,7 +2413,7 @@
     "dependsOn": [
       "RF-219"
     ],
-    "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6)",
+    "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6). Plan: AUDIT_FIX_PLAN.md, RF-220",
     "acceptance": "Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash.",
     "status": "TODO"
   },
@@ -2424,7 +2424,7 @@
     "dependsOn": [
       "RF-220"
     ],
-    "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7)",
+    "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7). Plan: AUDIT_FIX_PLAN.md, RF-221",
     "acceptance": "Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content.",
     "status": "TODO"
   },
@@ -2435,7 +2435,7 @@
     "dependsOn": [
       "RF-221"
     ],
-    "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8)",
+    "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8). Plan: AUDIT_FIX_PLAN.md, RF-222",
     "acceptance": "With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording.",
     "status": "TODO"
   },
@@ -2446,7 +2446,7 @@
     "dependsOn": [
       "RF-222"
     ],
-    "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9)",
+    "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9). Plan: AUDIT_FIX_PLAN.md, RF-223",
     "acceptance": "A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings.",
     "status": "TODO"
   },
@@ -2457,7 +2457,7 @@
     "dependsOn": [
       "RF-223"
     ],
-    "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10)",
+    "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10). Plan: AUDIT_FIX_PLAN.md, RF-224",
     "acceptance": "On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away.",
     "status": "TODO"
   },
@@ -2468,7 +2468,7 @@
     "dependsOn": [
       "RF-224"
     ],
-    "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11)",
+    "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11). Plan: AUDIT_FIX_PLAN.md, RF-225",
     "acceptance": "After navigation focus is on the new heading; save results are announced; tab order is logical on every route.",
     "status": "TODO"
   },
@@ -2479,7 +2479,7 @@
     "dependsOn": [
       "RF-225"
     ],
-    "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12)",
+    "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12). Plan: AUDIT_FIX_PLAN.md, RF-226",
     "acceptance": "Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox.",
     "status": "TODO"
   },
@@ -2490,7 +2490,7 @@
     "dependsOn": [
       "RF-226"
     ],
-    "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13)",
+    "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13). Plan: AUDIT_FIX_PLAN.md, RF-227",
     "acceptance": "A new user sees what to do next at every step and can finish a first export without reading documentation.",
     "status": "TODO"
   },
@@ -2501,7 +2501,7 @@
     "dependsOn": [
       "RF-227"
     ],
-    "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14)",
+    "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228",
     "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
     "status": "TODO"
   }
