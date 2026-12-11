@@ -1942,7 +1942,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ManualEntryStarter, ExperienceList add/select/reorder/delete with boundary disabled states, ExperienceDetailForm partial dates/Present toggle/invalid-range warning, and ExperienceBulletEditor CRUD",
     "acceptance": "Every Experience and Bullet button, date control, reorder boundary, and deletion persists cleanly across reloads without data loss.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-178",
