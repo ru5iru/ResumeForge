@@ -1898,7 +1898,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for CreateResumeForm validation/cancel/single-flight submit, ResumeList empty state/open/duplicate/quick-backup actions, and DeleteResumeDialog cancel/Escape/confirm deletion",
     "acceptance": "All Dashboard buttons, validation errors (empty/whitespace/max-length), single-flight double-click guards, and IndexedDB persistence/deletion flows pass cleanly.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-174",
