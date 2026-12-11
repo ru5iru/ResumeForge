@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type {
   CompiledPreviewArtifact,
   CompilerDiagnostic,
@@ -48,6 +48,20 @@ export function PreviewCompilePane({
     scale: DEFAULT_ZOOM_SCALE,
     fitMode: 'custom',
   });
+
+  const handleDocumentLoaded = useCallback((numPages: number) => {
+    setViewerState((prev) => {
+      const clampedPage = Math.min(prev.pageNumber, Math.max(1, numPages));
+      if (prev.numPages === numPages && prev.pageNumber === clampedPage) {
+        return prev;
+      }
+      return {
+        ...prev,
+        numPages,
+        pageNumber: clampedPage,
+      };
+    });
+  }, []);
 
   const freshness = evaluatePreviewFreshness(lastSuccessfulArtifact, expectedTarget);
   const exportAllowed = canExportCompiledPdf(lastSuccessfulArtifact, expectedTarget, compileStatus);
@@ -139,13 +153,7 @@ export function PreviewCompilePane({
         pdfBytes={lastSuccessfulArtifact?.pdf ?? null}
         pageNumber={viewerState.pageNumber}
         scale={viewerState.scale}
-        onDocumentLoaded={(numPages) =>
-          setViewerState((prev) => ({
-            ...prev,
-            numPages,
-            pageNumber: Math.min(prev.pageNumber, Math.max(1, numPages)),
-          }))
-        }
+        onDocumentLoaded={handleDocumentLoaded}
       />
     </section>
   );

@@ -1997,7 +1997,7 @@
     ],
     "deliverable": "Fix PreviewCompilePane/PdfViewer unstable onDocumentLoaded render-teardown loop and add exhaustive E2E/unit tests for non-blank painted PDF canvas pixels, Compile/Cancel/Export PDF freshness gating, Zoom/Fit/Page controls, keyboard shortcuts, text layer, and malformed PDF errors",
     "acceptance": "Compiled PDFs paint visible non-blank pixels onto the viewer canvas in dev and preview builds with zero worker-restart loops; all viewer buttons, shortcuts, stale-export blocks, and .pdf downloads pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-183",
