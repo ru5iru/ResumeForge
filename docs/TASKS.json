@@ -1876,7 +1876,7 @@
     ],
     "deliverable": "Exhaustive E2E and component tests plus defect fixes for all routes, nav links, skip-to-content link, Light/Dark/System theme toggle persistence, OfflineReadinessIndicator online/offline/retry states, and AppLayout landmarks",
     "acceptance": "Every route, nav link, unknown-hash fallback, theme mode, reload persistence, and offline/retry button passes in Playwright E2E and Vitest with zero regressions.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-172",
@@ -1887,7 +1887,7 @@
     ],
     "deliverable": "Exhaustive E2E and component tests plus defect fixes for Button variants/disabled/keyboard activation, Field/Input labels/hints/errors/ARIA, Dialog focus trap/Escape/backdrop/focus restoration, and SplitPane desktop/mobile layout",
     "acceptance": "All shared UI primitives and dialogs satisfy keyboard accessibility, focus management, disabled-state guards, and responsive layout assertions.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-173",
@@ -1898,7 +1898,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for CreateResumeForm validation/cancel/single-flight submit, ResumeList empty state/open/duplicate/quick-backup actions, and DeleteResumeDialog cancel/Escape/confirm deletion",
     "acceptance": "All Dashboard buttons, validation errors (empty/whitespace/max-length), single-flight double-click guards, and IndexedDB persistence/deletion flows pass cleanly.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-174",
@@ -1909,7 +1909,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for RawResumeInput paste/edit/clear/parse/validation and TxtFileUpload valid UTF-8, non-.txt, 0-byte, oversized, invalid UTF-8/binary rejection, and re-upload reset",
     "acceptance": "Every positive and negative import input path produces deterministic feedback without crashing or mutating IndexedDB prematurely.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-175",
@@ -1920,7 +1920,7 @@
     ],
     "deliverable": "Exhaustive E2E tests plus defect fixes for ImportReviewScreen field edits, item accept/reject, Accept all unambiguous, unclassified/ambiguous line edit/assign/discard, Cancel/Back without writes, and Commit to Editor",
     "acceptance": "Ambiguous lines remain reviewable without invented facts, Cancel writes zero records, and Commit creates a persisted resume opening in EditorPage.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-176",

@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { Button, cn, FolioMarkIcon } from '../components/ui';
 import { APP_ROUTES } from './routePaths';
+import {
+  applyThemePreference,
+  formatThemeLabel,
+  loadStoredThemePreference,
+  nextThemePreference,
+  saveThemePreference,
+  type ThemePreference,
+} from './themePreference';
 
 const NAV_ITEMS = [
   { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
@@ -14,6 +22,19 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
+
+  useEffect(() => {
+    applyThemePreference(theme);
+  }, [theme]);
+
+  function handleCycleTheme() {
+    setTheme((prev) => {
+      const next = nextThemePreference(prev);
+      saveThemePreference(next);
+      return next;
+    });
+  }
 
   function handleSkipToMain(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
@@ -48,16 +69,28 @@ export function AppLayout() {
             <span className="rf-folio">local-only</span>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            className="md:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="primary-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? 'Close menu' : 'Menu'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              data-slot="theme-toggle"
+              aria-label={`Theme: ${formatThemeLabel(theme)}. Switch theme`}
+              onClick={handleCycleTheme}
+            >
+              Theme: {formatThemeLabel(theme)}
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              className="md:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="primary-nav"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? 'Close menu' : 'Menu'}
+            </Button>
+          </div>
 
           <nav
             id="primary-nav"
