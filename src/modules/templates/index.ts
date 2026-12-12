@@ -14,6 +14,8 @@ export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';
+export { detectUnsupportedLatexScripts, isSupportedPdfLatexCodePoint } from './scriptScope';
+export type { UnsupportedScriptWarning } from './scriptScope';
 export { encodeSafeLatexUrl, renderSafeHyperlink } from './hyperlink';
 export type { HyperlinkRenderResult, SafeHyperlinkOptions, SafeUrlResult } from './hyperlink';
 export { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';

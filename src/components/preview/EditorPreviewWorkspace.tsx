@@ -6,6 +6,7 @@ import type {
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { downloadCurrentPdf } from '../../modules/export';
+import { detectUnsupportedLatexScripts } from '../../modules/templates';
 import {
   compileResumeWithBusyTex,
   type BusyTexCompileOutcome,
@@ -60,6 +61,12 @@ export function EditorPreviewWorkspace({
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
   const handleCompileRef = useRef<() => void>(() => {});
   const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
+
+  const scriptWarningMessage = useMemo(() => {
+    const warnings = detectUnsupportedLatexScripts(activeSource);
+    if (warnings.length === 0) return null;
+    return warnings.map((w) => w.message).join(' ');
+  }, [activeSource]);
 
   const expectedTarget = useMemo<CompileTargetKey>(
     () => ({
@@ -210,6 +217,7 @@ export function EditorPreviewWorkspace({
         compileStatus={compileStatus}
         diagnostics={diagnostics}
         errorMessage={errorMessage}
+        exportBlockedReason={scriptWarningMessage}
         progressMessage={progressMessage}
         onCompile={handleCompile}
         onCancel={handleCancel}

@@ -9,9 +9,24 @@ const LATEX_SPECIAL_CHAR_MAP: Readonly<Record<string, string>> = {
   _: '\\_',
   '^': '\\textasciicircum{}',
   '~': '\\textasciitilde{}',
+  // RF-200: Deterministic symbol mappings supported by pdfLaTeX + lmodern
+  '€': '\\texteuro{}',
+  '≥': '$\\ge$',
+  '≤': '$\\le$',
+  '→': '$\\rightarrow$',
+  '←': '$\\leftarrow$',
+  '≠': '$\\ne$',
+  '±': '$\\pm$',
+  '×': '$\\times$',
+  '÷': '$\\div$',
+  '≈': '$\\approx$',
+  '∞': '$\\infty$',
+  '™': '\\texttrademark{}',
+  '©': '\\textcopyright{}',
+  '®': '\\textregistered{}',
 };
 
-const LATEX_SPECIAL_CHAR_PATTERN = /[\\{}$&%#_^~]/g;
+const LATEX_SPECIAL_CHAR_PATTERN = /[\\{}$&%#_^~€≥≤→←≠±×÷≈∞™©®]/g;
 
 // Strip disallowed C0/DEL control bytes while preserving \n and \t
 const DISALLOWED_CONTROL_CHARS = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g; // eslint-disable-line no-control-regex

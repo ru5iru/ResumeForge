@@ -6,6 +6,7 @@ import {
   type CompileTargetKey,
 } from '../../modules/compiler';
 import { nowUtcTimestamp, type ResumeDocument, type SourceMode } from '../../modules/core';
+import { detectUnsupportedLatexScripts } from '../../modules/templates';
 
 export interface BusyTexCompileInput {
   readonly document: ResumeDocument;
@@ -116,6 +117,17 @@ export function validateLatexSource(source: string): CompilerDiagnostic[] {
       line: lines.length,
       message: 'Missing \\end{document} terminator.',
       rawExcerpt: lines[lines.length - 1] ?? '',
+    });
+  }
+
+  const scriptWarnings = detectUnsupportedLatexScripts(source);
+  for (const warning of scriptWarnings) {
+    diagnostics.push({
+      id: `busytex-unsupported-script-${warning.script.toLowerCase()}`,
+      severity: 'error',
+      line: warning.firstLine,
+      message: warning.message,
+      rawExcerpt: warning.sampleChars.join(' '),
     });
   }
 

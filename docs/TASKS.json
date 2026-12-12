@@ -2195,7 +2195,7 @@
     ],
     "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
     "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-201",
