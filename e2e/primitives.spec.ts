@@ -1,46 +1,41 @@
 import { expect, test } from '@playwright/test';
 
-test('verifies keyboard, label association, error states, and dialog focus restoration', async ({
+test('verifies keyboard, label association, and real dialog focus restoration', async ({
   page,
 }) => {
-  await page.goto('/');
+  // Create a real resume so we can exercise the real Delete confirmation Dialog on Dashboard
+  await page.goto('/#/create');
+  const titleInput = page.getByLabel('Resume title');
+  await page.getByText('Resume title').click();
+  await expect(titleInput).toBeFocused();
+  await titleInput.fill('Staff Systems Engineer');
+  await page.getByRole('button', { name: 'Create blank resume' }).click();
+  await page.waitForURL(/#\/editor\//);
 
-  const openTrigger = page.getByRole('button', { name: 'New resume dialog' });
-  await openTrigger.focus();
-  await expect(openTrigger).toBeFocused();
+  await page.goto('/#/');
+  const deleteTrigger = page.getByRole('button', { name: 'Delete Staff Systems Engineer' });
+  await deleteTrigger.focus();
+  await expect(deleteTrigger).toBeFocused();
 
-  // Open dialog via keyboard Enter
+  // Open real delete confirmation dialog via keyboard Enter
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Create draft title' });
+  const dialog = page.getByRole('dialog', { name: 'Delete resume?' });
   await expect(dialog).toBeVisible();
-
-  // Initial focus moves to the labeled input inside the dialog
-  const input = page.getByLabel('Resume title');
-  await expect(input).toBeFocused();
-
-  // Submitting empty form triggers accessible error alert and aria-invalid
-  await page.getByRole('button', { name: 'Save title' }).click();
-  const alert = page.getByRole('alert');
-  await expect(alert).toContainText('Enter a resume title before continuing.');
-  await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect(input).toBeFocused();
 
   // Escape closes the dialog and restores focus to the trigger button
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(openTrigger).toBeFocused();
+  await expect(deleteTrigger).toBeFocused();
 
-  // Reopen, fill valid input, submit via Enter, and verify saved status
+  // Confirming delete persists removal
   await page.keyboard.press('Enter');
   await expect(dialog).toBeVisible();
-  await page.getByText('Resume title').click();
-  await expect(input).toBeFocused();
-  await input.fill('Staff Systems Engineer');
-  await page.keyboard.press('Enter');
-
+  await page.getByRole('button', { name: 'Delete resume' }).click();
   await expect(dialog).toBeHidden();
-  await expect(openTrigger).toBeFocused();
-  await expect(page.getByRole('status').filter({ hasText: 'Draft title ready:' })).toContainText(
-    'Draft title ready: Staff Systems Engineer',
+  await expect(page.getByRole('heading', { level: 3, name: 'Staff Systems Engineer' })).toHaveCount(
+    0,
   );
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Deleted resume: Staff Systems Engineer' }),
+  ).toBeVisible();
 });

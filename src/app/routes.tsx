@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
-import sample from '../../fixtures/sample-resume.tex?raw';
 import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
@@ -56,7 +55,7 @@ import {
   TemplateGallery,
 } from '../components/templates';
 import { AtsValidationPanel, runLocalAtsValidation } from '../components/validation';
-import { Button, Dialog, Field, Input } from '../components/ui';
+import { Button } from '../components/ui';
 import { toCustomSectionKey } from '../modules/core';
 import type {
   BulletItem,
@@ -101,12 +100,7 @@ function DashboardPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [resumeTitle, setResumeTitle] = useState('');
-  const [titleError, setTitleError] = useState<string | undefined>(undefined);
-  const [savedTitle, setSavedTitle] = useState<string | null>(null);
   const { snapshot: offlineSnapshot } = useOfflineReadiness();
-  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -174,19 +168,6 @@ function DashboardPage() {
     };
   }, []);
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = resumeTitle.trim();
-    if (!trimmed) {
-      setTitleError('Enter a resume title before continuing.');
-      titleInputRef.current?.focus();
-      return;
-    }
-    setTitleError(undefined);
-    setSavedTitle(trimmed);
-    setDialogOpen(false);
-  }
-
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header>
@@ -221,113 +202,6 @@ function DashboardPage() {
         }}
         onConfirm={(resume) => void handleConfirmDelete(resume)}
       />
-      <section
-        aria-labelledby="workspace-overview-heading"
-        className="rounded-md border border-border bg-surface p-6 shadow-sm"
-      >
-        <h2 id="workspace-overview-heading" className="mt-0 mb-2 text-base font-medium text-text">
-          Local workspace capabilities
-        </h2>
-        <p className="m-0 text-sm text-text-secondary">
-          Author structured resumes or edit custom LaTeX directly, compile and preview PDFs locally,
-          run deterministic ATS technical readability checks, and export .tex, .pdf, or JSON backups
-          without any cloud backend.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link
-            to={APP_ROUTES.create}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Create or import resume
-          </Link>
-          <Link
-            to={APP_ROUTES.templates}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Browse templates
-          </Link>
-          <Link
-            to={APP_ROUTES.settings}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Backup &amp; storage settings
-          </Link>
-          <Button variant="ghost" size="sm" onClick={() => setDialogOpen(true)}>
-            New resume dialog
-          </Button>
-          {savedTitle ? (
-            <p role="status" className="m-0 text-sm font-medium text-success">
-              Draft title ready: {savedTitle}
-            </p>
-          ) : null}
-        </div>
-      </section>
-      <section
-        aria-labelledby="fixture"
-        className="rounded-md border border-border bg-surface p-6 shadow-sm"
-      >
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="fixture" className="m-0 text-base font-medium text-text">
-            LaTeX proof-of-concept fixture
-          </h2>
-          <span className="rf-folio">sample-resume.tex</span>
-        </div>
-        <p className="mt-0 mb-4 text-sm text-text-secondary">
-          Synthetic example for testing compilation and text extraction. No personal data is used.
-        </p>
-        <pre
-          tabIndex={0}
-          className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-sm border border-border bg-surface-muted/60 p-4 font-mono text-xs leading-relaxed text-text"
-        >
-          {sample}
-        </pre>
-      </section>
-      <Dialog
-        open={dialogOpen}
-        onClose={() => {
-          setDialogOpen(false);
-          setTitleError(undefined);
-        }}
-        title="Create draft title"
-        description="Verify keyboard navigation, label association, focus restoration, and error states."
-        initialFocusRef={titleInputRef}
-      >
-        <form noValidate onSubmit={handleSave} className="flex flex-col gap-4">
-          <Field
-            label="Resume title"
-            hint="Stored locally in memory for this starter preview."
-            required
-            {...(titleError ? { error: titleError } : {})}
-          >
-            {(controlProps) => (
-              <Input
-                ref={titleInputRef}
-                value={resumeTitle}
-                onChange={(event) => {
-                  setResumeTitle(event.target.value);
-                  if (titleError) setTitleError(undefined);
-                }}
-                placeholder="e.g. Senior Backend Engineer"
-                {...controlProps}
-              />
-            )}
-          </Field>
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setDialogOpen(false);
-                setTitleError(undefined);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary">
-              Save title
-            </Button>
-          </div>
-        </form>
-      </Dialog>
     </div>
   );
 }

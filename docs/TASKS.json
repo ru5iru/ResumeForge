@@ -2074,7 +2074,7 @@
     ],
     "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable. Plan: AUDIT_FIX_PLAN.md, RF-189",
     "acceptance": "Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-190",

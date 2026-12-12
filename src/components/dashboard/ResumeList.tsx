@@ -96,16 +96,30 @@ export function ResumeList({
           </h2>
           {sorted.length > 0 ? <span className="rf-folio">{sorted.length} saved</span> : null}
         </div>
-        <Link
-          to={APP_ROUTES.create}
-          className={
-            sorted.length > 0
-              ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
-              : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
-          }
-        >
-          New resume
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={APP_ROUTES.create}
+            className={
+              sorted.length > 0
+                ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+                : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+            }
+          >
+            New resume
+          </Link>
+          <Link
+            to={APP_ROUTES.templates}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Templates
+          </Link>
+          <Link
+            to={APP_ROUTES.settings}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Settings
+          </Link>
+        </div>
       </div>
 
       {actionError ? (
