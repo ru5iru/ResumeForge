@@ -2042,5 +2042,588 @@
     "deliverable": "Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update",
     "acceptance": "Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-187",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Report real offline and compiler status",
+    "dependsOn": [
+      "RF-186"
+    ],
+    "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5). Plan: AUDIT_FIX_PLAN.md, RF-187",
+    "acceptance": "With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-188",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Block silent character loss in PDF export",
+    "dependsOn": [
+      "RF-187"
+    ],
+    "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188",
+    "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-189",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Remove developer scaffolding from Dashboard",
+    "dependsOn": [
+      "RF-188"
+    ],
+    "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable. Plan: AUDIT_FIX_PLAN.md, RF-189",
+    "acceptance": "Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-190",
+    "phase": "14 · Truthful status and silent-corruption guard",
+    "title": "Correct capability claims in documentation",
+    "dependsOn": [
+      "RF-189"
+    ],
+    "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section. Plan: AUDIT_FIX_PLAN.md, RF-190",
+    "acceptance": "Every documented capability is reproducible in the built app or listed as a known issue.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-191",
+    "phase": "15 · Protect user data",
+    "title": "Keep unsaved input when another panel saves",
+    "dependsOn": [
+      "RF-190"
+    ],
+    "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4). Plan: AUDIT_FIX_PLAN.md, RF-191",
+    "acceptance": "Type in Contact, toggle section visibility and change template: the typed value remains.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-192",
+    "phase": "15 · Protect user data",
+    "title": "Autosave structured editor changes",
+    "dependsOn": [
+      "RF-191"
+    ],
+    "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4). Plan: AUDIT_FIX_PLAN.md, RF-192",
+    "acceptance": "E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-193",
+    "phase": "15 · Protect user data",
+    "title": "Preserve custom LaTeX drafts",
+    "dependsOn": [
+      "RF-192"
+    ],
+    "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted. Plan: AUDIT_FIX_PLAN.md, RF-193",
+    "acceptance": "An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-194",
+    "phase": "15 · Protect user data",
+    "title": "Keep the open resume through the Editor nav link",
+    "dependsOn": [
+      "RF-193"
+    ],
+    "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen. Plan: AUDIT_FIX_PLAN.md, RF-194",
+    "acceptance": "Open a resume, visit Settings, choose Editor: the same resume opens.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-195",
+    "phase": "15 · Protect user data",
+    "title": "Keep unmatched lines in import review",
+    "dependsOn": [
+      "RF-194"
+    ],
+    "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3). Plan: AUDIT_FIX_PLAN.md, RF-195",
+    "acceptance": "Accepting every card never loses a source line; employer, role and institution can be filled in before commit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-196",
+    "phase": "15 · Protect user data",
+    "title": "Suggest unlabeled import fields for confirmation",
+    "dependsOn": [
+      "RF-195"
+    ],
+    "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation. Plan: AUDIT_FIX_PLAN.md, RF-196",
+    "acceptance": "Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-197",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Complete licensing obligations for BusyTeX distribution",
+    "dependsOn": [
+      "RF-196"
+    ],
+    "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004. Plan: AUDIT_FIX_PLAN.md, RF-197",
+    "acceptance": "Owner approval recorded; required notices ship with the deployed site before any compiler binary does.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-198",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Publish pinned BusyTeX assets with the site",
+    "dependsOn": [
+      "RF-197"
+    ],
+    "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git. Plan: AUDIT_FIX_PLAN.md, RF-198",
+    "acceptance": "CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-199",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Compile preview and export with the BusyTeX worker",
+    "dependsOn": [
+      "RF-198"
+    ],
+    "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1). Plan: AUDIT_FIX_PLAN.md, RF-199",
+    "acceptance": "The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-200",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Handle characters pdfLaTeX cannot typeset",
+    "dependsOn": [
+      "RF-199"
+    ],
+    "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
+    "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-201",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Verify formatting settings change real output",
+    "dependsOn": [
+      "RF-200"
+    ],
+    "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct. Plan: AUDIT_FIX_PLAN.md, RF-201",
+    "acceptance": "Each setting measurably changes the compiled PDF or is removed from the UI.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-202",
+    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "title": "Revalidate ATS checks on compiled PDFs",
+    "dependsOn": [
+      "RF-201"
+    ],
+    "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause. Plan: AUDIT_FIX_PLAN.md, RF-202",
+    "acceptance": "ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-203",
+    "phase": "17 · Working offline PWA",
+    "title": "Register the service worker under the base path",
+    "dependsOn": [
+      "RF-202"
+    ],
+    "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5). Plan: AUDIT_FIX_PLAN.md, RF-203",
+    "acceptance": "A registration exists on the production build served from a subpath.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-204",
+    "phase": "17 · Working offline PWA",
+    "title": "Precache the app shell and compiler assets",
+    "dependsOn": [
+      "RF-203"
+    ],
+    "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state. Plan: AUDIT_FIX_PLAN.md, RF-204",
+    "acceptance": "E2E: go offline, reload the page, edit, compile and export successfully.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-205",
+    "phase": "17 · Working offline PWA",
+    "title": "Prompt for safe updates and add install icons",
+    "dependsOn": [
+      "RF-204"
+    ],
+    "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons. Plan: AUDIT_FIX_PLAN.md, RF-205",
+    "acceptance": "A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-206",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Add resume rename and single-resume backup export",
+    "dependsOn": [
+      "RF-205"
+    ],
+    "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder. Plan: AUDIT_FIX_PLAN.md, RF-206",
+    "acceptance": "Rename persists across reload; a single-resume export restores into an empty profile.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-207",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Add version history with restore",
+    "dependsOn": [
+      "RF-206"
+    ],
+    "deliverable": "Snapshot list, comparison and restore on top of the existing version repository. Plan: AUDIT_FIX_PLAN.md, RF-207",
+    "acceptance": "Snapshots are created, listed and restored without losing the current content.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-208",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Put resumes first on the Dashboard",
+    "dependsOn": [
+      "RF-207"
+    ],
+    "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state. Plan: AUDIT_FIX_PLAN.md, RF-208",
+    "acceptance": "Creating, importing and opening a resume each take one action from the Dashboard.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-209",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Split the editor into Content, Design and Preview",
+    "dependsOn": [
+      "RF-208"
+    ],
+    "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px. Plan: AUDIT_FIX_PLAN.md, RF-209",
+    "acceptance": "Preview stays visible while editing on desktop; section names are not truncated on mobile.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-210",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Use plain language and recoverable destructive actions",
+    "dependsOn": [
+      "RF-209"
+    ],
+    "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted. Plan: AUDIT_FIX_PLAN.md, RF-210",
+    "acceptance": "No internal identifiers are visible; deleted entries can be restored.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-211",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Give import its own step and show true template previews",
+    "dependsOn": [
+      "RF-210"
+    ],
+    "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output. Plan: AUDIT_FIX_PLAN.md, RF-211",
+    "acceptance": "Import is reachable directly and thumbnails match exported PDFs.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-212",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Fix editor accessibility violations",
+    "dependsOn": [
+      "RF-211"
+    ],
+    "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast. Plan: AUDIT_FIX_PLAN.md, RF-212",
+    "acceptance": "axe reports zero violations on every route in light and dark themes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-213",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Lazy-load heavy modules",
+    "dependsOn": [
+      "RF-212"
+    ],
+    "deliverable": "Code-split PDF.js, CodeMirror and secondary routes. Plan: AUDIT_FIX_PLAN.md, RF-213",
+    "acceptance": "Main bundle is under half of the 1.1 MB baseline and offline tests still pass.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-214",
+    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "title": "Sign off post-audit fixes",
+    "dependsOn": [
+      "RF-213"
+    ],
+    "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist. Plan: AUDIT_FIX_PLAN.md, RF-214",
+    "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-215",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Guide people who only have a PDF or Word resume",
+    "dependsOn": [
+      "RF-214"
+    ],
+    "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1). Plan: AUDIT_FIX_PLAN.md, RF-215",
+    "acceptance": "Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-216",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Normalize pasted Word and PDF text before parsing",
+    "dependsOn": [
+      "RF-215"
+    ],
+    "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
+    "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-217",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Warn before creating or exporting an empty resume",
+    "dependsOn": [
+      "RF-216"
+    ],
+    "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3). Plan: AUDIT_FIX_PLAN.md, RF-217",
+    "acceptance": "An empty or nameless resume cannot be exported without an explicit, specific confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-218",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Show field-level validation with friendly wording",
+    "dependsOn": [
+      "RF-217"
+    ],
+    "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4). Plan: AUDIT_FIX_PLAN.md, RF-218",
+    "acceptance": "Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-219",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Clear stale and contradictory status messages",
+    "dependsOn": [
+      "RF-218"
+    ],
+    "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5). Plan: AUDIT_FIX_PLAN.md, RF-219",
+    "acceptance": "A failed save never appears together with a success message from an earlier save; messages clear on the next edit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-220",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Make saved resumes distinguishable and deletion recoverable",
+    "dependsOn": [
+      "RF-219"
+    ],
+    "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6). Plan: AUDIT_FIX_PLAN.md, RF-220",
+    "acceptance": "Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-221",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Recover when a resume is missing or deleted elsewhere",
+    "dependsOn": [
+      "RF-220"
+    ],
+    "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7). Plan: AUDIT_FIX_PLAN.md, RF-221",
+    "acceptance": "Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-222",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Explain and recover from blocked storage",
+    "dependsOn": [
+      "RF-221"
+    ],
+    "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8). Plan: AUDIT_FIX_PLAN.md, RF-222",
+    "acceptance": "With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-223",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Add data-safety nudges",
+    "dependsOn": [
+      "RF-222"
+    ],
+    "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9). Plan: AUDIT_FIX_PLAN.md, RF-223",
+    "acceptance": "A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-224",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Fix mobile ergonomics",
+    "dependsOn": [
+      "RF-223"
+    ],
+    "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10). Plan: AUDIT_FIX_PLAN.md, RF-224",
+    "acceptance": "On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-225",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Move focus and announce changes for keyboard and screen-reader users",
+    "dependsOn": [
+      "RF-224"
+    ],
+    "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11). Plan: AUDIT_FIX_PLAN.md, RF-225",
+    "acceptance": "After navigation focus is on the new heading; save results are announced; tab order is logical on every route.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-226",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Make export file names and downloads safe",
+    "dependsOn": [
+      "RF-225"
+    ],
+    "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12). Plan: AUDIT_FIX_PLAN.md, RF-226",
+    "acceptance": "Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-227",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Guide the first resume",
+    "dependsOn": [
+      "RF-226"
+    ],
+    "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13). Plan: AUDIT_FIX_PLAN.md, RF-227",
+    "acceptance": "A new user sees what to do next at every step and can finish a first export without reading documentation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-228",
+    "phase": "19 · Human-centred usability and worst-case recovery",
+    "title": "Sign off human worst-case scenarios",
+    "dependsOn": [
+      "RF-227"
+    ],
+    "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228",
+    "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-229",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Set page titles and announce route changes",
+    "dependsOn": [
+      "RF-228"
+    ],
+    "deliverable": "Set document.title per route and per resume (for example Alpha CV - Editor - ResumeForge); make the editor heading show the resume name (V1). Plan: AUDIT_FIX_PLAN.md, RF-229",
+    "acceptance": "Every route and the 404 screen has a distinct tab title; browser history entries are distinguishable; the editor heading names the open resume.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-230",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Validate empty and incomplete entries in every section",
+    "dependsOn": [
+      "RF-229"
+    ],
+    "deliverable": "Require the minimum meaningful fields per entry (institution, employer or role, project name, certification name) with inline messages; stop reporting success for empty entries (V3). Plan: AUDIT_FIX_PLAN.md, RF-230",
+    "acceptance": "Saving an empty Education, Experience, Project or Certification entry is refused with a specific message or the empty entry is dropped with a visible note.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-231",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Guard in-app navigation while changes are unsaved",
+    "dependsOn": [
+      "RF-230"
+    ],
+    "deliverable": "Ask before leaving when typed input has not been persisted, covering links, the Back button and route changes; the guard disappears once autosave confirms (V4). Plan: AUDIT_FIX_PLAN.md, RF-231",
+    "acceptance": "Typing in Summary then clicking Dashboard either saves first or asks Leave without saving; nothing typed is lost silently.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-232",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make the Templates page say which resume it changes",
+    "dependsOn": [
+      "RF-231"
+    ],
+    "deliverable": "Add a resume picker or move template choice into the editor only; show the target resume name before applying and navigate or confirm after (V5). Plan: AUDIT_FIX_PLAN.md, RF-232",
+    "acceptance": "With three resumes the user can see and choose which one a template applies to; the result states the resume name and offers Open editor.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-233",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Handle PDF viewer load failure offline",
+    "dependsOn": [
+      "RF-232"
+    ],
+    "deliverable": "Preload the PDF viewer chunk with the app shell, and turn a failed dynamic import into a plain message with Retry; update the offline indicator when a dependency fails (V6). Plan: AUDIT_FIX_PLAN.md, RF-233",
+    "acceptance": "With the network off after load, Compile shows either a working PDF or a plain explanation and Retry, never Failed to fetch dynamically imported module.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-234",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Stop ATS checks passing near-empty resumes",
+    "dependsOn": [
+      "RF-233"
+    ],
+    "deliverable": "Add a content-sufficiency rule that reports Not enough content to assess before showing Pass, and say what is missing (V7). Plan: AUDIT_FIX_PLAN.md, RF-234",
+    "acceptance": "A resume with only a name and email shows a clear not-enough-content state, not Pass 6.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-235",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make custom LaTeX mode explicit in the structured forms",
+    "dependsOn": [
+      "RF-234"
+    ],
+    "deliverable": "When custom mode is active, show a banner at the top of the form area stating that edits to these fields will not change the PDF, with Return to generated mode and Compare actions (V8). Plan: AUDIT_FIX_PLAN.md, RF-235",
+    "acceptance": "A user editing the form in custom mode is told at the point of editing that the output will not change and how to change that.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-236",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Rewrite restore and backup wording in plain language",
+    "dependsOn": [
+      "RF-235"
+    ],
+    "deliverable": "Replace raw parser errors and internal terms with plain explanations, show readable dates, summarise what will change per mode, offer an automatic backup before Replace all, and move focus to the preview (V10). Plan: AUDIT_FIX_PLAN.md, RF-236",
+    "acceptance": "Choosing a wrong or corrupt file explains what is wrong and what a valid file is; every restore mode states exactly what will be added, replaced or erased.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-237",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Unify terminology and name duplicates clearly",
+    "dependsOn": [
+      "RF-236"
+    ],
+    "deliverable": "One name per action across screens (Create or New resume, Export backup or Export draft, Open or Editor) and duplicate titles such as Copy of Alpha CV (V11). Plan: AUDIT_FIX_PLAN.md, RF-237",
+    "acceptance": "The same action has the same label everywhere; a duplicated resume is distinguishable from its source.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-238",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Make the mobile PDF preview readable",
+    "dependsOn": [
+      "RF-237"
+    ],
+    "deliverable": "Give the preview a full-screen view with pinch zoom and a Fit width default on phones (V13). Plan: AUDIT_FIX_PLAN.md, RF-238",
+    "acceptance": "On a 390 px phone the compiled page is readable without leaving the app.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-239",
+    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "title": "Sign off third-audit scenarios",
+    "dependsOn": [
+      "RF-238"
+    ],
+    "deliverable": "Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239",
+    "acceptance": "All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md.",
+    "status": "TODO"
   }
 ]

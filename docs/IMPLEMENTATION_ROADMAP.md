@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**160 atomic tasks · 11 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**239 atomic tasks · 21 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -21,6 +21,16 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 8 · Backup, privacy and offline | RF-130–RF-144 | 15 |
 | 9 · Release hardening | RF-145–RF-155 | 11 |
 | 10 · Optional native packaging (post-MVP) | RF-156–RF-159 | 4 |
+| 11 · Live feature wiring and full-feature QA | RF-161–RF-170 | 10 |
+| 12 · Exhaustive interaction, negative-path, and defect-fix verification | RF-171–RF-185 | 15 |
+| 13 · Post-QA feature enhancements | RF-186–RF-186 | 1 |
+| 14 · Truthful status and silent-corruption guard | RF-187–RF-190 | 4 |
+| 15 · Protect user data | RF-191–RF-196 | 6 |
+| 16 · Ship the approved BusyTeX compiler (ADR-0002) | RF-197–RF-202 | 6 |
+| 17 · Working offline PWA | RF-203–RF-205 | 3 |
+| 18 · Missing UI, usability, accessibility and performance | RF-206–RF-214 | 9 |
+| 19 · Human-centred usability and worst-case recovery | RF-215–RF-228 | 14 |
+| 20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology | RF-229–RF-239 | 11 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -308,6 +318,163 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-186 — Add downloadable editable sample .txt template to Guided Import | Local-only Download sample .txt button in TxtFileUpload backed by a synthetic UTF-8 sample resume template that parses cleanly through parseResume, plus unit/E2E round-trip tests and USER_GUIDE update | Clicking Download sample .txt downloads resumeforge-sample-resume.txt offline with zero network calls; editing and re-uploading it parses cleanly into ImportReviewScreen and commits to EditorPage. | RF-185 |
+
+## Post-MVP audit findings (2026-12-11)
+
+Audit of `main` at `0a7516c`, run as a local production build; the live deployment was not reachable from the audit environment. The existing lint, typecheck, unit, repository and end-to-end checks passed, so each fix below needs a regression test that would have caught it.
+
+| Finding | Observed | Fixed by |
+|---|---|---|
+| F1 — PDF is not compiled from LaTeX | `localPreviewCompiler.ts` writes the PDF by hand; the BusyTeX engine selected in ADR-0002 is not wired in and no assets ship | RF-197–RF-199 |
+| F2 — Characters silently disappear | `José Müller` exports as `Jos M ller`; `€20k` as `20k`; Sinhala vanishes. In `.tex`, `≥` or Sinhala stops pdfLaTeX | RF-188, RF-200 |
+| F3 — Import loses employers and roles | Accepting `Senior Engineer, Acme Ltd` saves an empty company and role | RF-195, RF-196 |
+| F4 — No autosave | Unsaved input is lost on section switch, reload and saves from other panels | RF-191, RF-192 |
+| F5 — Offline mode does not work | Service worker never registered; shell precache lacks JavaScript and CSS; status values are hard-coded | RF-187, RF-203, RF-204 |
+
+RF-187–RF-239 are fixes only. File-level approach, tests and risks for each task are in [AUDIT_FIX_PLAN.md](AUDIT_FIX_PLAN.md). New features from the audit (job-description matching, PDF/DOCX import, DOCX export, cover letters) are not scheduled.
+
+### Second audit: real-user and worst-case scenarios (2026-12-11)
+
+Scenarios were run in a browser as a person would use the app, including mistakes, interruptions and hostile conditions. Fixed by phase 19 unless noted.
+
+| Finding | Observed | Fixed by |
+|---|---|---|
+| U1 — No route for PDF or Word resumes | Only .txt is accepted; a .pdf or .docx gets a terse refusal and no drag-and-drop exists | RF-215 |
+| U2 — Word and PDF paste parses badly | ● and ○ bullets, tab-separated contact lines and an all-caps name are not recognised; the name became a custom section | RF-216 |
+| U3 — Empty results are accepted silently | Gibberish import creates a blank resume; empty or nameless resumes export without warning | RF-217 |
+| U4 — Validation is generic | An empty name and a phone of call me maybe save; a 500-character title fails with Resume document failed validation | RF-218 |
+| U5 — Status messages contradict | After a failed Summary save the bar still shows Saved contact (revision 2) | RF-219 |
+| U6 — Resumes look identical | Three Untitled Resume cards, UTC times, no preview, delete cannot be undone | RF-220 |
+| U7 — Deleted or unknown resume | An unknown ID offers Start blank resume manually; saving after another tab deleted it fails with Resume record was not found | RF-221 |
+| U8 — Blocked storage | Message says Could not open or migrate local IndexedDB storage while the page still says Offline ready | RF-222 |
+| U9 — No data-safety nudges | Persistent storage is never requested and no backup reminder or last-backup date exists | RF-223 |
+| U10 — Mobile ergonomics | 69 of 77 controls are under 44 px; 9 inputs are under 16 px; section tabs cut off at Educati; the page is 4,376 px tall | RF-224 |
+| U11 — Focus and announcements | After route changes focus drops to the page start; save results are not announced | RF-225 |
+| U12 — File names | A title with accents, quotes and emoji downloaded as download | RF-226 |
+| U13 — No first-run guidance | A blank editor is a wall of forms with no next step | RF-227 |
+
+Checked and fine: quota-full recovery offers backup and retry; 200% zoom has no horizontal scroll; keyboard order is logical; Enter in the title field creates the resume; double-clicking Create makes one resume.
+
+### Third audit: overlooked flows (2026-12-11)
+
+Run as a person with several resumes, patchy network and imperfect habits. Fixed by phase 20.
+
+| Finding | Observed | Fixed by |
+|---|---|---|
+| V1 — Every tab is called ResumeForge | The title never changes on any route or for any resume | RF-229 |
+| V3 — Empty entries save as success | Save education with no institution reports Saved education (revision 2) | RF-230 |
+| V4 — Leaving loses typed text | Clicking Dashboard with unsaved Summary text gives no prompt | RF-231 |
+| V5 — Templates apply to an unnamed resume | With three resumes, Use Academic changed the newest one with no picker | RF-232 |
+| V6 — Offline Compile fails with a developer error | Failed to fetch dynamically imported module while the page says Offline ready | RF-233 |
+| V7 — ATS passes empty resumes | A name and email alone shows Pass 6 | RF-234 |
+| V8 — Custom mode ignores form edits quietly | A changed name never reached the .tex; the notice is far from the form | RF-235 |
+| V10 — Restore wording is technical | Raw JSON errors, ISO dates and full-backup labels; focus stays on the body | RF-236 |
+| V11 — Inconsistent names | New resume, Create and Create blank resume; two exports named differently; duplicates share a title | RF-237 |
+| V13 — Mobile preview is tiny | The page renders about 266 px wide on a phone | RF-238 |
+
+Checked and fine: Delete all local data needs the exact words DELETE ALL; Replace all restore needs an explicit confirmation; forbidden TeX such as write18 is rejected with line numbers; long titles do not overflow on a phone; compile on a phone scrolls the preview into view.
+
+## 14 · Truthful status and silent-corruption guard
+
+**Exit gate:** No screen or document claims a capability the app does not have, and no export silently drops text.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-187 — Report real offline and compiler status | Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5). Plan: AUDIT_FIX_PLAN.md, RF-187 | With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states. | RF-186 |
+| RF-188 — Block silent character loss in PDF export | Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188 | Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message. | RF-187 |
+| RF-189 — Remove developer scaffolding from Dashboard | Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable. Plan: AUDIT_FIX_PLAN.md, RF-189 | Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated. | RF-188 |
+| RF-190 — Correct capability claims in documentation | Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section. Plan: AUDIT_FIX_PLAN.md, RF-190 | Every documented capability is reproducible in the built app or listed as a known issue. | RF-189 |
+
+## 15 · Protect user data
+
+**Exit gate:** Typed, imported or custom text survives section switches, saves in other panels and reload.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-191 — Keep unsaved input when another panel saves | Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4). Plan: AUDIT_FIX_PLAN.md, RF-191 | Type in Contact, toggle section visibility and change template: the typed value remains. | RF-190 |
+| RF-192 — Autosave structured editor changes | Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4). Plan: AUDIT_FIX_PLAN.md, RF-192 | E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes. | RF-191 |
+| RF-193 — Preserve custom LaTeX drafts | Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted. Plan: AUDIT_FIX_PLAN.md, RF-193 | An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently. | RF-192 |
+| RF-194 — Keep the open resume through the Editor nav link | Editor navigation returns to the last open resume; with none, show a resume picker or start screen. Plan: AUDIT_FIX_PLAN.md, RF-194 | Open a resume, visit Settings, choose Editor: the same resume opens. | RF-193 |
+| RF-195 — Keep unmatched lines in import review | Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3). Plan: AUDIT_FIX_PLAN.md, RF-195 | Accepting every card never loses a source line; employer, role and institution can be filled in before commit. | RF-194 |
+| RF-196 — Suggest unlabeled import fields for confirmation | Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation. Plan: AUDIT_FIX_PLAN.md, RF-196 | Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented. | RF-195 |
+
+## 16 · Ship the approved BusyTeX compiler (ADR-0002)
+
+**Exit gate:** The preview and downloaded PDF are compiled from the displayed LaTeX by the engine selected in ADR-0002, under the licensing terms of ADR-0004.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-197 — Complete licensing obligations for BusyTeX distribution | Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004. Plan: AUDIT_FIX_PLAN.md, RF-197 | Owner approval recorded; required notices ship with the deployed site before any compiler binary does. | RF-196 |
+| RF-198 — Publish pinned BusyTeX assets with the site | Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git. Plan: AUDIT_FIX_PLAN.md, RF-198 | CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget. | RF-197 |
+| RF-199 — Compile preview and export with the BusyTeX worker | Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1). Plan: AUDIT_FIX_PLAN.md, RF-199 | The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics. | RF-198 |
+| RF-200 — Handle characters pdfLaTeX cannot typeset | Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200 | Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed. | RF-199 |
+| RF-201 — Verify formatting settings change real output | Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct. Plan: AUDIT_FIX_PLAN.md, RF-201 | Each setting measurably changes the compiled PDF or is removed from the UI. | RF-200 |
+| RF-202 — Revalidate ATS checks on compiled PDFs | Rerun the ATS rules against real compiler output and make corrective actions name the actual cause. Plan: AUDIT_FIX_PLAN.md, RF-202 | ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly. | RF-201 |
+
+## 17 · Working offline PWA
+
+**Exit gate:** After one online visit, a reload with the network off loads the app and compiles a PDF on the deployed site.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-203 — Register the service worker under the base path | Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5). Plan: AUDIT_FIX_PLAN.md, RF-203 | A registration exists on the production build served from a subpath. | RF-202 |
+| RF-204 — Precache the app shell and compiler assets | Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state. Plan: AUDIT_FIX_PLAN.md, RF-204 | E2E: go offline, reload the page, edit, compile and export successfully. | RF-203 |
+| RF-205 — Prompt for safe updates and add install icons | Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons. Plan: AUDIT_FIX_PLAN.md, RF-205 | A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge. | RF-204 |
+
+## 18 · Missing UI, usability, accessibility and performance
+
+**Exit gate:** Every user-facing capability in storage has a UI, and automated accessibility checks report no violations.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-206 — Add resume rename and single-resume backup export | Rename from editor and dashboard; expose the existing single-resume backup builder. Plan: AUDIT_FIX_PLAN.md, RF-206 | Rename persists across reload; a single-resume export restores into an empty profile. | RF-205 |
+| RF-207 — Add version history with restore | Snapshot list, comparison and restore on top of the existing version repository. Plan: AUDIT_FIX_PLAN.md, RF-207 | Snapshots are created, listed and restored without losing the current content. | RF-206 |
+| RF-208 — Put resumes first on the Dashboard | Resume list at the top with search, sort, local-time timestamps and a first-run empty state. Plan: AUDIT_FIX_PLAN.md, RF-208 | Creating, importing and opening a resume each take one action from the Dashboard. | RF-207 |
+| RF-209 — Split the editor into Content, Design and Preview | Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px. Plan: AUDIT_FIX_PLAN.md, RF-209 | Preview stays visible while editing on desktop; section names are not truncated on mobile. | RF-208 |
+| RF-210 — Use plain language and recoverable destructive actions | Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted. Plan: AUDIT_FIX_PLAN.md, RF-210 | No internal identifiers are visible; deleted entries can be restored. | RF-209 |
+| RF-211 — Give import its own step and show true template previews | Separate import from blank creation; generate template thumbnails from real compiled output. Plan: AUDIT_FIX_PLAN.md, RF-211 | Import is reachable directly and thumbnails match exported PDFs. | RF-210 |
+| RF-212 — Fix editor accessibility violations | Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast. Plan: AUDIT_FIX_PLAN.md, RF-212 | axe reports zero violations on every route in light and dark themes. | RF-211 |
+| RF-213 — Lazy-load heavy modules | Code-split PDF.js, CodeMirror and secondary routes. Plan: AUDIT_FIX_PLAN.md, RF-213 | Main bundle is under half of the 1.1 MB baseline and offline tests still pass. | RF-212 |
+| RF-214 — Sign off post-audit fixes | Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist. Plan: AUDIT_FIX_PLAN.md, RF-214 | npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site. | RF-213 |
+
+## 19 · Human-centred usability and worst-case recovery
+
+**Exit gate:** A first-time user, a user with a Word or PDF resume, and a user in a hostile situation (blocked storage, deleted data, small phone, keyboard only) each reach a working resume or a clear next step without losing work.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-215 — Guide people who only have a PDF or Word resume | Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1). Plan: AUDIT_FIX_PLAN.md, RF-215 | Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats. | RF-214 |
+| RF-216 — Normalize pasted Word and PDF text before parsing | Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216 | Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented. | RF-215 |
+| RF-217 — Warn before creating or exporting an empty resume | Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3). Plan: AUDIT_FIX_PLAN.md, RF-217 | An empty or nameless resume cannot be exported without an explicit, specific confirmation. | RF-216 |
+| RF-218 — Show field-level validation with friendly wording | Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4). Plan: AUDIT_FIX_PLAN.md, RF-218 | Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success. | RF-217 |
+| RF-219 — Clear stale and contradictory status messages | Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5). Plan: AUDIT_FIX_PLAN.md, RF-219 | A failed save never appears together with a success message from an earlier save; messages clear on the next edit. | RF-218 |
+| RF-220 — Make saved resumes distinguishable and deletion recoverable | Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6). Plan: AUDIT_FIX_PLAN.md, RF-220 | Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash. | RF-219 |
+| RF-221 — Recover when a resume is missing or deleted elsewhere | Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7). Plan: AUDIT_FIX_PLAN.md, RF-221 | Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content. | RF-220 |
+| RF-222 — Explain and recover from blocked storage | Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8). Plan: AUDIT_FIX_PLAN.md, RF-222 | With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording. | RF-221 |
+| RF-223 — Add data-safety nudges | Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9). Plan: AUDIT_FIX_PLAN.md, RF-223 | A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings. | RF-222 |
+| RF-224 — Fix mobile ergonomics | Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10). Plan: AUDIT_FIX_PLAN.md, RF-224 | On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away. | RF-223 |
+| RF-225 — Move focus and announce changes for keyboard and screen-reader users | Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11). Plan: AUDIT_FIX_PLAN.md, RF-225 | After navigation focus is on the new heading; save results are announced; tab order is logical on every route. | RF-224 |
+| RF-226 — Make export file names and downloads safe | ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12). Plan: AUDIT_FIX_PLAN.md, RF-226 | Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox. | RF-225 |
+| RF-227 — Guide the first resume | After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13). Plan: AUDIT_FIX_PLAN.md, RF-227 | A new user sees what to do next at every step and can finish a first export without reading documentation. | RF-226 |
+| RF-228 — Sign off human worst-case scenarios | Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228 | All scenarios pass in CI and the release checklist lists them for manual repetition. | RF-227 |
+
+## 20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology
+
+**Exit gate:** Every screen has a distinct title, no flow ends in a technical error, and each action says which resume it affects and what it changed.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-229 — Set page titles and announce route changes | Set document.title per route and per resume (for example Alpha CV - Editor - ResumeForge); make the editor heading show the resume name (V1). Plan: AUDIT_FIX_PLAN.md, RF-229 | Every route and the 404 screen has a distinct tab title; browser history entries are distinguishable; the editor heading names the open resume. | RF-228 |
+| RF-230 — Validate empty and incomplete entries in every section | Require the minimum meaningful fields per entry (institution, employer or role, project name, certification name) with inline messages; stop reporting success for empty entries (V3). Plan: AUDIT_FIX_PLAN.md, RF-230 | Saving an empty Education, Experience, Project or Certification entry is refused with a specific message or the empty entry is dropped with a visible note. | RF-229 |
+| RF-231 — Guard in-app navigation while changes are unsaved | Ask before leaving when typed input has not been persisted, covering links, the Back button and route changes; the guard disappears once autosave confirms (V4). Plan: AUDIT_FIX_PLAN.md, RF-231 | Typing in Summary then clicking Dashboard either saves first or asks Leave without saving; nothing typed is lost silently. | RF-230 |
+| RF-232 — Make the Templates page say which resume it changes | Add a resume picker or move template choice into the editor only; show the target resume name before applying and navigate or confirm after (V5). Plan: AUDIT_FIX_PLAN.md, RF-232 | With three resumes the user can see and choose which one a template applies to; the result states the resume name and offers Open editor. | RF-231 |
+| RF-233 — Handle PDF viewer load failure offline | Preload the PDF viewer chunk with the app shell, and turn a failed dynamic import into a plain message with Retry; update the offline indicator when a dependency fails (V6). Plan: AUDIT_FIX_PLAN.md, RF-233 | With the network off after load, Compile shows either a working PDF or a plain explanation and Retry, never Failed to fetch dynamically imported module. | RF-232 |
+| RF-234 — Stop ATS checks passing near-empty resumes | Add a content-sufficiency rule that reports Not enough content to assess before showing Pass, and say what is missing (V7). Plan: AUDIT_FIX_PLAN.md, RF-234 | A resume with only a name and email shows a clear not-enough-content state, not Pass 6. | RF-233 |
+| RF-235 — Make custom LaTeX mode explicit in the structured forms | When custom mode is active, show a banner at the top of the form area stating that edits to these fields will not change the PDF, with Return to generated mode and Compare actions (V8). Plan: AUDIT_FIX_PLAN.md, RF-235 | A user editing the form in custom mode is told at the point of editing that the output will not change and how to change that. | RF-234 |
+| RF-236 — Rewrite restore and backup wording in plain language | Replace raw parser errors and internal terms with plain explanations, show readable dates, summarise what will change per mode, offer an automatic backup before Replace all, and move focus to the preview (V10). Plan: AUDIT_FIX_PLAN.md, RF-236 | Choosing a wrong or corrupt file explains what is wrong and what a valid file is; every restore mode states exactly what will be added, replaced or erased. | RF-235 |
+| RF-237 — Unify terminology and name duplicates clearly | One name per action across screens (Create or New resume, Export backup or Export draft, Open or Editor) and duplicate titles such as Copy of Alpha CV (V11). Plan: AUDIT_FIX_PLAN.md, RF-237 | The same action has the same label everywhere; a duplicated resume is distinguishable from its source. | RF-236 |
+| RF-238 — Make the mobile PDF preview readable | Give the preview a full-screen view with pinch zoom and a Fit width default on phones (V13). Plan: AUDIT_FIX_PLAN.md, RF-238 | On a 390 px phone the compiled page is readable without leaving the app. | RF-237 |
+| RF-239 — Sign off third-audit scenarios | Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239 | All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md. | RF-238 |
 
 ## Execution rules
 
