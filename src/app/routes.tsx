@@ -90,6 +90,11 @@ import {
   type UpdateResumePatch,
 } from '../modules/storage';
 import { AppLayout } from './AppLayout';
+import {
+  clearLastOpenedResumeId,
+  loadLastOpenedResumeId,
+  saveLastOpenedResumeId,
+} from './lastOpenedResume';
 import { APP_ROUTES } from './routePaths';
 
 function DashboardPage() {
@@ -144,6 +149,7 @@ function DashboardPage() {
     setDeleting(false);
 
     if (result.ok) {
+      clearLastOpenedResumeId(resume.id);
       setDeleteTarget(null);
       setActionError(null);
       setActionStatus(`Deleted resume: ${resume.title}`);
@@ -404,8 +410,31 @@ function EditorPage() {
 
   useEffect(() => {
     if (!resumeId) {
-      return () => {
+      let active = true;
+      void (async () => {
+        const lastId = loadLastOpenedResumeId();
+        if (lastId) {
+          const lastResult = await resumeRepository.get(lastId);
+          if (!active) return;
+          if (lastResult.ok) {
+            void navigate(`${APP_ROUTES.editor}/${lastResult.value.id}`, { replace: true });
+            return;
+          }
+          clearLastOpenedResumeId(lastId);
+        }
+
+        const listResult = await resumeRepository.list();
+        if (!active) return;
+        if (listResult.ok && listResult.value.length > 0 && listResult.value[0]) {
+          void navigate(`${APP_ROUTES.editor}/${listResult.value[0].id}`, { replace: true });
+          return;
+        }
+
         useEditorStore.getState().resetSession();
+      })();
+
+      return () => {
+        active = false;
       };
     }
 
@@ -413,6 +442,7 @@ function EditorPage() {
     void resumeRepository.get(resumeId).then((result) => {
       if (!active) return;
       if (result.ok) {
+        saveLastOpenedResumeId(result.value.id);
         useEditorStore.getState().openResume(result.value);
         setLoadResult({ forId: resumeId, error: null });
       } else {
@@ -427,7 +457,7 @@ function EditorPage() {
     return () => {
       active = false;
     };
-  }, [resumeId]);
+  }, [navigate, resumeId]);
 
   const loading = Boolean(resumeId) && loadResult.forId !== resumeId;
   const document = resumeId && activeResumeId === resumeId ? storeDocument : null;

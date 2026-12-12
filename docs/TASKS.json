@@ -2129,7 +2129,7 @@
     ],
     "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen. Plan: AUDIT_FIX_PLAN.md, RF-194",
     "acceptance": "Open a resume, visit Settings, choose Editor: the same resume opens.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-195",
