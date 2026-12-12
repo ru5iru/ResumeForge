@@ -486,9 +486,7 @@ function EditorPage() {
       onStateChange: (state) => {
         setAutosaveStatus(state.status);
         const currentToken = useEditorStore.getState().sessionToken;
-        if (state.status === 'saving') {
-          useEditorStore.getState().markSaving(currentToken);
-        } else if (state.status === 'error' && state.error) {
+        if (state.status === 'error' && state.error) {
           useEditorStore.getState().applySaveError(state.error, currentToken);
           setActionError(state.error.message);
           if (state.error.kind === 'quota') {
