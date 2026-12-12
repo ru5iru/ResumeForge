@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   APPROVED_FONT_IDS,
@@ -38,6 +38,29 @@ export function FormattingSettingsForm({
     layoutSettingsToFormValues(layout),
   );
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
+  const [dirty, setDirty] = useState(false);
+  const lastSyncedLayoutRef = useRef<string>(JSON.stringify(layoutSettingsToFormValues(layout)));
+
+  useEffect(() => {
+    const nextValues = layoutSettingsToFormValues(layout);
+    const serialized = JSON.stringify(nextValues);
+    if (serialized === lastSyncedLayoutRef.current) {
+      return;
+    }
+    if (!dirty) {
+      lastSyncedLayoutRef.current = serialized;
+      setValues(nextValues);
+      setErrors({});
+    }
+  }, [dirty, layout]);
+
+  function updateField<K extends keyof FormattingSettingsFormValues>(
+    field: K,
+    value: FormattingSettingsFormValues[K],
+  ) {
+    setDirty(true);
+    setValues((prev) => ({ ...prev, [field]: value }));
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,13 +70,18 @@ export function FormattingSettingsForm({
       return;
     }
     setErrors({});
+    setDirty(false);
+    lastSyncedLayoutRef.current = JSON.stringify(layoutSettingsToFormValues(validation.layout));
     void onSaveLayout(validation.layout);
   }
 
   function handleRestoreDefaults() {
     const defaults = restoreDefaultFormattingSettings(layout);
-    setValues(layoutSettingsToFormValues(defaults));
+    const defaultValues = layoutSettingsToFormValues(defaults);
+    setValues(defaultValues);
     setErrors({});
+    setDirty(false);
+    lastSyncedLayoutRef.current = JSON.stringify(defaultValues);
     void onSaveLayout(defaults);
   }
 
@@ -90,7 +118,7 @@ export function FormattingSettingsForm({
             <select
               value={values.fontId}
               disabled={saving}
-              onChange={(event) => setValues((prev) => ({ ...prev, fontId: event.target.value }))}
+              onChange={(event) => updateField('fontId', event.target.value)}
               className={SELECT_CLASSES}
               {...controlProps}
             >
@@ -109,9 +137,7 @@ export function FormattingSettingsForm({
               <select
                 value={values.pageSize}
                 disabled={saving}
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, pageSize: event.target.value }))
-                }
+                onChange={(event) => updateField('pageSize', event.target.value)}
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
@@ -129,9 +155,7 @@ export function FormattingSettingsForm({
               <select
                 value={values.spacing}
                 disabled={saving}
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, spacing: event.target.value }))
-                }
+                onChange={(event) => updateField('spacing', event.target.value)}
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
@@ -160,9 +184,7 @@ export function FormattingSettingsForm({
                 value={values.fontSizePt}
                 disabled={saving}
                 className="tabular-nums"
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, fontSizePt: event.target.value }))
-                }
+                onChange={(event) => updateField('fontSizePt', event.target.value)}
                 {...controlProps}
               />
             )}
@@ -182,9 +204,7 @@ export function FormattingSettingsForm({
                 value={values.marginMm}
                 disabled={saving}
                 className="tabular-nums"
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, marginMm: event.target.value }))
-                }
+                onChange={(event) => updateField('marginMm', event.target.value)}
                 {...controlProps}
               />
             )}

@@ -992,7 +992,7 @@ function EditorPage() {
           document ? (
             <div className="flex flex-col gap-4">
               <FormattingSettingsForm
-                key={`${document.id}-${document.revision}`}
+                key={`${document.id}:${sessionToken}`}
                 layout={document.layout}
                 saving={saving}
                 onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
@@ -1017,7 +1017,7 @@ function EditorPage() {
         formArea={
           document && activeSection === 'contact' ? (
             <ContactForm
-              key={`${document.id}:${document.revision}`}
+              key={`${document.id}:${sessionToken}`}
               initialContact={document.contact}
               saving={saving}
               statusMessage={statusMessage}
@@ -1026,7 +1026,7 @@ function EditorPage() {
             />
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
-              key={`${document.id}:${document.revision}`}
+              key={`${document.id}:${sessionToken}`}
               initialSummary={document.summary}
               saving={saving}
               statusMessage={statusMessage}

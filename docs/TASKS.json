@@ -2096,7 +2096,7 @@
     ],
     "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4). Plan: AUDIT_FIX_PLAN.md, RF-191",
     "acceptance": "Type in Contact, toggle section visibility and change template: the typed value remains.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-192",
