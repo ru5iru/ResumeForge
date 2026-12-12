@@ -2228,7 +2228,7 @@
     ],
     "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5). Plan: AUDIT_FIX_PLAN.md, RF-203",
     "acceptance": "A registration exists on the production build served from a subpath.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-204",

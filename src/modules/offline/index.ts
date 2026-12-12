@@ -36,7 +36,9 @@ export type {
 } from './offlineReadinessProbe';
 export {
   registerShellServiceWorker,
+  resolveShellServiceWorkerTarget,
   SECURE_CONTEXT_REQUIREMENT_NOTE,
+  SHELL_SW_SCOPE,
   SHELL_SW_URL,
 } from './serviceWorkerRegistration';
 export type {
