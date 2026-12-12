@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createEmptyEducationEntry } from '../../modules/core';
 import type { EducationEntry } from '../../modules/core';
@@ -18,6 +18,7 @@ export interface EducationEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveEducation: (entries: EducationEntry[]) => void | Promise<void>;
+  onDraftChange?: (entries: EducationEntry[]) => void;
 }
 
 export function EducationEditor({
@@ -26,11 +27,34 @@ export function EducationEditor({
   statusMessage,
   errorMessage,
   onSaveEducation,
+  onDraftChange,
 }: EducationEditorProps) {
   const [rows, setRows] = useState<EducationFormRow[]>(() =>
     initialEntries.map(educationEntryToFormRow),
   );
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, EducationRowFieldErrors>>>({});
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const validation = validateAndNormalizeEducationRows(rows);
+    if (!validation.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(validation.entries);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(validation.entries);
+  }, [onDraftChange, rows]);
 
   function updateRow(id: string, patch: Partial<EducationFormRow>) {
     setRows((prev) => prev.map((row) => (row.id === id ? { ...row, ...patch } : row)));

@@ -30,6 +30,7 @@ export interface SummaryFormProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveSummary: (summary: string | undefined) => void | Promise<void>;
+  onDraftChange?: (summary: string | undefined) => void;
 }
 
 export function SummaryForm({
@@ -38,6 +39,7 @@ export function SummaryForm({
   statusMessage,
   errorMessage,
   onSaveSummary,
+  onDraftChange,
 }: SummaryFormProps) {
   const {
     control,
@@ -68,6 +70,22 @@ export function SummaryForm({
   const watchedSummary = useWatch({ control, name: 'summary' }) ?? '';
   const normalizedLength = watchedSummary.replace(/\r\n?/g, '\n').length;
   const isBlank = watchedSummary.trim().length === 0;
+  const lastDraftRef = useRef<string | undefined>(initialSummary);
+
+  useEffect(() => {
+    if (!onDraftChange || !isDirty) {
+      return;
+    }
+    const result = validateSummaryForm({ summary: watchedSummary });
+    if (!result.ok) {
+      return;
+    }
+    if (result.summary === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = result.summary;
+    onDraftChange(result.summary);
+  }, [isDirty, onDraftChange, watchedSummary]);
 
   const submitHandler = handleSubmit(async (values) => {
     const result = validateSummaryForm(values);

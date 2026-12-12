@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ProjectEntry } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
@@ -23,6 +23,7 @@ export interface ProjectsEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveProjects: (projects: ProjectEntry[]) => void | Promise<void>;
+  onDraftChange?: (projects: ProjectEntry[]) => void;
 }
 
 export function ProjectsEditor({
@@ -31,6 +32,7 @@ export function ProjectsEditor({
   statusMessage,
   errorMessage,
   onSaveProjects,
+  onDraftChange,
 }: ProjectsEditorProps) {
   const [entries, setEntries] = useState<ProjectEntry[]>(() =>
     initialEntries.map((entry) => ({
@@ -41,6 +43,28 @@ export function ProjectsEditor({
     })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const result = validateProjectsSection(entries);
+    if (!result.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(result.projects);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(result.projects);
+  }, [entries, onDraftChange]);
 
   function updateEntry(projectId: string, updater: (entry: ProjectEntry) => ProjectEntry) {
     setEntries((prev) => prev.map((entry) => (entry.id === projectId ? updater(entry) : entry)));

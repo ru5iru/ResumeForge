@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import type { SkillCategory } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
@@ -23,6 +23,7 @@ export interface SkillsEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveSkills: (skills: SkillCategory[]) => void | Promise<void>;
+  onDraftChange?: (skills: SkillCategory[]) => void;
 }
 
 export function SkillsEditor({
@@ -31,6 +32,7 @@ export function SkillsEditor({
   statusMessage,
   errorMessage,
   onSaveSkills,
+  onDraftChange,
 }: SkillsEditorProps) {
   const [categories, setCategories] = useState<SkillCategory[]>(() =>
     initialCategories.map((cat) => ({
@@ -39,6 +41,28 @@ export function SkillsEditor({
     })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialCategories));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const result = validateSkillsSection(categories);
+    if (!result.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(result.skills);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(result.skills);
+  }, [categories, onDraftChange]);
 
   function handleSkillKeyDown(
     categoryId: string,

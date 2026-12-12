@@ -2107,7 +2107,7 @@
     ],
     "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4). Plan: AUDIT_FIX_PLAN.md, RF-192",
     "acceptance": "E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-193",

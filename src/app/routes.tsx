@@ -72,6 +72,7 @@ import type {
   SkillCategory,
   TemplateId,
 } from '../modules/core';
+import type { EditorSectionId } from '../modules/editor';
 import { useEditorStore } from '../modules/editor';
 import { parseResume } from '../modules/parser';
 import type { AggregatedValidationReport } from '../modules/validation';
@@ -83,6 +84,7 @@ import {
   resolveConflictByReload,
   resumeRepository,
   type AutosaveController,
+  type AutosaveStatus,
   type StorageHealthResult,
   type StorageQuotaEstimate,
   type UpdateResumePatch,
@@ -380,6 +382,7 @@ function EditorPage() {
 
   const autosaveRef = useRef<AutosaveController | null>(null);
   const lastPatchRef = useRef<UpdateResumePatch | null>(null);
+  const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
   const [conflictBusyAction, setConflictBusyAction] = useState<'reload' | 'duplicate' | null>(null);
   const [conflictErrorMessage, setConflictErrorMessage] = useState<string | null>(null);
@@ -444,17 +447,45 @@ function EditorPage() {
     const controller = createAutosaveService({
       resumeId: document.id,
       initialRevision: document.revision,
+      debounceMs: 800,
+      onSaved: (savedDoc) => {
+        const currentToken = useEditorStore.getState().sessionToken;
+        useEditorStore.getState().applySavedDocument(savedDoc, currentToken);
+        setActionError(null);
+      },
+      onStateChange: (state) => {
+        setAutosaveStatus(state.status);
+        const currentToken = useEditorStore.getState().sessionToken;
+        if (state.status === 'saving') {
+          useEditorStore.getState().markSaving(currentToken);
+        } else if (state.status === 'error' && state.error) {
+          useEditorStore.getState().applySaveError(state.error, currentToken);
+          setActionError(state.error.message);
+          if (state.error.kind === 'quota') {
+            void getStorageQuotaEstimate().then((estimate) => setQuotaEstimate(estimate));
+          }
+        }
+      },
     });
     autosaveRef.current = controller;
     const detachFlush = controller.attachNavigationFlush();
     const detachUnload = createBeforeUnloadGuard(
-      () => useEditorStore.getState().isDirty || useEditorStore.getState().saveStatus === 'saving',
+      () =>
+        controller.getState().hasPendingChanges ||
+        useEditorStore.getState().isDirty ||
+        useEditorStore.getState().saveStatus === 'saving',
     );
 
     return () => {
       detachUnload();
       detachFlush();
-      controller.dispose();
+      if (controller.getState().hasPendingChanges) {
+        void controller.flush().finally(() => {
+          controller.dispose();
+        });
+      } else {
+        controller.dispose();
+      }
       if (autosaveRef.current === controller) {
         autosaveRef.current = null;
       }
@@ -463,17 +494,47 @@ function EditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [document?.id]);
 
+  useEffect(() => {
+    if (document) {
+      autosaveRef.current?.syncRevision(document.revision);
+    }
+  }, [document]);
+
+  const scheduleAutosave = useCallback((patch: UpdateResumePatch) => {
+    lastPatchRef.current = patch;
+    setActionError(null);
+    autosaveRef.current?.schedule(patch);
+  }, []);
+
+  const handleSelectSection = useCallback(
+    (nextSection: EditorSectionId) => {
+      if (autosaveRef.current?.getState().hasPendingChanges) {
+        void autosaveRef.current.flush();
+      }
+      setActiveSection(nextSection);
+    },
+    [setActiveSection],
+  );
+
   async function persistPatch(patch: UpdateResumePatch, messagePrefix: string) {
     if (!document || saving) {
       return null;
     }
     const token = sessionToken;
     lastPatchRef.current = patch;
-    useEditorStore.getState().markSaving(token);
     setActionError(null);
     setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, patch);
+
+    if (autosaveRef.current?.getState().hasPendingChanges) {
+      const flushResult = await autosaveRef.current.flush();
+      if (flushResult && !flushResult.ok) {
+        return null;
+      }
+    }
+
+    useEditorStore.getState().markSaving(token);
+    const latestRevision = useEditorStore.getState().canonicalRevision ?? document.revision;
+    const result = await resumeRepository.update(document.id, latestRevision, patch);
 
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
@@ -519,7 +580,9 @@ function EditorPage() {
     const result = await resolveConflictByReload(document.id);
     setConflictBusyAction(null);
     if (result.ok) {
+      autosaveRef.current?.clearPending();
       useEditorStore.getState().openResume(result.value);
+      autosaveRef.current?.syncRevision(result.value.revision);
       setActionError(null);
       setStatusMessage(`Reloaded latest revision ${result.value.revision}`);
     } else {
@@ -557,187 +620,44 @@ function EditorPage() {
   }
 
   async function handleSaveContact(contact: Contact) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      contact,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved contact (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ contact }, 'Saved contact');
   }
 
   async function handleSaveSummary(summary: string | undefined) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      summary,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(
-        summary === undefined
-          ? `Excluded blank summary (revision ${result.value.revision})`
-          : `Saved summary (revision ${result.value.revision})`,
-      );
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch(
+      { summary },
+      summary === undefined ? 'Excluded blank summary' : 'Saved summary',
+    );
   }
 
   async function handleSaveExperience(nextEntries: ExperienceEntry[], messagePrefix: string) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      experience: nextEntries,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ experience: nextEntries }, messagePrefix);
   }
 
   async function handleSaveEducation(nextEntries: EducationEntry[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      education: nextEntries,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved education (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ education: nextEntries }, 'Saved education');
   }
 
   async function handleSaveSkills(nextSkills: SkillCategory[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      skills: nextSkills,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved skills (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ skills: nextSkills }, 'Saved skills');
   }
 
   async function handleSaveProjects(nextProjects: ProjectEntry[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      projects: nextProjects,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved projects (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ projects: nextProjects }, 'Saved projects');
   }
 
   async function handleSaveCertifications(nextCertifications: CertificationEntry[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      certifications: nextCertifications,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved certifications (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ certifications: nextCertifications }, 'Saved certifications');
   }
 
   async function handleSaveOptionalList(kind: OptionalListSectionKind, nextItems: BulletItem[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
     const patch =
       kind === 'achievements'
         ? { achievements: nextItems }
         : kind === 'languages'
           ? { languages: nextItems }
           : { publications: nextItems };
-    const result = await resumeRepository.update(document.id, expectedRevision, patch);
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved ${kind} (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch(patch, `Saved ${kind}`);
   }
 
   async function handleSaveCustomSections(
@@ -747,97 +667,31 @@ function EditorPage() {
     messagePrefix: string,
     selectSection?: SectionKey,
   ) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      customSections: nextCustomSections,
-      sectionOrder: nextSectionOrder,
-      hiddenSections: nextHiddenSections,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      if (selectSection) {
-        setActiveSection(selectSection);
-      }
-      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
+    const saved = await persistPatch(
+      {
+        customSections: nextCustomSections,
+        sectionOrder: nextSectionOrder,
+        hiddenSections: nextHiddenSections,
+      },
+      messagePrefix,
+    );
+    if (saved && selectSection) {
+      setActiveSection(selectSection);
     }
   }
 
   async function handleToggleSectionVisibility(sectionKey: SectionKey) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
+    if (!document) return;
     const nextHidden = toggleSectionVisibility(document.hiddenSections, sectionKey);
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      hiddenSections: nextHidden,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Updated section visibility (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ hiddenSections: nextHidden }, 'Updated section visibility');
   }
 
   async function handleReorderSections(nextSectionOrder: SectionKey[]) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      sectionOrder: nextSectionOrder,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Updated section order (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ sectionOrder: nextSectionOrder }, 'Updated section order');
   }
 
   async function handleSaveLayout(nextLayout: LayoutSettings) {
-    if (!document || saving) {
-      return;
-    }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      layout: nextLayout,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved formatting settings (revision ${result.value.revision})`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch({ layout: nextLayout }, 'Saved formatting settings');
   }
 
   async function handleSelectInlineTemplate(nextTemplateId: TemplateId) {
@@ -869,48 +723,33 @@ function EditorPage() {
       return;
     }
 
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      layout: evaluation.nextLayout,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Applied ${nextTemplateId} template (revision ${result.value.revision})`);
+    const saved = await persistPatch(
+      { layout: evaluation.nextLayout },
+      `Applied ${nextTemplateId} template`,
+    );
+    if (saved) {
       setPendingAutoCompileTemplateId(nextTemplateId);
     } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setTemplateWarning(result.error.message);
+      const latestErr = useEditorStore.getState().saveError;
+      if (latestErr) {
+        setTemplateWarning(latestErr.message);
+      }
     }
   }
 
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!document || saving) {
+    if (!document) {
       return;
     }
-    const token = sessionToken;
-    useEditorStore.getState().markSaving(token);
-    setActionError(null);
-    setStatusMessage(null);
-    const expectedRevision = canonicalRevision ?? document.revision;
-    const result = await resumeRepository.update(document.id, expectedRevision, {
-      title: document.title,
-      contact: document.contact,
-      summary: document.summary,
-    });
-
-    if (result.ok) {
-      useEditorStore.getState().applySavedDocument(result.value, token);
-      setStatusMessage(`Saved revision ${result.value.revision}`);
-    } else {
-      useEditorStore.getState().applySaveError(result.error, token);
-      setActionError(result.error.message);
-    }
+    await persistPatch(
+      {
+        title: document.title,
+        contact: document.contact,
+        summary: document.summary,
+      },
+      'Saved',
+    );
   }
 
   return (
@@ -929,7 +768,15 @@ function EditorPage() {
       {document ? (
         <EditorAutosaveBar
           document={document}
-          saveStatus={isDirty && saveStatus === 'idle' ? 'dirty' : saveStatus}
+          saveStatus={
+            autosaveStatus === 'dirty' || autosaveStatus === 'saving' || autosaveStatus === 'error'
+              ? autosaveStatus
+              : isDirty && saveStatus === 'idle'
+                ? 'dirty'
+                : autosaveStatus === 'saved' && saveStatus === 'idle'
+                  ? 'saved'
+                  : saveStatus
+          }
           saveError={saveError}
           lastSavedAt={lastSavedAt}
           quotaEstimate={quotaEstimate}
@@ -950,7 +797,7 @@ function EditorPage() {
         canonicalRevision={canonicalRevision}
         activeSection={activeSection}
         saveStatus={saveStatus}
-        onSelectSection={setActiveSection}
+        onSelectSection={handleSelectSection}
         preview={
           document ? (
             <div className="flex flex-col gap-4">
@@ -1023,6 +870,7 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveContact={(contact) => void handleSaveContact(contact)}
+              onDraftChange={(contact) => scheduleAutosave({ contact })}
             />
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
@@ -1032,6 +880,7 @@ function EditorPage() {
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveSummary={(summary) => void handleSaveSummary(summary)}
+              onDraftChange={(summary) => scheduleAutosave({ summary })}
             />
           ) : document && activeSection === 'experience' ? (
             <ExperienceList
@@ -1071,9 +920,16 @@ function EditorPage() {
                         'Saved experience role',
                       )
                     }
+                    onDraftChange={(updatedEntry) =>
+                      scheduleAutosave({
+                        experience: document.experience.map((item) =>
+                          item.id === updatedEntry.id ? updatedEntry : item,
+                        ),
+                      })
+                    }
                   />
                   <ExperienceBulletEditor
-                    key={`${entry.id}-${entry.bullets.map((b) => b.id).join(',')}`}
+                    key={`${entry.id}:${sessionToken}`}
                     entryId={entry.id}
                     initialBullets={entry.bullets}
                     saving={saving}
@@ -1085,58 +941,70 @@ function EditorPage() {
                         'Saved experience bullets',
                       )
                     }
+                    onDraftChange={(nextBullets) =>
+                      scheduleAutosave({
+                        experience: document.experience.map((item) =>
+                          item.id === entry.id ? { ...item, bullets: nextBullets } : item,
+                        ),
+                      })
+                    }
                   />
                 </div>
               )}
             />
           ) : document && activeSection === 'education' ? (
             <EducationEditor
-              key={document.id}
+              key={`${document.id}:${sessionToken}`}
               initialEntries={document.education}
               saving={saving}
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveEducation={(nextEntries) => void handleSaveEducation(nextEntries)}
+              onDraftChange={(nextEntries) => scheduleAutosave({ education: nextEntries })}
             />
           ) : document && activeSection === 'skills' ? (
             <SkillsEditor
-              key={document.id}
+              key={`${document.id}:${sessionToken}`}
               initialCategories={document.skills}
               saving={saving}
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveSkills={(nextSkills) => void handleSaveSkills(nextSkills)}
+              onDraftChange={(nextSkills) => scheduleAutosave({ skills: nextSkills })}
             />
           ) : document && activeSection === 'projects' ? (
             <ProjectsEditor
-              key={document.id}
+              key={`${document.id}:${sessionToken}`}
               initialEntries={document.projects}
               saving={saving}
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveProjects={(nextProjects) => void handleSaveProjects(nextProjects)}
+              onDraftChange={(nextProjects) => scheduleAutosave({ projects: nextProjects })}
             />
           ) : document && activeSection === 'certifications' ? (
             <CertificationsEditor
-              key={document.id}
+              key={`${document.id}:${sessionToken}`}
               initialEntries={document.certifications}
               saving={saving}
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveCertifications={(nextEntries) => void handleSaveCertifications(nextEntries)}
+              onDraftChange={(nextEntries) => scheduleAutosave({ certifications: nextEntries })}
             />
           ) : document &&
             (activeSection === 'achievements' ||
               activeSection === 'languages' ||
               activeSection === 'publications') ? (
             <OptionalSectionEditor
-              key={`${document.id}-${activeSection}`}
+              key={`${document.id}-${activeSection}-${sessionToken}`}
               kind={activeSection}
               initialItems={document[activeSection]}
               saving={saving}
               statusMessage={statusMessage}
               errorMessage={errorMessage}
               onSaveItems={(nextItems) => void handleSaveOptionalList(activeSection, nextItems)}
+              onDraftChange={(nextItems) => scheduleAutosave({ [activeSection]: nextItems })}
               onAddCustomSection={() => {
                 const added = addCustomSectionToList(
                   document.customSections,
@@ -1163,7 +1031,7 @@ function EditorPage() {
               }
               return (
                 <CustomSectionEditor
-                  key={`${document.id}-${targetCustom.id}`}
+                  key={`${document.id}-${targetCustom.id}-${sessionToken}`}
                   section={targetCustom}
                   allCustomSections={document.customSections}
                   saving={saving}
@@ -1176,6 +1044,9 @@ function EditorPage() {
                       document.hiddenSections,
                       'Saved custom section',
                     )
+                  }
+                  onDraftChange={(nextCustomSections) =>
+                    scheduleAutosave({ customSections: nextCustomSections })
                   }
                   onRemoveCustomSection={(customId) => {
                     const removed = removeCustomSectionFromList(

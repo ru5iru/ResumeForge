@@ -56,6 +56,7 @@ export interface ContactFormProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveContact: (contact: Contact) => void | Promise<void>;
+  onDraftChange?: (contact: Contact) => void;
 }
 
 export function ContactForm({
@@ -64,6 +65,7 @@ export function ContactForm({
   statusMessage,
   errorMessage,
   onSaveContact,
+  onDraftChange,
 }: ContactFormProps) {
   const {
     control,
@@ -97,7 +99,36 @@ export function ContactForm({
     keyName: 'fieldKey',
   });
 
-  const watchedLinks = useWatch({ control, name: 'links' }) ?? [];
+  const watchedValues = useWatch({ control });
+  const watchedLinks = watchedValues.links ?? [];
+  const lastDraftRef = useRef<string>(JSON.stringify(initialContact));
+
+  useEffect(() => {
+    if (!onDraftChange || !isDirty) {
+      return;
+    }
+    const candidate: ContactFormValues = {
+      fullName: watchedValues.fullName ?? '',
+      email: watchedValues.email ?? '',
+      phone: watchedValues.phone ?? '',
+      location: watchedValues.location ?? '',
+      links: (watchedValues.links ?? []).map((item) => ({
+        id: item?.id ?? '',
+        label: item?.label ?? '',
+        url: item?.url ?? '',
+      })),
+    };
+    const result = validateAndNormalizeContactForm(candidate);
+    if (!result.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(result.contact);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(result.contact);
+  }, [isDirty, onDraftChange, watchedValues]);
 
   const submitHandler = handleSubmit(async (values) => {
     const result = validateAndNormalizeContactForm(values);
