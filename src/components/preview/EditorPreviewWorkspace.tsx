@@ -7,11 +7,10 @@ import type {
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { downloadCurrentPdf } from '../../modules/export';
 import {
-  compileResumeToLocalPdf,
-  detectUnencodablePdfCharacters,
-  formatUnencodablePdfCharactersMessage,
-  type LocalCompileOutcome,
-} from './localPreviewCompiler';
+  compileResumeWithBusyTex,
+  type BusyTexCompileOutcome,
+  type BusyTexRuntimeOptions,
+} from './busytexBrowserCompiler';
 import { PreviewCompilePane } from './PreviewCompilePane';
 import type { CompileUiStatus } from './previewCompileModel';
 
@@ -30,7 +29,8 @@ export interface EditorPreviewWorkspaceProps {
       readonly mode: SourceMode;
     },
     signal?: AbortSignal,
-  ) => Promise<LocalCompileOutcome>;
+    options?: BusyTexRuntimeOptions,
+  ) => Promise<BusyTexCompileOutcome>;
   readonly onArtifactCompiled?: (artifact: CompiledPreviewArtifact) => void;
   readonly autoCompileTemplateId?: TemplateId | null;
   readonly onAutoCompileTriggered?: () => void;
@@ -43,7 +43,7 @@ export function EditorPreviewWorkspace({
   sourceMode,
   templateId,
   templateVersion,
-  compileFn = compileResumeToLocalPdf,
+  compileFn = compileResumeWithBusyTex,
   onArtifactCompiled,
   autoCompileTemplateId = null,
   onAutoCompileTriggered,
@@ -53,28 +53,13 @@ export function EditorPreviewWorkspace({
     useState<CompiledPreviewArtifact | null>(null);
   const [diagnostics, setDiagnostics] = useState<readonly CompilerDiagnostic[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [progressMessage, setProgressMessage] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sequenceRef = useRef(0);
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
   const handleCompileRef = useRef<() => void>(() => {});
   const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
-
-  const unencodableChars = useMemo(
-    () =>
-      detectUnencodablePdfCharacters({
-        document,
-        source: activeSource,
-        mode: sourceMode,
-      }),
-    [activeSource, document, sourceMode],
-  );
-
-  const exportBlockedReason = useMemo(
-    () =>
-      unencodableChars.length > 0 ? formatUnencodablePdfCharactersMessage(unencodableChars) : null,
-    [unencodableChars],
-  );
 
   const expectedTarget = useMemo<CompileTargetKey>(
     () => ({
@@ -100,6 +85,7 @@ export function EditorPreviewWorkspace({
     const seq = ++sequenceRef.current;
 
     setCompileStatus('compiling');
+    setProgressMessage('Preparing local LaTeX compiler…');
     setErrorMessage(null);
     setDiagnostics([]);
     setExportNotice(null);
@@ -112,10 +98,19 @@ export function EditorPreviewWorkspace({
         mode: sourceMode,
       },
       controller.signal,
+      {
+        onProgress: (msg) => {
+          if (seq === sequenceRef.current) {
+            setProgressMessage(msg);
+          }
+        },
+      },
     ).then((outcome) => {
       if (seq !== sequenceRef.current) {
         return;
       }
+
+      setProgressMessage(null);
 
       if (outcome.ok) {
         setLastSuccessfulArtifact(outcome.artifact);
@@ -178,16 +173,12 @@ export function EditorPreviewWorkspace({
     abortRef.current?.abort();
     abortRef.current = null;
     sequenceRef.current += 1;
+    setProgressMessage(null);
     setCompileStatus('cancelled');
   }, []);
 
   const handleExportPdf = useCallback(
     (artifact: CompiledPreviewArtifact) => {
-      if (exportBlockedReason) {
-        setErrorMessage(exportBlockedReason);
-        return;
-      }
-
       const result = downloadCurrentPdf({
         resumeTitle: document.title,
         expectedTarget,
@@ -202,7 +193,7 @@ export function EditorPreviewWorkspace({
         setErrorMessage(result.message);
       }
     },
-    [compileStatus, document.title, expectedTarget, exportBlockedReason],
+    [compileStatus, document.title, expectedTarget],
   );
 
   return (
@@ -219,7 +210,7 @@ export function EditorPreviewWorkspace({
         compileStatus={compileStatus}
         diagnostics={diagnostics}
         errorMessage={errorMessage}
-        exportBlockedReason={exportBlockedReason}
+        progressMessage={progressMessage}
         onCompile={handleCompile}
         onCancel={handleCancel}
         onExportPdf={handleExportPdf}

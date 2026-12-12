@@ -2184,7 +2184,7 @@
     ],
     "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1). Plan: AUDIT_FIX_PLAN.md, RF-199",
     "acceptance": "The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-200",

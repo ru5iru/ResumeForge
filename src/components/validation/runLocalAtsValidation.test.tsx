@@ -1,9 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createEmptyResumeDocument, type Sha256Hex } from '../../modules/core';
-import { defaultTemplateRegistry } from '../../modules/templates';
 import { ATS_VALIDATION_DISCLAIMER } from '../../modules/validation';
-import { compileResumeToLocalPdf } from '../preview';
+import { createMinimalSamplePdfBytes } from '../preview';
 import { AtsValidationPanel } from './AtsValidationPanel';
 import { runLocalAtsValidation } from './runLocalAtsValidation';
 
@@ -16,28 +15,23 @@ describe('runLocalAtsValidation & AtsValidationPanel integration (RF-163)', () =
     doc.contact.email = 'alex.rivera@example.invalid';
     doc.summary = 'Systems engineer building offline-first tools.';
 
-    const rendered = defaultTemplateRegistry.render(doc);
-    expect(rendered.ok).toBe(true);
-    if (!rendered.ok) return;
+    const pdfBytes = createMinimalSamplePdfBytes(
+      'Alex Rivera alex.rivera@example.invalid Systems engineer building offline-first tools.',
+    );
 
-    const compiled = await compileResumeToLocalPdf({
-      document: doc,
-      target: {
+    const aggregated = await runLocalAtsValidation({
+      resume: doc,
+      artifact: {
+        jobId: 'busytex-sample-1',
         resumeId: doc.id,
         revision: doc.revision,
         sourceHash: SAMPLE_HASH,
         templateId: doc.layout.templateId,
-        templateVersion: rendered.value.templateVersion,
+        templateVersion: '1.0.0',
+        pdf: pdfBytes,
+        log: 'Output written on main.pdf',
+        compiledAt: '2026-12-12T00:00:00Z',
       },
-      source: rendered.value.source,
-      mode: 'generated',
-    });
-    expect(compiled.ok).toBe(true);
-    if (!compiled.ok) return;
-
-    const aggregated = await runLocalAtsValidation({
-      resume: doc,
-      artifact: compiled.artifact,
       sourceMode: 'generated',
     });
 
