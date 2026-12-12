@@ -2063,7 +2063,7 @@
     ],
     "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188",
     "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-189",

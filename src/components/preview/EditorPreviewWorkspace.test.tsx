@@ -3,7 +3,11 @@ import { hasValidPdfHeader } from '../../modules/compiler';
 import { createEmptyResumeDocument, type Sha256Hex } from '../../modules/core';
 import { defaultTemplateRegistry } from '../../modules/templates';
 import { extractPdfTextByPage } from '../../modules/validation';
-import { compileResumeToLocalPdf } from './localPreviewCompiler';
+import {
+  compileResumeToLocalPdf,
+  detectUnencodablePdfCharacters,
+  formatUnencodablePdfCharactersMessage,
+} from './localPreviewCompiler';
 
 const SAMPLE_HASH = 'a'.repeat(64) as Sha256Hex;
 
@@ -179,5 +183,100 @@ describe('localPreviewCompiler (RF-162)', () => {
     expect(classicRaw).toContain('/Times-Roman');
     expect(modernRaw).toContain('/Helvetica');
     expect(modernRaw).not.toEqual(classicRaw);
+  });
+
+  it('blocks silent character loss for accented Latin (é), Euro (€), and Sinhala characters while listing them (RF-188)', async () => {
+    const cases = [
+      {
+        label: 'accented Latin',
+        name: 'José Müller',
+        summary: 'Systems architect',
+        expectedChars: ['é', 'ü'],
+      },
+      {
+        label: 'Euro sign',
+        name: 'Alex Rivera',
+        summary: 'Saved €20k annually.',
+        expectedChars: ['€'],
+      },
+      {
+        label: 'Sinhala script',
+        name: 'කසුන් පෙරේරා',
+        summary: 'Engineer',
+        expectedChars: ['ක', 'ස'],
+      },
+    ] as const;
+
+    for (const testCase of cases) {
+      const doc = createEmptyResumeDocument(`Guard ${testCase.label}`);
+      doc.contact.fullName = testCase.name;
+      doc.summary = testCase.summary;
+
+      const rendered = defaultTemplateRegistry.render(doc);
+      expect(rendered.ok).toBe(true);
+      if (!rendered.ok) continue;
+
+      const detected = detectUnencodablePdfCharacters({
+        document: doc,
+        source: rendered.value.source,
+        mode: 'generated',
+      });
+      expect(detected.length).toBeGreaterThan(0);
+      const message = formatUnencodablePdfCharactersMessage(detected);
+      for (const ch of testCase.expectedChars) {
+        expect(message).toContain(ch);
+      }
+
+      const outcome = await compileResumeToLocalPdf({
+        document: doc,
+        target: {
+          resumeId: doc.id,
+          revision: doc.revision,
+          sourceHash: SAMPLE_HASH,
+          templateId: doc.layout.templateId,
+          templateVersion: rendered.value.templateVersion,
+        },
+        source: rendered.value.source,
+        mode: 'generated',
+      });
+
+      expect(outcome.ok).toBe(false);
+      if (outcome.ok) continue;
+      for (const ch of testCase.expectedChars) {
+        expect(outcome.errorMessage).toContain(ch);
+      }
+      expect(outcome.diagnostics.some((d) => d.id === 'local-unencodable-characters')).toBe(true);
+    }
+  });
+
+  it('allows plain ASCII and mapped typographic punctuation without false positives (RF-188)', async () => {
+    const doc = createEmptyResumeDocument('ASCII OK');
+    doc.contact.fullName = 'Jordan Taylor';
+    doc.summary = 'Built tools — fast, reliable, “clean” – 2020–2026.';
+
+    const rendered = defaultTemplateRegistry.render(doc);
+    expect(rendered.ok).toBe(true);
+    if (!rendered.ok) return;
+
+    const detected = detectUnencodablePdfCharacters({
+      document: doc,
+      source: rendered.value.source,
+      mode: 'generated',
+    });
+    expect(detected).toEqual([]);
+
+    const outcome = await compileResumeToLocalPdf({
+      document: doc,
+      target: {
+        resumeId: doc.id,
+        revision: doc.revision,
+        sourceHash: SAMPLE_HASH,
+        templateId: doc.layout.templateId,
+        templateVersion: rendered.value.templateVersion,
+      },
+      source: rendered.value.source,
+      mode: 'generated',
+    });
+    expect(outcome.ok).toBe(true);
   });
 });

@@ -6,7 +6,12 @@ import type {
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { downloadCurrentPdf } from '../../modules/export';
-import { compileResumeToLocalPdf, type LocalCompileOutcome } from './localPreviewCompiler';
+import {
+  compileResumeToLocalPdf,
+  detectUnencodablePdfCharacters,
+  formatUnencodablePdfCharactersMessage,
+  type LocalCompileOutcome,
+} from './localPreviewCompiler';
 import { PreviewCompilePane } from './PreviewCompilePane';
 import type { CompileUiStatus } from './previewCompileModel';
 
@@ -54,6 +59,22 @@ export function EditorPreviewWorkspace({
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
   const handleCompileRef = useRef<() => void>(() => {});
   const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
+
+  const unencodableChars = useMemo(
+    () =>
+      detectUnencodablePdfCharacters({
+        document,
+        source: activeSource,
+        mode: sourceMode,
+      }),
+    [activeSource, document, sourceMode],
+  );
+
+  const exportBlockedReason = useMemo(
+    () =>
+      unencodableChars.length > 0 ? formatUnencodablePdfCharactersMessage(unencodableChars) : null,
+    [unencodableChars],
+  );
 
   const expectedTarget = useMemo<CompileTargetKey>(
     () => ({
@@ -162,6 +183,11 @@ export function EditorPreviewWorkspace({
 
   const handleExportPdf = useCallback(
     (artifact: CompiledPreviewArtifact) => {
+      if (exportBlockedReason) {
+        setErrorMessage(exportBlockedReason);
+        return;
+      }
+
       const result = downloadCurrentPdf({
         resumeTitle: document.title,
         expectedTarget,
@@ -176,7 +202,7 @@ export function EditorPreviewWorkspace({
         setErrorMessage(result.message);
       }
     },
-    [compileStatus, document.title, expectedTarget],
+    [compileStatus, document.title, expectedTarget, exportBlockedReason],
   );
 
   return (
@@ -193,6 +219,7 @@ export function EditorPreviewWorkspace({
         compileStatus={compileStatus}
         diagnostics={diagnostics}
         errorMessage={errorMessage}
+        exportBlockedReason={exportBlockedReason}
         onCompile={handleCompile}
         onCancel={handleCancel}
         onExportPdf={handleExportPdf}

@@ -153,6 +153,186 @@ function formatLinkDisplay(label: string, url: string): string {
   return `${cleanLabel}: ${cleanUrl}`;
 }
 
+export interface UnencodablePdfCharacter {
+  readonly char: string;
+  readonly codePoint: string;
+}
+
+const MAPPED_PDF_PUNCTUATION = new Set([
+  '\u2013',
+  '\u2014',
+  '\u2018',
+  '\u2019',
+  '\u201C',
+  '\u201D',
+  '\u2022',
+  '\u00B7',
+]);
+
+function isEncodablePdfCharacter(char: string): boolean {
+  const code = char.codePointAt(0);
+  if (code === undefined) return true;
+  if (code === 0x09 || code === 0x0a || code === 0x0d) return true;
+  if (code >= 0x20 && code <= 0x7e) return true;
+  return MAPPED_PDF_PUNCTUATION.has(char);
+}
+
+function formatCodePoint(char: string): string {
+  const code = char.codePointAt(0) ?? 0;
+  return `U+${code.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
+function collectStructuredResumeTexts(doc: ResumeDocument): string[] {
+  const texts: string[] = [];
+  const push = (value?: string | null) => {
+    if (value && value.trim().length > 0) {
+      texts.push(value);
+    }
+  };
+
+  push(doc.contact.fullName.trim() || doc.title.trim());
+  push(doc.contact.email);
+  push(doc.contact.phone);
+  push(doc.contact.location);
+  for (const link of doc.contact.links) {
+    push(link.label);
+    push(link.url);
+  }
+
+  const orderedOutline = buildOrderedSourceOutline(doc);
+  for (const item of orderedOutline) {
+    switch (item.key) {
+      case 'summary':
+        push(doc.summary);
+        break;
+      case 'experience':
+        for (const exp of doc.experience) {
+          push(exp.role);
+          push(exp.company);
+          push(exp.location);
+          for (const bullet of exp.bullets) {
+            push(bullet.text);
+          }
+        }
+        break;
+      case 'education':
+        for (const edu of doc.education) {
+          push(edu.qualification);
+          push(edu.field);
+          push(edu.institution);
+          push(edu.grade);
+        }
+        break;
+      case 'skills':
+        for (const group of doc.skills) {
+          push(group.label);
+          for (const skill of group.items) {
+            push(skill.text);
+          }
+        }
+        break;
+      case 'projects':
+        for (const project of doc.projects) {
+          push(project.title);
+          push(project.description);
+          for (const tech of project.technologies) {
+            push(tech.text);
+          }
+          for (const bullet of project.bullets) {
+            push(bullet.text);
+          }
+          for (const link of project.links) {
+            push(link.label);
+            push(link.url);
+          }
+        }
+        break;
+      case 'certifications':
+        for (const cert of doc.certifications) {
+          push(cert.name);
+          push(cert.issuer);
+          push(cert.url);
+        }
+        break;
+      case 'achievements':
+        for (const entry of doc.achievements) {
+          push(entry.text);
+        }
+        break;
+      case 'languages':
+        for (const entry of doc.languages) {
+          push(entry.text);
+        }
+        break;
+      case 'publications':
+        for (const entry of doc.publications) {
+          push(entry.text);
+        }
+        break;
+      default: {
+        if (item.key.startsWith('custom:')) {
+          const customId = item.key.slice('custom:'.length);
+          const customSection = doc.customSections.find((section) => section.id === customId);
+          if (customSection) {
+            push(customSection.heading);
+            for (const entry of customSection.entries) {
+              push(entry.text);
+            }
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  return texts;
+}
+
+/**
+ * Interim RF-188 guard: scans raw resume text (or custom LaTeX source) before
+ * ASCII sanitization and returns any distinct characters that the current local
+ * PDF generator cannot encode without silent loss (removed when RF-199 wires in BusyTeX).
+ */
+export function detectUnencodablePdfCharacters(input: {
+  readonly document: ResumeDocument;
+  readonly source: string;
+  readonly mode: SourceMode;
+}): readonly UnencodablePdfCharacter[] {
+  const texts =
+    input.mode === 'custom' ? [input.source] : collectStructuredResumeTexts(input.document);
+
+  const seen = new Set<string>();
+  const unsupported: UnencodablePdfCharacter[] = [];
+
+  for (const text of texts) {
+    for (const char of Array.from(text)) {
+      if (isEncodablePdfCharacter(char) || seen.has(char)) {
+        continue;
+      }
+      seen.add(char);
+      unsupported.push({
+        char,
+        codePoint: formatCodePoint(char),
+      });
+    }
+  }
+
+  return unsupported;
+}
+
+export function formatUnencodablePdfCharactersMessage(
+  characters: readonly UnencodablePdfCharacter[],
+): string {
+  const MAX_LISTED = 12;
+  const listed = characters
+    .slice(0, MAX_LISTED)
+    .map((entry) => `${entry.char} (${entry.codePoint})`)
+    .join(', ');
+  const overflow =
+    characters.length > MAX_LISTED ? `, and ${characters.length - MAX_LISTED} more` : '';
+  return `PDF export is blocked because the current local PDF generator cannot encode these characters without dropping them: ${listed}${overflow}. Replace them or export .tex instead.`;
+}
+
 function sanitizePdfAscii(text: string): string {
   return text
     .replace(/[\u2013\u2014]/g, '-')
@@ -638,6 +818,24 @@ export async function compileResumeToLocalPdf(
   }
 
   const style = getTemplatePdfStyle(input.document.layout.templateId);
+  const unencodable = detectUnencodablePdfCharacters(input);
+  if (unencodable.length > 0) {
+    const message = formatUnencodablePdfCharactersMessage(unencodable);
+    return {
+      ok: false,
+      errorMessage: message,
+      diagnostics: [
+        {
+          id: 'local-unencodable-characters',
+          severity: 'error',
+          line: null,
+          message,
+          rawExcerpt: unencodable.map((entry) => entry.char).join(' '),
+        },
+      ],
+    };
+  }
+
   const pdfLines =
     input.mode === 'custom'
       ? buildCustomLatexPdfLines(input.source, input.document.layout.fontSizePt)
