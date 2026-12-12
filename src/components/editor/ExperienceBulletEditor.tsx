@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import type { BulletItem } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
@@ -17,6 +17,7 @@ export interface ExperienceBulletEditorProps {
   initialBullets: readonly BulletItem[];
   saving: boolean;
   onSaveBullets: (bullets: BulletItem[]) => void | Promise<void>;
+  onDraftChange?: (bullets: BulletItem[]) => void;
 }
 
 export function ExperienceBulletEditor({
@@ -24,10 +25,33 @@ export function ExperienceBulletEditor({
   initialBullets,
   saving,
   onSaveBullets,
+  onDraftChange,
 }: ExperienceBulletEditorProps) {
   const [bullets, setBullets] = useState<BulletItem[]>(() => [...initialBullets]);
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, string>>>({});
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialBullets));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const validation = validateExperienceBullets(bullets);
+    if (!validation.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(validation.bullets);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(validation.bullets);
+  }, [bullets, onDraftChange]);
 
   function handleMove(fromIndex: number, toIndex: number, focusMovedInput = false) {
     if (toIndex < 0 || toIndex >= bullets.length || fromIndex === toIndex) {

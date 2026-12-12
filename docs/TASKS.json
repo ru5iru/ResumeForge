@@ -2107,7 +2107,7 @@
     ],
     "deliverable": "Feed every structured section into the existing autosave service with debounce, flush on section and route change, visible saving and saved states, and a working unload guard (F4). Plan: AUDIT_FIX_PLAN.md, RF-192",
     "acceptance": "E2E: type, switch section, navigate away and reload without pressing Save; all values persist; conflict handling still passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-193",
@@ -2118,7 +2118,7 @@
     ],
     "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted. Plan: AUDIT_FIX_PLAN.md, RF-193",
     "acceptance": "An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-194",
@@ -2129,7 +2129,7 @@
     ],
     "deliverable": "Editor navigation returns to the last open resume; with none, show a resume picker or start screen. Plan: AUDIT_FIX_PLAN.md, RF-194",
     "acceptance": "Open a resume, visit Settings, choose Editor: the same resume opens.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-195",
@@ -2140,7 +2140,7 @@
     ],
     "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3). Plan: AUDIT_FIX_PLAN.md, RF-195",
     "acceptance": "Accepting every card never loses a source line; employer, role and institution can be filled in before commit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-196",
@@ -2151,7 +2151,7 @@
     ],
     "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation. Plan: AUDIT_FIX_PLAN.md, RF-196",
     "acceptance": "Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-197",

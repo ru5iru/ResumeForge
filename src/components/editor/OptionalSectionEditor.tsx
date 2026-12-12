@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { BulletItem, CustomSection } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
@@ -41,6 +41,7 @@ export interface OptionalSectionEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveItems: (items: BulletItem[]) => void | Promise<void>;
+  onDraftChange?: (items: BulletItem[]) => void;
   onAddCustomSection?: () => void | Promise<void>;
 }
 
@@ -51,11 +52,34 @@ export function OptionalSectionEditor({
   statusMessage,
   errorMessage,
   onSaveItems,
+  onDraftChange,
   onAddCustomSection,
 }: OptionalSectionEditorProps) {
   const [items, setItems] = useState<BulletItem[]>(() => initialItems.map((item) => ({ ...item })));
   const [validationError, setValidationError] = useState<string | null>(null);
   const meta = SECTION_META[kind];
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialItems));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const result = validateOptionalItemList(kind, items);
+    if (!result.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(result.items);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(result.items);
+  }, [items, kind, onDraftChange]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -186,6 +210,7 @@ export interface CustomSectionEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveCustomSections: (nextCustomSections: CustomSection[]) => void | Promise<void>;
+  onDraftChange?: (nextCustomSections: CustomSection[]) => void;
   onRemoveCustomSection: (customSectionId: string) => void | Promise<void>;
 }
 
@@ -196,6 +221,7 @@ export function CustomSectionEditor({
   statusMessage,
   errorMessage,
   onSaveCustomSections,
+  onDraftChange,
   onRemoveCustomSection,
 }: CustomSectionEditorProps) {
   const [heading, setHeading] = useState(section.heading);
@@ -203,6 +229,31 @@ export function CustomSectionEditor({
     section.entries.map((entry) => ({ ...entry })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(allCustomSections));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const updatedList = allCustomSections.map((item) =>
+      item.id === section.id ? { ...item, heading, entries } : item,
+    );
+    const result = validateCustomSectionsList(updatedList);
+    if (!result.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(result.customSections);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(result.customSections);
+  }, [allCustomSections, entries, heading, onDraftChange, section.id]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

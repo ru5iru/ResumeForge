@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { computeSha256Hex } from '../../modules/compiler';
 import type {
   ResumeDocument,
@@ -8,8 +8,14 @@ import type {
   TemplateId,
 } from '../../modules/core';
 import { buildTexDownloadArtifact, triggerBrowserFileDownload } from '../../modules/export';
-import { sourceOverrideRepository, type SourceOverrideRepository } from '../../modules/storage';
+import {
+  draftRepository,
+  sourceOverrideRepository,
+  type DraftRepository,
+  type SourceOverrideRepository,
+} from '../../modules/storage';
 import { defaultTemplateRegistry } from '../../modules/templates';
+import { createBeforeUnloadGuard } from '../editor/editorAutosaveBridge';
 import { Button } from '../ui';
 import { resolveSourceWorkspaceState } from './customSourceModel';
 import { resolveDivergenceAction, type DivergenceResolutionAction } from './divergenceGuardModel';
@@ -30,6 +36,7 @@ export interface ActiveSourceSnapshot {
 export interface EditorSourceWorkspaceProps {
   readonly document: ResumeDocument;
   readonly overrideRepo?: SourceOverrideRepository;
+  readonly draftRepo?: DraftRepository;
   readonly onDownloadTex?: (source: string, title: string) => void;
   readonly onActiveSourceChange?: (snapshot: ActiveSourceSnapshot) => void;
 }
@@ -37,6 +44,7 @@ export interface EditorSourceWorkspaceProps {
 export function EditorSourceWorkspace({
   document,
   overrideRepo = sourceOverrideRepository,
+  draftRepo = draftRepository,
   onDownloadTex,
   onActiveSourceChange,
 }: EditorSourceWorkspaceProps) {
@@ -48,6 +56,7 @@ export function EditorSourceWorkspace({
 
   const [override, setOverride] = useState<SourceOverride | null>(null);
   const [draftCustomSource, setDraftCustomSource] = useState<string>('');
+  const [recoverableDraft, setRecoverableDraft] = useState<string | null>(null);
   const [generatedHash, setGeneratedHash] = useState<Sha256Hex>(FALLBACK_HASH);
   const [hashedActive, setHashedActive] = useState<{
     readonly source: string;
@@ -56,23 +65,44 @@ export function EditorSourceWorkspace({
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const documentRef = useRef(document);
+  const pendingDraftRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    documentRef.current = document;
+  }, [document]);
 
   useEffect(() => {
     let active = true;
-    void overrideRepo.getOverride(document.id).then((result) => {
+    void Promise.all([
+      overrideRepo.getOverride(document.id),
+      draftRepo.getCustomSourceDraft(document.id),
+    ]).then(([overrideResult, draftResult]) => {
       if (!active) return;
-      if (result.ok) {
-        setOverride(result.value);
-        setDraftCustomSource(result.value?.source ?? '');
+      if (overrideResult.ok) {
+        setOverride(overrideResult.value);
+        setDraftCustomSource(overrideResult.value?.source ?? '');
         setErrorMessage(null);
       } else {
-        setErrorMessage(result.error.message);
+        setErrorMessage(overrideResult.error.message);
+      }
+
+      if (
+        overrideResult.ok &&
+        overrideResult.value &&
+        draftResult.ok &&
+        draftResult.value &&
+        draftResult.value.customSource !== overrideResult.value.source
+      ) {
+        setRecoverableDraft(draftResult.value.customSource);
+      } else {
+        setRecoverableDraft(null);
       }
     });
     return () => {
       active = false;
     };
-  }, [document.id, overrideRepo]);
+  }, [document.id, draftRepo, overrideRepo]);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +124,46 @@ export function EditorSourceWorkspace({
   const displayedSource = workspace.mode === 'custom' ? draftCustomSource : workspace.activeSource;
   const hasUnsavedCustomEdits =
     workspace.mode === 'custom' && override !== null && draftCustomSource !== override.source;
+
+  useEffect(() => {
+    if (!hasUnsavedCustomEdits) {
+      pendingDraftRef.current = null;
+      return;
+    }
+
+    pendingDraftRef.current = draftCustomSource;
+    const resumeId = document.id;
+    const timer = setTimeout(() => {
+      void draftRepo.saveCustomSourceDraft({
+        resumeId,
+        payload: documentRef.current,
+        baseRevision: documentRef.current.revision,
+        customSource: draftCustomSource,
+      });
+    }, 350);
+
+    const detachUnload = createBeforeUnloadGuard(() => pendingDraftRef.current !== null);
+
+    return () => {
+      clearTimeout(timer);
+      detachUnload();
+    };
+  }, [document.id, draftCustomSource, draftRepo, hasUnsavedCustomEdits]);
+
+  useEffect(() => {
+    const resumeId = document.id;
+    return () => {
+      if (pendingDraftRef.current !== null) {
+        const sourceToPersist = pendingDraftRef.current;
+        void draftRepo.saveCustomSourceDraft({
+          resumeId,
+          payload: documentRef.current,
+          baseRevision: documentRef.current.revision,
+          customSource: sourceToPersist,
+        });
+      }
+    };
+  }, [document.id, draftRepo]);
 
   useEffect(() => {
     let active = true;
@@ -163,6 +233,9 @@ export function EditorSourceWorkspace({
     });
     setBusy(false);
     if (result.ok) {
+      pendingDraftRef.current = null;
+      await draftRepo.clearCustomSourceDraft(document.id);
+      setRecoverableDraft(null);
       setOverride(result.value);
       setDraftCustomSource(result.value.source);
       setStatusMessage('Saved custom LaTeX source locally.');
@@ -179,6 +252,9 @@ export function EditorSourceWorkspace({
     const result = await overrideRepo.clearOverride(document.id);
     setBusy(false);
     if (result.ok) {
+      pendingDraftRef.current = null;
+      await draftRepo.clearCustomSourceDraft(document.id);
+      setRecoverableDraft(null);
       setOverride(null);
       setDraftCustomSource('');
       setStatusMessage('Returned to deterministic generated LaTeX mode.');
@@ -204,6 +280,9 @@ export function EditorSourceWorkspace({
       const clearResult = await overrideRepo.clearOverride(document.id);
       setBusy(false);
       if (clearResult.ok) {
+        pendingDraftRef.current = null;
+        await draftRepo.clearCustomSourceDraft(document.id);
+        setRecoverableDraft(null);
         setOverride(null);
         setDraftCustomSource('');
         setStatusMessage('Returned to generated LaTeX mode using latest structured fields.');
@@ -221,6 +300,9 @@ export function EditorSourceWorkspace({
     });
     setBusy(false);
     if (saveResult.ok) {
+      pendingDraftRef.current = null;
+      await draftRepo.clearCustomSourceDraft(document.id);
+      setRecoverableDraft(null);
       setOverride(saveResult.value);
       setDraftCustomSource(saveResult.value.source);
       setStatusMessage(
@@ -231,6 +313,20 @@ export function EditorSourceWorkspace({
     } else {
       setErrorMessage(saveResult.error.message);
     }
+  }
+
+  async function handleRestoreDraft() {
+    if (recoverableDraft === null) return;
+    setDraftCustomSource(recoverableDraft);
+    setRecoverableDraft(null);
+    setStatusMessage('Restored unsaved custom LaTeX edits. Click Save custom LaTeX to persist.');
+  }
+
+  async function handleDiscardDraft() {
+    pendingDraftRef.current = null;
+    await draftRepo.clearCustomSourceDraft(document.id);
+    setRecoverableDraft(null);
+    setStatusMessage('Discarded unsaved custom LaTeX draft.');
   }
 
   function handleExportTex() {
@@ -324,6 +420,39 @@ export function EditorSourceWorkspace({
         <p role="status" className="m-0 text-xs font-medium text-success">
           {statusMessage}
         </p>
+      ) : null}
+
+      {recoverableDraft !== null ? (
+        <div
+          role="status"
+          data-slot="custom-source-draft-recovery"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-text"
+        >
+          <p className="m-0">
+            Unsaved custom LaTeX edits were found from a previous session. Restore them or discard
+            the draft.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={busy}
+              onClick={() => void handleRestoreDraft()}
+            >
+              Restore unsaved edits
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => void handleDiscardDraft()}
+            >
+              Discard
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       <SourceDivergenceGuard

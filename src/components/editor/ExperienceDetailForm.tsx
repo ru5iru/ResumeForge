@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { FieldErrors, Resolver } from 'react-hook-form';
 import type { ExperienceEntry } from '../../modules/core';
@@ -13,9 +13,15 @@ export interface ExperienceDetailFormProps {
   entry: ExperienceEntry;
   saving: boolean;
   onSaveEntry: (entry: ExperienceEntry) => void | Promise<void>;
+  onDraftChange?: (entry: ExperienceEntry) => void;
 }
 
-export function ExperienceDetailForm({ entry, saving, onSaveEntry }: ExperienceDetailFormProps) {
+export function ExperienceDetailForm({
+  entry,
+  saving,
+  onSaveEntry,
+  onDraftChange,
+}: ExperienceDetailFormProps) {
   const resolver = useMemo<Resolver<ExperienceDetailFormValues>>(
     () => async (values) => {
       const result = validateAndNormalizeExperienceDetail(entry, values);
@@ -48,7 +54,7 @@ export function ExperienceDetailForm({ entry, saving, onSaveEntry }: ExperienceD
     control,
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ExperienceDetailFormValues>({
     defaultValues: experienceEntryToDetailValues(entry),
     resolver,
@@ -73,6 +79,20 @@ export function ExperienceDetailForm({ entry, saving, onSaveEntry }: ExperienceD
   const liveStartError =
     errors.startYear?.message ??
     (!liveValidation.ok ? liveValidation.fieldErrors.start : undefined);
+
+  const lastDraftRef = useRef<string>(JSON.stringify(entry));
+
+  useEffect(() => {
+    if (!onDraftChange || !isDirty || !liveValidation.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(liveValidation.entry);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(liveValidation.entry);
+  }, [isDirty, liveValidation, onDraftChange]);
 
   const submitHandler = handleSubmit((values) => {
     const result = validateAndNormalizeExperienceDetail(entry, values);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CertificationEntry } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
@@ -19,6 +19,7 @@ export interface CertificationsEditorProps {
   statusMessage?: string | null;
   errorMessage?: string | null;
   onSaveCertifications: (entries: CertificationEntry[]) => void | Promise<void>;
+  onDraftChange?: (entries: CertificationEntry[]) => void;
 }
 
 export function CertificationsEditor({
@@ -27,6 +28,7 @@ export function CertificationsEditor({
   statusMessage,
   errorMessage,
   onSaveCertifications,
+  onDraftChange,
 }: CertificationsEditorProps) {
   const [rows, setRows] = useState<CertificationFormRow[]>(() =>
     initialEntries.map(certificationEntryToFormRow),
@@ -34,6 +36,28 @@ export function CertificationsEditor({
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, CertificationRowFieldErrors>>>(
     {},
   );
+  const mountedRef = useRef(false);
+  const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    if (!onDraftChange) {
+      return;
+    }
+    const validation = validateAndNormalizeCertificationRows(rows);
+    if (!validation.ok) {
+      return;
+    }
+    const serialized = JSON.stringify(validation.entries);
+    if (serialized === lastDraftRef.current) {
+      return;
+    }
+    lastDraftRef.current = serialized;
+    onDraftChange(validation.entries);
+  }, [onDraftChange, rows]);
 
   function updateRow(id: string, patch: Partial<CertificationFormRow>) {
     setRows((prev) => prev.map((row) => (row.id === id ? { ...row, ...patch } : row)));

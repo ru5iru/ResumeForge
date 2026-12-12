@@ -24,6 +24,7 @@ export interface AutosaveOptions {
   readonly debounceMs?: number;
   readonly repository?: Pick<ResumeRepository, 'update'>;
   readonly onStateChange?: (state: AutosaveState) => void;
+  readonly onSaved?: (document: ResumeDocument) => void;
 }
 
 export interface NavigationEventTarget {
@@ -34,6 +35,7 @@ export interface NavigationEventTarget {
 export interface AutosaveController {
   schedule(patch: UpdateResumePatch): void;
   flush(): Promise<StorageResult<ResumeDocument> | null>;
+  clearPending(): void;
   getState(): AutosaveState;
   syncRevision(revision: number): void;
   attachNavigationFlush(target?: NavigationEventTarget): () => void;
@@ -114,6 +116,7 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
       if (result.ok) {
         currentRevision = result.value.revision;
         lastSavedAt = result.value.updatedAt;
+        options.onSaved?.(result.value);
         if (pendingPatch === null) {
           status = 'saved';
           lastError = null;
@@ -187,6 +190,15 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
     return result;
   }
 
+  function clearPending(): void {
+    clearDebounce();
+    pendingPatch = null;
+    if (status === 'dirty') {
+      status = 'idle';
+      emitState();
+    }
+  }
+
   function syncRevision(revision: number): void {
     if (Number.isInteger(revision) && revision >= 1) {
       currentRevision = revision;
@@ -218,12 +230,28 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (
+        typeof globalThis.document !== 'undefined' &&
+        globalThis.document.visibilityState === 'hidden' &&
+        pendingPatch !== null
+      ) {
+        void flush();
+      }
+    };
+
     resolvedTarget.addEventListener('pagehide', handlePageHide);
     resolvedTarget.addEventListener('beforeunload', handleBeforeUnload);
+    if (typeof globalThis.document !== 'undefined') {
+      globalThis.document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
 
     const detach = () => {
       resolvedTarget.removeEventListener('pagehide', handlePageHide);
       resolvedTarget.removeEventListener('beforeunload', handleBeforeUnload);
+      if (typeof globalThis.document !== 'undefined') {
+        globalThis.document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
     };
     detachCallbacks.push(detach);
     return detach;
@@ -241,6 +269,7 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
   return {
     schedule,
     flush,
+    clearPending,
     getState: snapshotState,
     syncRevision,
     attachNavigationFlush,
