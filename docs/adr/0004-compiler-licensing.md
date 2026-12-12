@@ -57,7 +57,7 @@ Final engine selection between SwiftLaTeX and TeXlyre BusyTeX remains strictly d
 ## Consequences and mitigations
 - **Positive:** Unblocks Gate 0 compiler pinning and browser spikes (RF-004–RF-010) with verified legal provenance and zero hidden license surprises.
 - **Negative:** Distributing the finished browser app with either SwiftLaTeX or TeXlyre BusyTeX requires AGPL-3.0 compliance (open-source Corresponding Source for the hosted/distributed app). Note also that SwiftLaTeX's last release was in 2022 (`v20022022`), whereas TeXlyre BusyTeX is actively maintained on TeX Live 2026 (`assets-v1.4.1`) but includes a browser shell-escape feature that must remain disabled in ResumeForge.
-- **Mitigation:** Do not commit an application `LICENSE` file until the owner explicitly confirms the desired license; perform legal review before any commercial or public release (`docs/THIRD_PARTY.md`).
+- **Mitigation:** Application license **`AGPL-3.0-or-later`** confirmed by repository owner on 2026-12-12 (`RF-197`); verbatim `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES` ship in both the repository root and `public/` for the deployed site with a Corresponding Source offer pointing to `https://github.com/ru5iru/ResumeForge`. Perform legal review before any commercial distribution (`docs/THIRD_PARTY.md`).
 
 ## Verification and revisit criteria
 - Verified by `tests/compiler-license-audit.test.mjs` (ensuring exact revisions, SPDX identifiers, obligations, and source-distribution plan remain recorded and consistent across `docs/adr/0004-compiler-licensing.md`, `docs/THIRD_PARTY.md`, and `docs/evidence/compiler-poc.md`).

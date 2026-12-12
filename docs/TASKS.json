@@ -2162,7 +2162,7 @@
     ],
     "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004. Plan: AUDIT_FIX_PLAN.md, RF-197",
     "acceptance": "Owner approval recorded; required notices ship with the deployed site before any compiler binary does.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-198",
