@@ -2118,7 +2118,7 @@
     ],
     "deliverable": "Persist unsaved custom LaTeX as a draft and offer recovery; warn before unload while unpersisted. Plan: AUDIT_FIX_PLAN.md, RF-193",
     "acceptance": "An edit survives reload or is explicitly discarded by the user; generated mode never overwrites it silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-194",

@@ -32,10 +32,28 @@ export type DraftRecoveryDecision =
       readonly savedDocument: ResumeDocument;
     };
 
+export interface SaveCustomSourceDraftInput {
+  readonly resumeId: string;
+  readonly payload: ResumeDocument;
+  readonly baseRevision: number;
+  readonly customSource: string;
+}
+
+export interface CustomSourceDraftRecord {
+  readonly resumeId: string;
+  readonly customSource: string;
+  readonly updatedAt: string;
+}
+
 export interface DraftRepository {
   saveDraft(input: SaveDraftInput): Promise<StorageResult<DraftRecord>>;
   getDraft(resumeId: string): Promise<StorageResult<DraftRecord | null>>;
   clearDraft(resumeId: string): Promise<StorageResult<void>>;
+  saveCustomSourceDraft(
+    input: SaveCustomSourceDraftInput,
+  ): Promise<StorageResult<CustomSourceDraftRecord>>;
+  getCustomSourceDraft(resumeId: string): Promise<StorageResult<CustomSourceDraftRecord | null>>;
+  clearCustomSourceDraft(resumeId: string): Promise<StorageResult<void>>;
   inspectRecovery(resumeId: string): Promise<StorageResult<DraftRecoveryDecision>>;
   restoreDraft(resumeId: string): Promise<StorageResult<ResumeDocument>>;
 }
@@ -364,6 +382,98 @@ export function createDraftRepository(db?: ResumeForgeDatabase): DraftRepository
             value: structuredClone(validated.value),
           };
         });
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async saveCustomSourceDraft(
+      input: SaveCustomSourceDraftInput,
+    ): Promise<StorageResult<CustomSourceDraftRecord>> {
+      const parsedPayload = parseResumeDocument(input.payload);
+      if (!parsedPayload.ok || parsedPayload.value.id !== input.resumeId) {
+        return {
+          ok: false,
+          error: {
+            kind: 'invalid',
+            message: 'Custom source draft payload failed validation.',
+          },
+        };
+      }
+
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+
+      const updatedAt = nowUtcTimestamp();
+      const record: DraftRecord = {
+        resumeId: input.resumeId,
+        payload: parsedPayload.value,
+        baseRevision: Math.max(1, input.baseRevision),
+        customSourceDraft: input.customSource,
+        updatedAt,
+      };
+
+      try {
+        await dbResult.value.drafts.put(record);
+        return {
+          ok: true,
+          value: {
+            resumeId: input.resumeId,
+            customSource: input.customSource,
+            updatedAt,
+          },
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async getCustomSourceDraft(
+      resumeId: string,
+    ): Promise<StorageResult<CustomSourceDraftRecord | null>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+
+      try {
+        const record = await dbResult.value.drafts.get(resumeId);
+        if (!record || typeof record.customSourceDraft !== 'string') {
+          return { ok: true, value: null };
+        }
+        return {
+          ok: true,
+          value: {
+            resumeId: record.resumeId,
+            customSource: record.customSourceDraft,
+            updatedAt: record.updatedAt,
+          },
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: mapStorageError(error),
+        };
+      }
+    },
+
+    async clearCustomSourceDraft(resumeId: string): Promise<StorageResult<void>> {
+      const dbResult = await openReadyDatabase(resolveDb());
+      if (!dbResult.ok) {
+        return dbResult;
+      }
+
+      try {
+        await dbResult.value.drafts.delete(resumeId);
+        return { ok: true, value: undefined };
       } catch (error) {
         return {
           ok: false,

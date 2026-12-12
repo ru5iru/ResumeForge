@@ -30,6 +30,7 @@ export interface DraftRecord {
   readonly resumeId: EntityId;
   readonly payload: ResumeDocument;
   readonly baseRevision: number;
+  readonly customSourceDraft?: string | undefined;
   readonly updatedAt: UtcTimestamp;
 }
 
