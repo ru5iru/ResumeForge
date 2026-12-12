@@ -2,8 +2,10 @@
 
 **Release Target:** MVP (`v0.1.0` candidate, Phase 0–9)
 **Checklist Task:** `RF-154`
-**Date:** `2026-12-10`
-**Overall MVP Readiness Status:** **READY FOR RELEASE TAGGING (`RF-155`)** pending final PR review & green CI on `main`.
+**Date:** `2026-12-10` (Post-audit note added `2026-12-12` in `RF-190`)
+**Overall MVP Readiness Status:** **HISTORICAL MVP BASELINE — SUPERSEDED BY POST-AUDIT FIX PLAN (`RF-187`–`RF-239`)** before public release tagging (`RF-155`).
+
+> **Post-Audit Status Update (`RF-190`):** Three production-build audits on `2026-12-11` found that while module-level tests passed, several capabilities were not yet wired into the live browser UI (BusyTeX WASM compilation, Service Worker registration/precaching, update banner, single-resume backup UI, and automatic editor autosave). See [docs/AUDIT_FIX_PLAN.md](AUDIT_FIX_PLAN.md) (`RF-187`–`RF-239`) for the active fix plan. Do not tag a public release until the post-audit sign-off tasks (`RF-214`, `RF-228`, `RF-239`) are complete.
 
 ---
 

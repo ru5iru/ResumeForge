@@ -2085,7 +2085,7 @@
     ],
     "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section. Plan: AUDIT_FIX_PLAN.md, RF-190",
     "acceptance": "Every documented capability is reproducible in the built app or listed as a known issue.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-191",
