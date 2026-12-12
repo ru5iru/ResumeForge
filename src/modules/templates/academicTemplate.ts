@@ -49,14 +49,15 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
       });
     },
     (escapedHeading) =>
-      `\\vspace{0.5em}\n{\\large\\bfseries ${escapedHeading}}\\\\[-0.35em]\n\\rule{\\linewidth}{0.4pt}\\\\[0.35em]`,
+      `\\vspace{0.6em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n\\rule{\\linewidth}{0.5pt}\\\\[0.35em]`,
   );
 
   const headerLines = [
-    '\\begin{center}',
-    `{\\LARGE\\bfseries ${fullName}}\\\\[0.25em]`,
-    ...(contactLine ? [`{\\small ${contactLine}}`] : []),
-    '\\end{center}',
+    '\\begin{flushleft}',
+    `{\\LARGE\\scshape\\bfseries ${fullName}}\\\\[0.3em]`,
+    ...(contactLine ? [`{\\small ${contactLine}}\\\\[0.35em]`] : []),
+    '\\rule{\\linewidth}{0.8pt}',
+    '\\end{flushleft}',
   ].join('\n');
 
   const source = [

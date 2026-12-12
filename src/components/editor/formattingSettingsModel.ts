@@ -12,10 +12,10 @@ import {
 import type { ApprovedFontId, LayoutSettings } from '../../modules/core';
 
 export const FONT_LABELS: Readonly<Record<ApprovedFontId, string>> = {
-  lmodern: 'Latin Modern (Serif)',
-  tgtermes: 'TeX Gyre Termes (Times-style)',
-  tgheros: 'TeX Gyre Heros (Sans-serif)',
-  charter: 'Charter (Readable Serif)',
+  lmodern: 'Latin Modern Roman (Classic Serif)',
+  tgtermes: 'Latin Modern Dunhill (Editorial Serif)',
+  tgheros: 'Latin Modern Sans (Sans-serif)',
+  charter: 'Latin Modern Proportional (Slab / Technical)',
 };
 
 export interface FormattingSettingsFormValues {

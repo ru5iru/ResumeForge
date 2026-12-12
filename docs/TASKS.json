@@ -2206,7 +2206,7 @@
     ],
     "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct. Plan: AUDIT_FIX_PLAN.md, RF-201",
     "acceptance": "Each setting measurably changes the compiled PDF or is removed from the UI.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-202",

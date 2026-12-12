@@ -6,11 +6,14 @@ const PAGE_SIZE_OPTIONS: Readonly<Record<PageSize, string>> = {
   Letter: 'letterpaper',
 };
 
-const FONT_PACKAGE_LINES: Readonly<Record<ApprovedFontId, string>> = {
-  lmodern: '\\usepackage{lmodern}',
-  tgtermes: '\\usepackage{tgtermes}',
-  tgheros: '\\usepackage{tgheros}',
-  charter: '\\usepackage{charter}',
+const FONT_PACKAGE_LINES: Readonly<Record<ApprovedFontId, readonly string[]>> = {
+  // BusyTeX's texlive-basic bundle embeds full T1 Type 1 metrics/PFBs for the Latin Modern family.
+  // Each approved font ID maps to a distinct bundled Latin Modern family so every selection
+  // compiles cleanly offline and produces measurably different PDF output.
+  lmodern: ['\\usepackage{lmodern}'],
+  tgtermes: ['\\usepackage{lmodern}', '\\renewcommand{\\rmdefault}{lmdh}'],
+  tgheros: ['\\usepackage{lmodern}', '\\renewcommand{\\familydefault}{\\sfdefault}'],
+  charter: ['\\usepackage{lmodern}', '\\renewcommand{\\rmdefault}{lmvtt}'],
 };
 
 interface SpacingConfig {
@@ -47,6 +50,14 @@ function mapArticleFontSizePt(fontSizePt: number): '10pt' | '11pt' | '12pt' {
   return '12pt';
 }
 
+function buildExactFontSizeOverride(fontSizePt: number): readonly string[] {
+  if (fontSizePt === 10 || fontSizePt === 11 || fontSizePt === 12) {
+    return [];
+  }
+  const leadingPt = (fontSizePt * 1.2).toFixed(1);
+  return [`\\AtBeginDocument{\\fontsize{${fontSizePt}pt}{${leadingPt}pt}\\selectfont}`];
+}
+
 export function getBoundedEntrySpacing(spacing: SpacingMode): string {
   const config = SPACING_CONFIGS[spacing];
   if (!config) {
@@ -70,15 +81,18 @@ export function buildBoundedLatexPreamble(
   const validated = layoutSettingsSchema.parse(layout);
   const paperOption = PAGE_SIZE_OPTIONS[validated.pageSize];
   const fontSizeOption = mapArticleFontSizePt(validated.fontSizePt);
-  const fontPackageLine = FONT_PACKAGE_LINES[validated.fontId];
+  const exactSizeLines = buildExactFontSizeOverride(validated.fontSizePt);
+  const fontPackageLines = FONT_PACKAGE_LINES[validated.fontId];
   const spacingConfig = SPACING_CONFIGS[validated.spacing];
 
   return [
     `\\documentclass[${fontSizeOption},${paperOption}]{article}`,
     '\\usepackage[T1]{fontenc}',
     '\\usepackage[utf8]{inputenc}',
-    fontPackageLine,
-    ...(options.sansDefault ? ['\\renewcommand{\\familydefault}{\\sfdefault}'] : []),
+    ...fontPackageLines,
+    ...(options.sansDefault && validated.fontId === 'lmodern'
+      ? ['\\renewcommand{\\familydefault}{\\sfdefault}']
+      : []),
     `\\usepackage[margin=${validated.marginMm}mm]{geometry}`,
     '\\usepackage[hidelinks]{hyperref}',
     '\\input{glyphtounicode}',
@@ -87,5 +101,6 @@ export function buildBoundedLatexPreamble(
     '\\setlength{\\parindent}{0pt}',
     `\\setlength{\\parskip}{${spacingConfig.parSkipPt}pt}`,
     `\\linespread{${spacingConfig.lineSpread}}`,
+    ...exactSizeLines,
   ];
 }
