@@ -73,9 +73,7 @@ export function SummaryForm({
     const result = validateSummaryForm(values);
     if (result.ok) {
       await onSaveSummary(result.summary);
-      const savedSummary = result.summary ?? '';
-      lastSyncedSummaryRef.current = savedSummary;
-      reset({ summary: savedSummary });
+      reset({ summary: result.summary ?? '' });
     }
   });
 

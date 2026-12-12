@@ -103,9 +103,7 @@ export function ContactForm({
     const result = validateAndNormalizeContactForm(values);
     if (result.ok) {
       await onSaveContact(result.contact);
-      const nextValues = contactToFormValues(result.contact);
-      lastSyncedContactRef.current = JSON.stringify(nextValues);
-      reset(nextValues);
+      reset(contactToFormValues(result.contact));
     }
   });
 

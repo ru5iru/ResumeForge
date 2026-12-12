@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   APPROVED_FONT_IDS,
@@ -34,32 +34,16 @@ export function FormattingSettingsForm({
   saving,
   onSaveLayout,
 }: FormattingSettingsFormProps) {
-  const [values, setValues] = useState<FormattingSettingsFormValues>(() =>
-    layoutSettingsToFormValues(layout),
-  );
+  const [draftValues, setDraftValues] = useState<FormattingSettingsFormValues | null>(null);
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
-  const [dirty, setDirty] = useState(false);
-  const lastSyncedLayoutRef = useRef<string>(JSON.stringify(layoutSettingsToFormValues(layout)));
 
-  useEffect(() => {
-    const nextValues = layoutSettingsToFormValues(layout);
-    const serialized = JSON.stringify(nextValues);
-    if (serialized === lastSyncedLayoutRef.current) {
-      return;
-    }
-    if (!dirty) {
-      lastSyncedLayoutRef.current = serialized;
-      setValues(nextValues);
-      setErrors({});
-    }
-  }, [dirty, layout]);
+  const values = draftValues ?? layoutSettingsToFormValues(layout);
 
   function updateField<K extends keyof FormattingSettingsFormValues>(
     field: K,
     value: FormattingSettingsFormValues[K],
   ) {
-    setDirty(true);
-    setValues((prev) => ({ ...prev, [field]: value }));
+    setDraftValues({ ...values, [field]: value });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -70,18 +54,14 @@ export function FormattingSettingsForm({
       return;
     }
     setErrors({});
-    setDirty(false);
-    lastSyncedLayoutRef.current = JSON.stringify(layoutSettingsToFormValues(validation.layout));
+    setDraftValues(null);
     void onSaveLayout(validation.layout);
   }
 
   function handleRestoreDefaults() {
     const defaults = restoreDefaultFormattingSettings(layout);
-    const defaultValues = layoutSettingsToFormValues(defaults);
-    setValues(defaultValues);
+    setDraftValues(null);
     setErrors({});
-    setDirty(false);
-    lastSyncedLayoutRef.current = JSON.stringify(defaultValues);
     void onSaveLayout(defaults);
   }
 
