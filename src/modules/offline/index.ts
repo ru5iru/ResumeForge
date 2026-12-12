@@ -1,9 +1,28 @@
 export {
   COMPILER_CACHE_NAME_PREFIX,
+  contentTypeForAsset,
   getCompilerCacheName,
   precacheVerifiedCompilerAssets,
   verifyCompilerPrecacheReady,
 } from './compilerPrecache';
+export {
+  COMPILER_ASSET_BASE,
+  COMPILER_MANIFEST_PATH,
+  runOfflineSetup,
+  toCompilerAssetManifest,
+} from './offlineSetup';
+export type {
+  OfflineSetupDeps,
+  OfflineSetupFailureCode,
+  OfflineSetupResult,
+  StorageEstimateLike,
+} from './offlineSetup';
+export {
+  getOfflineSetupProgress,
+  resetOfflineSetupStore,
+  startOfflineSetup,
+  subscribeOfflineSetup,
+} from './offlineSetupStore';
 export type {
   CacheLike,
   CacheResponseLike,

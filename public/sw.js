@@ -1,12 +1,21 @@
-/* global self, caches, URL, fetch, Response */
-// ResumeForge versioned app-shell Service Worker (RF-138)
+/* global self, caches, URL, fetch, Response, Request */
+// ResumeForge versioned app-shell Service Worker (RF-138, RF-203, RF-204)
 // Same-origin GET-only caching; requires a secure context (HTTPS or localhost).
+//
+// The production build stamps BUILD_ID and the precache list from the hashed build output
+// (tools/vite-shell-precache.mjs). The ~120 MB BusyTeX assets are NOT cached here: the page
+// verifies their SHA-256 digests and reports progress into the `resumeforge-compiler-*` cache,
+// which this worker serves from.
 
 const SHELL_CACHE_PREFIX = 'resumeforge-shell-';
-const SHELL_CACHE_NAME = `${SHELL_CACHE_PREFIX}v1`;
+const BUILD_ID = '__RF_BUILD_ID__';
+const SHELL_CACHE_NAME = `${SHELL_CACHE_PREFIX}${BUILD_ID}`;
 const COMPILER_CACHE_PREFIX = 'resumeforge-compiler-';
 
-const SHELL_PRECACHE_URLS = [
+const BUILD_PRECACHE_URLS = /* __RF_PRECACHE_URLS__ */ null;
+
+// Unstamped (development) fallback; production always has the generated list.
+const SHELL_PRECACHE_URLS = BUILD_PRECACHE_URLS || [
   './',
   './index.html',
   './manifest.webmanifest',
@@ -16,7 +25,13 @@ const SHELL_PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE_NAME).then((cache) => cache.addAll(SHELL_PRECACHE_URLS)));
+  event.waitUntil(
+    caches
+      .open(SHELL_CACHE_NAME)
+      .then((cache) =>
+        cache.addAll(SHELL_PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))),
+      ),
+  );
 });
 
 self.addEventListener('message', (event) => {
@@ -40,7 +55,9 @@ self.addEventListener('activate', (event) => {
             )
             .map((key) => caches.delete(key)),
         ),
-      ),
+      )
+      // Control the page that registered us so offline readiness is real without a reload.
+      .then(() => self.clients.claim()),
   );
 });
 

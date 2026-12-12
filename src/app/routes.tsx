@@ -107,7 +107,7 @@ function DashboardPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const { snapshot: offlineSnapshot } = useOfflineReadiness();
+  const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -185,7 +185,7 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}
@@ -1246,9 +1246,9 @@ function SettingsPage() {
         />
         <p role="status" className="m-0 text-text tabular-nums">
           {storageHealth === null
-            ? 'Checking local IndexedDB storage…'
+            ? 'Checking local IndexedDB storageâ€¦'
             : storageHealth.ok
-              ? `IndexedDB ready · ${storageHealth.stores.length} object stores`
+              ? `IndexedDB ready Â· ${storageHealth.stores.length} object stores`
               : `Storage unavailable: ${storageHealth.message}`}
         </p>
       </div>

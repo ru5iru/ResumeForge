@@ -2239,7 +2239,7 @@
     ],
     "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state. Plan: AUDIT_FIX_PLAN.md, RF-204",
     "acceptance": "E2E: go offline, reload the page, edit, compile and export successfully.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-205",

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { probeOfflineReadiness } from '../../modules/offline';
+import {
+  getOfflineSetupProgress,
+  probeOfflineReadiness,
+  startOfflineSetup,
+  subscribeOfflineSetup,
+  type ProbedOfflineReadiness,
+} from '../../modules/offline';
 import type { OfflineReadinessSnapshot } from './offlineReadinessModel';
 
 function createInitialOfflineSnapshot(): OfflineReadinessSnapshot {
@@ -13,26 +19,50 @@ function createInitialOfflineSnapshot(): OfflineReadinessSnapshot {
 }
 
 /**
+ * Cache contents alone cannot say that a download is still running or failed, so live
+ * setup progress overrides a probe result: readiness is never claimed mid-download
+ * or after a failure, and the failure reason is surfaced.
+ */
+function mergeSetupProgress(probed: ProbedOfflineReadiness): OfflineReadinessSnapshot {
+  const progress = getOfflineSetupProgress();
+  if (progress && (progress.status === 'caching' || progress.status === 'failed')) {
+    return {
+      isOnline: probed.isOnline,
+      precacheStatus: progress.status,
+      completedAssets: progress.completedAssets,
+      totalAssets: progress.totalAssets,
+      offlineReady: false,
+      errorMessage: progress.errorMessage,
+    };
+  }
+  return {
+    isOnline: probed.isOnline,
+    precacheStatus: probed.precacheStatus,
+    completedAssets: probed.completedAssets,
+    totalAssets: probed.totalAssets,
+    offlineReady: probed.offlineReady,
+  };
+}
+
+/**
  * Derives live offline readiness from browser connectivity, active Service
- * Worker control, and Cache Storage contents. Never claims offline readiness
- * before verification succeeds.
+ * Worker control, Cache Storage contents and the running compiler setup. Never
+ * claims offline readiness before verification succeeds.
  */
 export function useOfflineReadiness(): {
   readonly snapshot: OfflineReadinessSnapshot;
   readonly refresh: () => Promise<void>;
+  readonly retrySetup: () => void;
 } {
   const [snapshot, setSnapshot] = useState<OfflineReadinessSnapshot>(createInitialOfflineSnapshot);
 
   const refresh = useCallback(async () => {
-    const probed = await probeOfflineReadiness();
-    setSnapshot({
-      isOnline: probed.isOnline,
-      precacheStatus: probed.precacheStatus,
-      completedAssets: probed.completedAssets,
-      totalAssets: probed.totalAssets,
-      offlineReady: probed.offlineReady,
-    });
+    setSnapshot(mergeSetupProgress(await probeOfflineReadiness()));
   }, []);
+
+  const retrySetup = useCallback(() => {
+    void startOfflineSetup().then(() => refresh());
+  }, [refresh]);
 
   useEffect(() => {
     let active = true;
@@ -40,13 +70,7 @@ export function useOfflineReadiness(): {
     async function sync() {
       const probed = await probeOfflineReadiness();
       if (!active) return;
-      setSnapshot({
-        isOnline: probed.isOnline,
-        precacheStatus: probed.precacheStatus,
-        completedAssets: probed.completedAssets,
-        totalAssets: probed.totalAssets,
-        offlineReady: probed.offlineReady,
-      });
+      setSnapshot(mergeSetupProgress(probed));
     }
 
     void sync();
@@ -67,6 +91,9 @@ export function useOfflineReadiness(): {
 
     window.addEventListener('online', handleConnectivityChange);
     window.addEventListener('offline', handleConnectivityChange);
+    const unsubscribeSetup = subscribeOfflineSetup(() => {
+      void sync();
+    });
 
     const sw =
       typeof navigator !== 'undefined' && 'serviceWorker' in navigator
@@ -78,9 +105,10 @@ export function useOfflineReadiness(): {
       active = false;
       window.removeEventListener('online', handleConnectivityChange);
       window.removeEventListener('offline', handleConnectivityChange);
+      unsubscribeSetup();
       sw?.removeEventListener?.('controllerchange', handleConnectivityChange);
     };
   }, []);
 
-  return { snapshot, refresh };
+  return { snapshot, refresh, retrySetup };
 }

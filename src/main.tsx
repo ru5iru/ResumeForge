@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
-import { registerShellServiceWorker } from './modules/offline';
+import { registerShellServiceWorker, startOfflineSetup } from './modules/offline';
 import './app/styles.css';
 
 const root = document.getElementById('root');
@@ -15,6 +15,11 @@ createRoot(root).render(
 // Production builds only: the dev server serves unhashed modules that a shell cache must not pin.
 if (import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    void registerShellServiceWorker();
+    void registerShellServiceWorker().then((registration) => {
+      // Cache and verify the compiler only once the shell worker is registered (RF-204).
+      if (registration.ok) {
+        void startOfflineSetup();
+      }
+    });
   });
 }
