@@ -1,7 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
-import { registerShellServiceWorker, startOfflineSetup } from './modules/offline';
+import {
+  checkForAppUpdate,
+  registerShellServiceWorker,
+  startOfflineSetup,
+  watchForAppUpdates,
+} from './modules/offline';
 import './app/styles.css';
 
 const root = document.getElementById('root');
@@ -19,6 +24,13 @@ if (import.meta.env.PROD) {
       // Cache and verify the compiler only once the shell worker is registered (RF-204).
       if (registration.ok) {
         void startOfflineSetup();
+        // Offer new deployments without interrupting work (RF-205).
+        watchForAppUpdates(registration.registration);
+        const check = () => checkForAppUpdate(registration.registration);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') check();
+        });
+        window.setInterval(check, 60 * 60 * 1000);
       }
     });
   });

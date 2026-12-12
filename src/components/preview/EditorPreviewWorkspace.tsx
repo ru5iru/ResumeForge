@@ -6,6 +6,7 @@ import type {
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { downloadCurrentPdf } from '../../modules/export';
+import { registerUpdateActivity } from '../../modules/offline';
 import { detectUnsupportedLatexScripts } from '../../modules/templates';
 import {
   compileResumeWithBusyTex,
@@ -61,6 +62,15 @@ export function EditorPreviewWorkspace({
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
   const handleCompileRef = useRef<() => void>(() => {});
   const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
+
+  // An application update must not reload the page while a PDF is being generated (RF-205).
+  useEffect(
+    () =>
+      registerUpdateActivity('preview-compile', {
+        isCompiling: () => compileStatus === 'compiling',
+      }),
+    [compileStatus],
+  );
 
   const scriptWarningMessage = useMemo(() => {
     const warnings = detectUnsupportedLatexScripts(activeSource);

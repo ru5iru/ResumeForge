@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **PDF character-loss guard (`RF-188`):** Added an interim guard to the local ASCII PDF generator that detects unencodable characters (such as `é`, `€`, or Sinhala), lists them explicitly, and blocks PDF export instead of silently dropping them (to be removed when BusyTeX ships in `RF-199`).
 - **Dashboard cleanup (`RF-189`):** Removed starter developer scaffolding (`LaTeX proof-of-concept fixture`, `Local workspace capabilities` card, and the non-persisting `New resume dialog`) while keeping Create, Templates, and Settings links in the resume list header.
 - **Documentation accuracy (`RF-190`):** Updated `README.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/RELEASE_CHECKLIST.md` to match current built-app behavior and document Known Issues tracked in `docs/AUDIT_FIX_PLAN.md`.
+- **Safe application updates and install icons (`RF-205`):** A banner now offers a waiting new version; "Update now" saves pending edits, waits for any PDF compile, switches to the new build and reloads, while "Later" keeps working. Added PNG, maskable and Apple touch icons.
 
 ## [0.1.0] - 2026-12-10
 

@@ -2250,7 +2250,7 @@
     ],
     "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons. Plan: AUDIT_FIX_PLAN.md, RF-205",
     "acceptance": "A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-206",

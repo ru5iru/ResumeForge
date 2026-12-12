@@ -74,6 +74,7 @@ import type {
 } from '../modules/core';
 import type { EditorSectionId } from '../modules/editor';
 import { useEditorStore } from '../modules/editor';
+import { registerUpdateActivity } from '../modules/offline';
 import { parseResume } from '../modules/parser';
 import type { AggregatedValidationReport } from '../modules/validation';
 import {
@@ -497,6 +498,17 @@ function EditorPage() {
     });
     autosaveRef.current = controller;
     const detachFlush = controller.attachNavigationFlush();
+    // An application update must save pending edits first (RF-205).
+    const detachUpdateActivity = registerUpdateActivity('editor-autosave', {
+      hasUnsavedChanges: () =>
+        controller.getState().hasPendingChanges ||
+        useEditorStore.getState().isDirty ||
+        useEditorStore.getState().saveStatus === 'saving',
+      flushSave: async () => {
+        const flushed = await controller.flush();
+        return flushed === null || flushed.ok;
+      },
+    });
     const detachUnload = createBeforeUnloadGuard(
       () =>
         controller.getState().hasPendingChanges ||
@@ -505,6 +517,7 @@ function EditorPage() {
     );
 
     return () => {
+      detachUpdateActivity();
       detachUnload();
       detachFlush();
       if (controller.getState().hasPendingChanges) {

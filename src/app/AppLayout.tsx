@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
+import { AppUpdateBanner, useAppUpdate } from '../components/offline';
 import { Button, cn, FolioMarkIcon } from '../components/ui';
 import { APP_ROUTES } from './routePaths';
 import {
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const appUpdate = useAppUpdate();
   const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
 
   useEffect(() => {
@@ -51,6 +53,12 @@ export function AppLayout() {
       >
         Skip to main content
       </a>
+
+      <AppUpdateBanner
+        snapshot={appUpdate.snapshot}
+        onApply={appUpdate.apply}
+        onDismiss={appUpdate.dismiss}
+      />
 
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex min-h-14 w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-2">
