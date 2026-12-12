@@ -16,6 +16,7 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
     page,
     context,
   }) => {
+    test.setTimeout(120_000);
     const externalRequests: string[] = [];
     page.on('request', (req) => {
       const url = req.url();
@@ -34,7 +35,7 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
     // Warm compiler/PDF.js chunks while online, then go completely offline
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const canvas = page.locator('[data-slot="pdf-page-canvas"]');
-    await expect(canvas).toHaveAttribute('data-rendered', 'true');
+    await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 90_000 });
 
     await context.setOffline(true);
 
@@ -46,6 +47,7 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
 
     // Compile offline -> verify real painted ink pixels on canvas
     await page.getByRole('button', { name: 'Compile PDF' }).click();
+    await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled({ timeout: 45_000 });
     await expect(canvas).toHaveAttribute('data-rendered', 'true');
     const nonWhitePixels = await page.evaluate(() => {
       const el = document.querySelector<HTMLCanvasElement>('[data-slot="pdf-page-canvas"]');

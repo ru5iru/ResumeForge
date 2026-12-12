@@ -1,6 +1,6 @@
 # Third-party review
 
-Owner has not chosen a repository-wide application license file yet. No third-party compiler binaries, font binaries, TeX packages, or `node_modules` are bundled in the repository. Review exact versions and licenses before shipping. Source URLs are not a grant of rights.
+Application license: **`AGPL-3.0-or-later`** (selected by repository owner on 2026-12-12 in `RF-197`; see root `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, and deployed copies in `public/`). No third-party compiler binaries, font binaries, TeX packages, or `node_modules` are committed to Git. Review exact versions and licenses before shipping. Source URLs are not a grant of rights.
 
 ## Audited third-party components (RF-001 & RF-003)
 

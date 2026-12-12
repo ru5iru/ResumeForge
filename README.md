@@ -75,4 +75,4 @@ docs/                     Specification, roadmap, audit fix plan, ADRs, evidence
 
 ## License and distribution
 
-No application license has been selected by the owner yet (`RF-197`). Do not assume this repository or future vendor code is cleared for redistribution. See [third-party review](docs/THIRD_PARTY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+ResumeForge is licensed under **`AGPL-3.0-or-later`** (approved by the repository owner in `RF-197` per [ADR-0004](docs/adr/0004-compiler-licensing.md)). See [LICENSE](LICENSE), [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [third-party review](docs/THIRD_PARTY.md) for the full license text, attributions, and AGPL-3.0 §13 Corresponding Source offer. User-authored resumes compiled to PDF remain the user's own work.

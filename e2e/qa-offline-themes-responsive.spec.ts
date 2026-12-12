@@ -48,6 +48,7 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
   page,
   context,
 }) => {
+  test.setTimeout(120_000);
   await page.goto('/#/create');
   await page.locator('#create-resume-title').fill('Offline QA Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
@@ -56,7 +57,8 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
 
   // Warm initial PDF viewer/compiler modules while online (matching PWA asset setup), then cut network
   await page.getByRole('button', { name: 'Compile PDF' }).click();
-  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible();
+  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled({ timeout: 90_000 });
 
   // Switch completely offline and verify editing, PDF recompile, and .tex download still succeed
   await context.setOffline(true);
@@ -67,7 +69,7 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
 
   await page.getByRole('button', { name: 'Compile PDF' }).click();
   await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled({ timeout: 45_000 });
 
   const texDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export .tex' }).click();

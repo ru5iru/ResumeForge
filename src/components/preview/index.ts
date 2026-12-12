@@ -1,15 +1,17 @@
 export { EditorPreviewWorkspace } from './EditorPreviewWorkspace';
 export type { EditorPreviewWorkspaceProps } from './EditorPreviewWorkspace';
 export {
-  compileResumeToLocalPdf,
-  detectUnencodablePdfCharacters,
-  formatUnencodablePdfCharactersMessage,
-} from './localPreviewCompiler';
+  compileResumeWithBusyTex,
+  resetBusyTexWorker,
+  validateLatexSource,
+} from './busytexBrowserCompiler';
 export type {
-  LocalCompileInput,
-  LocalCompileOutcome,
-  UnencodablePdfCharacter,
-} from './localPreviewCompiler';
+  BusyTexCompileInput,
+  BusyTexCompileOutcome,
+  BusyTexRuntimeOptions,
+  BusyTexWorkerLike,
+  BusyTexWorkerMessage,
+} from './busytexBrowserCompiler';
 export { PdfViewer } from './PdfViewer';
 export type { PdfViewerProps } from './PdfViewer';
 export { PdfViewerControls } from './PdfViewerControls';

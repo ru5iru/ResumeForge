@@ -15,6 +15,7 @@ export default tseslint.config(
       'test-results/**',
       '.tmp/**',
       'experiments/**',
+      'public/compiler/busytex/**',
     ],
   },
   js.configs.recommended,

@@ -2162,7 +2162,7 @@
     ],
     "deliverable": "Owner selects an AGPL-3.0-compatible application licence; add LICENSE, NOTICE, third-party notices and a Corresponding Source offer per ADR-0004. Plan: AUDIT_FIX_PLAN.md, RF-197",
     "acceptance": "Owner approval recorded; required notices ship with the deployed site before any compiler binary does.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-198",
@@ -2173,7 +2173,7 @@
     ],
     "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git. Plan: AUDIT_FIX_PLAN.md, RF-198",
     "acceptance": "CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-199",
@@ -2184,7 +2184,7 @@
     ],
     "deliverable": "Wire the existing compiler adapter, worker lifecycle and job coordinator into the preview; add asset download progress, cancel and timeout; remove the hand-written PDF generator (F1). Plan: AUDIT_FIX_PLAN.md, RF-199",
     "acceptance": "The PDF comes from the active .tex source; links are clickable; long lines wrap; custom macros and tables render; compile errors show diagnostics.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-200",
@@ -2195,7 +2195,7 @@
     ],
     "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
     "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-201",
@@ -2206,7 +2206,7 @@
     ],
     "deliverable": "Golden-text and layout tests for every template, font, spacing and size; fix 10.5 pt rounding to 11 pt and make Classic and Academic visibly distinct. Plan: AUDIT_FIX_PLAN.md, RF-201",
     "acceptance": "Each setting measurably changes the compiled PDF or is removed from the UI.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-202",

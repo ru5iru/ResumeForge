@@ -1,0 +1,43 @@
+ResumeForge
+Copyright (C) 2026 ResumeForge Contributors
+
+ResumeForge is licensed under the GNU Affero General Public License, Version 3
+or (at your option) any later version (SPDX: AGPL-3.0-or-later). See LICENSE
+(or ./LICENSE.txt in the deployed site) for the full license text.
+
+CORRESPONDING SOURCE OFFER (AGPL-3.0 Section 13)
+------------------------------------------------
+The complete Corresponding Source for ResumeForge — including application
+source code, build configuration, asset checksum manifests, and references to
+the pinned upstream compiler build scripts — is publicly available at:
+
+  https://github.com/ru5iru/ResumeForge
+
+Pinned upstream browser TeX compiler sources and build scripts:
+- TeXlyre BusyTeX:
+  https://github.com/TeXlyre/texlyre-busytex
+  Commit: 61b83cde2836d42cf941f6559d36c9678d52cbf2 (AGPL-3.0-or-later)
+- TeXlyre BusyTeX Build:
+  https://github.com/TeXlyre/texlyre-busytex-build
+  Tag: build_wasm_46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86_31802832436_1
+  Commit: 46ebb6216a5c1fe63dd1dc885831d1a8cef2dc86 (AGPL-3.0)
+- Upstream BusyTeX (attributed by TeXlyre NOTICE as MIT):
+  https://github.com/busytex/busytex
+
+THIRD-PARTY COMPONENTS & FONTS
+------------------------------
+- pdfTeX / TeX Live 2026.0 engine: GPL-2.0-or-later (CTAN pdftex)
+- LaTeX Base (article, fontenc, inputenc), geometry, hyperref: LPPL-1.3c / LPPL-1.3 (unmodified)
+- Latin Modern fonts (lmodern 2.005): GUST Font License 1.0 (unmodified)
+- PDF.js (pdfjs-dist): Apache-2.0
+- Dexie: Apache-2.0
+- CodeMirror 6, React, React DOM, React Hook Form, React Router, Zod, Zustand: MIT
+
+See THIRD_PARTY_NOTICES.md (or ./THIRD_PARTY_NOTICES.txt in the deployed site)
+for the complete dependency inventory.
+
+USER-GENERATED RESUMES
+----------------------
+User-authored resumes and compiled PDFs created with ResumeForge remain the
+user's own work and are not copyleft-encumbered by ResumeForge or the embedded
+Latin Modern fonts (GUST Font License 1.0).

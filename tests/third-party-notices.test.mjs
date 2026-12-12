@@ -31,3 +31,30 @@ test('THIRD_PARTY_NOTICES.md documents every direct runtime dependency and lockf
     );
   }
 });
+
+test('RF-197: AGPL-3.0-or-later LICENSE, NOTICE, Corresponding Source offer, and deployed public notices exist', () => {
+  const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, 'utf8'));
+  assert.equal(pkg.license, 'AGPL-3.0-or-later');
+
+  const requiredFiles = [
+    'LICENSE',
+    'NOTICE',
+    'THIRD_PARTY_NOTICES.md',
+    'public/LICENSE.txt',
+    'public/NOTICE.txt',
+    'public/THIRD_PARTY_NOTICES.txt',
+  ];
+  for (const rel of requiredFiles) {
+    const full = path.join(REPO_ROOT, rel);
+    assert.equal(fs.existsSync(full), true, `${rel} must exist`);
+  }
+
+  const licenseText = fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf8');
+  assert.match(licenseText, /GNU AFFERO GENERAL PUBLIC LICENSE/i);
+  assert.match(licenseText, /Version 3, 19 November 2007/i);
+
+  const noticeText = fs.readFileSync(path.join(REPO_ROOT, 'NOTICE'), 'utf8');
+  assert.match(noticeText, /AGPL-3\.0-or-later/i);
+  assert.match(noticeText, /Corresponding Source/i);
+  assert.match(noticeText, /https:\/\/github\.com\/ru5iru\/ResumeForge/i);
+});

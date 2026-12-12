@@ -81,7 +81,7 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
 
   await formatting
     .getByLabel('Approved font')
-    .selectOption({ label: 'TeX Gyre Heros (Sans-serif)' });
+    .selectOption({ label: 'Latin Modern Sans (Sans-serif)' });
   await formatting.getByLabel('Page size').selectOption('Letter');
   await formatting.getByLabel('Font size (pt)').fill('10.5');
   await formatting.getByLabel('Margins (mm)').fill('15');

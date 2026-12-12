@@ -43,7 +43,7 @@ describe('layoutPreamble & bounded layout preferences (RF-095)', () => {
       expect(a4Rendered.source).toContain('\\linespread{1.05}');
 
       expect(letterRendered.source).toContain('\\documentclass[10pt,letterpaper]{article}');
-      expect(letterRendered.source).toContain('\\usepackage{charter}');
+      expect(letterRendered.source).toContain('\\renewcommand{\\rmdefault}{lmvtt}');
       expect(letterRendered.source).toContain('\\usepackage[margin=15mm]{geometry}');
       expect(letterRendered.source).toContain('\\linespread{0.95}');
     }
@@ -83,5 +83,29 @@ describe('layoutPreamble & bounded layout preferences (RF-095)', () => {
         fontSizePt: 7,
       }),
     ).toThrow();
+  });
+
+  it('produces distinct output for 10.5 pt vs 11 pt, every bundled font, and Classic vs Academic templates (RF-201)', () => {
+    const base = createDefaultLayoutSettings();
+    const p105 = buildBoundedLatexPreamble({ ...base, fontSizePt: 10.5 }).join('\n');
+    const p110 = buildBoundedLatexPreamble({ ...base, fontSizePt: 11 }).join('\n');
+    expect(p105).toContain('\\AtBeginDocument{\\fontsize{10.5pt}{12.6pt}\\selectfont}');
+    expect(p110).not.toContain('\\fontsize{10.5pt}');
+    expect(p105).not.toBe(p110);
+
+    const fonts = new Set(
+      (['lmodern', 'tgtermes', 'tgheros', 'charter'] as const).map((fontId) =>
+        buildBoundedLatexPreamble({ ...base, fontId }).join('\n'),
+      ),
+    );
+    expect(fonts.size).toBe(4);
+
+    const fixture = createSyntheticFullResumeFixture();
+    const classic = BUILTIN_TEMPLATES.find((t) => t.metadata.id === 'classic')!.render(fixture);
+    const academic = BUILTIN_TEMPLATES.find((t) => t.metadata.id === 'academic')!.render(fixture);
+    expect(classic.source).toContain('\\begin{center}');
+    expect(academic.source).toContain('\\begin{flushleft}');
+    expect(academic.source).toContain('\\scshape');
+    expect(classic.source).not.toBe(academic.source);
   });
 });

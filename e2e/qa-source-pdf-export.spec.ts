@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile, viewer controls, stale-export block, and real .tex/.pdf downloads', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await page.goto('/#/create');
   await page.locator('#create-resume-title').fill('QA Source PDF Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
@@ -60,8 +61,8 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await expect(exportPdfBtn).toBeDisabled();
 
   await compileBtn.click();
-  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible();
-  await expect(exportPdfBtn).toBeEnabled();
+  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible({ timeout: 90_000 });
+  await expect(exportPdfBtn).toBeEnabled({ timeout: 90_000 });
 
   const zoomLabel = page.getByLabel('Current zoom level');
   await expect(zoomLabel).toHaveText('100%');

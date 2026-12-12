@@ -5,6 +5,7 @@ test('RF-169 QA Round 4: ATS extracted-text inspector, backup round-trip, hostil
   page,
   context,
 }) => {
+  test.setTimeout(120_000);
   // 1. Create resume, populate contact & summary, compile PDF, and inspect ATS extracted text
   await page.goto('/#/create');
   await page.locator('#create-resume-title').fill('QA Backup Resume');
@@ -20,7 +21,9 @@ test('RF-169 QA Round 4: ATS extracted-text inspector, backup round-trip, hostil
 
   await page.getByRole('button', { name: 'Compile PDF' }).click();
   const atsPanel = page.locator('[data-slot="ats-validation-panel"]');
-  await expect(atsPanel.locator('[data-slot="ats-validation-disclaimer"]')).toBeVisible();
+  await expect(atsPanel.locator('[data-slot="ats-validation-disclaimer"]')).toBeVisible({
+    timeout: 90_000,
+  });
 
   await atsPanel.getByRole('button', { name: 'Inspect extracted text' }).click();
   const textInspector = atsPanel.locator('[data-slot="ats-extracted-text-inspector"]');

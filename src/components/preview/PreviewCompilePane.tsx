@@ -23,6 +23,7 @@ export interface PreviewCompilePaneProps {
   readonly diagnostics?: readonly CompilerDiagnostic[];
   readonly errorMessage?: string | null;
   readonly exportBlockedReason?: string | null;
+  readonly progressMessage?: string | null;
   readonly onCompile: () => void;
   readonly onCancel: () => void;
   readonly onExportPdf?: (artifact: CompiledPreviewArtifact) => void;
@@ -40,6 +41,7 @@ export function PreviewCompilePane({
   diagnostics = [],
   errorMessage = null,
   exportBlockedReason = null,
+  progressMessage = null,
   onCompile,
   onCancel,
   onExportPdf,
@@ -115,6 +117,16 @@ export function PreviewCompilePane({
           {statusLabel}
         </span>
       </div>
+
+      {isCompiling && progressMessage ? (
+        <div
+          role="status"
+          data-slot="compile-progress"
+          className="rounded-sm border border-border bg-surface-muted/70 px-4 py-2 text-xs text-text-secondary"
+        >
+          {progressMessage}
+        </div>
+      ) : null}
 
       {exportBlockedReason ? (
         <div
