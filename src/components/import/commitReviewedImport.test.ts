@@ -4,7 +4,11 @@ import { createId, toCustomSectionKey } from '../../modules/core';
 import { parseResume } from '../../modules/parser';
 import { createDatabase, type ResumeForgeDatabase } from '../../modules/storage/db';
 import { createResumeRepository } from '../../modules/storage/resumeRepository';
-import { commitReviewedImport, RAW_IMPORT_NOTES_HEADING } from './commitReviewedImport';
+import {
+  commitReviewedImport,
+  RAW_IMPORT_NOTES_HEADING,
+  UNASSIGNED_IMPORT_LINES_HEADING,
+} from './commitReviewedImport';
 import { createInitialReviewState, type ImportReviewState } from './reviewModel';
 
 const openDbs: ResumeForgeDatabase[] = [];
@@ -95,6 +99,41 @@ describe('commitReviewedImport', () => {
     if (notesSection) {
       expect(notesSection.entries.map((e) => e.text)).toContain('L2: Unparsed note line');
       expect(result.value.hiddenSections).toContain(toCustomSectionKey(notesSection.id));
+    }
+  });
+
+  it('carries forward unparsed lines from accepted experience blocks visibly so no source line is lost (RF-195)', async () => {
+    const repo = createTestRepo();
+    const raw = [
+      'Name: Jordan Taylor',
+      '',
+      'EXPERIENCE',
+      'Senior Engineer, Acme Ltd',
+      '- Built deterministic local tools',
+    ].join('\n');
+
+    const report = parseResume(raw);
+    const initial = createInitialReviewState(report);
+
+    // Accept every experience card without manually filling company/role
+    const reviewed: ImportReviewState = {
+      ...initial,
+      fullName: { ...initial.fullName, decision: 'accepted' },
+      experience: initial.experience.map((item) => ({ ...item, decision: 'accepted' })),
+    };
+
+    const result = await commitReviewedImport(reviewed, repo);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const unassignedSection = result.value.customSections.find(
+      (section) => section.heading === UNASSIGNED_IMPORT_LINES_HEADING,
+    );
+    expect(unassignedSection).toBeDefined();
+    expect(unassignedSection?.entries.some((e) => e.text.includes('Acme Ltd'))).toBe(true);
+    // Carried unassigned lines are visible (not hidden)
+    if (unassignedSection) {
+      expect(result.value.hiddenSections).not.toContain(toCustomSectionKey(unassignedSection.id));
     }
   });
 });

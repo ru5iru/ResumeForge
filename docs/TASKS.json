@@ -2140,7 +2140,7 @@
     ],
     "deliverable": "Show each experience, education, project and certification block with its source text and editable fields; carry unassigned lines forward visibly instead of discarding them (F3). Plan: AUDIT_FIX_PLAN.md, RF-195",
     "acceptance": "Accepting every card never loses a source line; employer, role and institution can be filled in before commit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-196",

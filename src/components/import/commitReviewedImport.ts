@@ -15,6 +15,7 @@ import {
 import { inferLinkLabel, type ImportReviewState } from './reviewModel';
 
 export const RAW_IMPORT_NOTES_HEADING = 'Original Import Notes';
+export const UNASSIGNED_IMPORT_LINES_HEADING = 'Unassigned Import Lines';
 
 /**
  * Converts an ImportReviewState into a canonical CreateResumeInput containing ONLY
@@ -133,6 +134,83 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
       heading: value.heading,
       entries: value.entries.map((entry) => ({ id: createId(), text: entry.text })),
     }));
+
+  const rejectedUnassignedLineNumbers = new Set(
+    state.unassignedLines
+      .filter((item) => item.decision === 'rejected' && item.lineRange !== null)
+      .map((item) => item.lineRange!.startLine),
+  );
+
+  const carriedUnassigned = new Map<number, string>();
+  for (const item of state.unassignedLines) {
+    if (item.decision === 'accepted' && item.value.trim().length > 0) {
+      const lineNum = item.lineRange?.startLine ?? carriedUnassigned.size + 1;
+      carriedUnassigned.set(lineNum, item.value.trim());
+    }
+  }
+
+  // Carry forward unparsed lines from accepted structured blocks unless explicitly rejected
+  // or already captured in the block's edited fields.
+  const collectBlockUnparsed = (
+    unparsed: ReadonlyArray<{ readonly lineNumber: number; readonly normalized: string }>,
+    filledFields: ReadonlyArray<string | undefined>,
+  ) => {
+    const filledLower = filledFields
+      .filter((v): v is string => Boolean(v && v.trim().length > 0))
+      .map((v) => v.trim().toLowerCase());
+
+    for (const line of unparsed) {
+      const trimmed = line.normalized.trim();
+      if (!trimmed || rejectedUnassignedLineNumbers.has(line.lineNumber)) {
+        continue;
+      }
+      const lower = trimmed.toLowerCase();
+      const alreadyCaptured =
+        filledLower.length > 0 && filledLower.every((part) => lower.includes(part));
+      if (!alreadyCaptured && !carriedUnassigned.has(line.lineNumber)) {
+        carriedUnassigned.set(line.lineNumber, trimmed);
+      }
+    }
+  };
+
+  for (const item of state.experience) {
+    if (item.decision === 'accepted') {
+      collectBlockUnparsed(item.value.unparsedLines, [item.value.company, item.value.role]);
+    }
+  }
+  for (const item of state.education) {
+    if (item.decision === 'accepted') {
+      collectBlockUnparsed(item.value.unparsedLines, [
+        item.value.institution,
+        item.value.qualification,
+      ]);
+    }
+  }
+  for (const item of state.projects) {
+    if (item.decision === 'accepted') {
+      collectBlockUnparsed(item.value.unparsedLines, [item.value.title]);
+    }
+  }
+  for (const item of state.certifications) {
+    if (item.decision === 'accepted') {
+      collectBlockUnparsed(item.value.unparsedLines, [item.value.name, item.value.issuer]);
+    }
+  }
+
+  if (carriedUnassigned.size > 0) {
+    const entries = Array.from(carriedUnassigned.entries())
+      .sort(([a], [b]) => a - b)
+      .slice(0, 100)
+      .map(([lineNumber, text]) => ({
+        id: createId(),
+        text: `L${lineNumber}: ${text.slice(0, 480)}`,
+      }));
+    customSections.push({
+      id: createId(),
+      heading: UNASSIGNED_IMPORT_LINES_HEADING,
+      entries,
+    });
+  }
 
   const hiddenSections: SectionKey[] = [];
 

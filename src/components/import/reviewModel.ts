@@ -59,6 +59,7 @@ export interface ImportReviewState {
   readonly languages: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
   readonly publications: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
   readonly customSections: ReadonlyArray<ReviewedItem<CustomSectionCandidate>>;
+  readonly unassignedLines: ReadonlyArray<ReviewedItem<string>>;
 }
 
 /**
@@ -108,6 +109,36 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
     decision: 'pending',
     lineRange: singleLocation ? singleLocation.lineRange : null,
   };
+
+  const unassignedByLine = new Map<number, string>();
+  for (const line of report.unparsedLines) {
+    if (line.normalized.trim().length > 0) {
+      unassignedByLine.set(line.lineNumber, line.normalized.trim());
+    }
+  }
+  const blockUnparsedSources = [
+    ...candidates.experience.flatMap((item) => item.unparsedLines),
+    ...candidates.education.flatMap((item) => item.unparsedLines),
+    ...candidates.projects.flatMap((item) => item.unparsedLines),
+    ...candidates.certifications.flatMap((item) => item.unparsedLines),
+  ];
+  for (const line of blockUnparsedSources) {
+    if (line.normalized.trim().length > 0 && !unassignedByLine.has(line.lineNumber)) {
+      unassignedByLine.set(line.lineNumber, line.normalized.trim());
+    }
+  }
+  const unassignedLines: ReadonlyArray<ReviewedItem<string>> = Array.from(
+    unassignedByLine.entries(),
+  )
+    .sort(([a], [b]) => a - b)
+    .map(([lineNumber, text]) => ({
+      id: `unassigned.${lineNumber}`,
+      label: summarizeTextEntry(text, `Line ${lineNumber}`),
+      value: text,
+      ambiguous: true,
+      decision: 'pending',
+      lineRange: { startLine: lineNumber, endLine: lineNumber },
+    }));
 
   return {
     report,
@@ -211,6 +242,7 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
       decision: 'pending',
       lineRange: section.lineRange,
     })),
+    unassignedLines,
   };
 }
 
@@ -245,5 +277,6 @@ export function acceptAllUnambiguous(state: ImportReviewState): ImportReviewStat
     languages: state.languages.map((item) => autoAcceptItem(item, true)),
     publications: state.publications.map((item) => autoAcceptItem(item, true)),
     customSections: state.customSections, // Always ambiguous -> never auto-accepted
+    unassignedLines: state.unassignedLines, // Always ambiguous -> never auto-accepted
   };
 }

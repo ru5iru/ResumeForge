@@ -74,6 +74,34 @@ export function ImportReviewScreen({
     return list.map((item, idx) => (idx === index ? { ...item, decision } : item));
   }
 
+  function updateItemValue<T>(
+    list: ReadonlyArray<ReviewedItem<T>>,
+    index: number,
+    updater: (value: T) => T,
+    labelFromValue: (value: T, idx: number) => string,
+  ): ReadonlyArray<ReviewedItem<T>> {
+    return list.map((item, idx) => {
+      if (idx !== index) return item;
+      const nextValue = updater(item.value);
+      return {
+        ...item,
+        value: nextValue,
+        label: labelFromValue(nextValue, idx),
+      };
+    });
+  }
+
+  function getSourceLinesForRange(item: ReviewedItem<unknown>): ReadonlyArray<{
+    readonly lineNumber: number;
+    readonly raw: string;
+  }> {
+    if (!item.lineRange) return [];
+    const { startLine, endLine } = item.lineRange;
+    return report.document.lines.filter(
+      (line) => line.lineNumber >= startLine && line.lineNumber <= endLine && !line.isBlank,
+    );
+  }
+
   return (
     <section aria-labelledby="import-review-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -240,14 +268,375 @@ export function ImportReviewScreen({
               </div>
             ) : null}
 
-            {/* Section candidate summaries */}
+            {/* Editable structured block candidates: Experience, Education, Projects, Certifications */}
+            {state.experience.length > 0 ? (
+              <div className="space-y-3" data-slot="review-experience-blocks">
+                <h3 className="m-0 text-sm font-medium text-text">Experience</h3>
+                {state.experience.map((item, idx) => {
+                  const sourceLines = getSourceLinesForRange(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex flex-wrap items-baseline gap-2 text-text">
+                          <strong className="font-medium">{item.label}</strong>
+                          <span className="rf-folio">{formatLineRange(item)}</span>
+                          {item.ambiguous ? (
+                            <span className="text-warning">Needs review (ambiguous)</span>
+                          ) : null}
+                        </span>
+                        <DecisionControls
+                          decision={item.decision}
+                          label={item.label}
+                          disabled={committing}
+                          onSelect={(decision) =>
+                            onChangeState({
+                              ...state,
+                              experience: updateItemList(state.experience, idx, decision),
+                            })
+                          }
+                        />
+                      </div>
+                      {sourceLines.length > 0 ? (
+                        <div className="rounded-xs border border-border bg-surface p-2 font-mono text-[11px] text-text-secondary">
+                          {sourceLines.map((line) => (
+                            <div key={line.lineNumber}>
+                              L{line.lineNumber}: {line.raw}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <Field
+                          id={`review-exp-company-${idx}`}
+                          label={`Experience ${idx + 1} company`}
+                        >
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.company}
+                              disabled={committing}
+                              placeholder="Employer / company"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  experience: updateItemValue(
+                                    state.experience,
+                                    idx,
+                                    (val) => ({ ...val, company: e.target.value }),
+                                    (val, i) =>
+                                      val.company || val.role || `Experience block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                        <Field id={`review-exp-role-${idx}`} label={`Experience ${idx + 1} role`}>
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.role}
+                              disabled={committing}
+                              placeholder="Job title / role"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  experience: updateItemValue(
+                                    state.experience,
+                                    idx,
+                                    (val) => ({ ...val, role: e.target.value }),
+                                    (val, i) =>
+                                      val.company || val.role || `Experience block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {state.education.length > 0 ? (
+              <div className="space-y-3" data-slot="review-education-blocks">
+                <h3 className="m-0 text-sm font-medium text-text">Education</h3>
+                {state.education.map((item, idx) => {
+                  const sourceLines = getSourceLinesForRange(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex flex-wrap items-baseline gap-2 text-text">
+                          <strong className="font-medium">{item.label}</strong>
+                          <span className="rf-folio">{formatLineRange(item)}</span>
+                          {item.ambiguous ? (
+                            <span className="text-warning">Needs review (ambiguous)</span>
+                          ) : null}
+                        </span>
+                        <DecisionControls
+                          decision={item.decision}
+                          label={item.label}
+                          disabled={committing}
+                          onSelect={(decision) =>
+                            onChangeState({
+                              ...state,
+                              education: updateItemList(state.education, idx, decision),
+                            })
+                          }
+                        />
+                      </div>
+                      {sourceLines.length > 0 ? (
+                        <div className="rounded-xs border border-border bg-surface p-2 font-mono text-[11px] text-text-secondary">
+                          {sourceLines.map((line) => (
+                            <div key={line.lineNumber}>
+                              L{line.lineNumber}: {line.raw}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <Field
+                          id={`review-edu-institution-${idx}`}
+                          label={`Education ${idx + 1} institution`}
+                        >
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.institution}
+                              disabled={committing}
+                              placeholder="University / institution"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  education: updateItemValue(
+                                    state.education,
+                                    idx,
+                                    (val) => ({ ...val, institution: e.target.value }),
+                                    (val, i) =>
+                                      val.institution ||
+                                      val.qualification ||
+                                      `Education block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                        <Field
+                          id={`review-edu-qualification-${idx}`}
+                          label={`Education ${idx + 1} qualification`}
+                        >
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.qualification}
+                              disabled={committing}
+                              placeholder="Degree / qualification"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  education: updateItemValue(
+                                    state.education,
+                                    idx,
+                                    (val) => ({ ...val, qualification: e.target.value }),
+                                    (val, i) =>
+                                      val.institution ||
+                                      val.qualification ||
+                                      `Education block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {state.projects.length > 0 ? (
+              <div className="space-y-3" data-slot="review-project-blocks">
+                <h3 className="m-0 text-sm font-medium text-text">Projects</h3>
+                {state.projects.map((item, idx) => {
+                  const sourceLines = getSourceLinesForRange(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex flex-wrap items-baseline gap-2 text-text">
+                          <strong className="font-medium">{item.label}</strong>
+                          <span className="rf-folio">{formatLineRange(item)}</span>
+                          {item.ambiguous ? (
+                            <span className="text-warning">Needs review (ambiguous)</span>
+                          ) : null}
+                        </span>
+                        <DecisionControls
+                          decision={item.decision}
+                          label={item.label}
+                          disabled={committing}
+                          onSelect={(decision) =>
+                            onChangeState({
+                              ...state,
+                              projects: updateItemList(state.projects, idx, decision),
+                            })
+                          }
+                        />
+                      </div>
+                      {sourceLines.length > 0 ? (
+                        <div className="rounded-xs border border-border bg-surface p-2 font-mono text-[11px] text-text-secondary">
+                          {sourceLines.map((line) => (
+                            <div key={line.lineNumber}>
+                              L{line.lineNumber}: {line.raw}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <Field id={`review-proj-title-${idx}`} label={`Project ${idx + 1} title`}>
+                        {(controlProps) => (
+                          <Input
+                            value={item.value.title}
+                            disabled={committing}
+                            placeholder="Project title"
+                            onChange={(e) =>
+                              onChangeState({
+                                ...state,
+                                projects: updateItemValue(
+                                  state.projects,
+                                  idx,
+                                  (val) => ({ ...val, title: e.target.value }),
+                                  (val, i) => val.title || `Project block ${i + 1}`,
+                                ),
+                              })
+                            }
+                            {...controlProps}
+                          />
+                        )}
+                      </Field>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {state.certifications.length > 0 ? (
+              <div className="space-y-3" data-slot="review-certification-blocks">
+                <h3 className="m-0 text-sm font-medium text-text">Certifications</h3>
+                {state.certifications.map((item, idx) => {
+                  const sourceLines = getSourceLinesForRange(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-sm border border-border bg-surface-muted/50 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex flex-wrap items-baseline gap-2 text-text">
+                          <strong className="font-medium">{item.label}</strong>
+                          <span className="rf-folio">{formatLineRange(item)}</span>
+                          {item.ambiguous ? (
+                            <span className="text-warning">Needs review (ambiguous)</span>
+                          ) : null}
+                        </span>
+                        <DecisionControls
+                          decision={item.decision}
+                          label={item.label}
+                          disabled={committing}
+                          onSelect={(decision) =>
+                            onChangeState({
+                              ...state,
+                              certifications: updateItemList(state.certifications, idx, decision),
+                            })
+                          }
+                        />
+                      </div>
+                      {sourceLines.length > 0 ? (
+                        <div className="rounded-xs border border-border bg-surface p-2 font-mono text-[11px] text-text-secondary">
+                          {sourceLines.map((line) => (
+                            <div key={line.lineNumber}>
+                              L{line.lineNumber}: {line.raw}
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <Field
+                          id={`review-cert-name-${idx}`}
+                          label={`Certification ${idx + 1} name`}
+                        >
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.name}
+                              disabled={committing}
+                              placeholder="Certification name"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  certifications: updateItemValue(
+                                    state.certifications,
+                                    idx,
+                                    (val) => ({ ...val, name: e.target.value }),
+                                    (val, i) => val.name || `Certification block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                        <Field
+                          id={`review-cert-issuer-${idx}`}
+                          label={`Certification ${idx + 1} issuer`}
+                        >
+                          {(controlProps) => (
+                            <Input
+                              value={item.value.issuer ?? ''}
+                              disabled={committing}
+                              placeholder="Issuing organization"
+                              onChange={(e) =>
+                                onChangeState({
+                                  ...state,
+                                  certifications: updateItemValue(
+                                    state.certifications,
+                                    idx,
+                                    (val) => {
+                                      const nextIssuer = e.target.value;
+                                      if (nextIssuer.trim().length > 0) {
+                                        return { ...val, issuer: nextIssuer };
+                                      }
+                                      const rest = { ...val };
+                                      delete (rest as { issuer?: string }).issuer;
+                                      return rest;
+                                    },
+                                    (val, i) => val.name || `Certification block ${i + 1}`,
+                                  ),
+                                })
+                              }
+                              {...controlProps}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {/* Remaining section candidate summaries */}
             {(
               [
-                ['Experience', 'experience', state.experience],
-                ['Education', 'education', state.education],
                 ['Skills', 'skills', state.skills],
-                ['Projects', 'projects', state.projects],
-                ['Certifications', 'certifications', state.certifications],
                 ['Achievements', 'achievements', state.achievements],
                 ['Languages', 'languages', state.languages],
                 ['Publications', 'publications', state.publications],
@@ -290,19 +679,41 @@ export function ImportReviewScreen({
               ) : null,
             )}
 
-            {/* Unparsed lines explicitly visible */}
-            {report.unparsedLines.length > 0 ? (
-              <div className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 p-3 text-xs">
-                <p className="mt-0 mb-2 font-medium text-text">
-                  Unparsed lines retained for manual entry ({report.unparsedLines.length})
+            {/* Unassigned / unparsed lines explicitly visible with keep/discard controls */}
+            {state.unassignedLines.length > 0 ? (
+              <div
+                data-slot="unassigned-import-lines"
+                className="flex flex-col gap-2 rounded-sm border border-dashed border-border-strong bg-surface-muted/60 p-3 text-xs"
+              >
+                <p className="m-0 font-medium text-text">
+                  Unparsed lines retained for manual entry — needs a home (
+                  {state.unassignedLines.length})
                 </p>
-                <ul className="m-0 list-none space-y-1 p-0 font-mono text-text-muted tabular-nums">
-                  {report.unparsedLines.map((line) => (
-                    <li key={line.lineNumber}>
-                      L{line.lineNumber}: {line.raw}
-                    </li>
-                  ))}
-                </ul>
+                <p className="m-0 text-text-secondary">
+                  Accept a line to keep it visibly in an Unassigned Import Lines section, or reject
+                  it to discard.
+                </p>
+                {state.unassignedLines.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-border bg-surface p-2"
+                  >
+                    <span className="font-mono text-text tabular-nums">
+                      {formatLineRange(item)}: {item.value}
+                    </span>
+                    <DecisionControls
+                      decision={item.decision}
+                      label={`Unassigned line ${item.lineRange?.startLine ?? idx + 1}`}
+                      disabled={committing}
+                      onSelect={(decision) =>
+                        onChangeState({
+                          ...state,
+                          unassignedLines: updateItemList(state.unassignedLines, idx, decision),
+                        })
+                      }
+                    />
+                  </div>
+                ))}
               </div>
             ) : null}
 
