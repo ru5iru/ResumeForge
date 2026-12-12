@@ -1246,9 +1246,9 @@ function SettingsPage() {
         />
         <p role="status" className="m-0 text-text tabular-nums">
           {storageHealth === null
-            ? 'Checking local IndexedDB storageâ€¦'
+            ? 'Checking local IndexedDB storage…'
             : storageHealth.ok
-              ? `IndexedDB ready Â· ${storageHealth.stores.length} object stores`
+              ? `IndexedDB ready · ${storageHealth.stores.length} object stores`
               : `Storage unavailable: ${storageHealth.message}`}
         </p>
       </div>
