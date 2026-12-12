@@ -2217,7 +2217,7 @@
     ],
     "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause. Plan: AUDIT_FIX_PLAN.md, RF-202",
     "acceptance": "ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-203",

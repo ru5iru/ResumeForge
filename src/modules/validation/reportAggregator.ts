@@ -17,6 +17,7 @@ import {
   PAGE_LENGTH_GUIDANCE_RULE_ID,
 } from './dateAndLengthRule';
 import { DUPLICATE_TEXT_RULE_ID, evaluateDuplicateText } from './duplicateTextRule';
+import { detectUnsupportedLatexScripts } from '../templates';
 import { buildExpectedTextModel } from './expectedTextModel';
 import { evaluateFontDiagnostic, FONT_DIAGNOSTIC_RULE_ID } from './fontDiagnosticRule';
 import { evaluateSectionHeadings, HEADINGS_RULE_ID } from './headingsRule';
@@ -82,7 +83,8 @@ const RULE_GUIDANCE: Readonly<Record<string, RuleGuidanceMetadata>> = {
     title: 'PDF text extraction',
     limitation:
       'Uses browser PDF.js text extraction; employer ATS parsers may use different PDF engines.',
-    correctiveAction: 'Compile from text-based LaTeX rather than rasterized or scanned images.',
+    correctiveAction:
+      'Recompile the PDF; if text still cannot be extracted, check the compile diagnostics for TeX errors.',
   },
   [TEXT_COMPLETENESS_RULE_ID]: {
     title: 'Text completeness',
@@ -149,7 +151,61 @@ const RULE_GUIDANCE: Readonly<Record<string, RuleGuidanceMetadata>> = {
   },
 };
 
-function enrichCheck(ruleResult: ValidationRuleResult): EnrichedValidationCheck {
+interface CauseContext {
+  readonly sourceMode: SourceMode;
+  readonly unsupportedScripts: readonly string[];
+  readonly extractionErrorCode?: string;
+}
+
+const EXTRACTION_FAILURE_ACTIONS: Readonly<Record<string, string>> = {
+  EMPTY_PDF:
+    'The compiler returned an empty file. Recompile the PDF; if it stays empty, check the compile diagnostics for a TeX error.',
+  MALFORMED_PDF:
+    'The PDF could not be parsed. Recompile the PDF; the file may have been truncated by an interrupted compile.',
+  NO_EXTRACTABLE_TEXT:
+    'The PDF has pages but no selectable text. Check that the resume has visible content and that custom LaTeX does not convert text to images or outlines.',
+};
+
+/**
+ * Names the actual cause of a failure instead of blaming the user's LaTeX by
+ * default. Generated source is produced by ResumeForge, so it is never described
+ * as hand-written LaTeX; unsupported scripts are named explicitly (ADR-0002).
+ */
+function resolveCorrectiveAction(
+  ruleResult: ValidationRuleResult,
+  fallback: string,
+  ctx: CauseContext,
+): string {
+  if (ruleResult.ruleId === PDF_TEXT_EXTRACTION_RULE_ID && ruleResult.status === 'fail') {
+    return (
+      (ctx.extractionErrorCode ? EXTRACTION_FAILURE_ACTIONS[ctx.extractionErrorCode] : undefined) ??
+      fallback
+    );
+  }
+
+  const isProblem = ruleResult.status === 'fail' || ruleResult.status === 'warn';
+  if (!isProblem) {
+    return fallback;
+  }
+
+  if (ruleResult.ruleId === TEXT_COMPLETENESS_RULE_ID) {
+    if (ctx.unsupportedScripts.length > 0) {
+      return `Text written in ${ctx.unsupportedScripts.join(', ')} cannot be typeset by the pdfLaTeX engine (ADR-0002), so those characters are missing from the PDF. This is not an error in your LaTeX: replace them with Latin text, or export .tex and compile it with XeLaTeX or LuaLaTeX.`;
+    }
+    if (ctx.sourceMode === 'generated') {
+      return 'ResumeForge generated this LaTeX, so the missing text is not caused by hand-written LaTeX. Recompile the PDF; if it persists, try another template or font in Formatting settings.';
+    }
+    return 'Check your custom LaTeX: make sure each missing contact, heading, or bullet field is present, visible and properly escaped.';
+  }
+
+  if (ruleResult.ruleId === DUPLICATE_TEXT_RULE_ID && ctx.sourceMode === 'generated') {
+    return 'ResumeForge generated this LaTeX, so duplicated text is not caused by hand-written macros. Recompile the PDF, or try another template if the repeats persist.';
+  }
+
+  return fallback;
+}
+
+function enrichCheck(ruleResult: ValidationRuleResult, ctx: CauseContext): EnrichedValidationCheck {
   const meta = RULE_GUIDANCE[ruleResult.ruleId] ?? {
     title: ruleResult.ruleId,
     limitation: 'Automated local heuristic check with limited scope.',
@@ -166,7 +222,7 @@ function enrichCheck(ruleResult: ValidationRuleResult): EnrichedValidationCheck 
     title: meta.title,
     evidence,
     limitation,
-    correctiveAction: meta.correctiveAction,
+    correctiveAction: resolveCorrectiveAction(ruleResult, meta.correctiveAction, ctx),
   };
 }
 
@@ -309,7 +365,15 @@ export function aggregateValidationReport(
     rules,
   });
 
-  const checks = report.rules.map(enrichCheck);
+  const resumeText = buildExpectedTextModel(input.resume, input.sourceMode)
+    .anchors.map((anchor) => anchor.rawText)
+    .join('\n');
+  const ctx: CauseContext = {
+    sourceMode: input.sourceMode,
+    unsupportedScripts: detectUnsupportedLatexScripts(resumeText).map((w) => w.script),
+    ...(input.extractionResult.ok ? {} : { extractionErrorCode: input.extractionResult.code }),
+  };
+  const checks = report.rules.map((rule) => enrichCheck(rule, ctx));
   const { severityCounts, statusCounts } = buildCounts(report.rules);
 
   return {
