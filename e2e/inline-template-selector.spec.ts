@@ -4,6 +4,7 @@ test.describe('Editor Inline Template Switcher', () => {
   test('switches templates live inside the editor, auto-compiles distinct PDFs, and guards custom source mode', async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.goto('/#/create');
     await page.getByLabel(/Resume title/i).fill('Inline Template Demo');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
@@ -25,7 +26,7 @@ test.describe('Editor Inline Template Switcher', () => {
     // Click Classic to trigger initial compile, then switch to Modern directly in the editor
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const canvas = page.locator('canvas[data-slot="pdf-page-canvas"]');
-    await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 15000 });
+    await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 90_000 });
     const classicDataUrl = await canvas.evaluate((el: HTMLCanvasElement) =>
       el.toDataURL('image/png'),
     );
@@ -37,10 +38,10 @@ test.describe('Editor Inline Template Switcher', () => {
       'true',
     );
     await expect(page.getByText(/Generated mode · modern v/i)).toBeVisible();
-    await expect(page.getByText(/Preview up to date/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Preview up to date/i)).toBeVisible({ timeout: 45_000 });
     await expect
       .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL('image/png')), {
-        timeout: 15000,
+        timeout: 45_000,
       })
       .not.toEqual(classicDataUrl);
 

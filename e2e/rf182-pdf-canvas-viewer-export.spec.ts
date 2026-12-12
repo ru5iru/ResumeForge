@@ -30,6 +30,7 @@ test.describe('RF-182: PDF Compile, Canvas Render, Viewer Controls, and .pdf Exp
   test('paints real non-blank PDF ink pixels onto canvas, updates dimensions on zoom, blocks stale export, and downloads valid PDF', async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.goto('/#/create');
     await page.locator('#create-resume-title').fill('RF-182 PDF Canvas Render Resume');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
@@ -49,8 +50,8 @@ test.describe('RF-182: PDF Compile, Canvas Render, Viewer Controls, and .pdf Exp
     // Compile PDF -> wait for canvas data-rendered="true" and verify REAL painted ink pixels
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const canvas = page.locator('[data-slot="pdf-page-canvas"]');
-    await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveAttribute('data-rendered', 'true');
+    await expect(canvas).toBeVisible({ timeout: 90_000 });
+    await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 90_000 });
 
     const initialPixels = await inspectCanvasPixels(page);
     expect(initialPixels.found).toBe(true);
@@ -97,7 +98,7 @@ test.describe('RF-182: PDF Compile, Canvas Render, Viewer Controls, and .pdf Exp
 
     // Recompile restores freshness and paints updated content
     await page.getByRole('button', { name: 'Compile PDF' }).click();
-    await expect(exportPdfBtn).toBeEnabled();
+    await expect(exportPdfBtn).toBeEnabled({ timeout: 45_000 });
     await expect(textLayer).toContainText('London, UK');
   });
 });

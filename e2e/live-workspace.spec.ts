@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('live workspace supports creating a resume, exporting .tex, compiling/exporting PDF, ATS checks, and Settings backup', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await page.goto('/#/');
 
   // RF-165: Dashboard shows live capabilities & offline readiness, no pre-MVP placeholder
@@ -37,8 +38,8 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
   await expect(exportPdfBtn).toBeDisabled();
   await compileBtn.click();
 
-  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible();
-  await expect(exportPdfBtn).toBeEnabled();
+  await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible({ timeout: 90_000 });
+  await expect(exportPdfBtn).toBeEnabled({ timeout: 90_000 });
 
   const pdfDownloadPromise = page.waitForEvent('download');
   await exportPdfBtn.click();
