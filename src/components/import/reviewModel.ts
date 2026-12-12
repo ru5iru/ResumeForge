@@ -1,13 +1,18 @@
-import type {
-  CertificationCandidate,
-  CustomSectionCandidate,
-  EducationCandidate,
-  ExperienceCandidate,
-  ParseResumeReport,
-  ProjectCandidate,
-  SkillGroupCandidate,
-  SourceLineRange,
-  TextEntryCandidate,
+import {
+  suggestUnlabeledCertification,
+  suggestUnlabeledEducation,
+  suggestUnlabeledExperience,
+  suggestUnlabeledName,
+  suggestUnlabeledProject,
+  type CertificationCandidate,
+  type CustomSectionCandidate,
+  type EducationCandidate,
+  type ExperienceCandidate,
+  type ParseResumeReport,
+  type ProjectCandidate,
+  type SkillGroupCandidate,
+  type SourceLineRange,
+  type TextEntryCandidate,
 } from '../../modules/parser';
 
 export type ReviewDecision = 'pending' | 'accepted' | 'rejected';
@@ -71,13 +76,15 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
   const { candidates } = report;
 
   const singleName = candidates.names.length === 1 ? candidates.names[0] : undefined;
+  const suggestedName =
+    candidates.names.length === 0 ? suggestUnlabeledName(report.unparsedLines) : null;
   const fullName: ReviewedItem<string> = {
     id: 'contact.fullName',
     label: 'Full name',
-    value: singleName ? singleName.value : '',
+    value: singleName ? singleName.value : suggestedName ? suggestedName.value : '',
     ambiguous: candidates.names.length !== 1,
     decision: 'pending',
-    lineRange: singleName ? singleName.lineRange : null,
+    lineRange: singleName ? singleName.lineRange : suggestedName ? suggestedName.lineRange : null,
   };
 
   const singleEmail = candidates.emails.length === 1 ? candidates.emails[0] : undefined;
@@ -166,26 +173,57 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
           lineRange: candidates.summary.lineRange,
         }
       : null,
-    experience: candidates.experience.map((item, idx) => ({
-      id: `experience.${idx}`,
-      label: item.company || item.role || `Experience block ${idx + 1}`,
-      value: item,
-      ambiguous:
-        item.company.length === 0 || item.role.length === 0 || item.unparsedLines.length > 0,
-      decision: 'pending',
-      lineRange: item.lineRange,
-    })),
-    education: candidates.education.map((item, idx) => ({
-      id: `education.${idx}`,
-      label: item.institution || item.qualification || `Education block ${idx + 1}`,
-      value: item,
-      ambiguous:
-        item.institution.length === 0 ||
-        item.qualification.length === 0 ||
-        item.unparsedLines.length > 0,
-      decision: 'pending',
-      lineRange: item.lineRange,
-    })),
+    experience: candidates.experience.map((item, idx) => {
+      const suggestion = suggestUnlabeledExperience(item);
+      const merged: ExperienceCandidate = suggestion
+        ? {
+            ...item,
+            role: suggestion.role,
+            company: suggestion.company,
+            ...(suggestion.start && !item.start ? { start: suggestion.start } : {}),
+            ...(suggestion.end && !item.end ? { end: suggestion.end } : {}),
+            ...(suggestion.current !== undefined && !item.current
+              ? { current: suggestion.current }
+              : {}),
+          }
+        : item;
+      return {
+        id: `experience.${idx}`,
+        label: merged.company || merged.role || `Experience block ${idx + 1}`,
+        value: merged,
+        ambiguous:
+          suggestion !== null ||
+          item.company.length === 0 ||
+          item.role.length === 0 ||
+          item.unparsedLines.length > 0,
+        decision: 'pending',
+        lineRange: item.lineRange,
+      };
+    }),
+    education: candidates.education.map((item, idx) => {
+      const suggestion = suggestUnlabeledEducation(item);
+      const merged: EducationCandidate = suggestion
+        ? {
+            ...item,
+            qualification: suggestion.qualification,
+            institution: suggestion.institution,
+            ...(suggestion.start && !item.start ? { start: suggestion.start } : {}),
+            ...(suggestion.end && !item.end ? { end: suggestion.end } : {}),
+          }
+        : item;
+      return {
+        id: `education.${idx}`,
+        label: merged.institution || merged.qualification || `Education block ${idx + 1}`,
+        value: merged,
+        ambiguous:
+          suggestion !== null ||
+          item.institution.length === 0 ||
+          item.qualification.length === 0 ||
+          item.unparsedLines.length > 0,
+        decision: 'pending',
+        lineRange: item.lineRange,
+      };
+    }),
     skills: candidates.skills.map((group, idx) => ({
       id: `skills.${idx}`,
       label: group.label || `Skill group ${idx + 1}`,
@@ -194,22 +232,46 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
       decision: 'pending',
       lineRange: group.lineRange,
     })),
-    projects: candidates.projects.map((project, idx) => ({
-      id: `projects.${idx}`,
-      label: project.title || `Project block ${idx + 1}`,
-      value: project,
-      ambiguous: project.title.length === 0 || project.unparsedLines.length > 0,
-      decision: 'pending',
-      lineRange: project.lineRange,
-    })),
-    certifications: candidates.certifications.map((cert, idx) => ({
-      id: `certifications.${idx}`,
-      label: cert.name || `Certification block ${idx + 1}`,
-      value: cert,
-      ambiguous: cert.name.length === 0 || cert.unparsedLines.length > 0,
-      decision: 'pending',
-      lineRange: cert.lineRange,
-    })),
+    projects: candidates.projects.map((project, idx) => {
+      const suggestion = suggestUnlabeledProject(project);
+      const merged: ProjectCandidate = suggestion
+        ? {
+            ...project,
+            title: suggestion.title,
+            ...(suggestion.description && !project.description
+              ? { description: suggestion.description }
+              : {}),
+          }
+        : project;
+      return {
+        id: `projects.${idx}`,
+        label: merged.title || `Project block ${idx + 1}`,
+        value: merged,
+        ambiguous:
+          suggestion !== null || project.title.length === 0 || project.unparsedLines.length > 0,
+        decision: 'pending',
+        lineRange: project.lineRange,
+      };
+    }),
+    certifications: candidates.certifications.map((cert, idx) => {
+      const suggestion = suggestUnlabeledCertification(cert);
+      const merged: CertificationCandidate = suggestion
+        ? {
+            ...cert,
+            name: suggestion.name,
+            ...(suggestion.issuer && !cert.issuer ? { issuer: suggestion.issuer } : {}),
+            ...(suggestion.issued && !cert.issued ? { issued: suggestion.issued } : {}),
+          }
+        : cert;
+      return {
+        id: `certifications.${idx}`,
+        label: merged.name || `Certification block ${idx + 1}`,
+        value: merged,
+        ambiguous: suggestion !== null || cert.name.length === 0 || cert.unparsedLines.length > 0,
+        decision: 'pending',
+        lineRange: cert.lineRange,
+      };
+    }),
     achievements: candidates.achievements.map((entry, idx) => ({
       id: `achievements.${idx}`,
       label: summarizeTextEntry(entry.text, `Achievement ${idx + 1}`),

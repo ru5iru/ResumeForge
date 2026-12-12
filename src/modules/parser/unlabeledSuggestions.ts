@@ -1,0 +1,271 @@
+import type { PartialDate } from '../core';
+import { extractDateRangeFromText } from './dateExtractor';
+import type { EducationCandidate } from './educationExtractor';
+import type { ExperienceCandidate } from './experienceExtractor';
+import type { CertificationCandidate } from './extrasExtractor';
+import type { NormalizedLine, SourceLineRange } from './normalize';
+import type { ProjectCandidate } from './projectsExtractor';
+
+export interface SuggestedName {
+  readonly value: string;
+  readonly lineRange: SourceLineRange;
+  readonly ambiguous: true;
+}
+
+export interface SuggestedExperienceFields {
+  readonly role: string;
+  readonly company: string;
+  readonly start?: PartialDate;
+  readonly end?: PartialDate;
+  readonly current?: boolean;
+  readonly ambiguous: true;
+}
+
+export interface SuggestedEducationFields {
+  readonly qualification: string;
+  readonly institution: string;
+  readonly start?: PartialDate;
+  readonly end?: PartialDate;
+  readonly ambiguous: true;
+}
+
+export interface SuggestedProjectFields {
+  readonly title: string;
+  readonly description?: string;
+  readonly ambiguous: true;
+}
+
+export interface SuggestedCertificationFields {
+  readonly name: string;
+  readonly issuer?: string;
+  readonly issued?: PartialDate;
+  readonly ambiguous: true;
+}
+
+const CONTACT_OR_NOISE_PATTERN = /@|https?:\/\/|www\.|\d|:|\|/;
+const NAME_WORD_PATTERN = /^[\p{L}][\p{L}'’-]*$/u;
+
+/**
+ * Deterministically suggests an unlabeled full name from the first clean
+ * non-blank header line containing 2–4 alphabetic name words (no digits,
+ * emails, URLs, colons, or pipes). Always marked `ambiguous: true`.
+ */
+export function suggestUnlabeledName(
+  headerLines: ReadonlyArray<NormalizedLine>,
+): SuggestedName | null {
+  for (const line of headerLines) {
+    if (line.isBlank) continue;
+    const trimmed = line.normalized.trim();
+    if (trimmed.length < 3 || trimmed.length > 60) continue;
+    if (CONTACT_OR_NOISE_PATTERN.test(trimmed)) continue;
+
+    const words = trimmed.split(/\s+/);
+    if (words.length < 2 || words.length > 4) continue;
+    if (!words.every((word) => NAME_WORD_PATTERN.test(word))) continue;
+
+    return {
+      value: trimmed,
+      lineRange: { startLine: line.lineNumber, endLine: line.lineNumber },
+      ambiguous: true,
+    };
+  }
+  return null;
+}
+
+/**
+ * Deterministically suggests Role, Company, and optional dates from common
+ * unlabeled experience header lines:
+ * - "Title | Company | dates" or "Title | Company"
+ * - "Title, Company"
+ * - "Title at Company" / "Title @ Company"
+ * Always marked `ambiguous: true`; never invents facts.
+ */
+export function suggestUnlabeledExperience(
+  candidate: ExperienceCandidate,
+): SuggestedExperienceFields | null {
+  if (candidate.company.length > 0 || candidate.role.length > 0) {
+    return null;
+  }
+
+  for (const line of candidate.unparsedLines) {
+    const text = line.normalized.trim();
+    if (text.length === 0 || text.length > 160) continue;
+
+    // Pattern 1: "Title | Company" or "Title | Company | dates"
+    if (text.includes('|')) {
+      const parts = text
+        .split('|')
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      if (parts.length >= 2 && parts.length <= 3 && parts[0] && parts[1]) {
+        const third = parts[2];
+        const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
+        return {
+          role: parts[0],
+          company: parts[1],
+          ...(parsedDate?.start ? { start: parsedDate.start } : {}),
+          ...(parsedDate?.end ? { end: parsedDate.end } : {}),
+          ...(parsedDate ? { current: parsedDate.current } : {}),
+          ambiguous: true,
+        };
+      }
+    }
+
+    // Pattern 2: "Title at Company" or "Title @ Company"
+    const atMatch = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(text);
+    if (atMatch?.[1] && atMatch[2]) {
+      const role = atMatch[1].trim();
+      const company = atMatch[2].trim();
+      if (role.length > 0 && company.length > 0 && role.length <= 80 && company.length <= 80) {
+        return { role, company, ambiguous: true };
+      }
+    }
+
+    // Pattern 3: "Title, Company" (exactly two non-empty comma-separated segments)
+    if (text.includes(',')) {
+      const parts = text
+        .split(',')
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      if (parts.length === 2 && parts[0] && parts[1]) {
+        if (parts[0].length <= 80 && parts[1].length <= 80) {
+          return {
+            role: parts[0],
+            company: parts[1],
+            ambiguous: true,
+          };
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Deterministically suggests Qualification, Institution, and optional years from
+ * common unlabeled education lines:
+ * - "Degree | University | years" or "Degree | University"
+ * - "Degree, University, years" or "Degree, University"
+ * Always marked `ambiguous: true`.
+ */
+export function suggestUnlabeledEducation(
+  candidate: EducationCandidate,
+): SuggestedEducationFields | null {
+  if (candidate.institution.length > 0 || candidate.qualification.length > 0) {
+    return null;
+  }
+
+  for (const line of candidate.unparsedLines) {
+    const text = line.normalized.trim();
+    if (text.length === 0 || text.length > 180) continue;
+
+    const delimiter = text.includes('|') ? '|' : text.includes(',') ? ',' : null;
+    if (!delimiter) continue;
+
+    const parts = text
+      .split(delimiter)
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0);
+    if (parts.length >= 2 && parts.length <= 3 && parts[0] && parts[1]) {
+      const third = parts[2];
+      const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
+      return {
+        qualification: parts[0],
+        institution: parts[1],
+        ...(parsedDate?.start ? { start: parsedDate.start } : {}),
+        ...(parsedDate?.end ? { end: parsedDate.end } : {}),
+        ambiguous: true,
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Deterministically suggests a Project title (and optional short description)
+ * from the first non-URL unlabeled project line. Always marked `ambiguous: true`.
+ */
+export function suggestUnlabeledProject(
+  candidate: ProjectCandidate,
+): SuggestedProjectFields | null {
+  if (candidate.title.length > 0) {
+    return null;
+  }
+
+  for (const line of candidate.unparsedLines) {
+    const text = line.normalized.trim();
+    if (text.length === 0 || text.length > 120 || /^https?:\/\//i.test(text)) {
+      continue;
+    }
+
+    const splitMatch = /^([^|–—-]+?)\s*(?:\||–|—|-)\s+(.+)$/.exec(text);
+    if (splitMatch?.[1] && splitMatch[2]) {
+      return {
+        title: splitMatch[1].trim(),
+        description: splitMatch[2].trim(),
+        ambiguous: true,
+      };
+    }
+
+    return {
+      title: text,
+      ambiguous: true,
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Deterministically suggests Certification name, issuer, and optional year from
+ * common unlabeled certification lines ("Cert | Issuer | 2025", "Cert, Issuer",
+ * or "Cert - Issuer"). Always marked `ambiguous: true`.
+ */
+export function suggestUnlabeledCertification(
+  candidate: CertificationCandidate,
+): SuggestedCertificationFields | null {
+  if (candidate.name.length > 0) {
+    return null;
+  }
+
+  for (const line of candidate.unparsedLines) {
+    const text = line.normalized.trim();
+    if (text.length === 0 || text.length > 160 || /^https?:\/\//i.test(text)) {
+      continue;
+    }
+
+    const delimiter = text.includes('|')
+      ? '|'
+      : text.includes(',')
+        ? ','
+        : /\s+[-–—]\s+/.test(text)
+          ? ' - '
+          : null;
+
+    if (delimiter) {
+      const parts = (delimiter === ' - ' ? text.split(/\s+[-–—]\s+/) : text.split(delimiter))
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      if (parts.length >= 2 && parts.length <= 3 && parts[0]) {
+        const issuer = parts[1];
+        const third = parts[2];
+        const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
+        return {
+          name: parts[0],
+          ...(issuer ? { issuer } : {}),
+          ...(parsedDate?.start ? { issued: parsedDate.start } : {}),
+          ambiguous: true,
+        };
+      }
+    }
+
+    return {
+      name: text,
+      ambiguous: true,
+    };
+  }
+
+  return null;
+}

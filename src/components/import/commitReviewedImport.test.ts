@@ -108,7 +108,7 @@ describe('commitReviewedImport', () => {
       'Name: Jordan Taylor',
       '',
       'EXPERIENCE',
-      'Senior Engineer, Acme Ltd',
+      'Led platform reliability across Acme Ltd',
       '- Built deterministic local tools',
     ].join('\n');
 

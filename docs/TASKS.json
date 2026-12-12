@@ -2151,7 +2151,7 @@
     ],
     "deliverable": "Deterministic patterns for common unlabeled name, role and company, education, project and certification lines, always marked ambiguous and never applied without confirmation. Plan: AUDIT_FIX_PLAN.md, RF-196",
     "acceptance": "Fixtures for common layouts produce correct suggestions; Accept unambiguous applies none of them; no facts are invented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-197",

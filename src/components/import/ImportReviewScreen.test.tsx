@@ -20,9 +20,9 @@ describe('ImportReviewScreen and reviewModel', () => {
     const report = parseResume(raw);
     const initial = createInitialReviewState(report);
 
-    // Unlabeled name and multiple emails must be marked ambiguous and left blank + pending
+    // Unlabeled name is suggested for confirmation (RF-196) but remains ambiguous & pending; multiple emails remain blank & pending
     expect(initial.fullName.ambiguous).toBe(true);
-    expect(initial.fullName.value).toBe('');
+    expect(initial.fullName.value).toBe('Alex Example');
     expect(initial.fullName.decision).toBe('pending');
     expect(initial.email.ambiguous).toBe(true);
     expect(initial.email.value).toBe('');
