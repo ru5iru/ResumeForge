@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import type { FieldErrors, Resolver } from 'react-hook-form';
 import { createId } from '../../modules/core';
@@ -68,12 +69,27 @@ export function ContactForm({
     control,
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<ContactFormValues>({
     defaultValues: contactToFormValues(initialContact),
     resolver: contactFormResolver,
     mode: 'onBlur',
   });
+
+  const lastSyncedContactRef = useRef<string>(JSON.stringify(contactToFormValues(initialContact)));
+
+  useEffect(() => {
+    const nextValues = contactToFormValues(initialContact);
+    const serialized = JSON.stringify(nextValues);
+    if (serialized === lastSyncedContactRef.current) {
+      return;
+    }
+    if (!isDirty) {
+      lastSyncedContactRef.current = serialized;
+      reset(nextValues);
+    }
+  }, [initialContact, isDirty, reset]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -83,10 +99,11 @@ export function ContactForm({
 
   const watchedLinks = useWatch({ control, name: 'links' }) ?? [];
 
-  const submitHandler = handleSubmit((values) => {
+  const submitHandler = handleSubmit(async (values) => {
     const result = validateAndNormalizeContactForm(values);
     if (result.ok) {
-      void onSaveContact(result.contact);
+      await onSaveContact(result.contact);
+      reset(contactToFormValues(result.contact));
     }
   });
 

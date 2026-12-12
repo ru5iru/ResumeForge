@@ -4,13 +4,17 @@ test.describe('RF-172: Shared UI Primitives and Dialogs interaction & keyboard s
   test('Dialog supports keyboard Space/Enter open, header Close button, backdrop click, Escape close, and focus restoration', async ({
     page,
   }) => {
-    await page.goto('/#/');
+    await page.goto('/#/create');
+    await page.locator('#create-resume-title').fill('RF-172 Dialog Fixture');
+    await page.getByRole('button', { name: 'Create blank resume' }).click();
+    await page.waitForURL(/#\/editor\//);
 
-    const trigger = page.getByRole('button', { name: 'New resume dialog' });
+    await page.goto('/#/');
+    const trigger = page.getByRole('button', { name: 'Delete RF-172 Dialog Fixture' });
     await trigger.focus();
     await page.keyboard.press('Space');
 
-    const dialog = page.getByRole('dialog', { name: 'Create draft title' });
+    const dialog = page.getByRole('dialog', { name: 'Delete resume?' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('aria-labelledby', /.+/);
     await expect(dialog).toHaveAttribute('aria-describedby', /.+/);
@@ -31,15 +35,9 @@ test.describe('RF-172: Shared UI Primitives and Dialogs interaction & keyboard s
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
 
-    // Reopen -> submit whitespace-only input -> verify aria-invalid & error alert, then Escape closes
+    // Reopen -> Escape closes -> focus returns to trigger
     await page.keyboard.press('Enter');
-    const input = page.getByLabel('Resume title');
-    await input.fill('   ');
-    await page.getByRole('button', { name: 'Save title' }).click();
-    await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(input).toHaveAttribute('aria-describedby', /.+/);
-    await expect(page.getByRole('alert')).toContainText('Enter a resume title before continuing.');
-
+    await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();

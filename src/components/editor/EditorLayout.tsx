@@ -193,8 +193,8 @@ export function EditorLayout({
         </>
       ) : null}
       <p className="m-0 text-sm text-text-secondary">
-        Local WebAssembly PDF preview, freshness banner, and ATS extraction checks render in this
-        secondary slot.
+        Local PDF preview, freshness banner, and ATS extraction checks render in this secondary
+        slot.
       </p>
     </div>
   );

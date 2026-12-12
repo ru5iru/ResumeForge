@@ -2052,7 +2052,7 @@
     ],
     "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5). Plan: AUDIT_FIX_PLAN.md, RF-187",
     "acceptance": "With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-188",
@@ -2063,7 +2063,7 @@
     ],
     "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188",
     "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-189",
@@ -2074,7 +2074,7 @@
     ],
     "deliverable": "Remove the LaTeX proof-of-concept fixture, the New resume dialog that saves nothing and the capabilities card; keep resume actions reachable. Plan: AUDIT_FIX_PLAN.md, RF-189",
     "acceptance": "Dashboard shows only user-facing content and every button has a persisted effect; E2E tests updated.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-190",
@@ -2085,7 +2085,7 @@
     ],
     "deliverable": "Rewrite README status and quick start; correct USER_GUIDE and CHANGELOG claims about WASM compilation, offline use, install, update banner and single-resume backup; add a Known issues section. Plan: AUDIT_FIX_PLAN.md, RF-190",
     "acceptance": "Every documented capability is reproducible in the built app or listed as a known issue.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-191",
@@ -2096,7 +2096,7 @@
     ],
     "deliverable": "Remove revision-keyed form remounts so saving formatting, visibility, order or template does not reset other forms (F4). Plan: AUDIT_FIX_PLAN.md, RF-191",
     "acceptance": "Type in Contact, toggle section visibility and change template: the typed value remains.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-192",

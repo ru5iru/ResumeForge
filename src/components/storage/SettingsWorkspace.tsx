@@ -20,7 +20,7 @@ import {
 import { DB_SCHEMA_VERSION, getDefaultDatabase } from '../../modules/storage/db';
 import { openAndMigrateDatabase } from '../../modules/storage/migrations';
 import { RestorePreviewDialog } from '../backup';
-import { OfflineReadinessIndicator } from '../offline';
+import { OfflineReadinessIndicator, useOfflineReadiness } from '../offline';
 import { Button } from '../ui';
 import { StorageSettingsPanel } from './StorageSettingsPanel';
 
@@ -31,9 +31,7 @@ interface PendingRestorePayload {
 }
 
 export function SettingsWorkspace() {
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
+  const { snapshot: offlineSnapshot } = useOfflineReadiness();
   const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [persistApiSupported, setPersistApiSupported] = useState<boolean>(false);
@@ -42,18 +40,6 @@ export function SettingsWorkspace() {
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const [pendingRestore, setPendingRestore] = useState<PendingRestorePayload | null>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
 
   const refreshStorageInfo = useCallback(async () => {
     const estimate = await getStorageQuotaEstimate();
@@ -274,15 +260,7 @@ export function SettingsWorkspace() {
 
   return (
     <div data-slot="settings-workspace" className="mt-6 flex flex-col gap-6">
-      <OfflineReadinessIndicator
-        snapshot={{
-          isOnline,
-          precacheStatus: 'ready',
-          completedAssets: 1,
-          totalAssets: 1,
-          offlineReady: true,
-        }}
-      />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} />
 
       <section
         aria-labelledby="backup-restore-heading"

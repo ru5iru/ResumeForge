@@ -22,6 +22,7 @@ export interface PreviewCompilePaneProps {
   readonly compileStatus: CompileUiStatus;
   readonly diagnostics?: readonly CompilerDiagnostic[];
   readonly errorMessage?: string | null;
+  readonly exportBlockedReason?: string | null;
   readonly onCompile: () => void;
   readonly onCancel: () => void;
   readonly onExportPdf?: (artifact: CompiledPreviewArtifact) => void;
@@ -38,6 +39,7 @@ export function PreviewCompilePane({
   compileStatus,
   diagnostics = [],
   errorMessage = null,
+  exportBlockedReason = null,
   onCompile,
   onCancel,
   onExportPdf,
@@ -64,7 +66,9 @@ export function PreviewCompilePane({
   }, []);
 
   const freshness = evaluatePreviewFreshness(lastSuccessfulArtifact, expectedTarget);
-  const exportAllowed = canExportCompiledPdf(lastSuccessfulArtifact, expectedTarget, compileStatus);
+  const exportAllowed =
+    !exportBlockedReason &&
+    canExportCompiledPdf(lastSuccessfulArtifact, expectedTarget, compileStatus);
   const statusLabel = getPreviewStatusLabel(compileStatus, freshness);
   const isCompiling = compileStatus === 'compiling';
 
@@ -91,9 +95,11 @@ export function PreviewCompilePane({
             size="sm"
             disabled={!exportAllowed}
             title={
-              exportAllowed
-                ? 'Download compiled PDF matching the active source'
-                : 'Recompile so the preview matches your latest source before exporting'
+              exportBlockedReason
+                ? exportBlockedReason
+                : exportAllowed
+                  ? 'Download compiled PDF matching the active source'
+                  : 'Recompile so the preview matches your latest source before exporting'
             }
             onClick={() => {
               if (exportAllowed && lastSuccessfulArtifact && onExportPdf) {
@@ -109,6 +115,16 @@ export function PreviewCompilePane({
           {statusLabel}
         </span>
       </div>
+
+      {exportBlockedReason ? (
+        <div
+          role="alert"
+          data-slot="pdf-encoding-guard-alert"
+          className="rounded-sm border border-danger/40 bg-danger-bg px-4 py-3 text-xs text-danger"
+        >
+          {exportBlockedReason}
+        </div>
+      ) : null}
 
       {freshness === 'outdated' ? (
         <div

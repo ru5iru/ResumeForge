@@ -85,9 +85,9 @@ export function evaluateOfflineReadinessView(
 
   return {
     networkLabel,
-    headline: 'Online — offline compiler not yet cached',
+    headline: 'Not available offline yet',
     detail:
-      'Editing works locally. Run offline setup to cache verified compiler assets for offline PDF compilation.',
+      'Editing and local browser storage work in this session, but offline app-shell and compiler caching are not active yet.',
     editingAvailable: true,
     compilerOfflineAvailable: false,
     showRetry: true,

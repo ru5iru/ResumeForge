@@ -34,10 +34,17 @@ export function FormattingSettingsForm({
   saving,
   onSaveLayout,
 }: FormattingSettingsFormProps) {
-  const [values, setValues] = useState<FormattingSettingsFormValues>(() =>
-    layoutSettingsToFormValues(layout),
-  );
+  const [draftValues, setDraftValues] = useState<FormattingSettingsFormValues | null>(null);
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
+
+  const values = draftValues ?? layoutSettingsToFormValues(layout);
+
+  function updateField<K extends keyof FormattingSettingsFormValues>(
+    field: K,
+    value: FormattingSettingsFormValues[K],
+  ) {
+    setDraftValues({ ...values, [field]: value });
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,12 +54,13 @@ export function FormattingSettingsForm({
       return;
     }
     setErrors({});
+    setDraftValues(null);
     void onSaveLayout(validation.layout);
   }
 
   function handleRestoreDefaults() {
     const defaults = restoreDefaultFormattingSettings(layout);
-    setValues(layoutSettingsToFormValues(defaults));
+    setDraftValues(null);
     setErrors({});
     void onSaveLayout(defaults);
   }
@@ -90,7 +98,7 @@ export function FormattingSettingsForm({
             <select
               value={values.fontId}
               disabled={saving}
-              onChange={(event) => setValues((prev) => ({ ...prev, fontId: event.target.value }))}
+              onChange={(event) => updateField('fontId', event.target.value)}
               className={SELECT_CLASSES}
               {...controlProps}
             >
@@ -109,9 +117,7 @@ export function FormattingSettingsForm({
               <select
                 value={values.pageSize}
                 disabled={saving}
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, pageSize: event.target.value }))
-                }
+                onChange={(event) => updateField('pageSize', event.target.value)}
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
@@ -129,9 +135,7 @@ export function FormattingSettingsForm({
               <select
                 value={values.spacing}
                 disabled={saving}
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, spacing: event.target.value }))
-                }
+                onChange={(event) => updateField('spacing', event.target.value)}
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
@@ -160,9 +164,7 @@ export function FormattingSettingsForm({
                 value={values.fontSizePt}
                 disabled={saving}
                 className="tabular-nums"
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, fontSizePt: event.target.value }))
-                }
+                onChange={(event) => updateField('fontSizePt', event.target.value)}
                 {...controlProps}
               />
             )}
@@ -182,9 +184,7 @@ export function FormattingSettingsForm({
                 value={values.marginMm}
                 disabled={saving}
                 className="tabular-nums"
-                onChange={(event) =>
-                  setValues((prev) => ({ ...prev, marginMm: event.target.value }))
-                }
+                onChange={(event) => updateField('marginMm', event.target.value)}
                 {...controlProps}
               />
             )}

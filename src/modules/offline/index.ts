@@ -26,6 +26,14 @@ export type {
   SafeUpdateReadiness,
   WaitingServiceWorkerLike,
 } from './safeUpdateFlow';
+export { probeOfflineReadiness, SHELL_CACHE_NAME_PREFIX } from './offlineReadinessProbe';
+export type {
+  OfflineReadinessProbeEnv,
+  ProbeCacheLike,
+  ProbeCacheStorageLike,
+  ProbedOfflineReadiness,
+  ProbeServiceWorkerLike,
+} from './offlineReadinessProbe';
 export {
   registerShellServiceWorker,
   SECURE_CONTEXT_REQUIREMENT_NOTE,

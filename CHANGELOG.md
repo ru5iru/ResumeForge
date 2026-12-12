@@ -4,18 +4,31 @@ All notable changes to ResumeForge are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+- **Truthful offline and compiler status (`RF-187`):** Replaced hard-coded `offlineReady: true` snapshots on Dashboard and Settings with a live Service Worker and Cache Storage probe; the UI now reports **Not available offline yet** until `RF-203`–`RF-204` ship, and inaccurate `WebAssembly` preview wording has been removed.
+- **PDF character-loss guard (`RF-188`):** Added an interim guard to the local ASCII PDF generator that detects unencodable characters (such as `é`, `€`, or Sinhala), lists them explicitly, and blocks PDF export instead of silently dropping them (to be removed when BusyTeX ships in `RF-199`).
+- **Dashboard cleanup (`RF-189`):** Removed starter developer scaffolding (`LaTeX proof-of-concept fixture`, `Local workspace capabilities` card, and the non-persisting `New resume dialog`) while keeping Create, Templates, and Settings links in the resume list header.
+- **Documentation accuracy (`RF-190`):** Updated `README.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/RELEASE_CHECKLIST.md` to match current built-app behavior and document Known Issues tracked in `docs/AUDIT_FIX_PLAN.md`.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
-- **Local-first offline architecture:** Browser-first desktop-installable PWA with zero application backend, zero telemetry, and zero external runtime API calls.
+- **Local-first browser architecture:** Browser-first React + TypeScript application with zero application backend, zero telemetry, and zero external runtime API calls.
 - **IndexedDB storage & resilience:** Typed Dexie schema (`resumes`, `sourceOverrides`, `versions`, `artifacts`, `drafts`, `preferences`), optimistic revision locking, multi-tab conflict copy preservation, quota recovery exports, and fail-closed schema migrations.
 - **Deterministic parser & guided import:** Rule-based raw text and `.txt` resume parser with unclassified review queue and zero fact invention.
 - **Structured & Custom LaTeX editor:** Guided forms for Contact, Summary, Experience, Education, Skills, Projects, Certifications, and optional sections, plus direct LaTeX editing with a divergence guard.
 - **Four ATS-friendly LaTeX templates:** Classic, Modern, Professional, and Academic templates with strict escaping and bounded typography/layout controls.
-- **Local WebAssembly PDF compilation:** Worker-isolated BusyTeX compiler adapter with manifest SHA-256 integrity checks, cancellation, timeout enforcement, and latest-job coordination.
+- **Compiler & offline modules (module-level foundation):** Worker-isolated BusyTeX compiler adapter (`src/modules/compiler`), Service Worker registration/precache/update helpers (`src/modules/offline`), and single-resume backup helpers (`src/modules/backup`). *Note: See Known Issues below — these modules are not yet wired into the live browser UI.*
 - **Technical ATS readability validation:** PDF.js text extraction, contact readability, standard headings, reading order, text completeness, and layout/font heuristics (explicitly scoped to technical PDF readability only).
-- **Backup, privacy & PWA offline:** Single-resume and full JSON backup/restore with transactional preview, Service Worker precaching, offline readiness indicator, and non-disruptive updates.
+- **Full-workspace JSON backup & restore:** Full JSON backup/restore in Settings with transactional preview and plaintext warning.
 - **Release hardening documentation:** End-user guide (`docs/USER_GUIDE.md`), static HTTPS deployment & rollback runbook (`docs/DEPLOYMENT_RUNBOOK.md`), browser support matrix (`docs/BROWSER_SUPPORT_MATRIX.md`), performance budgets (`docs/PERFORMANCE_BUDGETS.json`), third-party notices (`THIRD_PARTY_NOTICES.md`), and MVP release checklist (`docs/RELEASE_CHECKLIST.md`).
+
+### Known Issues (2026-12-11 Production-Build Audits)
+- Live PDF preview/export uses an interim local ASCII PDF generator rather than the BusyTeX WASM worker (`RF-197`–`RF-199`).
+- Service Worker registration, full app-shell/compiler precaching, install icons, and the update banner are not wired into the live app yet (`RF-203`–`RF-205`).
+- Single-resume backup UI (`RF-206`), version-history UI (`RF-207`), and automatic editor autosave (`RF-192`–`RF-193`) are not yet wired into the UI.
 
 ### Verified Baseline
 - Accepted MVP pre-tag `main` commit: `ed4d1e0` (PR #65, `RF-001`–`RF-154` & `RF-160` complete).

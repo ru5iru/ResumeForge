@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { Resolver } from 'react-hook-form';
 import { Button, Field, Textarea } from '../ui';
@@ -43,21 +44,36 @@ export function SummaryForm({
     register,
     setValue,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<SummaryFormValues>({
     defaultValues: { summary: initialSummary ?? '' },
     resolver: summaryFormResolver,
     mode: 'onBlur',
   });
 
+  const lastSyncedSummaryRef = useRef<string>(initialSummary ?? '');
+
+  useEffect(() => {
+    const nextSummary = initialSummary ?? '';
+    if (nextSummary === lastSyncedSummaryRef.current) {
+      return;
+    }
+    if (!isDirty) {
+      lastSyncedSummaryRef.current = nextSummary;
+      reset({ summary: nextSummary });
+    }
+  }, [initialSummary, isDirty, reset]);
+
   const watchedSummary = useWatch({ control, name: 'summary' }) ?? '';
   const normalizedLength = watchedSummary.replace(/\r\n?/g, '\n').length;
   const isBlank = watchedSummary.trim().length === 0;
 
-  const submitHandler = handleSubmit((values) => {
+  const submitHandler = handleSubmit(async (values) => {
     const result = validateSummaryForm(values);
     if (result.ok) {
-      void onSaveSummary(result.summary);
+      await onSaveSummary(result.summary);
+      reset({ summary: result.summary ?? '' });
     }
   });
 
