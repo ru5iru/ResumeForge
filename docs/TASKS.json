@@ -2052,7 +2052,7 @@
     ],
     "deliverable": "Replace the hard-coded OfflineReadinessIndicator snapshots on Dashboard and Settings with state derived from the service worker and asset cache; remove WASM and offline-ready wording until true (F5). Plan: AUDIT_FIX_PLAN.md, RF-187",
     "acceptance": "With no service worker or compiler assets, no screen says Offline ready or compiler assets cached; component tests cover ready, not ready and offline states.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-188",

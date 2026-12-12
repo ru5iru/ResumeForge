@@ -8,7 +8,7 @@ import {
   DeleteResumeDialog,
   ResumeList,
 } from '../components/dashboard';
-import { OfflineReadinessIndicator } from '../components/offline';
+import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import {
   addCustomSectionToList,
   addExperienceRole,
@@ -105,22 +105,8 @@ function DashboardPage() {
   const [resumeTitle, setResumeTitle] = useState('');
   const [titleError, setTitleError] = useState<string | undefined>(undefined);
   const [savedTitle, setSavedTitle] = useState<string | null>(null);
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
+  const { snapshot: offlineSnapshot } = useOfflineReadiness();
   const titleInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -210,15 +196,7 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
-      <OfflineReadinessIndicator
-        snapshot={{
-          isOnline,
-          precacheStatus: 'ready',
-          completedAssets: 1,
-          totalAssets: 1,
-          offlineReady: true,
-        }}
-      />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}

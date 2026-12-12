@@ -63,4 +63,41 @@ describe('OfflineReadinessIndicator & offlineReadinessModel (RF-140)', () => {
     expect(offlineReady.showRetry).toBe(false);
     expect(offlineReady.severity).toBe('ready');
   });
+
+  it('reports Not available offline yet when online without cached assets (RF-187)', () => {
+    const html = renderToStaticMarkup(
+      <OfflineReadinessIndicator
+        snapshot={{
+          isOnline: true,
+          precacheStatus: 'idle',
+          completedAssets: 0,
+          totalAssets: 0,
+          offlineReady: false,
+        }}
+      />,
+    );
+
+    expect(html).toContain('Not available offline yet');
+    expect(html).toContain('data-online="true"');
+    expect(html).toContain('data-offline-ready="false"');
+    expect(html).not.toContain('Offline ready');
+    expect(html).not.toContain('compiler assets are cached');
+  });
+
+  it('renders ready state only when snapshot.offlineReady is true (RF-187)', () => {
+    const html = renderToStaticMarkup(
+      <OfflineReadinessIndicator
+        snapshot={{
+          isOnline: true,
+          precacheStatus: 'ready',
+          completedAssets: 2,
+          totalAssets: 2,
+          offlineReady: true,
+        }}
+      />,
+    );
+
+    expect(html).toContain('Offline ready');
+    expect(html).toContain('data-offline-ready="true"');
+  });
 });
