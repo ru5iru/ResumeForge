@@ -2173,7 +2173,7 @@
     ],
     "deliverable": "Fetch the manifest-pinned assets during the build, verify SHA-256, and publish them same-origin without committing binaries to Git. Plan: AUDIT_FIX_PLAN.md, RF-198",
     "acceptance": "CI fails on hash mismatch; deployed assets load under /ResumeForge/ with CSP unchanged; sizes stay within the recorded budget.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-199",

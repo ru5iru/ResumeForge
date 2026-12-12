@@ -36,6 +36,13 @@ jobs:
         run: npm test
       - name: Run unit tests
         run: npm run test:unit
+      - name: Cache pinned BusyTeX assets
+        uses: actions/cache@v4
+        with:
+          path: experiments/compiler/busytex/vendor
+          key: busytex-${{ hashFiles('experiments/compiler/busytex/manifest.json') }}
+      - name: Stage and SHA-256-verify pinned BusyTeX assets
+        run: npm run stage:compiler
       - name: Build production bundle
         run: npm run build
       - name: Install Playwright Chromium

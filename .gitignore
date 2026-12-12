@@ -5,6 +5,7 @@ playwright-report/
 test-results/
 .tmp/
 experiments/compiler/*/vendor/
+public/compiler/busytex/
 .env*
 !.env.example
 *.log
