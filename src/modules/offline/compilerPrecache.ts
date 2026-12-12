@@ -50,7 +50,8 @@ export type CompilerPrecacheResult =
   | {
       readonly ok: false;
       readonly offlineReady: false;
-      readonly code: 'INVALID_MANIFEST' | 'ASSET_INTEGRITY_FAILED' | 'CACHE_WRITE_FAILED';
+      readonly code:
+        'INVALID_MANIFEST' | 'ASSET_INTEGRITY_FAILED' | 'CACHE_WRITE_FAILED' | 'QUOTA_EXCEEDED';
       readonly message: string;
     };
 
@@ -58,9 +59,36 @@ export function getCompilerCacheName(manifestVersion: string): string {
   return `${COMPILER_CACHE_NAME_PREFIX}${manifestVersion}`;
 }
 
-function resolveManifestAssetUrl(baseUrl: string, assetPath: string): string {
+export function resolveManifestAssetUrl(baseUrl: string, assetPath: string): string {
   const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
   return `${cleanBase}/${assetPath}`;
+}
+
+const ASSET_CONTENT_TYPES: Readonly<Record<string, string>> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+/**
+ * Cached responses must carry the MIME type the browser enforces: `importScripts`
+ * rejects scripts served as `application/octet-stream`, and streaming WebAssembly
+ * compilation requires `application/wasm`.
+ */
+export function contentTypeForAsset(assetPath: string): string {
+  const dot = assetPath.lastIndexOf('.');
+  const extension = dot === -1 ? '' : assetPath.slice(dot).toLowerCase();
+  return ASSET_CONTENT_TYPES[extension] ?? 'application/octet-stream';
+}
+
+function isQuotaError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'name' in err &&
+    (err as { name?: unknown }).name === 'QuotaExceededError'
+  );
 }
 
 /**
@@ -137,7 +165,7 @@ export async function precacheVerifiedCompilerAssets(
       const response = new Response(copy.buffer, {
         status: 200,
         headers: {
-          'Content-Type': 'application/octet-stream',
+          'Content-Type': contentTypeForAsset(entry.path),
           'X-ResumeForge-Sha256': entry.sha256,
         },
       });
@@ -184,7 +212,10 @@ export async function precacheVerifiedCompilerAssets(
     } catch {
       // ignore cleanup error
     }
-    const message = `Failed to write verified compiler assets to Cache Storage: ${err instanceof Error ? err.message : String(err)}`;
+    const quotaExceeded = isQuotaError(err);
+    const message = quotaExceeded
+      ? 'Not enough browser storage to save the offline compiler. Free up disk space or site data, then retry offline setup.'
+      : `Failed to write verified compiler assets to Cache Storage: ${err instanceof Error ? err.message : String(err)}`;
     deps.onProgress?.({
       status: 'failed',
       completedAssets: 0,
@@ -195,7 +226,7 @@ export async function precacheVerifiedCompilerAssets(
     return {
       ok: false,
       offlineReady: false,
-      code: 'CACHE_WRITE_FAILED',
+      code: quotaExceeded ? 'QUOTA_EXCEEDED' : 'CACHE_WRITE_FAILED',
       message,
     };
   }

@@ -2217,7 +2217,7 @@
     ],
     "deliverable": "Rerun the ATS rules against real compiler output and make corrective actions name the actual cause. Plan: AUDIT_FIX_PLAN.md, RF-202",
     "acceptance": "ATS tests pass on compiled fixtures; a lost-character failure does not blame user LaTeX incorrectly.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-203",
@@ -2228,7 +2228,7 @@
     ],
     "deliverable": "Call registration at startup with a relative script URL and scope that work under /ResumeForge/ (F5). Plan: AUDIT_FIX_PLAN.md, RF-203",
     "acceptance": "A registration exists on the production build served from a subpath.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-204",
@@ -2239,7 +2239,7 @@
     ],
     "deliverable": "Generate the precache list from hashed build output and the compiler manifest, with progress, quota handling and real readiness state. Plan: AUDIT_FIX_PLAN.md, RF-204",
     "acceptance": "E2E: go offline, reload the page, edit, compile and export successfully.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-205",

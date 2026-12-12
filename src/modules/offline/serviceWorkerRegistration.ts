@@ -1,4 +1,6 @@
-export const SHELL_SW_URL = '/sw.js';
+/** Relative to the document base so the app works at `/` and under `/ResumeForge/`. */
+export const SHELL_SW_URL = './sw.js';
+export const SHELL_SW_SCOPE = './';
 
 export const SECURE_CONTEXT_REQUIREMENT_NOTE =
   'Offline shell caching requires a secure context (HTTPS or localhost) and browser Service Worker support.';
@@ -13,6 +15,8 @@ export interface ServiceWorkerContainerLike {
 export interface ServiceWorkerEnvLike {
   readonly isSecureContext: boolean;
   readonly serviceWorker?: ServiceWorkerContainerLike | undefined;
+  /** Document base URI used to resolve the worker script and scope; defaults to `document.baseURI`. */
+  readonly baseUri?: string | undefined;
 }
 
 export type ServiceWorkerRegistrationResult =
@@ -22,6 +26,21 @@ export type ServiceWorkerRegistrationResult =
       readonly reason: 'INSECURE_CONTEXT' | 'UNSUPPORTED' | 'REGISTRATION_FAILED';
       readonly message: string;
     };
+
+/**
+ * Resolves the worker script URL and scope against the document base, so a
+ * deployment under a sub-path (for example `/ResumeForge/`) registers
+ * `/ResumeForge/sw.js` with scope `/ResumeForge/` rather than the origin root.
+ */
+export function resolveShellServiceWorkerTarget(baseUri: string): {
+  readonly scriptUrl: string;
+  readonly scope: string;
+} {
+  return {
+    scriptUrl: new URL(SHELL_SW_URL, baseUri).href,
+    scope: new URL(SHELL_SW_SCOPE, baseUri).href,
+  };
+}
 
 /**
  * Registers the same-origin app-shell service worker only when running inside
@@ -36,6 +55,7 @@ export async function registerShellServiceWorker(
       typeof navigator !== 'undefined' && 'serviceWorker' in navigator
         ? navigator.serviceWorker
         : undefined,
+    baseUri: typeof document !== 'undefined' ? document.baseURI : undefined,
   };
 
   if (!resolvedEnv.isSecureContext) {
@@ -55,8 +75,18 @@ export async function registerShellServiceWorker(
   }
 
   try {
-    const registration = await resolvedEnv.serviceWorker.register(SHELL_SW_URL, {
-      scope: '/',
+    const baseUri =
+      resolvedEnv.baseUri ?? (typeof location !== 'undefined' ? location.href : undefined);
+    if (!baseUri) {
+      return {
+        ok: false,
+        reason: 'REGISTRATION_FAILED',
+        message: 'Service Worker registration failed: no document base URL is available.',
+      };
+    }
+    const target = resolveShellServiceWorkerTarget(baseUri);
+    const registration = await resolvedEnv.serviceWorker.register(target.scriptUrl, {
+      scope: target.scope,
     });
     return {
       ok: true,

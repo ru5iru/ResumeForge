@@ -31,7 +31,7 @@ interface PendingRestorePayload {
 }
 
 export function SettingsWorkspace() {
-  const { snapshot: offlineSnapshot } = useOfflineReadiness();
+  const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
   const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [persistApiSupported, setPersistApiSupported] = useState<boolean>(false);
@@ -260,7 +260,7 @@ export function SettingsWorkspace() {
 
   return (
     <div data-slot="settings-workspace" className="mt-6 flex flex-col gap-6">
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
 
       <section
         aria-labelledby="backup-restore-heading"
