@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
+import {
+  Link,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
   DeleteResumeDialog,
+  exportSingleResumeBackup,
+  createSampleResume,
+  RenameResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { VersionHistoryPanel } from '../components/history';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import {
   addCustomSectionToList,
@@ -74,6 +86,7 @@ import type {
 } from '../modules/core';
 import type { EditorSectionId } from '../modules/editor';
 import { useEditorStore } from '../modules/editor';
+import { registerUpdateActivity } from '../modules/offline';
 import { parseResume } from '../modules/parser';
 import type { AggregatedValidationReport } from '../modules/validation';
 import {
@@ -105,6 +118,12 @@ function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [renameTarget, setRenameTarget] = useState<ResumeDocument | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
+  const [creatingSample, setCreatingSample] = useState(false);
+  const navigate = useNavigate();
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
@@ -136,6 +155,63 @@ function DashboardPage() {
       await loadResumes();
     } else {
       setActionError(result.error.message);
+    }
+  }
+
+  async function handleConfirmRename(title: string) {
+    if (!renameTarget || renaming) {
+      return;
+    }
+    setRenaming(true);
+    setRenameError(null);
+    const result = await resumeRepository.update(renameTarget.id, renameTarget.revision, { title });
+    setRenaming(false);
+
+    if (result.ok) {
+      setRenameTarget(null);
+      setActionError(null);
+      setActionStatus(`Renamed resume to: ${result.value.title}`);
+      await loadResumes();
+    } else {
+      setRenameError(result.error.message);
+      if (result.error.kind === 'conflict') {
+        // Another tab changed it: refresh so a retry uses the latest revision.
+        const latest = await resumeRepository.get(renameTarget.id);
+        if (latest.ok) setRenameTarget(latest.value);
+        await loadResumes();
+      }
+    }
+  }
+
+  async function handleCreateSample() {
+    if (creatingSample) {
+      return;
+    }
+    setCreatingSample(true);
+    setActionError(null);
+    setActionStatus(null);
+    const result = await createSampleResume(resumeRepository);
+    setCreatingSample(false);
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setActionError(result.error.message);
+    }
+  }
+
+  async function handleExportBackup(resume: ResumeDocument) {
+    if (exportingId !== null) {
+      return;
+    }
+    setExportingId(resume.id);
+    setActionError(null);
+    setActionStatus(null);
+    const outcome = await exportSingleResumeBackup(resume.id);
+    setExportingId(null);
+    if (outcome.ok) {
+      setActionStatus(`Exported backup of "${resume.title}": ${outcome.filename}`);
+    } else {
+      setActionError(outcome.message);
     }
   }
 
@@ -185,7 +261,6 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}
@@ -197,8 +272,27 @@ function DashboardPage() {
           setDeleteError(null);
           setDeleteTarget(resume);
         }}
+        onRequestRename={(resume) => {
+          setRenameError(null);
+          setRenameTarget(resume);
+        }}
+        onExportBackup={(resume) => void handleExportBackup(resume)}
+        exportingId={exportingId}
+        onCreateSample={() => void handleCreateSample()}
+        creatingSample={creatingSample}
         actionStatus={actionStatus}
         actionError={actionError}
+      />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+      <RenameResumeDialog
+        currentTitle={renameTarget ? renameTarget.title : null}
+        renaming={renaming}
+        errorMessage={renameError}
+        onCancel={() => {
+          setRenameTarget(null);
+          setRenameError(null);
+        }}
+        onConfirm={(title) => void handleConfirmRename(title)}
       />
       <DeleteResumeDialog
         resume={deleteTarget}
@@ -216,6 +310,17 @@ function DashboardPage() {
 
 function CreatePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const importRequested = searchParams.get('import') === '1';
+  const importSectionRef = useRef<HTMLElement>(null);
+
+  // "Import resume" on the Dashboard lands directly on the import section.
+  useEffect(() => {
+    if (importRequested && importSectionRef.current) {
+      importSectionRef.current.scrollIntoView({ block: 'start' });
+      importSectionRef.current.focus({ preventScroll: true });
+    }
+  }, [importRequested]);
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
@@ -298,7 +403,12 @@ function CreatePage() {
         onCancel={() => void navigate(APP_ROUTES.dashboard)}
       />
       <hr className="my-6 border-border" />
-      <section aria-labelledby="raw-input-heading">
+      <section
+        ref={importSectionRef}
+        tabIndex={-1}
+        aria-labelledby="raw-input-heading"
+        className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+      >
         <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
           Or paste existing plain text
         </h2>
@@ -400,6 +510,14 @@ function EditorPage() {
   const [creating, setCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [exportingBackup, setExportingBackup] = useState(false);
+  const [headerNotice, setHeaderNotice] = useState<{
+    readonly kind: 'status' | 'error';
+    readonly text: string;
+  } | null>(null);
   const [activeSourceSnapshot, setActiveSourceSnapshot] = useState<ActiveSourceSnapshot | null>(
     null,
   );
@@ -497,6 +615,17 @@ function EditorPage() {
     });
     autosaveRef.current = controller;
     const detachFlush = controller.attachNavigationFlush();
+    // An application update must save pending edits first (RF-205).
+    const detachUpdateActivity = registerUpdateActivity('editor-autosave', {
+      hasUnsavedChanges: () =>
+        controller.getState().hasPendingChanges ||
+        useEditorStore.getState().isDirty ||
+        useEditorStore.getState().saveStatus === 'saving',
+      flushSave: async () => {
+        const flushed = await controller.flush();
+        return flushed === null || flushed.ok;
+      },
+    });
     const detachUnload = createBeforeUnloadGuard(
       () =>
         controller.getState().hasPendingChanges ||
@@ -505,6 +634,7 @@ function EditorPage() {
     );
 
     return () => {
+      detachUpdateActivity();
       detachUnload();
       detachFlush();
       if (controller.getState().hasPendingChanges) {
@@ -765,6 +895,63 @@ function EditorPage() {
     }
   }
 
+  async function handleFlushBeforeVersionAction(): Promise<boolean> {
+    const flushed = await autosaveRef.current?.flush();
+    return !flushed || flushed.ok;
+  }
+
+  function handleVersionRestored(restored: ResumeDocument) {
+    autosaveRef.current?.clearPending();
+    useEditorStore.getState().openResume(restored);
+    autosaveRef.current?.syncRevision(restored.revision);
+    setActionError(null);
+    setStatusMessage(`Restored a saved version (revision ${restored.revision})`);
+  }
+
+  async function handleConfirmRename(title: string) {
+    if (!document || renaming) {
+      return;
+    }
+    setRenaming(true);
+    setRenameError(null);
+    const saved = await persistPatch({ title }, 'Renamed');
+    setRenaming(false);
+    if (saved) {
+      setRenameOpen(false);
+      setHeaderNotice({ kind: 'status', text: `Renamed resume to "${saved.title}".` });
+    } else {
+      setRenameError(
+        useEditorStore.getState().saveError?.message ??
+          'The name could not be saved. Wait for the current save to finish and try again.',
+      );
+    }
+  }
+
+  async function handleExportBackup() {
+    if (!document || exportingBackup) {
+      return;
+    }
+    setExportingBackup(true);
+    setHeaderNotice(null);
+    // Save pending edits first so the backup contains what is on screen.
+    const flushResult = await autosaveRef.current?.flush();
+    if (flushResult && !flushResult.ok) {
+      setExportingBackup(false);
+      setHeaderNotice({
+        kind: 'error',
+        text: `Your latest edits could not be saved, so no backup was made: ${flushResult.error.message}`,
+      });
+      return;
+    }
+    const outcome = await exportSingleResumeBackup(document.id);
+    setExportingBackup(false);
+    setHeaderNotice(
+      outcome.ok
+        ? { kind: 'status', text: `Exported backup of this resume: ${outcome.filename}` }
+        : { kind: 'error', text: outcome.message },
+    );
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document) {
@@ -791,8 +978,56 @@ function EditorPage() {
               : 'Create or edit a structured resume manually using the canonical local schema.'}
           </p>
         </div>
-        {document ? <span className="rf-folio">{document.title}</span> : null}
+        {document ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rf-folio" data-slot="editor-resume-title">
+              {document.title}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Rename ${document.title}`}
+              onClick={() => {
+                setRenameError(null);
+                setRenameOpen(true);
+              }}
+            >
+              Rename
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={exportingBackup}
+              aria-label={`Export backup of ${document.title}`}
+              onClick={() => void handleExportBackup()}
+            >
+              Export backup
+            </Button>
+          </div>
+        ) : null}
       </header>
+      {headerNotice ? (
+        <p
+          role={headerNotice.kind === 'error' ? 'alert' : 'status'}
+          className={
+            headerNotice.kind === 'error'
+              ? 'm-0 rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger'
+              : 'm-0 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success'
+          }
+        >
+          {headerNotice.text}
+        </p>
+      ) : null}
+      <RenameResumeDialog
+        currentTitle={renameOpen && document ? document.title : null}
+        renaming={renaming}
+        errorMessage={renameError}
+        onCancel={() => {
+          setRenameOpen(false);
+          setRenameError(null);
+        }}
+        onConfirm={(title) => void handleConfirmRename(title)}
+      />
       {document ? (
         <EditorAutosaveBar
           document={document}
@@ -855,17 +1090,43 @@ function EditorPage() {
                   }}
                 />
               ) : null}
-              <AtsValidationPanel aggregated={validationReport} defaultShowExtractedText={false} />
-              <EditorSourceWorkspace
-                document={document}
-                onActiveSourceChange={setActiveSourceSnapshot}
-              />
+              <details
+                open
+                data-slot="ats-disclosure"
+                className="rounded-md border border-border bg-surface shadow-sm"
+              >
+                <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                  ATS check
+                </summary>
+                <AtsValidationPanel
+                  aggregated={validationReport}
+                  defaultShowExtractedText={false}
+                />
+              </details>
+              <details
+                open
+                data-slot="latex-disclosure"
+                className="rounded-md border border-border bg-surface shadow-sm"
+              >
+                <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                  LaTeX source
+                </summary>
+                <EditorSourceWorkspace
+                  document={document}
+                  onActiveSourceChange={setActiveSourceSnapshot}
+                />
+              </details>
             </div>
           ) : undefined
         }
         sidebarExtras={
           document ? (
             <div className="flex flex-col gap-4">
+              {statusMessage ? (
+                <p role="status" className="m-0 text-xs font-medium text-success">
+                  {statusMessage}
+                </p>
+              ) : null}
               <FormattingSettingsForm
                 key={`${document.id}:${sessionToken}`}
                 layout={document.layout}
@@ -887,6 +1148,27 @@ function EditorPage() {
                 />
               </div>
             </div>
+          ) : null
+        }
+        contentFooter={
+          document ? (
+            <details
+              data-slot="version-history-disclosure"
+              className="rounded-md border border-border bg-surface shadow-sm"
+            >
+              <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                Version history
+              </summary>
+              <div className="p-2">
+                <VersionHistoryPanel
+                  key={document.id}
+                  document={document}
+                  sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
+                  onBeforeAction={handleFlushBeforeVersionAction}
+                  onRestored={handleVersionRestored}
+                />
+              </div>
+            </details>
           ) : null
         }
         formArea={

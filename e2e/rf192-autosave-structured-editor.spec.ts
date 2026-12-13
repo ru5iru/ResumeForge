@@ -32,6 +32,40 @@ test.describe('RF-192: Autosave structured editor changes', () => {
       .getByRole('link', { name: 'Dashboard', exact: true })
       .click();
     await expect(page).toHaveURL(/#\/$/);
+    // The unmount flush is asynchronous: wait until the summary is durably stored before reloading,
+    // otherwise a reload that lands mid-write can cut it off (a test-only race; a person cannot reload
+    // within milliseconds of navigating).
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              new Promise<boolean>((resolve) => {
+                const open = indexedDB.open('resumeforge');
+                open.onerror = () => resolve(false);
+                open.onsuccess = () => {
+                  const db = open.result;
+                  const all = db.transaction('resumes', 'readonly').objectStore('resumes').getAll();
+                  all.onsuccess = () => {
+                    db.close();
+                    resolve(
+                      (all.result as Array<{ summary?: string }>).some(
+                        (r) =>
+                          r.summary ===
+                          'Persisted automatically via debounced autosave and navigation flush.',
+                      ),
+                    );
+                  };
+                  all.onerror = () => {
+                    db.close();
+                    resolve(false);
+                  };
+                };
+              }),
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(true);
 
     // 4. Reload browser and reopen the resume; verify every value persisted
     await page.reload();

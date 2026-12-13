@@ -1,3 +1,4 @@
+import type { UpdateRegistrationLike } from './appUpdateStore';
 /** Relative to the document base so the app works at `/` and under `/ResumeForge/`. */
 export const SHELL_SW_URL = './sw.js';
 export const SHELL_SW_SCOPE = './';
@@ -9,7 +10,7 @@ export interface ServiceWorkerContainerLike {
   register(
     scriptURL: string,
     options?: { readonly scope?: string },
-  ): Promise<{ readonly scope: string }>;
+  ): Promise<{ readonly scope: string } & UpdateRegistrationLike>;
 }
 
 export interface ServiceWorkerEnvLike {
@@ -20,7 +21,7 @@ export interface ServiceWorkerEnvLike {
 }
 
 export type ServiceWorkerRegistrationResult =
-  | { readonly ok: true; readonly scope: string }
+  | { readonly ok: true; readonly scope: string; readonly registration: UpdateRegistrationLike }
   | {
       readonly ok: false;
       readonly reason: 'INSECURE_CONTEXT' | 'UNSUPPORTED' | 'REGISTRATION_FAILED';
@@ -91,6 +92,7 @@ export async function registerShellServiceWorker(
     return {
       ok: true,
       scope: registration.scope,
+      registration,
     };
   } catch (err) {
     return {

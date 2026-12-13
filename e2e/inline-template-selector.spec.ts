@@ -14,7 +14,7 @@ test.describe('Editor Inline Template Switcher', () => {
     await page.getByLabel('Full name').fill('Alex Rivera');
     await page.getByLabel('Email').fill('alex.rivera@example.invalid');
     await page.getByRole('button', { name: 'Save contact' }).click();
-    await expect(page.getByText(/Saved contact/i)).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: /Saved contact/i })).toBeVisible();
 
     const switcher = page.locator('[data-slot="inline-template-selector"]');
     await expect(switcher).toBeVisible();

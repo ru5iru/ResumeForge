@@ -71,14 +71,16 @@ test.describe('RF-172: Shared UI Primitives and Dialogs interaction & keyboard s
 
     // Mobile viewport stacks SplitPane vertically
     await page.setViewportSize({ width: 390, height: 844 });
+    // RF-209: narrow screens show one view at a time; the Preview tab swaps the editor for the preview
     const mobilePrimaryBox = await primary.boundingBox();
-    const mobileSecondaryBox = await secondary.boundingBox();
     expect(mobilePrimaryBox).not.toBeNull();
+    await expect(secondary).toBeHidden();
+    await page.getByRole('tab', { name: 'Preview' }).click();
+    await expect(primary).toBeHidden();
+    const mobileSecondaryBox = await secondary.boundingBox();
     expect(mobileSecondaryBox).not.toBeNull();
     if (mobilePrimaryBox && mobileSecondaryBox) {
-      expect(mobileSecondaryBox.y).toBeGreaterThanOrEqual(
-        mobilePrimaryBox.y + mobilePrimaryBox.height - 2,
-      );
+      expect(Math.abs(mobileSecondaryBox.x - mobilePrimaryBox.x)).toBeLessThan(10);
     }
   });
 });

@@ -11,6 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **PDF character-loss guard (`RF-188`):** Added an interim guard to the local ASCII PDF generator that detects unencodable characters (such as `é`, `€`, or Sinhala), lists them explicitly, and blocks PDF export instead of silently dropping them (to be removed when BusyTeX ships in `RF-199`).
 - **Dashboard cleanup (`RF-189`):** Removed starter developer scaffolding (`LaTeX proof-of-concept fixture`, `Local workspace capabilities` card, and the non-persisting `New resume dialog`) while keeping Create, Templates, and Settings links in the resume list header.
 - **Documentation accuracy (`RF-190`):** Updated `README.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/RELEASE_CHECKLIST.md` to match current built-app behavior and document Known Issues tracked in `docs/AUDIT_FIX_PLAN.md`.
+- **Safe application updates and install icons (`RF-205`):** A banner now offers a waiting new version; "Update now" saves pending edits, waits for any PDF compile, switches to the new build and reloads, while "Later" keeps working. Added PNG, maskable and Apple touch icons.
+- **Rename resumes and export a single backup (`RF-206`):** Rename and Export backup buttons on every Dashboard card and in the editor header; names are validated and a single-resume backup restores into an empty profile.
+- **Version history with restore (`RF-207`):** The editor sidebar can save named versions, compare one with the current resume and restore it; the replaced content is saved as a version first.
+- **Resumes first on the Dashboard (`RF-208`):** The resume list now leads the page with search, sorting and local-time stamps; first-time visitors can create, import or open a sample in one click.
+- **Editor Content, Design and Preview layout (`RF-209`):** The preview stays visible beside the editor on desktop, design controls live in their own tab, ATS and LaTeX panels collapse, section names wrap on phones, and the preview refreshes itself after the first compile.
 
 ## [0.1.0] - 2026-12-10
 

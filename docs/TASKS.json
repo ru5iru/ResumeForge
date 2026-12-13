@@ -2250,7 +2250,7 @@
     ],
     "deliverable": "Versioned caches with the existing safe-update flow wired to a banner; add PNG and Apple touch icons. Plan: AUDIT_FIX_PLAN.md, RF-205",
     "acceptance": "A new deployment updates without interrupting editing or leaving stale assets; install works in Chrome and Edge.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-206",
@@ -2261,7 +2261,7 @@
     ],
     "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder. Plan: AUDIT_FIX_PLAN.md, RF-206",
     "acceptance": "Rename persists across reload; a single-resume export restores into an empty profile.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-207",
@@ -2272,7 +2272,7 @@
     ],
     "deliverable": "Snapshot list, comparison and restore on top of the existing version repository. Plan: AUDIT_FIX_PLAN.md, RF-207",
     "acceptance": "Snapshots are created, listed and restored without losing the current content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-208",
@@ -2283,7 +2283,7 @@
     ],
     "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state. Plan: AUDIT_FIX_PLAN.md, RF-208",
     "acceptance": "Creating, importing and opening a resume each take one action from the Dashboard.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-209",
@@ -2294,7 +2294,7 @@
     ],
     "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px. Plan: AUDIT_FIX_PLAN.md, RF-209",
     "acceptance": "Preview stays visible while editing on desktop; section names are not truncated on mobile.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-210",

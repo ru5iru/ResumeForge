@@ -40,6 +40,7 @@ test.describe('RF-180: Section Order, Visibility, Formatting Settings, and Templ
     ).toBeVisible();
 
     // 1. SectionVisibilityControls: hide Summary -> verify omitted in .tex -> show Summary -> restored
+    await page.getByRole('tab', { name: 'Design' }).click();
     const visibility = page.locator('[data-slot="section-visibility-controls"]');
     await visibility.getByRole('button', { name: 'Hide Summary section' }).click();
     await expect(visibility.getByRole('button', { name: 'Show Summary section' })).toBeVisible();

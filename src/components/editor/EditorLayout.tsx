@@ -1,8 +1,8 @@
-import { useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import type { ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus, EditorSectionId } from '../../modules/editor';
-import { cn, SplitPane } from '../ui';
+import { cn } from '../ui';
 import { buildEditorSections, getNextSectionIndex } from './editorSections';
 import { buildOrderedSourceOutline } from './sectionOrderModel';
 import { SuggestionsPanel } from './SuggestionsPanel';
@@ -15,6 +15,8 @@ export interface EditorLayoutProps {
   onSelectSection: (section: EditorSectionId) => void;
   formArea: ReactNode;
   sidebarExtras?: ReactNode;
+  /** Rendered under the section form in the Content tab (for example version history). */
+  contentFooter?: ReactNode;
   preview?: ReactNode;
 }
 
@@ -34,6 +36,19 @@ const SAVE_STATUS_DOTS: Record<EditorSaveStatus, string> = {
   error: 'bg-danger',
 };
 
+export type EditorWorkspaceTab = 'content' | 'design' | 'preview';
+
+const WORKSPACE_TABS: ReadonlyArray<{
+  readonly id: EditorWorkspaceTab;
+  readonly label: string;
+  /** The preview is always visible beside the editor on wide screens, so its tab is only for narrow ones. */
+  readonly narrowOnly: boolean;
+}> = [
+  { id: 'content', label: 'Content', narrowOnly: false },
+  { id: 'design', label: 'Design', narrowOnly: false },
+  { id: 'preview', label: 'Preview', narrowOnly: true },
+];
+
 export function EditorLayout({
   document,
   canonicalRevision,
@@ -42,11 +57,17 @@ export function EditorLayout({
   onSelectSection,
   formArea,
   sidebarExtras,
+  contentFooter,
   preview,
 }: EditorLayoutProps) {
   const sections = buildEditorSections(document);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const formRegionRef = useRef<HTMLDivElement | null>(null);
+  const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [workspaceTab, setWorkspaceTab] = useState<EditorWorkspaceTab>('content');
+  const tabIdBase = useId();
+  const tabId = (id: EditorWorkspaceTab) => `${tabIdBase}-tab-${id}`;
+  const panelId = (id: EditorWorkspaceTab) => `${tabIdBase}-panel-${id}`;
 
   const activeItem = sections.find((item) => item.id === activeSection) ?? sections[0];
   const activeLabel = activeItem ? activeItem.label : 'Contact';
@@ -85,13 +106,13 @@ export function EditorLayout({
         className="self-start rounded-md border border-border bg-surface p-3 shadow-sm"
       >
         <p className="mt-0 mb-2 px-2 text-xs font-medium text-text-muted">Sections</p>
-        <ul className="m-0 flex list-none flex-row gap-1 overflow-x-auto p-0 md:flex-col md:overflow-visible">
+        <ul className="m-0 flex list-none flex-row flex-wrap gap-1 p-0 md:flex-col">
           {sections.map((section, index) => {
             const isActive = section.id === activeSection;
             const isHidden =
               section.id !== 'contact' && Boolean(document?.hiddenSections.includes(section.id));
             return (
-              <li key={section.id} className="shrink-0">
+              <li key={section.id} className="max-w-full">
                 <button
                   ref={(node) => {
                     buttonRefs.current[index] = node;
@@ -104,14 +125,14 @@ export function EditorLayout({
                   onClick={() => onSelectSection(section.id)}
                   onKeyDown={(event) => handleNavKeyDown(index, event)}
                   className={cn(
-                    'rf-interactive flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-2 text-left text-sm font-medium',
+                    'rf-interactive flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-2 py-1 text-left text-sm font-medium',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                     isActive
                       ? 'border-border bg-accent-subtle text-accent'
                       : 'border-transparent bg-transparent text-text-secondary hover:bg-surface-muted hover:text-text',
                   )}
                 >
-                  <span className="truncate">{section.label}</span>
+                  <span className="min-w-0 break-words">{section.label}</span>
                   {isHidden ? <span className="rf-folio shrink-0">(Hidden)</span> : null}
                 </button>
               </li>
@@ -128,7 +149,7 @@ export function EditorLayout({
         className="flex min-w-0 flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         {formArea}
-        {sidebarExtras}
+        {contentFooter}
       </div>
     </div>
   );
@@ -199,12 +220,105 @@ export function EditorLayout({
     </div>
   );
 
+  function handleTabKeyDown(index: number, event: KeyboardEvent<HTMLButtonElement>) {
+    const count = WORKSPACE_TABS.length;
+    let next: number | null = null;
+    if (event.key === 'ArrowRight') next = (index + 1) % count;
+    else if (event.key === 'ArrowLeft') next = (index - 1 + count) % count;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = count - 1;
+    if (next === null) return;
+    event.preventDefault();
+    const target = WORKSPACE_TABS[next];
+    if (target) {
+      setWorkspaceTab(target.id);
+      tabButtonRefs.current[next]?.focus();
+    }
+  }
+
   return (
-    <SplitPane
-      primaryLabel="Structured and LaTeX editor pane"
-      secondaryLabel="PDF preview and validation pane"
-      primary={primaryContent}
-      secondary={previewContent}
-    />
+    <div data-slot="editor-workspace" data-workspace-tab={workspaceTab}>
+      <div
+        role="tablist"
+        aria-label="Editor views"
+        data-slot="editor-workspace-tabs"
+        className="mb-4 flex gap-1 border-b border-border"
+      >
+        {WORKSPACE_TABS.map((tab, index) => {
+          const selected = workspaceTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              ref={(node) => {
+                tabButtonRefs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={tabId(tab.id)}
+              aria-selected={selected}
+              aria-controls={panelId(tab.id)}
+              tabIndex={selected ? 0 : -1}
+              data-workspace-tab-button={tab.id}
+              onClick={() => setWorkspaceTab(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(index, event)}
+              className={cn(
+                'rf-interactive -mb-px h-9 cursor-pointer border-b-2 px-4 text-sm font-medium',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+                tab.narrowOnly && 'lg:hidden',
+                selected
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-text-secondary hover:text-text',
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section
+          aria-label="Structured and LaTeX editor pane"
+          data-slot="split-primary"
+          className={cn('min-w-0', workspaceTab === 'preview' && 'hidden lg:block')}
+        >
+          <div
+            role="tabpanel"
+            id={panelId('content')}
+            aria-labelledby={tabId('content')}
+            data-slot="editor-tabpanel-content"
+            className={cn(workspaceTab === 'design' && 'hidden')}
+          >
+            {primaryContent}
+          </div>
+          <div
+            role="tabpanel"
+            id={panelId('design')}
+            aria-labelledby={tabId('design')}
+            data-slot="editor-tabpanel-design"
+            className={cn('flex flex-col gap-4', workspaceTab !== 'design' && 'hidden')}
+          >
+            {sidebarExtras ?? (
+              <p className="m-0 text-sm text-text-secondary">
+                Create or open a resume to change its design.
+              </p>
+            )}
+          </div>
+        </section>
+        <section
+          aria-label="PDF preview and validation pane"
+          data-slot="split-secondary"
+          id={panelId('preview')}
+          role="tabpanel"
+          aria-labelledby={tabId('preview')}
+          className={cn(
+            'min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto',
+            workspaceTab !== 'preview' && 'hidden lg:block',
+          )}
+        >
+          {previewContent}
+        </section>
+      </div>
+    </div>
   );
 }

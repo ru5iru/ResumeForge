@@ -74,6 +74,7 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
   await expect(page.getByRole('status').filter({ hasText: /Saved skills/i })).toBeVisible();
 
   // 6. Formatting settings: negative bound check then valid save
+  await page.getByRole('tab', { name: 'Design' }).click();
   const formatting = page.locator('[data-slot="formatting-settings-form"]');
   await formatting.getByLabel('Margins (mm)').fill('5');
   await formatting.getByRole('button', { name: 'Save formatting' }).click();
@@ -100,6 +101,7 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Alex Rivera');
+  await page.getByRole('tab', { name: 'Design' }).click();
   await expect(
     page.locator('[data-slot="formatting-settings-form"]').getByLabel('Page size'),
   ).toHaveValue('Letter');

@@ -65,3 +65,21 @@ export type {
   ServiceWorkerEnvLike,
   ServiceWorkerRegistrationResult,
 } from './serviceWorkerRegistration';
+export {
+  applyAppUpdate,
+  checkForAppUpdate,
+  dismissAppUpdate,
+  getAppUpdateSnapshot,
+  registerUpdateActivity,
+  resetAppUpdateStore,
+  subscribeAppUpdate,
+  watchForAppUpdates,
+} from './appUpdateStore';
+export type {
+  AppUpdateEnv,
+  AppUpdateSnapshot,
+  AppUpdateStatus,
+  ApplyAppUpdateResult,
+  UpdateActivityProvider,
+  UpdateRegistrationLike,
+} from './appUpdateStore';

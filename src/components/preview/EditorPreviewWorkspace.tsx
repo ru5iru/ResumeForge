@@ -6,6 +6,7 @@ import type {
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { downloadCurrentPdf } from '../../modules/export';
+import { registerUpdateActivity } from '../../modules/offline';
 import { detectUnsupportedLatexScripts } from '../../modules/templates';
 import {
   compileResumeWithBusyTex,
@@ -14,6 +15,9 @@ import {
 } from './busytexBrowserCompiler';
 import { PreviewCompilePane } from './PreviewCompilePane';
 import type { CompileUiStatus } from './previewCompileModel';
+
+/** Pause after the last saved change before an automatic refresh starts. */
+const AUTO_REFRESH_DELAY_MS = 1500;
 
 export interface EditorPreviewWorkspaceProps {
   readonly document: ResumeDocument;
@@ -59,8 +63,20 @@ export function EditorPreviewWorkspace({
   const abortRef = useRef<AbortController | null>(null);
   const sequenceRef = useRef(0);
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const hasCompiledRef = useRef(false);
+  const lastCompileKeyRef = useRef<string | null>(null);
   const handleCompileRef = useRef<() => void>(() => {});
   const onAutoCompileTriggeredRef = useRef(onAutoCompileTriggered);
+
+  // An application update must not reload the page while a PDF is being generated (RF-205).
+  useEffect(
+    () =>
+      registerUpdateActivity('preview-compile', {
+        isCompiling: () => compileStatus === 'compiling',
+      }),
+    [compileStatus],
+  );
 
   const scriptWarningMessage = useMemo(() => {
     const warnings = detectUnsupportedLatexScripts(activeSource);
@@ -90,6 +106,8 @@ export function EditorPreviewWorkspace({
     const controller = new AbortController();
     abortRef.current = controller;
     const seq = ++sequenceRef.current;
+    hasCompiledRef.current = true;
+    lastCompileKeyRef.current = `${expectedTarget.revision}:${expectedTarget.sourceHash}:${expectedTarget.templateId}:${expectedTarget.templateVersion}`;
 
     setCompileStatus('compiling');
     setProgressMessage('Preparing local LaTeX compiler…');
@@ -176,6 +194,24 @@ export function EditorPreviewWorkspace({
     templateId,
   ]);
 
+  // After the first compile, keep the preview current: when the saved content or source changes,
+  // refresh once the person pauses. A failed or cancelled run is not retried until something changes.
+  const currentCompileKey = `${expectedTarget.revision}:${expectedTarget.sourceHash}:${expectedTarget.templateId}:${expectedTarget.templateVersion}`;
+  useEffect(() => {
+    if (
+      !autoRefresh ||
+      !hasCompiledRef.current ||
+      compileStatus === 'compiling' ||
+      compileStatus === 'cancelled' ||
+      scriptWarningMessage !== null ||
+      lastCompileKeyRef.current === currentCompileKey
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => handleCompileRef.current(), AUTO_REFRESH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [autoRefresh, compileStatus, currentCompileKey, scriptWarningMessage]);
+
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -205,6 +241,14 @@ export function EditorPreviewWorkspace({
 
   return (
     <div data-slot="editor-preview-workspace" className="flex flex-col gap-3">
+      <label className="flex items-center gap-2 text-xs text-text-secondary">
+        <input
+          type="checkbox"
+          checked={autoRefresh}
+          onChange={(event) => setAutoRefresh(event.target.checked)}
+        />
+        Refresh the preview automatically after changes are saved
+      </label>
       {exportNotice ? (
         <p role="status" className="m-0 text-xs font-medium text-success">
           {exportNotice}

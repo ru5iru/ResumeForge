@@ -20,6 +20,10 @@ const SHELL_PRECACHE_URLS = BUILD_PRECACHE_URLS || [
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
   './icons/icon-512.svg',
   './icons/icon-maskable.svg',
 ];

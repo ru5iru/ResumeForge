@@ -74,3 +74,52 @@ describe('EditorLayout (RF-067)', () => {
     expect(getNextSectionIndex(0, 'ArrowDown', 0)).toBeNull();
   });
 });
+
+describe('EditorLayout workspace tabs (RF-209)', () => {
+  it('renders Content, Design and Preview tabs with Content selected, design extras in their own panel, and a content footer', () => {
+    const html = renderToStaticMarkup(
+      <EditorLayout
+        document={createEmptyResumeDocument('Tabs')}
+        canonicalRevision={1}
+        activeSection="summary"
+        saveStatus="saved"
+        onSelectSection={() => {}}
+        formArea={<p>Summary form slot</p>}
+        sidebarExtras={<p>Design extras slot</p>}
+        contentFooter={<p>Footer slot</p>}
+      />,
+    );
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('aria-label="Editor views"');
+    expect(html).toMatch(
+      /role="tab"[^>]*aria-selected="true"[^>]*data-workspace-tab-button="content"/,
+    );
+    for (const label of ['Content', 'Design', 'Preview']) {
+      expect(html).toContain(`>${label}</button>`);
+    }
+    expect(html).toContain('data-slot="editor-tabpanel-design"');
+    expect(html.indexOf('Design extras slot')).toBeGreaterThan(
+      html.indexOf('data-slot="editor-tabpanel-design"'),
+    );
+    expect(html.indexOf('Footer slot')).toBeLessThan(
+      html.indexOf('data-slot="editor-tabpanel-design"'),
+    );
+    // The preview stays visible beside the editor on wide screens and is sticky
+    expect(html).toContain('lg:sticky');
+  });
+
+  it('does not truncate section names (they wrap instead)', () => {
+    const html = renderToStaticMarkup(
+      <EditorLayout
+        document={createEmptyResumeDocument('Names')}
+        canonicalRevision={1}
+        activeSection="contact"
+        saveStatus="saved"
+        onSelectSection={() => {}}
+        formArea={null}
+      />,
+    );
+    expect(html).not.toContain('class="truncate"');
+    expect(html).toContain('break-words');
+  });
+});

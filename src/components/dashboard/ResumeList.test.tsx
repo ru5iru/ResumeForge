@@ -122,4 +122,26 @@ describe('ResumeList', () => {
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('Created copy: Staff Engineer (Copy)');
   });
+
+  it('offers three first-run choices: blank, import and sample', () => {
+    const html = renderList(<ResumeList resumes={[]} onCreateSample={vi.fn()} />);
+    expect(html).toContain('data-slot="first-run"');
+    expect(html).toContain('Create your first resume');
+    expect(html).toContain('Import an existing resume');
+    expect(html).toContain('href="/create?import=1"');
+    expect(html).toContain('Try a sample resume');
+  });
+
+  it('shows search and sort only once there are at least two resumes, plus an Import action', () => {
+    const one = renderList(<ResumeList resumes={[createEmptyResumeDocument('Only')]} />);
+    expect(one).not.toContain('Search resumes');
+    expect(one).toContain('Import resume');
+
+    const two = renderList(
+      <ResumeList resumes={[createEmptyResumeDocument('One'), createEmptyResumeDocument('Two')]} />,
+    );
+    expect(two).toContain('Search resumes');
+    expect(two).toContain('Sort by');
+    expect(two).toContain('Recently updated');
+  });
 });
