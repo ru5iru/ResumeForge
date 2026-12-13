@@ -96,8 +96,8 @@ describe('Entry ordering (RF-080)', () => {
         onReorderRole={() => {}}
       />,
     );
-    expect(expHtml).toContain('aria-label="Move Lead — Alpha up"');
-    expect(expHtml).toContain('aria-label="Move Engineer — Beta down"');
+    expect(expHtml).toContain('aria-label="Move up: Lead — Alpha"');
+    expect(expHtml).toContain('aria-label="Move down: Engineer — Beta"');
 
     const eduHtml = renderToStaticMarkup(
       <EducationEditor
@@ -106,8 +106,8 @@ describe('Entry ordering (RF-080)', () => {
         onSaveEducation={() => {}}
       />,
     );
-    expect(eduHtml).toContain('aria-label="Move education 1 up"');
-    expect(eduHtml).toContain('aria-label="Move education 2 down"');
+    expect(eduHtml).toContain('aria-label="Move up: education 1"');
+    expect(eduHtml).toContain('aria-label="Move down: education 2"');
 
     const projHtml = renderToStaticMarkup(
       <ProjectsEditor
@@ -116,8 +116,8 @@ describe('Entry ordering (RF-080)', () => {
         onSaveProjects={() => {}}
       />,
     );
-    expect(projHtml).toContain('aria-label="Move project 1 up"');
-    expect(projHtml).toContain('aria-label="Move project 2 down"');
+    expect(projHtml).toContain('aria-label="Move up: project 1"');
+    expect(projHtml).toContain('aria-label="Move down: project 2"');
 
     const certHtml = renderToStaticMarkup(
       <CertificationsEditor
@@ -126,7 +126,7 @@ describe('Entry ordering (RF-080)', () => {
         onSaveCertifications={() => {}}
       />,
     );
-    expect(certHtml).toContain('aria-label="Move certification 1 up"');
-    expect(certHtml).toContain('aria-label="Move certification 2 down"');
+    expect(certHtml).toContain('aria-label="Move up: certification 1"');
+    expect(certHtml).toContain('aria-label="Move down: certification 2"');
   });
 });

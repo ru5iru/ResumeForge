@@ -56,7 +56,7 @@ describe('SectionVisibilityControls (RF-078)', () => {
     ).toContain('projects');
   });
 
-  it('renders accessible Visible and Hidden toggle controls with aria-pressed states', () => {
+  it('renders Show/Hide buttons whose accessible names start with their visible text', () => {
     const doc = {
       ...createEmptyResumeDocument('Visibility Render'),
       hiddenSections: ['publications' as const],
@@ -68,8 +68,12 @@ describe('SectionVisibilityControls (RF-078)', () => {
 
     expect(html).toContain('data-slot="section-visibility-controls"');
     expect(html).toContain('data-section-key="publications" data-visibility="hidden"');
-    expect(html).toContain('aria-pressed="true" aria-label="Show Publications section"');
+    expect(html).toContain('aria-label="Show Publications section"');
+    expect(html).toContain('>Show</button>');
+    expect(html).toContain('(hidden)');
+    expect(html).not.toContain('aria-pressed');
     expect(html).toContain('data-section-key="experience" data-visibility="visible"');
-    expect(html).toContain('aria-pressed="false" aria-label="Hide Experience section"');
+    expect(html).toContain('aria-label="Hide Experience section"');
+    expect(html).toContain('>Hide</button>');
   });
 });

@@ -2327,7 +2327,7 @@
     ],
     "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast. Plan: AUDIT_FIX_PLAN.md, RF-212",
     "acceptance": "axe reports zero violations on every route in light and dark themes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-213",

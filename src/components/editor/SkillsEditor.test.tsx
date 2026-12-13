@@ -97,10 +97,10 @@ describe('SkillsEditor (RF-074)', () => {
     expect(html).toContain('value="C++"');
     expect(html).toContain('value="C#"');
     expect(html).toContain('value=".NET"');
-    expect(html).toContain('Move category 1 up');
-    expect(html).toContain('Move category 1 down');
-    expect(html).toContain('Move skill 1 up');
-    expect(html).toContain('Move skill 3 down');
+    expect(html).toContain('Move up: category 1');
+    expect(html).toContain('Move down: category 1');
+    expect(html).toContain('Move up: skill 1');
+    expect(html).toContain('Move down: skill 3');
     expect(html).toContain('Add category');
     expect(html).toContain('Add skill');
   });

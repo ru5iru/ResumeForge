@@ -16,7 +16,7 @@ test.describe('RF-186: Downloadable editable sample .txt template in Guided Impo
       }
     });
 
-    await page.goto('/#/create');
+    await page.goto('/#/import');
 
     // 1. Download sample .txt online and verify filename & synthetic contents
     const downloadBtn = page.getByRole('button', { name: 'Download sample .txt' });
@@ -71,7 +71,7 @@ test.describe('RF-186: Downloadable editable sample .txt template in Guided Impo
     await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Morgan Vance');
 
     // 4. Verify Download sample .txt also works completely offline with zero network calls
-    await page.goto('/#/create');
+    await page.goto('/#/import');
     await context.setOffline(true);
     const offlineDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download sample .txt' }).click();

@@ -151,11 +151,7 @@ export function OptionalSectionEditor({
         ) : (
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
             {items.map((item, index) => (
-              <li
-                key={item.id}
-                data-item-id={item.id}
-                className="flex flex-col gap-2 sm:flex-row sm:items-end"
-              >
+              <li key={item.id} data-item-id={item.id} className="flex flex-col gap-2">
                 <div className="min-w-0 flex-1">
                   <Field label={`${meta.itemLabel} ${index + 1}`}>
                     {(controlProps) => (
@@ -353,11 +349,7 @@ export function CustomSectionEditor({
           ) : (
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {entries.map((entry, index) => (
-                <li
-                  key={entry.id}
-                  data-item-id={entry.id}
-                  className="flex flex-col gap-2 sm:flex-row sm:items-end"
-                >
+                <li key={entry.id} data-item-id={entry.id} className="flex flex-col gap-2">
                   <div className="min-w-0 flex-1">
                     <Field label={`Entry ${index + 1}`}>
                       {(controlProps) => (

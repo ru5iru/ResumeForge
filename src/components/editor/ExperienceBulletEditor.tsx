@@ -134,7 +134,7 @@ export function ExperienceBulletEditor({
               key={bullet.id}
               data-slot="experience-bullet-row"
               data-bullet-id={bullet.id}
-              className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted p-3 sm:flex-row sm:items-end"
+              className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted p-3"
             >
               <div className="min-w-0 flex-1">
                 <Field
@@ -168,7 +168,7 @@ export function ExperienceBulletEditor({
                   variant="secondary"
                   size="sm"
                   disabled={saving || index === 0}
-                  aria-label={`Move bullet ${index + 1} up`}
+                  aria-label={`Move up: bullet ${index + 1}`}
                   onClick={() => handleMove(index, index - 1)}
                 >
                   Move up
@@ -178,7 +178,7 @@ export function ExperienceBulletEditor({
                   variant="secondary"
                   size="sm"
                   disabled={saving || index === bullets.length - 1}
-                  aria-label={`Move bullet ${index + 1} down`}
+                  aria-label={`Move down: bullet ${index + 1}`}
                   onClick={() => handleMove(index, index + 1)}
                 >
                   Move down

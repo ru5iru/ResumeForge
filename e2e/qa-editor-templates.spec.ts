@@ -94,7 +94,7 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
   await expect(visibility.getByRole('button', { name: 'Show Summary section' })).toBeVisible();
 
   const ordering = page.locator('[data-slot="section-order-controls"]');
-  await ordering.getByRole('button', { name: 'Move Experience up' }).click();
+  await ordering.getByRole('button', { name: 'Move up: Experience' }).click();
   await expect(ordering.locator('li').first()).toContainText('Experience');
 
   // 8. Reload persistence check

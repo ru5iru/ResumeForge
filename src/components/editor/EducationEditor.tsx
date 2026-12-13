@@ -151,7 +151,7 @@ export function EducationEditor({
                         variant="secondary"
                         size="sm"
                         disabled={saving || index === 0}
-                        aria-label={`Move education ${index + 1} up`}
+                        aria-label={`Move up: education ${index + 1}`}
                         onClick={() => {
                           setRows((prev) => reorderEntries(prev, index, index - 1));
                           setRowErrors({});
@@ -164,7 +164,7 @@ export function EducationEditor({
                         variant="secondary"
                         size="sm"
                         disabled={saving || index === rows.length - 1}
-                        aria-label={`Move education ${index + 1} down`}
+                        aria-label={`Move down: education ${index + 1}`}
                         onClick={() => {
                           setRows((prev) => reorderEntries(prev, index, index + 1));
                           setRowErrors({});

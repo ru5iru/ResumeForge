@@ -55,10 +55,10 @@ test.describe('RF-180: Section Order, Visibility, Formatting Settings, and Templ
     // 2. SectionOrderControls: boundary disabled checks + move Experience above Summary -> verify .tex order
     const ordering = page.locator('[data-slot="section-order-controls"]');
     const orderRows = ordering.locator('li');
-    await expect(orderRows.first().getByRole('button', { name: /Move .* up/i })).toBeDisabled();
-    await expect(orderRows.last().getByRole('button', { name: /Move .* down/i })).toBeDisabled();
+    await expect(orderRows.first().getByRole('button', { name: /Move up/i })).toBeDisabled();
+    await expect(orderRows.last().getByRole('button', { name: /Move down/i })).toBeDisabled();
 
-    await ordering.getByRole('button', { name: 'Move Experience up' }).click();
+    await ordering.getByRole('button', { name: 'Move up: Experience' }).click();
     await expect(orderRows.first()).toContainText('Experience');
     const reorderedTex = await downloadExportedTex(page);
     expect(reorderedTex.indexOf('NASA Langley')).toBeLessThan(

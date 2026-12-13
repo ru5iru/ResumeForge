@@ -1,12 +1,13 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import {
-  defaultHighlightStyle,
+  HighlightStyle,
   StreamLanguage,
   StringStream,
   syntaxHighlighting,
   type StreamParser,
 } from '@codemirror/language';
 import { EditorState, type Extension } from '@codemirror/state';
+import { tags } from '@lezer/highlight';
 import {
   EditorView,
   highlightActiveLine,
@@ -80,6 +81,31 @@ const latexStreamParser: StreamParser<LatexParserState> = {
 
 export const latexLanguage = StreamLanguage.define(latexStreamParser);
 
+/**
+ * Syntax colours come from the app's theme tokens so every token meets WCAG AA (4.5:1) on the
+ * editor background in both light and dark themes (RF-212). The default CodeMirror palette
+ * is light-only and measured 1.2 to 1.75:1 in the dark theme.
+ */
+export const latexHighlightStyle = HighlightStyle.define([
+  { tag: tags.keyword, color: 'var(--rf-accent)', fontWeight: '600' },
+  { tag: tags.tagName, color: 'var(--rf-warning)' },
+  { tag: tags.comment, color: 'var(--rf-text-muted)', fontStyle: 'italic' },
+  { tag: tags.atom, color: 'var(--rf-success)' },
+  { tag: tags.number, color: 'var(--rf-success)' },
+  { tag: tags.escape, color: 'var(--rf-text-secondary)' },
+  { tag: tags.bracket, color: 'var(--rf-text-secondary)' },
+]);
+
+export const latexEditorTheme = EditorView.theme({
+  '.cm-activeLine': { backgroundColor: 'var(--rf-surface-muted)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--rf-surface-muted)' },
+  '.cm-gutters': {
+    backgroundColor: 'var(--rf-surface-muted)',
+    color: 'var(--rf-text-secondary)',
+    borderRight: '1px solid var(--rf-border)',
+  },
+});
+
 export interface LatexEditorExtensionsOptions {
   readonly ariaLabel?: string;
   readonly readOnly?: boolean;
@@ -113,7 +139,8 @@ export function createLatexEditorExtensions(
     history(),
     keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
     latexLanguage,
-    syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+    syntaxHighlighting(latexHighlightStyle),
+    latexEditorTheme,
     EditorView.lineWrapping,
     EditorView.contentAttributes.of(buildLatexContentAttributes(ariaLabel, readOnly)),
     EditorState.readOnly.of(readOnly),

@@ -24,7 +24,7 @@ test.describe('RF-175: Deterministic Parser and Import Review Screen', () => {
   test('exercises Parse, Back without IndexedDB writes, Accept unambiguous, item Reject/Accept, title edit, and Commit to Editor', async ({
     page,
   }) => {
-    await page.goto('/#/create');
+    await page.goto('/#/import');
 
     await page.locator('#raw-resume-text').fill(SAMPLE_IMPORT_TEXT);
     await page.getByRole('button', { name: /Parse/i }).click();
@@ -46,7 +46,7 @@ test.describe('RF-175: Deterministic Parser and Import Review Screen', () => {
     await expect(page.getByText('No resumes yet')).toBeVisible();
 
     // Re-parse, edit title, accept unambiguous, reject phone, and commit
-    await page.goto('/#/create');
+    await page.goto('/#/import');
     await page.locator('#raw-resume-text').fill(SAMPLE_IMPORT_TEXT);
     await page.getByRole('button', { name: /Parse/i }).click();
 

@@ -69,13 +69,13 @@ test.describe('RF-178: Education, Skills, and Certifications Editors', () => {
     await certCards.nth(1).getByLabel('Issuer').fill('Open Standards');
 
     await expect(
-      certCards.nth(0).getByRole('button', { name: 'Move certification 1 up' }),
+      certCards.nth(0).getByRole('button', { name: 'Move up: certification 1' }),
     ).toBeDisabled();
     await expect(
-      certCards.nth(1).getByRole('button', { name: 'Move certification 2 down' }),
+      certCards.nth(1).getByRole('button', { name: 'Move down: certification 2' }),
     ).toBeDisabled();
 
-    await certCards.nth(1).getByRole('button', { name: 'Move certification 2 up' }).click();
+    await certCards.nth(1).getByRole('button', { name: 'Move up: certification 2' }).click();
     await expect(certCards.nth(0).getByLabel('Credential name')).toHaveValue('Cloud Architect');
     await certCards.nth(1).getByRole('button', { name: 'Remove certification 2' }).click();
     await expect(certCards).toHaveCount(1);

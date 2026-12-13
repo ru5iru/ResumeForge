@@ -149,7 +149,7 @@ export function SkillsEditor({
                 data-category-id={category.id}
                 className="flex flex-col gap-3 rounded-md border border-border bg-surface-muted p-4"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex flex-col gap-2">
                   <div className="min-w-0 flex-1">
                     <Field label={`Category ${categoryIndex + 1} label`}>
                       {(controlProps) => (
@@ -174,7 +174,7 @@ export function SkillsEditor({
                       variant="secondary"
                       size="sm"
                       disabled={saving || categoryIndex === 0}
-                      aria-label={`Move category ${categoryIndex + 1} up`}
+                      aria-label={`Move up: category ${categoryIndex + 1}`}
                       onClick={() =>
                         setCategories((prev) =>
                           moveSkillCategory(prev, categoryIndex, categoryIndex - 1),
@@ -188,7 +188,7 @@ export function SkillsEditor({
                       variant="secondary"
                       size="sm"
                       disabled={saving || categoryIndex === categories.length - 1}
-                      aria-label={`Move category ${categoryIndex + 1} down`}
+                      aria-label={`Move down: category ${categoryIndex + 1}`}
                       onClick={() =>
                         setCategories((prev) =>
                           moveSkillCategory(prev, categoryIndex, categoryIndex + 1),
@@ -237,7 +237,7 @@ export function SkillsEditor({
                           key={item.id}
                           data-slot="skill-item-row"
                           data-skill-id={item.id}
-                          className="flex flex-col gap-2 sm:flex-row sm:items-end"
+                          className="flex flex-col gap-2"
                         >
                           <div className="min-w-0 flex-1">
                             <Field label={`Skill ${itemIndex + 1}`}>
@@ -271,7 +271,7 @@ export function SkillsEditor({
                               variant="secondary"
                               size="sm"
                               disabled={saving || itemIndex === 0}
-                              aria-label={`Move skill ${itemIndex + 1} up`}
+                              aria-label={`Move up: skill ${itemIndex + 1}`}
                               onClick={() =>
                                 setCategories((prev) =>
                                   moveSkillItem(prev, category.id, itemIndex, itemIndex - 1),
@@ -285,7 +285,7 @@ export function SkillsEditor({
                               variant="secondary"
                               size="sm"
                               disabled={saving || itemIndex === category.items.length - 1}
-                              aria-label={`Move skill ${itemIndex + 1} down`}
+                              aria-label={`Move down: skill ${itemIndex + 1}`}
                               onClick={() =>
                                 setCategories((prev) =>
                                   moveSkillItem(prev, category.id, itemIndex, itemIndex + 1),

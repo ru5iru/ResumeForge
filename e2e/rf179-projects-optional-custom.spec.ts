@@ -42,12 +42,12 @@ test.describe('RF-179: Projects, Optional Sections, and Custom Sections Editors'
 
     // Reorder boundary checks + move ResumeForge up + remove second
     await expect(
-      projectCards.nth(0).getByRole('button', { name: 'Move project 1 up' }),
+      projectCards.nth(0).getByRole('button', { name: 'Move up: project 1' }),
     ).toBeDisabled();
     await expect(
-      projectCards.nth(1).getByRole('button', { name: 'Move project 2 down' }),
+      projectCards.nth(1).getByRole('button', { name: 'Move down: project 2' }),
     ).toBeDisabled();
-    await projectCards.nth(1).getByRole('button', { name: 'Move project 2 up' }).click();
+    await projectCards.nth(1).getByRole('button', { name: 'Move up: project 2' }).click();
     await expect(projectCards.nth(0).getByLabel('Project title')).toHaveValue('ResumeForge');
     await projectCards.nth(1).getByRole('button', { name: 'Remove project 2' }).click();
     await expect(projectCards).toHaveCount(1);

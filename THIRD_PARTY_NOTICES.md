@@ -10,6 +10,7 @@ ResumeForge is a browser-first, local-first LaTeX resume builder licensed under 
 | `@codemirror/language` | `^6.13.1` | `MIT` | LaTeX stream language syntax highlighting |
 | `@codemirror/state` | `^6.7.6` | `MIT` | Immutable editor document state and transactions |
 | `@codemirror/view` | `^6.44.2` | `MIT` | CodeMirror 6 DOM view and line numbers |
+| `@lezer/highlight` | `1.2.5` | `MIT` | Syntax-highlight tags and theme-token highlight style for the LaTeX source editor |
 | `dexie` | `^4.4.7` | `Apache-2.0` | Local IndexedDB schema, migrations, and atomic transactions |
 | `pdfjs-dist` | `^6.5.438` | `Apache-2.0` | Offline PDF canvas rendering and ATS text/geometry extraction |
 | `react` | `^19.2.0` | `MIT` | UI component library |

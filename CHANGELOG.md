@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Editor Content, Design and Preview layout (`RF-209`):** The preview stays visible beside the editor on desktop, design controls live in their own tab, ATS and LaTeX panels collapse, section names wrap on phones, and the preview refreshes itself after the first compile.
 - **Plain language and Undo (`RF-210`):** Internal identifiers, revision numbers, schema wording and UTC times are gone from the screens, and a removed entry, role, link, skill or custom section can be brought back with Undo.
 - **Import page and real template previews (`RF-211`):** Importing a resume now has its own page and navigation item (old import links still work), and the template gallery shows page one of a real compiled sample resume instead of a drawing.
+- **Editor accessibility (`RF-212`):** Button names now contain their visible text (Show/Hide, Move up/down, Previous page, Remove role), the Design panel headings are in order, LaTeX syntax colours meet contrast in both themes, bullet inputs no longer collapse in the narrow editor column, and axe reports zero violations on every route in light and dark.
 
 ## [0.1.0] - 2026-12-10
 
