@@ -1090,17 +1090,43 @@ function EditorPage() {
                   }}
                 />
               ) : null}
-              <AtsValidationPanel aggregated={validationReport} defaultShowExtractedText={false} />
-              <EditorSourceWorkspace
-                document={document}
-                onActiveSourceChange={setActiveSourceSnapshot}
-              />
+              <details
+                open
+                data-slot="ats-disclosure"
+                className="rounded-md border border-border bg-surface shadow-sm"
+              >
+                <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                  ATS check
+                </summary>
+                <AtsValidationPanel
+                  aggregated={validationReport}
+                  defaultShowExtractedText={false}
+                />
+              </details>
+              <details
+                open
+                data-slot="latex-disclosure"
+                className="rounded-md border border-border bg-surface shadow-sm"
+              >
+                <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                  LaTeX source
+                </summary>
+                <EditorSourceWorkspace
+                  document={document}
+                  onActiveSourceChange={setActiveSourceSnapshot}
+                />
+              </details>
             </div>
           ) : undefined
         }
         sidebarExtras={
           document ? (
             <div className="flex flex-col gap-4">
+              {statusMessage ? (
+                <p role="status" className="m-0 text-xs font-medium text-success">
+                  {statusMessage}
+                </p>
+              ) : null}
               <FormattingSettingsForm
                 key={`${document.id}:${sessionToken}`}
                 layout={document.layout}
@@ -1121,14 +1147,28 @@ function EditorPage() {
                   onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
                 />
               </div>
-              <VersionHistoryPanel
-                key={document.id}
-                document={document}
-                sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
-                onBeforeAction={handleFlushBeforeVersionAction}
-                onRestored={handleVersionRestored}
-              />
             </div>
+          ) : null
+        }
+        contentFooter={
+          document ? (
+            <details
+              data-slot="version-history-disclosure"
+              className="rounded-md border border-border bg-surface shadow-sm"
+            >
+              <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
+                Version history
+              </summary>
+              <div className="p-2">
+                <VersionHistoryPanel
+                  key={document.id}
+                  document={document}
+                  sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
+                  onBeforeAction={handleFlushBeforeVersionAction}
+                  onRestored={handleVersionRestored}
+                />
+              </div>
+            </details>
           ) : null
         }
         formArea={

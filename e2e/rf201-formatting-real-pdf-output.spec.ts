@@ -36,6 +36,7 @@ test.describe('RF-201: Formatting settings measurably change real BusyTeX PDF ou
     await expect(page.getByRole('button', { name: 'Export PDF' })).toBeEnabled({ timeout: 45_000 });
 
     // 3. Apply 10.5 pt font size, Letter page size, bundled Dunhill serif (tgtermes), compact spacing, and 22 mm margin
+    await page.getByRole('tab', { name: 'Design' }).click();
     const formatting = page.locator('[data-slot="formatting-settings-form"]');
     await formatting.getByLabel('Approved font').selectOption('tgtermes');
     await formatting.getByLabel('Page size').selectOption('Letter');

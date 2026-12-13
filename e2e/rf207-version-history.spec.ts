@@ -2,6 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 const panel = (page: Page) => page.locator('[data-slot="version-history"]');
 
+async function openHistory(page: Page): Promise<void> {
+  const disclosure = page.locator('[data-slot="version-history-disclosure"]');
+  if (!(await disclosure.evaluate((el) => (el as HTMLDetailsElement).open))) {
+    await disclosure.locator('summary').click();
+  }
+}
+
 test.describe('RF-207: version history with restore', () => {
   test('saves, compares and restores versions without losing the replaced content', async ({
     page,
@@ -16,6 +23,7 @@ test.describe('RF-207: version history with restore', () => {
     await page.getByRole('button', { name: 'Save contact' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Saved/i }).first()).toBeVisible();
 
+    await openHistory(page);
     const history = panel(page);
     await expect(history.getByText('No saved versions yet')).toBeVisible();
 
@@ -79,6 +87,7 @@ test.describe('RF-207: version history with restore', () => {
 
     // Persists across reload
     await page.reload();
+    await openHistory(page);
     await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Version Two');
     await expect(
       panel(page).getByRole('list', { name: 'Saved versions' }).getByRole('listitem'),
@@ -90,6 +99,7 @@ test.describe('RF-207: version history with restore', () => {
     await page.locator('#create-resume-title').fill('RF207 Same Resume');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
     await page.waitForURL(/#\/editor\//);
+    await openHistory(page);
     const history = panel(page);
     await history.getByRole('button', { name: 'Save version' }).click();
     await expect(history.getByRole('list', { name: 'Saved versions' })).toContainText(

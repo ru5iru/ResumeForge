@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Rename resumes and export a single backup (`RF-206`):** Rename and Export backup buttons on every Dashboard card and in the editor header; names are validated and a single-resume backup restores into an empty profile.
 - **Version history with restore (`RF-207`):** The editor sidebar can save named versions, compare one with the current resume and restore it; the replaced content is saved as a version first.
 - **Resumes first on the Dashboard (`RF-208`):** The resume list now leads the page with search, sorting and local-time stamps; first-time visitors can create, import or open a sample in one click.
+- **Editor Content, Design and Preview layout (`RF-209`):** The preview stays visible beside the editor on desktop, design controls live in their own tab, ATS and LaTeX panels collapse, section names wrap on phones, and the preview refreshes itself after the first compile.
 
 ## [0.1.0] - 2026-12-10
 

@@ -2294,7 +2294,7 @@
     ],
     "deliverable": "Tabbed or split layout with a sticky, auto-refreshing preview and collapsible LaTeX and ATS panels; usable at 390 px. Plan: AUDIT_FIX_PLAN.md, RF-209",
     "acceptance": "Preview stays visible while editing on desktop; section names are not truncated on mobile.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-210",

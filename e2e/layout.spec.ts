@@ -5,6 +5,9 @@ test('supports keyboard skip link and navigation without corrupting hash route',
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#/create');
+  // Wait for the app to be fully loaded so a late dev-server reload cannot steal keyboard focus
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // First Tab lands on the skip link; Enter focuses main content without changing hash route
   await page.keyboard.press('Tab');
@@ -73,11 +76,14 @@ test('renders side-by-side split pane on desktop and stacked layout with collaps
 
   // Verify split panes stack vertically on narrow screen with zero horizontal overflow
   await page.goto('/#/editor');
+  // RF-209: on narrow screens one view is shown at a time; the Preview tab swaps the editor for the preview
   const mobilePrimaryBox = await primary.boundingBox();
-  const mobileSecondaryBox = await secondary.boundingBox();
   expect(mobilePrimaryBox).not.toBeNull();
+  await expect(secondary).toBeHidden();
+  await page.getByRole('tab', { name: 'Preview' }).click();
+  await expect(primary).toBeHidden();
+  const mobileSecondaryBox = await secondary.boundingBox();
   expect(mobileSecondaryBox).not.toBeNull();
-  expect(mobileSecondaryBox!.y).toBeGreaterThan(mobilePrimaryBox!.y);
   expect(Math.abs(mobileSecondaryBox!.x - mobilePrimaryBox!.x)).toBeLessThan(10);
 
   const mobileOverflow = await page.evaluate(
