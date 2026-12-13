@@ -16,6 +16,10 @@ describe('application routes', () => {
   it('renders Dashboard, Create, Editor, Templates, and Settings routes', () => {
     expect(renderRoute(APP_ROUTES.dashboard)).toContain('ResumeForge');
     expect(renderRoute(APP_ROUTES.create)).toContain('Create resume');
+    expect(renderRoute(APP_ROUTES.create)).toContain('Import it from text');
+    const importHtml = renderRoute(APP_ROUTES.import);
+    expect(importHtml).toContain('Import a resume');
+    expect(importHtml).not.toContain('Create blank resume');
     expect(renderRoute(APP_ROUTES.editor)).toContain('Resume editor');
     const editorHtml = renderRoute('/editor/draft-42');
     expect(editorHtml).toContain('Opening your resume…');

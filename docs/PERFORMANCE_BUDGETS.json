@@ -6,6 +6,7 @@
     "maxJsGzipBytes": 950000,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
+    "maxTemplatePreviewsTotalBytes": 98304,
     "maxColdShellLoadMs": 5000,
     "maxWarmCompileMs": 15000,
     "maxJsHeapUsedMb": 256

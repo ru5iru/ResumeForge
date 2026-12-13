@@ -162,7 +162,7 @@ function LoadedResumeList({
             New resume
           </Link>
           <Link
-            to={`${APP_ROUTES.create}?import=1`}
+            to={APP_ROUTES.import}
             className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Import resume
@@ -250,7 +250,7 @@ function LoadedResumeList({
               Create your first resume
             </Link>
             <Link
-              to={`${APP_ROUTES.create}?import=1`}
+              to={APP_ROUTES.import}
               className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Import an existing resume

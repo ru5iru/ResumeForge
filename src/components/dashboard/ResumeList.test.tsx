@@ -129,7 +129,7 @@ describe('ResumeList', () => {
     expect(html).toContain('data-slot="first-run"');
     expect(html).toContain('Create your first resume');
     expect(html).toContain('Import an existing resume');
-    expect(html).toContain('href="/create?import=1"');
+    expect(html).toContain('href="/import"');
     expect(html).toContain('Try a sample resume');
   });
 

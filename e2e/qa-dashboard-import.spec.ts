@@ -23,7 +23,7 @@ Random unparsed line retained for manual entry
 test('RF-166 QA Round 1: Dashboard CRUD, UTF-8 .txt upload, parser review, and negative paths', async ({
   page,
 }) => {
-  await page.goto('/#/create');
+  await page.goto('/#/import');
 
   // Negative path 1: Parsing empty text shows accessible alert and stays on input screen
   await page.getByRole('button', { name: 'Parse and review text' }).click();

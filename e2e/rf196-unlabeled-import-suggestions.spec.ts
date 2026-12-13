@@ -16,7 +16,7 @@ test.describe('RF-196: Suggest unlabeled import fields for confirmation', () => 
       'B.Sc. Computer Science, State University, 2016 - 2020',
     ].join('\n');
 
-    await page.goto('/#/create');
+    await page.goto('/#/import');
     await page.getByLabel('Raw resume text').fill(rawText);
     await page.getByRole('button', { name: 'Parse and review text' }).click();
     await expect(page.getByRole('heading', { name: 'Review parsed candidates' })).toBeVisible();

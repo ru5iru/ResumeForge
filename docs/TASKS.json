@@ -2316,7 +2316,7 @@
     ],
     "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output. Plan: AUDIT_FIX_PLAN.md, RF-211",
     "acceptance": "Import is reachable directly and thumbnails match exported PDFs.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-212",

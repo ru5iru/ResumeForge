@@ -19,6 +19,7 @@ test('performance budgets config is valid and public/dist asset sizes stay withi
   assert.ok(budgets.maxJsGzipBytes > 0);
   assert.ok(budgets.maxCssGzipBytes > 0);
   assert.ok(budgets.maxPwaIconsTotalBytes > 0);
+  assert.ok(budgets.maxTemplatePreviewsTotalBytes > 0);
   assert.ok(budgets.maxColdShellLoadMs > 0);
   assert.ok(budgets.maxWarmCompileMs > 0);
   assert.ok(budgets.maxJsHeapUsedMb > 0);
@@ -31,6 +32,17 @@ test('performance budgets config is valid and public/dist asset sizes stay withi
   assert.ok(
     iconsBytes <= budgets.maxPwaIconsTotalBytes,
     `PWA icons total ${iconsBytes} bytes exceeds budget ${budgets.maxPwaIconsTotalBytes}`,
+  );
+
+  // Template thumbnails (RF-211): committed PNGs generated from real compiled PDFs
+  const previewsDir = path.join(REPO_ROOT, 'public', 'template-previews');
+  let previewBytes = 0;
+  for (const name of fs.readdirSync(previewsDir)) {
+    previewBytes += fs.statSync(path.join(previewsDir, name)).size;
+  }
+  assert.ok(
+    previewBytes <= budgets.maxTemplatePreviewsTotalBytes,
+    `Template previews total ${previewBytes} bytes exceeds budget ${budgets.maxTemplatePreviewsTotalBytes}`,
   );
 
   // When production dist/ is present, enforce exact index.html, JS gzip, and CSS gzip budgets

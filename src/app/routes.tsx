@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -314,28 +315,16 @@ function DashboardPage() {
 function CreatePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const importRequested = searchParams.get('import') === '1';
-  const importSectionRef = useRef<HTMLElement>(null);
-
-  // "Import resume" on the Dashboard lands directly on the import section.
-  useEffect(() => {
-    if (importRequested && importSectionRef.current) {
-      importSectionRef.current.scrollIntoView({ block: 'start' });
-      importSectionRef.current.focus({ preventScroll: true });
-    }
-  }, [importRequested]);
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
-  const [rawResumeText, setRawResumeText] = useState('');
-  const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [parseError, setParseError] = useState<string | null>(null);
-  const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
-  const [committingReview, setCommittingReview] = useState(false);
-  const [commitError, setCommitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Old "/create?import=1" links keep working and land on the Import page.
+  if (searchParams.get('import') === '1') {
+    return <Navigate to={APP_ROUTES.import} replace />;
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -354,6 +343,48 @@ function CreatePage() {
       setErrorMessage(result.error.message);
     }
   }
+
+  return (
+    <section
+      aria-labelledby="create-heading"
+      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
+    >
+      <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
+        Create resume
+      </h1>
+      <p className="mt-0 mb-4 text-sm text-text-secondary">
+        Start a blank resume. It is saved only in this browser.
+      </p>
+      <CreateResumeForm
+        title={title}
+        pageSize={pageSize}
+        submitting={submitting}
+        errorMessage={errorMessage}
+        onTitleChange={setTitle}
+        onPageSizeChange={setPageSize}
+        onSubmit={(event) => void handleSubmit(event)}
+        onCancel={() => void navigate(APP_ROUTES.dashboard)}
+      />
+      <p className="mt-6 mb-0 text-sm text-text-secondary" data-slot="create-import-hint">
+        Already have a resume?{' '}
+        <Link to={APP_ROUTES.import} className="text-accent underline">
+          Import it from text
+        </Link>
+        .
+      </p>
+    </section>
+  );
+}
+
+function ImportPage() {
+  const navigate = useNavigate();
+  const [rawResumeText, setRawResumeText] = useState('');
+  const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
+  const [committingReview, setCommittingReview] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
 
   function handleParseRawText() {
     const validation = validateRawResumeText(rawResumeText);
@@ -385,38 +416,26 @@ function CreatePage() {
 
   return (
     <section
-      aria-labelledby="create-heading"
+      aria-labelledby="import-heading"
       className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
     >
-      <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
-        Create resume
+      <h1 id="import-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
+        Import a resume
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Start from a blank structured resume locally in IndexedDB, or import plain text below for
-        deterministic parsing and review.
+        Paste or upload the plain text of an existing resume. You review what was found before
+        anything is saved. Starting fresh instead?{' '}
+        <Link to={APP_ROUTES.create} className="text-accent underline">
+          Create a blank resume
+        </Link>
+        .
       </p>
-      <CreateResumeForm
-        title={title}
-        pageSize={pageSize}
-        submitting={submitting}
-        errorMessage={errorMessage}
-        onTitleChange={setTitle}
-        onPageSizeChange={setPageSize}
-        onSubmit={(event) => void handleSubmit(event)}
-        onCancel={() => void navigate(APP_ROUTES.dashboard)}
-      />
-      <hr className="my-6 border-border" />
-      <section
-        ref={importSectionRef}
-        tabIndex={-1}
-        aria-labelledby="raw-input-heading"
-        className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
-      >
+      <section aria-labelledby="raw-input-heading" data-slot="import-section">
         <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
-          Or paste existing plain text
+          Paste existing plain text
         </h2>
         <p className="mt-0 mb-4 text-sm text-text-secondary">
-          Prepare raw text locally for deterministic parsing and review before creating a resume.
+          Nothing leaves this device while the text is read and sorted into sections.
         </p>
         {reviewState ? (
           <ImportReviewScreen
@@ -436,7 +455,7 @@ function CreatePage() {
         ) : (
           <>
             <TxtFileUpload
-              disabled={submitting}
+              disabled={committingReview}
               loadedFilename={uploadedFilename}
               errorMessage={uploadError}
               onLoaded={(text, filename) => {
@@ -472,7 +491,7 @@ function CreatePage() {
               </p>
             ) : null}
             <div className="mt-3 flex justify-end">
-              <Button variant="secondary" disabled={submitting} onClick={handleParseRawText}>
+              <Button variant="secondary" disabled={committingReview} onClick={handleParseRawText}>
                 Parse and review text
               </Button>
             </div>
@@ -1655,6 +1674,7 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
         <Route path={APP_ROUTES.create} element={<CreatePage />} />
+        <Route path={APP_ROUTES.import} element={<ImportPage />} />
         <Route path={APP_ROUTES.editor} element={<EditorPage />} />
         <Route path={APP_ROUTES.editorWithId} element={<EditorPage />} />
         <Route path={APP_ROUTES.templates} element={<TemplatesPage />} />
