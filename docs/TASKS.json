@@ -2283,7 +2283,7 @@
     ],
     "deliverable": "Resume list at the top with search, sort, local-time timestamps and a first-run empty state. Plan: AUDIT_FIX_PLAN.md, RF-208",
     "acceptance": "Creating, importing and opening a resume each take one action from the Dashboard.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-209",

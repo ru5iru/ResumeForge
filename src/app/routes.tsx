@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
+import {
+  Link,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
   DeleteResumeDialog,
   exportSingleResumeBackup,
+  createSampleResume,
   RenameResumeDialog,
   ResumeList,
 } from '../components/dashboard';
@@ -113,6 +122,8 @@ function DashboardPage() {
   const [renaming, setRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
+  const [creatingSample, setCreatingSample] = useState(false);
+  const navigate = useNavigate();
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
@@ -169,6 +180,22 @@ function DashboardPage() {
         if (latest.ok) setRenameTarget(latest.value);
         await loadResumes();
       }
+    }
+  }
+
+  async function handleCreateSample() {
+    if (creatingSample) {
+      return;
+    }
+    setCreatingSample(true);
+    setActionError(null);
+    setActionStatus(null);
+    const result = await createSampleResume(resumeRepository);
+    setCreatingSample(false);
+    if (result.ok) {
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
+    } else {
+      setActionError(result.error.message);
     }
   }
 
@@ -234,7 +261,6 @@ function DashboardPage() {
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       <ResumeList
         resumes={resumes}
         loading={loadingResumes}
@@ -252,9 +278,12 @@ function DashboardPage() {
         }}
         onExportBackup={(resume) => void handleExportBackup(resume)}
         exportingId={exportingId}
+        onCreateSample={() => void handleCreateSample()}
+        creatingSample={creatingSample}
         actionStatus={actionStatus}
         actionError={actionError}
       />
+      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       <RenameResumeDialog
         currentTitle={renameTarget ? renameTarget.title : null}
         renaming={renaming}
@@ -281,6 +310,17 @@ function DashboardPage() {
 
 function CreatePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const importRequested = searchParams.get('import') === '1';
+  const importSectionRef = useRef<HTMLElement>(null);
+
+  // "Import resume" on the Dashboard lands directly on the import section.
+  useEffect(() => {
+    if (importRequested && importSectionRef.current) {
+      importSectionRef.current.scrollIntoView({ block: 'start' });
+      importSectionRef.current.focus({ preventScroll: true });
+    }
+  }, [importRequested]);
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
   const [pageSize, setPageSize] = useState<PageSize>('A4');
@@ -363,7 +403,12 @@ function CreatePage() {
         onCancel={() => void navigate(APP_ROUTES.dashboard)}
       />
       <hr className="my-6 border-border" />
-      <section aria-labelledby="raw-input-heading">
+      <section
+        ref={importSectionRef}
+        tabIndex={-1}
+        aria-labelledby="raw-input-heading"
+        className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+      >
         <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
           Or paste existing plain text
         </h2>

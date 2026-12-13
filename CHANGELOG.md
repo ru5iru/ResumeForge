@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Safe application updates and install icons (`RF-205`):** A banner now offers a waiting new version; "Update now" saves pending edits, waits for any PDF compile, switches to the new build and reloads, while "Later" keeps working. Added PNG, maskable and Apple touch icons.
 - **Rename resumes and export a single backup (`RF-206`):** Rename and Export backup buttons on every Dashboard card and in the editor header; names are validated and a single-resume backup restores into an empty profile.
 - **Version history with restore (`RF-207`):** The editor sidebar can save named versions, compare one with the current resume and restore it; the replaced content is saved as a version first.
+- **Resumes first on the Dashboard (`RF-208`):** The resume list now leads the page with search, sorting and local-time stamps; first-time visitors can create, import or open a sample in one click.
 
 ## [0.1.0] - 2026-12-10
 

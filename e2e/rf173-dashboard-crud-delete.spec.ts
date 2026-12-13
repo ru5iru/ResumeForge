@@ -16,6 +16,9 @@ test.describe('RF-173: Dashboard CRUD, Create Form, Resume List, and Delete Dial
     await page.getByRole('radio', { name: 'Letter' }).check();
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(/#\/$/);
+    // Wait for the Dashboard to render before navigating again: a hash change that lands while the
+    // route transition is still pending keeps the previous form state (a test-only race, RF-208).
+    await expect(page.getByRole('heading', { level: 2, name: 'Your resumes' })).toBeVisible();
     await expect(page.getByText('Cancelled Draft')).toHaveCount(0);
 
     // Create with blank title (defaults to "Untitled Resume") and A4 radio

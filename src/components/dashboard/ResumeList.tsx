@@ -1,7 +1,15 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { APP_ROUTES } from '../../app/routePaths';
 import type { ResumeDocument } from '../../modules/core';
-import { Button } from '../ui';
+import { Button, Field, Input } from '../ui';
+import {
+  filterAndSortResumes,
+  formatLocalTimestamp,
+  MIN_RESUMES_FOR_FILTERING,
+  RESUME_SORT_OPTIONS,
+  type ResumeSortKey,
+} from './resumeListModel';
 
 export interface ResumeListProps {
   readonly resumes: ReadonlyArray<ResumeDocument>;
@@ -14,27 +22,10 @@ export interface ResumeListProps {
   readonly onRequestRename?: ((resume: ResumeDocument) => void) | undefined;
   readonly onExportBackup?: ((resume: ResumeDocument) => void) | undefined;
   readonly exportingId?: string | null | undefined;
+  readonly onCreateSample?: (() => void) | undefined;
+  readonly creatingSample?: boolean | undefined;
   readonly actionStatus?: string | null | undefined;
   readonly actionError?: string | null | undefined;
-}
-
-function compareStringsAsc(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
-}
-
-function sortResumesForDisplay(resumes: ReadonlyArray<ResumeDocument>): ResumeDocument[] {
-  return [...resumes].sort((a, b) => {
-    const updatedOrder = compareStringsAsc(b.updatedAt, a.updatedAt);
-    if (updatedOrder !== 0) return updatedOrder;
-    const createdOrder = compareStringsAsc(b.createdAt, a.createdAt);
-    if (createdOrder !== 0) return createdOrder;
-    return compareStringsAsc(a.id, b.id);
-  });
-}
-
-function formatUtcDisplay(isoTimestamp: string): string {
-  return isoTimestamp.replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
 }
 
 export function ResumeList({
@@ -48,6 +39,8 @@ export function ResumeList({
   onRequestRename,
   onExportBackup,
   exportingId = null,
+  onCreateSample,
+  creatingSample = false,
   actionStatus = null,
   actionError = null,
 }: ResumeListProps) {
@@ -88,7 +81,56 @@ export function ResumeList({
     );
   }
 
-  const sorted = sortResumesForDisplay(resumes);
+  return (
+    <LoadedResumeList
+      resumes={resumes}
+      duplicatingId={duplicatingId}
+      onDuplicate={onDuplicate}
+      onRequestDelete={onRequestDelete}
+      onRequestRename={onRequestRename}
+      onExportBackup={onExportBackup}
+      exportingId={exportingId}
+      onCreateSample={onCreateSample}
+      creatingSample={creatingSample}
+      actionStatus={actionStatus}
+      actionError={actionError}
+    />
+  );
+}
+
+type LoadedResumeListProps = Pick<
+  ResumeListProps,
+  | 'resumes'
+  | 'duplicatingId'
+  | 'onDuplicate'
+  | 'onRequestDelete'
+  | 'onRequestRename'
+  | 'onExportBackup'
+  | 'exportingId'
+  | 'onCreateSample'
+  | 'creatingSample'
+  | 'actionStatus'
+  | 'actionError'
+>;
+
+function LoadedResumeList({
+  resumes,
+  duplicatingId = null,
+  onDuplicate,
+  onRequestDelete,
+  onRequestRename,
+  onExportBackup,
+  exportingId = null,
+  onCreateSample,
+  creatingSample = false,
+  actionStatus = null,
+  actionError = null,
+}: LoadedResumeListProps) {
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<ResumeSortKey>('updated-desc');
+  const sorted = filterAndSortResumes(resumes, query, sort);
+  const showFilters = resumes.length >= MIN_RESUMES_FOR_FILTERING;
+  const filtering = query.trim() !== '';
 
   return (
     <section
@@ -100,18 +142,30 @@ export function ResumeList({
           <h2 id="resumes-heading" className="m-0 text-lg font-medium text-text">
             Your resumes
           </h2>
-          {sorted.length > 0 ? <span className="rf-folio">{sorted.length} saved</span> : null}
+          {resumes.length > 0 ? (
+            <span className="rf-folio">
+              {filtering
+                ? `${sorted.length} of ${resumes.length} shown`
+                : `${resumes.length} saved`}
+            </span>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={APP_ROUTES.create}
             className={
-              sorted.length > 0
+              resumes.length > 0
                 ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
                 : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
             }
           >
             New resume
+          </Link>
+          <Link
+            to={`${APP_ROUTES.create}?import=1`}
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Import resume
           </Link>
           <Link
             to={APP_ROUTES.templates}
@@ -127,6 +181,39 @@ export function ResumeList({
           </Link>
         </div>
       </div>
+
+      {showFilters ? (
+        <div className="mb-4 flex flex-wrap items-end gap-3" data-slot="resume-filters">
+          <Field label="Search resumes" className="min-w-[14rem] flex-1">
+            {(controlProps) => (
+              <Input
+                {...controlProps}
+                type="search"
+                value={query}
+                placeholder="Search by name"
+                autoComplete="off"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Sort by">
+            {(controlProps) => (
+              <select
+                {...controlProps}
+                value={sort}
+                onChange={(event) => setSort(event.target.value as ResumeSortKey)}
+                className="rf-interactive h-9 rounded-sm border border-border-strong bg-surface px-3 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                {RESUME_SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+      ) : null}
 
       {actionError ? (
         <p
@@ -146,19 +233,46 @@ export function ResumeList({
         </p>
       ) : null}
 
-      {sorted.length === 0 ? (
-        <div className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8 text-center">
-          <p className="m-0 mb-2 text-base font-medium text-text">No resumes yet</p>
-          <p className="mx-auto mt-0 mb-6 max-w-md text-sm text-text-secondary">
-            Create a blank structured resume or import existing text. Everything stays locally in
-            your browser.
+      {resumes.length === 0 ? (
+        <div
+          className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8"
+          data-slot="first-run"
+        >
+          <p className="m-0 mb-2 text-center text-base font-medium text-text">No resumes yet</p>
+          <p className="mx-auto mt-0 mb-6 max-w-md text-center text-sm text-text-secondary">
+            Choose how to start. Everything stays locally in your browser.
           </p>
-          <Link
-            to={APP_ROUTES.create}
-            className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Create your first resume
-          </Link>
+          <div className="mx-auto flex max-w-xl flex-wrap items-center justify-center gap-3">
+            <Link
+              to={APP_ROUTES.create}
+              className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Create your first resume
+            </Link>
+            <Link
+              to={`${APP_ROUTES.create}?import=1`}
+              className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Import an existing resume
+            </Link>
+            {onCreateSample ? (
+              <Button variant="secondary" loading={creatingSample} onClick={onCreateSample}>
+                Try a sample resume
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : sorted.length === 0 ? (
+        <div
+          className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-6 text-center"
+          data-slot="no-matches"
+        >
+          <p role="status" className="m-0 mb-3 text-sm text-text">
+            No resumes match &ldquo;{query.trim()}&rdquo;.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
+            Clear search
+          </Button>
         </div>
       ) : (
         <ul aria-label="Saved resumes" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
@@ -174,7 +288,9 @@ export function ResumeList({
                 </p>
                 <p className="rf-folio mt-1 mb-0">
                   Updated{' '}
-                  <time dateTime={resume.updatedAt}>{formatUtcDisplay(resume.updatedAt)}</time>
+                  <time dateTime={resume.updatedAt} title={`${resume.updatedAt} (UTC)`}>
+                    {formatLocalTimestamp(resume.updatedAt)}
+                  </time>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">

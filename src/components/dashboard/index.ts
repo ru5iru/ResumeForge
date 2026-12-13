@@ -10,3 +10,6 @@ export { RenameResumeDialog } from './RenameResumeDialog';
 export type { RenameResumeDialogProps } from './RenameResumeDialog';
 export { exportSingleResumeBackup } from './singleResumeBackupAction';
 export type { SingleResumeBackupOutcome } from './singleResumeBackupAction';
+export { createSampleResume } from './createSampleResume';
+export { filterAndSortResumes, formatLocalTimestamp, RESUME_SORT_OPTIONS } from './resumeListModel';
+export type { ResumeSortKey } from './resumeListModel';
