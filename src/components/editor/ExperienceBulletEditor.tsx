@@ -11,6 +11,8 @@ import {
   updateExperienceBulletText,
   validateExperienceBullets,
 } from './experienceBulletModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface ExperienceBulletEditorProps {
   entryId: string;
@@ -29,6 +31,7 @@ export function ExperienceBulletEditor({
 }: ExperienceBulletEditorProps) {
   const [bullets, setBullets] = useState<BulletItem[]>(() => [...initialBullets]);
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, string>>>({});
+  const removal = useRemovalUndo<BulletItem[]>(setBullets);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialBullets));
@@ -95,6 +98,12 @@ export function ExperienceBulletEditor({
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 rounded-sm border border-border bg-surface p-4"
     >
+      <UndoRemovalNotice
+        notice={removal.notice}
+        onUndo={removal.undo}
+        onDismiss={removal.dismiss}
+        disabled={saving}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="m-0 text-sm font-medium text-text">Impact bullets</h4>
@@ -180,10 +189,12 @@ export function ExperienceBulletEditor({
                   size="sm"
                   disabled={saving}
                   aria-label={`Remove bullet ${index + 1}`}
-                  onClick={() => {
-                    setBullets((prev) => removeExperienceBulletById(prev, bullet.id));
-                    setRowErrors({});
-                  }}
+                  onClick={() =>
+                    removal.remove(`bullet ${index + 1}`, bullets, () => {
+                      setBullets((prev) => removeExperienceBulletById(prev, bullet.id));
+                      setRowErrors({});
+                    })
+                  }
                 >
                   Remove
                 </Button>

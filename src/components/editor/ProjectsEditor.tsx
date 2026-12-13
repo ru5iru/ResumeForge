@@ -16,6 +16,8 @@ import {
   removeProjectEntryById,
   validateProjectsSection,
 } from './projectsEditorModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface ProjectsEditorProps {
   initialEntries: readonly ProjectEntry[];
@@ -43,6 +45,7 @@ export function ProjectsEditor({
     })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const removal = useRemovalUndo<ProjectEntry[]>(setEntries);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 
@@ -112,6 +115,12 @@ export function ProjectsEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {entries.length === 0 ? (
           <div
             data-slot="projects-empty-state"
@@ -162,7 +171,11 @@ export function ProjectsEditor({
                       size="sm"
                       disabled={saving}
                       aria-label={`Remove project ${index + 1}`}
-                      onClick={() => setEntries((prev) => removeProjectEntryById(prev, entry.id))}
+                      onClick={() =>
+                        removal.remove(`project ${index + 1}`, entries, () =>
+                          setEntries((prev) => removeProjectEntryById(prev, entry.id)),
+                        )
+                      }
                     >
                       Remove project
                     </Button>
@@ -284,10 +297,12 @@ export function ProjectsEditor({
                             size="sm"
                             disabled={saving}
                             onClick={() =>
-                              updateEntry(entry.id, (cur) => ({
-                                ...cur,
-                                links: cur.links.filter((l) => l.id !== link.id),
-                              }))
+                              removal.remove('project link', entries, () =>
+                                updateEntry(entry.id, (cur) => ({
+                                  ...cur,
+                                  links: cur.links.filter((l) => l.id !== link.id),
+                                })),
+                              )
                             }
                           >
                             Remove link
@@ -343,10 +358,12 @@ export function ProjectsEditor({
                         size="sm"
                         disabled={saving}
                         onClick={() =>
-                          updateEntry(entry.id, (cur) => ({
-                            ...cur,
-                            technologies: cur.technologies.filter((t) => t.id !== tech.id),
-                          }))
+                          removal.remove('technology', entries, () =>
+                            updateEntry(entry.id, (cur) => ({
+                              ...cur,
+                              technologies: cur.technologies.filter((t) => t.id !== tech.id),
+                            })),
+                          )
                         }
                       >
                         Remove
@@ -400,10 +417,12 @@ export function ProjectsEditor({
                         size="sm"
                         disabled={saving}
                         onClick={() =>
-                          updateEntry(entry.id, (cur) => ({
-                            ...cur,
-                            bullets: cur.bullets.filter((b) => b.id !== bullet.id),
-                          }))
+                          removal.remove('project bullet', entries, () =>
+                            updateEntry(entry.id, (cur) => ({
+                              ...cur,
+                              bullets: cur.bullets.filter((b) => b.id !== bullet.id),
+                            })),
+                          )
                         }
                       >
                         Remove

@@ -58,7 +58,7 @@ test.describe('RF-208: resumes first on the Dashboard', () => {
 
     const time = page.locator('li time').first();
     await expect(time).not.toContainText('UTC');
-    await expect(time).toHaveAttribute('title', /\(UTC\)$/);
+    await expect(time).not.toHaveAttribute('title', /UTC/);
     await expect(time).toHaveAttribute('datetime', /Z$/);
   });
 

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import type { ResumeDocument } from '../../modules/core';
+import { formatLocalTimestamp, type ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus, EditorSectionId } from '../../modules/editor';
 import { cn } from '../ui';
 import { buildEditorSections, getNextSectionIndex } from './editorSections';
@@ -9,7 +9,6 @@ import { SuggestionsPanel } from './SuggestionsPanel';
 
 export interface EditorLayoutProps {
   document: ResumeDocument | null;
-  canonicalRevision?: number | null;
   activeSection: EditorSectionId;
   saveStatus?: EditorSaveStatus;
   onSelectSection: (section: EditorSectionId) => void;
@@ -51,7 +50,6 @@ const WORKSPACE_TABS: ReadonlyArray<{
 
 export function EditorLayout({
   document,
-  canonicalRevision,
   activeSection,
   saveStatus = 'idle',
   onSelectSection,
@@ -71,7 +69,6 @@ export function EditorLayout({
 
   const activeItem = sections.find((item) => item.id === activeSection) ?? sections[0];
   const activeLabel = activeItem ? activeItem.label : 'Contact';
-  const revision = canonicalRevision ?? document?.revision ?? null;
 
   function handleNavKeyDown(index: number, event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -181,9 +178,9 @@ export function EditorLayout({
               <dd className="mt-1 mb-0 font-medium text-text">{document.title}</dd>
             </div>
             <div>
-              <dt className="text-text-muted">Canonical revision</dt>
-              <dd className="rf-folio mt-1 mb-0 font-medium text-text">
-                {revision ?? document.revision}
+              <dt className="text-text-muted">Last saved</dt>
+              <dd className="mt-1 mb-0 font-medium text-text">
+                {formatLocalTimestamp(document.updatedAt)}
               </dd>
             </div>
             <div>

@@ -10,6 +10,8 @@ import {
   validateAndNormalizeContactForm,
   type ContactFormValues,
 } from './contactFormModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 const MAX_CONTACT_LINKS = 20;
 
@@ -71,6 +73,7 @@ export function ContactForm({
     control,
     register,
     handleSubmit,
+    getValues,
     reset,
     formState: { errors, isDirty },
   } = useForm<ContactFormValues>({
@@ -93,12 +96,13 @@ export function ContactForm({
     }
   }, [initialContact, isDirty, reset]);
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: 'links',
     keyName: 'fieldKey',
   });
 
+  const removal = useRemovalUndo<ContactFormValues['links']>(replace);
   const watchedValues = useWatch({ control });
   const watchedLinks = watchedValues.links ?? [];
   const lastDraftRef = useRef<string>(JSON.stringify(initialContact));
@@ -147,8 +151,8 @@ export function ContactForm({
         Contact information
       </h2>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        All fields are validated against the canonical local schema. Links are activated only when
-        they use safe https, http, or mailto URLs.
+        Fields are checked when you save. Links only become clickable when they are safe web (https
+        or http) or email (mailto) addresses.
       </p>
 
       <form
@@ -156,6 +160,12 @@ export function ContactForm({
         onSubmit={(event) => void submitHandler(event)}
         className="flex flex-col gap-4"
       >
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         <Field
           label="Full name"
           hint="Displayed in your resume header."
@@ -289,7 +299,13 @@ export function ContactForm({
                         type="button"
                         variant="secondary"
                         disabled={saving}
-                        onClick={() => remove(index)}
+                        onClick={() =>
+                          removal.remove(
+                            `link ${index + 1}`,
+                            getValues('links').map((link) => ({ ...link })),
+                            () => remove(index),
+                          )
+                        }
                       >
                         Remove link
                       </Button>

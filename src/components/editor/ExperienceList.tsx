@@ -61,8 +61,7 @@ export function ExperienceList({
             Experience
           </h2>
           <p className="m-0 text-sm text-text-secondary">
-            Add or remove roles. Each role keeps a stable canonical ID; removing a role requires
-            confirmation.
+            Add or remove roles. Removing a role asks confirmation.
           </p>
         </div>
         <Button

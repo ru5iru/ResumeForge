@@ -1,4 +1,4 @@
-import type { ResumeDocument } from '../../modules/core';
+import { formatLocalTimestamp, type ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus } from '../../modules/editor';
 import type { StorageError, StorageQuotaEstimate } from '../../modules/storage';
 import { ConflictResolutionDialog, StorageQuotaBanner } from '../storage';
@@ -21,7 +21,7 @@ const STATUS_DOTS: Readonly<Record<EditorSaveStatus, string>> = {
 };
 
 function formatTimestamp(iso: string): string {
-  return iso.replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
+  return formatLocalTimestamp(iso);
 }
 
 export interface EditorAutosaveBarProps {
@@ -70,10 +70,6 @@ export function EditorAutosaveBar({
             />
             {STATUS_LABELS[saveStatus]}
           </span>
-          <span aria-hidden="true" className="text-border-strong">
-            ·
-          </span>
-          <span className="rf-folio">Revision {document.revision}</span>
           {lastSavedAt ? (
             <>
               <span aria-hidden="true" className="text-border-strong">
@@ -107,8 +103,6 @@ export function EditorAutosaveBar({
       <ConflictResolutionDialog
         open={isConflict}
         resumeTitle={document.title}
-        localRevision={document.revision}
-        currentRevision={saveError?.kind === 'conflict' ? saveError.currentRevision : undefined}
         busyAction={conflictBusyAction}
         errorMessage={conflictErrorMessage}
         onReloadLatest={onReloadLatest}

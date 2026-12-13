@@ -11,6 +11,8 @@ import {
   type EducationRowFieldErrors,
 } from './educationEditorModel';
 import { reorderEntries } from './entryOrderModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface EducationEditorProps {
   initialEntries: readonly EducationEntry[];
@@ -33,6 +35,7 @@ export function EducationEditor({
     initialEntries.map(educationEntryToFormRow),
   );
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, EducationRowFieldErrors>>>({});
+  const removal = useRemovalUndo<EducationFormRow[]>(setRows);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 
@@ -68,9 +71,11 @@ export function EducationEditor({
     setRowErrors({});
   }
 
-  function handleRemove(id: string) {
-    setRows((prev) => prev.filter((row) => row.id !== id));
-    setRowErrors({});
+  function handleRemove(id: string, index: number) {
+    removal.remove(`education ${index + 1}`, rows, () => {
+      setRows((prev) => prev.filter((row) => row.id !== id));
+      setRowErrors({});
+    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -109,6 +114,12 @@ export function EducationEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {rows.length === 0 ? (
           <div
             data-slot="education-empty-state"
@@ -167,7 +178,7 @@ export function EducationEditor({
                         size="sm"
                         disabled={saving}
                         aria-label={`Remove education ${index + 1}`}
-                        onClick={() => handleRemove(row.id)}
+                        onClick={() => handleRemove(row.id, index)}
                       >
                         Remove
                       </Button>

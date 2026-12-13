@@ -2305,7 +2305,7 @@
     ],
     "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted. Plan: AUDIT_FIX_PLAN.md, RF-210",
     "acceptance": "No internal identifiers are visible; deleted entries can be restored.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-211",

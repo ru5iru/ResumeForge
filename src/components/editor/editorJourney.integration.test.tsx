@@ -282,7 +282,6 @@ describe('Structured editor full editing journey integration (RF-084)', () => {
     const layoutHtml = renderToStaticMarkup(
       <EditorLayout
         document={reopened}
-        canonicalRevision={reopened.revision}
         activeSection="contact"
         saveStatus="saved"
         onSelectSection={() => {}}

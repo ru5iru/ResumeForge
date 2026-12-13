@@ -23,11 +23,16 @@ test('supports hash routing across all routes, survives reload, and handles unkn
   // Direct hash navigation to parameterized editor route + full reload (static hosting check)
   await page.goto('/#/editor/demo-42');
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
-  await expect(page.getByText('Active resume workspace: demo-42')).toBeVisible();
+  await expect(
+    page.getByText(/Opening your resume|No saved resume was found/).first(),
+  ).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('demo-42');
 
   await page.reload();
   await expect(page).toHaveURL(/#\/editor\/demo-42$/);
-  await expect(page.getByText('Active resume workspace: demo-42')).toBeVisible();
+  await expect(
+    page.getByText(/Opening your resume|No saved resume was found/).first(),
+  ).toBeVisible();
 
   // Unknown route handling + recovery back to Dashboard
   await page.goto('/#/does-not-exist');

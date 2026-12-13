@@ -43,8 +43,6 @@ describe('ConflictResolutionDialog and two-tab conflict resolution', () => {
       <ConflictResolutionDialog
         open
         resumeTitle="Platform Engineer"
-        localRevision={1}
-        currentRevision={2}
         onReloadLatest={vi.fn()}
         onSaveAsDuplicate={vi.fn()}
         onClose={vi.fn()}
@@ -53,7 +51,7 @@ describe('ConflictResolutionDialog and two-tab conflict resolution', () => {
 
     expect(html).toContain('Resume changed in another tab');
     expect(html).toContain(
-      'This tab was editing revision 1, but revision 2 is already saved in local storage.',
+      'This tab was editing an older copy, but a newer copy of this resume is already saved on this device.',
     );
     expect(html).toContain('Save my edits as a copy');
     expect(html).toContain('Reload latest version');
@@ -67,8 +65,6 @@ describe('ConflictResolutionDialog and two-tab conflict resolution', () => {
       <ConflictResolutionDialog
         open
         resumeTitle="Platform Engineer"
-        localRevision={1}
-        currentRevision={3}
         busyAction="duplicate"
         errorMessage="Storage quota exceeded."
         onReloadLatest={vi.fn()}

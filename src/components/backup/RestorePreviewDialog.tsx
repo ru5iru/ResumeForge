@@ -108,10 +108,9 @@ export function RestorePreviewDialog({
           <ul className="m-0 list-disc space-y-1 pl-4 text-text-secondary tabular-nums">
             {preview.conflicts.map((conflict) => (
               <li key={conflict.resumeId}>
-                <strong className="font-medium text-text">{conflict.incomingTitle}</strong> (backup
-                rev {conflict.incomingRevision}) conflicts with local{' '}
-                <strong className="font-medium text-text">{conflict.existingTitle}</strong> (local
-                rev {conflict.existingRevision})
+                <strong className="font-medium text-text">{conflict.incomingTitle}</strong> (in this
+                backup) conflicts with the copy already on this device,{' '}
+                <strong className="font-medium text-text">{conflict.existingTitle}</strong>
               </li>
             ))}
           </ul>

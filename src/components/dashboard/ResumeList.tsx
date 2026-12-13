@@ -284,13 +284,11 @@ function LoadedResumeList({
               <div>
                 <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
                 <p className="rf-folio mt-2 mb-0">
-                  Revision {resume.revision} · {resume.layout.templateId} · {resume.layout.pageSize}
+                  {resume.layout.templateId} template · {resume.layout.pageSize}
                 </p>
                 <p className="rf-folio mt-1 mb-0">
                   Updated{' '}
-                  <time dateTime={resume.updatedAt} title={`${resume.updatedAt} (UTC)`}>
-                    {formatLocalTimestamp(resume.updatedAt)}
-                  </time>
+                  <time dateTime={resume.updatedAt}>{formatLocalTimestamp(resume.updatedAt)}</time>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">

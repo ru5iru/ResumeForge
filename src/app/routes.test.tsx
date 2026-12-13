@@ -17,7 +17,9 @@ describe('application routes', () => {
     expect(renderRoute(APP_ROUTES.dashboard)).toContain('ResumeForge');
     expect(renderRoute(APP_ROUTES.create)).toContain('Create resume');
     expect(renderRoute(APP_ROUTES.editor)).toContain('Resume editor');
-    expect(renderRoute('/editor/draft-42')).toContain('Active resume workspace: draft-42');
+    const editorHtml = renderRoute('/editor/draft-42');
+    expect(editorHtml).toContain('Opening your resume…');
+    expect(editorHtml).not.toContain('draft-42');
     expect(renderRoute(APP_ROUTES.templates)).toContain('Templates');
     expect(renderRoute(APP_ROUTES.settings)).toContain('Settings');
   });

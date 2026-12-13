@@ -16,6 +16,8 @@ import {
   updateSkillItemText,
   validateSkillsSection,
 } from './skillsEditorModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface SkillsEditorProps {
   initialCategories: readonly SkillCategory[];
@@ -41,6 +43,7 @@ export function SkillsEditor({
     })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const removal = useRemovalUndo<SkillCategory[]>(setCategories);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialCategories));
 
@@ -121,6 +124,12 @@ export function SkillsEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {categories.length === 0 ? (
           <div
             data-slot="skills-empty-state"
@@ -195,7 +204,9 @@ export function SkillsEditor({
                       disabled={saving}
                       aria-label={`Remove category ${categoryIndex + 1}`}
                       onClick={() =>
-                        setCategories((prev) => removeSkillCategoryById(prev, category.id))
+                        removal.remove(`skill category ${categoryIndex + 1}`, categories, () =>
+                          setCategories((prev) => removeSkillCategoryById(prev, category.id)),
+                        )
                       }
                     >
                       Remove category
@@ -290,8 +301,10 @@ export function SkillsEditor({
                               disabled={saving}
                               aria-label={`Remove skill ${itemIndex + 1}`}
                               onClick={() =>
-                                setCategories((prev) =>
-                                  removeSkillItemById(prev, category.id, item.id),
+                                removal.remove(`skill ${itemIndex + 1}`, categories, () =>
+                                  setCategories((prev) =>
+                                    removeSkillItemById(prev, category.id, item.id),
+                                  ),
                                 )
                               }
                             >

@@ -76,7 +76,7 @@ test.describe('RF-207: version history with restore', () => {
       .getByRole('list', { name: 'Saved versions' })
       .getByRole('listitem')
       .first();
-    await expect(safety).toContainText('Before restoring revision');
+    await expect(safety).toContainText('Before restoring the version from');
 
     // Restore the safety version: Version Two and the pending location come back
     await safety.getByRole('button', { name: /^Restore: Before restoring/ }).click();

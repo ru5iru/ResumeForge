@@ -39,8 +39,11 @@ import {
   ProjectsEditor,
   removeCustomSectionFromList,
   removeExperienceRoleById,
+  restoreCustomSectionToList,
+  restoreExperienceRole,
   reorderEntries,
   SectionOrderControls,
+  UndoRemovalNotice,
   SectionVisibilityControls,
   SkillsEditor,
   SummaryForm,
@@ -480,13 +483,23 @@ function CreatePage() {
   );
 }
 
+type SavedRemoval = { readonly documentId: string; readonly label: string } & (
+  | { readonly kind: 'role'; readonly entry: ExperienceEntry; readonly index: number }
+  | {
+      readonly kind: 'section';
+      readonly section: CustomSection;
+      readonly index: number;
+      readonly orderIndex: number;
+      readonly wasHidden: boolean;
+    }
+);
+
 function EditorPage() {
   const { resumeId } = useParams();
   const navigate = useNavigate();
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const activeResumeId = useEditorStore((state) => state.activeResumeId);
   const storeDocument = useEditorStore((state) => state.document);
-  const canonicalRevision = useEditorStore((state) => state.canonicalRevision);
   const activeSection = useEditorStore((state) => state.activeSection);
   const isDirty = useEditorStore((state) => state.isDirty);
   const saveStatus = useEditorStore((state) => state.saveStatus);
@@ -514,6 +527,7 @@ function EditorPage() {
   const [renaming, setRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
   const [exportingBackup, setExportingBackup] = useState(false);
+  const [savedRemoval, setSavedRemoval] = useState<SavedRemoval | null>(null);
   const [headerNotice, setHeaderNotice] = useState<{
     readonly kind: 'status' | 'error';
     readonly text: string;
@@ -697,7 +711,7 @@ function EditorPage() {
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
       autosaveRef.current?.syncRevision(result.value.revision);
-      setStatusMessage(`${messagePrefix} (revision ${result.value.revision})`);
+      setStatusMessage(messagePrefix);
       return result.value;
     }
 
@@ -789,7 +803,87 @@ function EditorPage() {
   }
 
   async function handleSaveExperience(nextEntries: ExperienceEntry[], messagePrefix: string) {
-    await persistPatch({ experience: nextEntries }, messagePrefix);
+    return persistPatch({ experience: nextEntries }, messagePrefix);
+  }
+
+  async function handleRemoveRole(id: string) {
+    if (!document) return;
+    const index = document.experience.findIndex((entry) => entry.id === id);
+    const removedEntry = document.experience[index];
+    if (!removedEntry) return;
+    const saved = await handleSaveExperience(
+      removeExperienceRoleById(document.experience, id),
+      'Removed experience role',
+    );
+    if (saved) {
+      setSavedRemoval({
+        documentId: document.id,
+        kind: 'role',
+        label: 'experience role',
+        entry: removedEntry,
+        index,
+      });
+    }
+  }
+
+  async function handleRemoveCustomSection(customId: string) {
+    if (!document) return;
+    const index = document.customSections.findIndex((section) => section.id === customId);
+    const section = document.customSections[index];
+    if (!section) return;
+    const key = toCustomSectionKey(customId);
+    const orderIndex = document.sectionOrder.indexOf(key);
+    const wasHidden = document.hiddenSections.includes(key);
+    const removed = removeCustomSectionFromList(
+      document.customSections,
+      document.sectionOrder,
+      document.hiddenSections,
+      customId,
+    );
+    const saved = await handleSaveCustomSections(
+      removed.customSections,
+      removed.sectionOrder,
+      removed.hiddenSections,
+      'Removed custom section',
+      'achievements',
+    );
+    if (saved) {
+      setSavedRemoval({
+        documentId: document.id,
+        kind: 'section',
+        label: `the “${section.heading}” section`,
+        section,
+        index,
+        orderIndex,
+        wasHidden,
+      });
+    }
+  }
+
+  async function handleUndoSavedRemoval() {
+    if (!document || !savedRemoval || savedRemoval.documentId !== document.id) return;
+    const pending = savedRemoval;
+    setSavedRemoval(null);
+    if (pending.kind === 'role') {
+      await handleSaveExperience(
+        restoreExperienceRole(document.experience, pending.entry, pending.index),
+        'Restored experience role',
+      );
+      return;
+    }
+    const restored = restoreCustomSectionToList(
+      document.customSections,
+      document.sectionOrder,
+      document.hiddenSections,
+      pending,
+    );
+    await handleSaveCustomSections(
+      restored.customSections,
+      restored.sectionOrder,
+      restored.hiddenSections,
+      'Restored custom section',
+      toCustomSectionKey(pending.section.id),
+    );
   }
 
   async function handleSaveEducation(nextEntries: EducationEntry[]) {
@@ -836,6 +930,7 @@ function EditorPage() {
     if (saved && selectSection) {
       setActiveSection(selectSection);
     }
+    return saved;
   }
 
   async function handleToggleSectionVisibility(sectionKey: SectionKey) {
@@ -905,7 +1000,7 @@ function EditorPage() {
     useEditorStore.getState().openResume(restored);
     autosaveRef.current?.syncRevision(restored.revision);
     setActionError(null);
-    setStatusMessage(`Restored a saved version (revision ${restored.revision})`);
+    setStatusMessage('Restored a saved version');
   }
 
   async function handleConfirmRename(title: string) {
@@ -973,9 +1068,11 @@ function EditorPage() {
         <div>
           <h1 className="mt-0 mb-1 text-2xl font-medium text-text">Resume editor</h1>
           <p className="m-0 text-sm text-text-secondary">
-            {resumeId
-              ? `Active resume workspace: ${resumeId}`
-              : 'Create or edit a structured resume manually using the canonical local schema.'}
+            {document
+              ? `Editing “${document.title}”`
+              : resumeId
+                ? 'Opening your resume…'
+                : 'Create a resume, or open one from the Dashboard.'}
           </p>
         </div>
         {document ? (
@@ -1018,6 +1115,16 @@ function EditorPage() {
           {headerNotice.text}
         </p>
       ) : null}
+      <UndoRemovalNotice
+        notice={
+          savedRemoval && document && savedRemoval.documentId === document.id
+            ? { label: savedRemoval.label }
+            : null
+        }
+        onUndo={() => void handleUndoSavedRemoval()}
+        onDismiss={() => setSavedRemoval(null)}
+        disabled={saving}
+      />
       <RenameResumeDialog
         currentTitle={renameOpen && document ? document.title : null}
         renaming={renaming}
@@ -1057,7 +1164,6 @@ function EditorPage() {
       ) : null}
       <EditorLayout
         document={document}
-        canonicalRevision={canonicalRevision}
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={handleSelectSection}
@@ -1205,12 +1311,7 @@ function EditorPage() {
                   'Added experience role',
                 )
               }
-              onRemoveRole={(id) =>
-                void handleSaveExperience(
-                  removeExperienceRoleById(document.experience, id),
-                  'Removed experience role',
-                )
-              }
+              onRemoveRole={(id) => void handleRemoveRole(id)}
               onReorderRole={(fromIndex, toIndex) =>
                 void handleSaveExperience(
                   reorderEntries(document.experience, fromIndex, toIndex),
@@ -1358,21 +1459,7 @@ function EditorPage() {
                   onDraftChange={(nextCustomSections) =>
                     scheduleAutosave({ customSections: nextCustomSections })
                   }
-                  onRemoveCustomSection={(customId) => {
-                    const removed = removeCustomSectionFromList(
-                      document.customSections,
-                      document.sectionOrder,
-                      document.hiddenSections,
-                      customId,
-                    );
-                    void handleSaveCustomSections(
-                      removed.customSections,
-                      removed.sectionOrder,
-                      removed.hiddenSections,
-                      'Removed custom section',
-                      'achievements',
-                    );
-                  }}
+                  onRemoveCustomSection={(customId) => void handleRemoveCustomSection(customId)}
                 />
               );
             })()

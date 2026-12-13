@@ -91,6 +91,7 @@ export {
   formatExperienceDateSummary,
   MAX_EXPERIENCE_ENTRIES,
   removeExperienceRoleById,
+  restoreExperienceRole,
 } from './experienceListModel';
 export { CustomSectionEditor, OptionalSectionEditor } from './OptionalSectionEditor';
 export type { CustomSectionEditorProps, OptionalSectionEditorProps } from './OptionalSectionEditor';
@@ -102,6 +103,7 @@ export {
   MAX_OPTIONAL_ITEMS,
   removeCustomSectionFromList,
   removeOptionalItemById,
+  restoreCustomSectionToList,
   syncSectionKeysWithCustomSections,
   updateOptionalItemText,
   validateCustomSectionsList,
@@ -184,3 +186,4 @@ export {
   validateSummaryForm,
 } from './summaryFormModel';
 export type { SummaryFormValidationResult, SummaryFormValues } from './summaryFormModel';
+export { UndoRemovalNotice } from './UndoRemovalNotice';
