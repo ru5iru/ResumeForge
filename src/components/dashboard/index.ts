@@ -6,3 +6,7 @@ export { DeleteResumeDialog } from './DeleteResumeDialog';
 export type { DeleteResumeDialogProps } from './DeleteResumeDialog';
 export { ResumeList } from './ResumeList';
 export type { ResumeListProps } from './ResumeList';
+export { RenameResumeDialog } from './RenameResumeDialog';
+export type { RenameResumeDialogProps } from './RenameResumeDialog';
+export { exportSingleResumeBackup } from './singleResumeBackupAction';
+export type { SingleResumeBackupOutcome } from './singleResumeBackupAction';

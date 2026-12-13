@@ -11,6 +11,9 @@ export interface ResumeListProps {
   readonly duplicatingId?: string | null | undefined;
   readonly onDuplicate?: ((resume: ResumeDocument) => void) | undefined;
   readonly onRequestDelete?: ((resume: ResumeDocument) => void) | undefined;
+  readonly onRequestRename?: ((resume: ResumeDocument) => void) | undefined;
+  readonly onExportBackup?: ((resume: ResumeDocument) => void) | undefined;
+  readonly exportingId?: string | null | undefined;
   readonly actionStatus?: string | null | undefined;
   readonly actionError?: string | null | undefined;
 }
@@ -42,6 +45,9 @@ export function ResumeList({
   duplicatingId = null,
   onDuplicate,
   onRequestDelete,
+  onRequestRename,
+  onExportBackup,
+  exportingId = null,
   actionStatus = null,
   actionError = null,
 }: ResumeListProps) {
@@ -188,6 +194,29 @@ export function ResumeList({
                     onClick={() => onDuplicate(resume)}
                   >
                     Duplicate
+                  </Button>
+                ) : null}
+                {onRequestRename ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Rename ${resume.title}`}
+                    disabled={duplicatingId !== null}
+                    onClick={() => onRequestRename(resume)}
+                  >
+                    Rename
+                  </Button>
+                ) : null}
+                {onExportBackup ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Export backup of ${resume.title}`}
+                    loading={exportingId === resume.id}
+                    disabled={exportingId !== null && exportingId !== resume.id}
+                    onClick={() => onExportBackup(resume)}
+                  >
+                    Export backup
                   </Button>
                 ) : null}
                 {onRequestDelete ? (

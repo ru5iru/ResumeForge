@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Dashboard cleanup (`RF-189`):** Removed starter developer scaffolding (`LaTeX proof-of-concept fixture`, `Local workspace capabilities` card, and the non-persisting `New resume dialog`) while keeping Create, Templates, and Settings links in the resume list header.
 - **Documentation accuracy (`RF-190`):** Updated `README.md`, `docs/USER_GUIDE.md`, `CHANGELOG.md`, and `docs/RELEASE_CHECKLIST.md` to match current built-app behavior and document Known Issues tracked in `docs/AUDIT_FIX_PLAN.md`.
 - **Safe application updates and install icons (`RF-205`):** A banner now offers a waiting new version; "Update now" saves pending edits, waits for any PDF compile, switches to the new build and reloads, while "Later" keeps working. Added PNG, maskable and Apple touch icons.
+- **Rename resumes and export a single backup (`RF-206`):** Rename and Export backup buttons on every Dashboard card and in the editor header; names are validated and a single-resume backup restores into an empty profile.
 
 ## [0.1.0] - 2026-12-10
 

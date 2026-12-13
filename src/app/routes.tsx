@@ -5,6 +5,8 @@ import {
   CreateResumeForm,
   createSingleFlightResumeCreator,
   DeleteResumeDialog,
+  exportSingleResumeBackup,
+  RenameResumeDialog,
   ResumeList,
 } from '../components/dashboard';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
@@ -106,6 +108,10 @@ function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [renameTarget, setRenameTarget] = useState<ResumeDocument | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
@@ -137,6 +143,47 @@ function DashboardPage() {
       await loadResumes();
     } else {
       setActionError(result.error.message);
+    }
+  }
+
+  async function handleConfirmRename(title: string) {
+    if (!renameTarget || renaming) {
+      return;
+    }
+    setRenaming(true);
+    setRenameError(null);
+    const result = await resumeRepository.update(renameTarget.id, renameTarget.revision, { title });
+    setRenaming(false);
+
+    if (result.ok) {
+      setRenameTarget(null);
+      setActionError(null);
+      setActionStatus(`Renamed resume to: ${result.value.title}`);
+      await loadResumes();
+    } else {
+      setRenameError(result.error.message);
+      if (result.error.kind === 'conflict') {
+        // Another tab changed it: refresh so a retry uses the latest revision.
+        const latest = await resumeRepository.get(renameTarget.id);
+        if (latest.ok) setRenameTarget(latest.value);
+        await loadResumes();
+      }
+    }
+  }
+
+  async function handleExportBackup(resume: ResumeDocument) {
+    if (exportingId !== null) {
+      return;
+    }
+    setExportingId(resume.id);
+    setActionError(null);
+    setActionStatus(null);
+    const outcome = await exportSingleResumeBackup(resume.id);
+    setExportingId(null);
+    if (outcome.ok) {
+      setActionStatus(`Exported backup of "${resume.title}": ${outcome.filename}`);
+    } else {
+      setActionError(outcome.message);
     }
   }
 
@@ -198,8 +245,24 @@ function DashboardPage() {
           setDeleteError(null);
           setDeleteTarget(resume);
         }}
+        onRequestRename={(resume) => {
+          setRenameError(null);
+          setRenameTarget(resume);
+        }}
+        onExportBackup={(resume) => void handleExportBackup(resume)}
+        exportingId={exportingId}
         actionStatus={actionStatus}
         actionError={actionError}
+      />
+      <RenameResumeDialog
+        currentTitle={renameTarget ? renameTarget.title : null}
+        renaming={renaming}
+        errorMessage={renameError}
+        onCancel={() => {
+          setRenameTarget(null);
+          setRenameError(null);
+        }}
+        onConfirm={(title) => void handleConfirmRename(title)}
       />
       <DeleteResumeDialog
         resume={deleteTarget}
@@ -401,6 +464,14 @@ function EditorPage() {
   const [creating, setCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [exportingBackup, setExportingBackup] = useState(false);
+  const [headerNotice, setHeaderNotice] = useState<{
+    readonly kind: 'status' | 'error';
+    readonly text: string;
+  } | null>(null);
   const [activeSourceSnapshot, setActiveSourceSnapshot] = useState<ActiveSourceSnapshot | null>(
     null,
   );
@@ -778,6 +849,50 @@ function EditorPage() {
     }
   }
 
+  async function handleConfirmRename(title: string) {
+    if (!document || renaming) {
+      return;
+    }
+    setRenaming(true);
+    setRenameError(null);
+    const saved = await persistPatch({ title }, 'Renamed');
+    setRenaming(false);
+    if (saved) {
+      setRenameOpen(false);
+      setHeaderNotice({ kind: 'status', text: `Renamed resume to "${saved.title}".` });
+    } else {
+      setRenameError(
+        useEditorStore.getState().saveError?.message ??
+          'The name could not be saved. Wait for the current save to finish and try again.',
+      );
+    }
+  }
+
+  async function handleExportBackup() {
+    if (!document || exportingBackup) {
+      return;
+    }
+    setExportingBackup(true);
+    setHeaderNotice(null);
+    // Save pending edits first so the backup contains what is on screen.
+    const flushResult = await autosaveRef.current?.flush();
+    if (flushResult && !flushResult.ok) {
+      setExportingBackup(false);
+      setHeaderNotice({
+        kind: 'error',
+        text: `Your latest edits could not be saved, so no backup was made: ${flushResult.error.message}`,
+      });
+      return;
+    }
+    const outcome = await exportSingleResumeBackup(document.id);
+    setExportingBackup(false);
+    setHeaderNotice(
+      outcome.ok
+        ? { kind: 'status', text: `Exported backup of this resume: ${outcome.filename}` }
+        : { kind: 'error', text: outcome.message },
+    );
+  }
+
   async function handleSaveManual(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!document) {
@@ -804,8 +919,56 @@ function EditorPage() {
               : 'Create or edit a structured resume manually using the canonical local schema.'}
           </p>
         </div>
-        {document ? <span className="rf-folio">{document.title}</span> : null}
+        {document ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rf-folio" data-slot="editor-resume-title">
+              {document.title}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Rename ${document.title}`}
+              onClick={() => {
+                setRenameError(null);
+                setRenameOpen(true);
+              }}
+            >
+              Rename
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={exportingBackup}
+              aria-label={`Export backup of ${document.title}`}
+              onClick={() => void handleExportBackup()}
+            >
+              Export backup
+            </Button>
+          </div>
+        ) : null}
       </header>
+      {headerNotice ? (
+        <p
+          role={headerNotice.kind === 'error' ? 'alert' : 'status'}
+          className={
+            headerNotice.kind === 'error'
+              ? 'm-0 rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger'
+              : 'm-0 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success'
+          }
+        >
+          {headerNotice.text}
+        </p>
+      ) : null}
+      <RenameResumeDialog
+        currentTitle={renameOpen && document ? document.title : null}
+        renaming={renaming}
+        errorMessage={renameError}
+        onCancel={() => {
+          setRenameOpen(false);
+          setRenameError(null);
+        }}
+        onConfirm={(title) => void handleConfirmRename(title)}
+      />
       {document ? (
         <EditorAutosaveBar
           document={document}

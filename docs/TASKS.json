@@ -2261,7 +2261,7 @@
     ],
     "deliverable": "Rename from editor and dashboard; expose the existing single-resume backup builder. Plan: AUDIT_FIX_PLAN.md, RF-206",
     "acceptance": "Rename persists across reload; a single-resume export restores into an empty profile.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-207",

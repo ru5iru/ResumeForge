@@ -148,3 +148,5 @@ export type {
   ValidationStatus,
   VersionSnapshot,
 } from './artifacts';
+export { MAX_RESUME_TITLE_LENGTH, validateResumeTitle } from './resumeTitle';
+export type { ResumeTitleValidation } from './resumeTitle';
