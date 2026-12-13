@@ -2272,7 +2272,7 @@
     ],
     "deliverable": "Snapshot list, comparison and restore on top of the existing version repository. Plan: AUDIT_FIX_PLAN.md, RF-207",
     "acceptance": "Snapshots are created, listed and restored without losing the current content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-208",

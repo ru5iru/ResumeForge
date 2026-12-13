@@ -9,6 +9,7 @@ import {
   RenameResumeDialog,
   ResumeList,
 } from '../components/dashboard';
+import { VersionHistoryPanel } from '../components/history';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import {
   addCustomSectionToList,
@@ -849,6 +850,19 @@ function EditorPage() {
     }
   }
 
+  async function handleFlushBeforeVersionAction(): Promise<boolean> {
+    const flushed = await autosaveRef.current?.flush();
+    return !flushed || flushed.ok;
+  }
+
+  function handleVersionRestored(restored: ResumeDocument) {
+    autosaveRef.current?.clearPending();
+    useEditorStore.getState().openResume(restored);
+    autosaveRef.current?.syncRevision(restored.revision);
+    setActionError(null);
+    setStatusMessage(`Restored a saved version (revision ${restored.revision})`);
+  }
+
   async function handleConfirmRename(title: string) {
     if (!document || renaming) {
       return;
@@ -1062,6 +1076,13 @@ function EditorPage() {
                   onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
                 />
               </div>
+              <VersionHistoryPanel
+                key={document.id}
+                document={document}
+                sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
+                onBeforeAction={handleFlushBeforeVersionAction}
+                onRestored={handleVersionRestored}
+              />
             </div>
           ) : null
         }
