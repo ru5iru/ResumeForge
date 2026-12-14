@@ -97,7 +97,7 @@ export function decodeTxtBytes(
     return {
       ok: false,
       reason: 'binary_or_invalid_utf8',
-      message: `File "${filename}" appears to be binary or an unsupported encoding. Upload a UTF-8 .txt file.`,
+      message: `"${filename}" appears to be a PDF, Word, or other non-text file rather than a plain-text (.txt) file. Open it in its usual app, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`,
     };
   }
 
@@ -108,7 +108,7 @@ export function decodeTxtBytes(
     return {
       ok: false,
       reason: 'binary_or_invalid_utf8',
-      message: `File "${filename}" is not valid UTF-8 plain text.`,
+      message: `"${filename}" could not be read as plain text. Open it, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`,
     };
   }
 
@@ -116,7 +116,7 @@ export function decodeTxtBytes(
     return {
       ok: false,
       reason: 'binary_or_invalid_utf8',
-      message: `File "${filename}" contains unsupported binary control characters.`,
+      message: `"${filename}" could not be read as plain text. Open it, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`,
     };
   }
 
@@ -156,6 +156,25 @@ function isAllowedTxtFile(filename: string, mimeType?: string): boolean {
   return false;
 }
 
+function buildUnsupportedFileMessage(filename: string, mimeType?: string): string {
+  const lowerName = filename.toLowerCase();
+  const lowerMime = mimeType?.toLowerCase() ?? '';
+  if (lowerName.endsWith('.pdf') || lowerMime === 'application/pdf') {
+    return `"${filename}" is a PDF, not a plain-text (.txt) file. Open the PDF, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`;
+  }
+  if (
+    lowerName.endsWith('.docx') ||
+    lowerName.endsWith('.doc') ||
+    lowerName.endsWith('.rtf') ||
+    lowerName.endsWith('.odt') ||
+    lowerMime.includes('wordprocessingml') ||
+    lowerMime === 'application/msword'
+  ) {
+    return `"${filename}" is a Word document, not a plain-text (.txt) file. Open it in Word or Google Docs, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`;
+  }
+  return `"${filename}" is not a plain-text (.txt) file. Open it in its usual app, select all text (Ctrl+A or Cmd+A), copy it, and paste it into the box below.`;
+}
+
 export async function readLocalTxtFile(
   file: ReadableLocalFile,
   maxBytes: number = MAX_TXT_FILE_BYTES,
@@ -165,7 +184,7 @@ export async function readLocalTxtFile(
     return {
       ok: false,
       reason: 'unsupported_type',
-      message: `Unsupported file "${file.name}". Only UTF-8 .txt plain-text files are supported.`,
+      message: buildUnsupportedFileMessage(file.name, file.type),
     };
   }
 

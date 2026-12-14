@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type DragEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   acceptAllUnambiguous,
@@ -6,6 +6,7 @@ import {
   createInitialReviewState,
   ImportReviewScreen,
   RawResumeInput,
+  readLocalTxtFile,
   TxtFileUpload,
   validateRawResumeText,
   type ImportReviewState,
@@ -24,6 +25,44 @@ export function ImportPage() {
   const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
   const [committingReview, setCommittingReview] = useState(false);
   const [commitError, setCommitError] = useState<string | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+
+  async function handleDroppedFile(file: File) {
+    const result = await readLocalTxtFile(file);
+    if (result.ok) {
+      setRawResumeText(result.text);
+      setUploadedFilename(result.filename);
+      setUploadError(null);
+      setParseError(null);
+    } else {
+      setUploadError(result.message);
+    }
+  }
+
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    if (!isDraggingFile) {
+      setIsDraggingFile(true);
+    }
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDraggingFile(false);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    if (committingReview) {
+      return;
+    }
+    const file = event.dataTransfer.files?.[0];
+    if (file) {
+      void handleDroppedFile(file);
+    }
+  }
 
   function handleParseRawText() {
     const validation = validateRawResumeText(rawResumeText);
@@ -92,7 +131,24 @@ export function ImportPage() {
             }}
           />
         ) : (
-          <>
+          <div
+            data-slot="import-dropzone"
+            data-dragging={isDraggingFile ? 'true' : 'false'}
+            onDragEnter={handleDragOver}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={
+              isDraggingFile
+                ? 'rounded-md border-2 border-dashed border-accent bg-surface-muted p-4 transition-colors'
+                : 'rounded-md border-2 border-transparent transition-colors'
+            }
+          >
+            {isDraggingFile ? (
+              <p className="mt-0 mb-3 text-xs font-medium text-accent">
+                Drop your .txt file here to load it into the text box.
+              </p>
+            ) : null}
             <TxtFileUpload
               disabled={committingReview}
               loadedFilename={uploadedFilename}
@@ -134,7 +190,7 @@ export function ImportPage() {
                 Parse and review text
               </Button>
             </div>
-          </>
+          </div>
         )}
       </section>
     </section>

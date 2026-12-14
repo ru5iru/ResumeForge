@@ -55,12 +55,35 @@ describe('readLocalTxtFile, decodeTxtBytes, and TxtFileUpload', () => {
   });
 
   it('rejects unsupported file types, binary payloads, invalid UTF-8, and oversized files', async () => {
-    // Unsupported extension & MIME
+    // Unsupported extension & MIME: PDF
     const pdfExt = await readLocalTxtFile(
       makeLocalFile('cv.pdf', new TextEncoder().encode('%PDF-1.7'), 'application/pdf'),
     );
     expect(pdfExt.ok).toBe(false);
-    if (!pdfExt.ok) expect(pdfExt.reason).toBe('unsupported_type');
+    if (!pdfExt.ok) {
+      expect(pdfExt.reason).toBe('unsupported_type');
+      expect(pdfExt.message).toContain('PDF');
+      expect(pdfExt.message).toContain('copy');
+      expect(pdfExt.message).toContain('paste');
+      expect(pdfExt.message).not.toMatch(/UTF-8|BOM/i);
+    }
+
+    // Unsupported extension & MIME: Word (.docx)
+    const docxExt = await readLocalTxtFile(
+      makeLocalFile(
+        'resume.docx',
+        new Uint8Array([0x50, 0x4b, 0x03, 0x04]),
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ),
+    );
+    expect(docxExt.ok).toBe(false);
+    if (!docxExt.ok) {
+      expect(docxExt.reason).toBe('unsupported_type');
+      expect(docxExt.message).toContain('Word');
+      expect(docxExt.message).toContain('copy');
+      expect(docxExt.message).toContain('paste');
+      expect(docxExt.message).not.toMatch(/UTF-8|BOM/i);
+    }
 
     // Binary PDF disguised with .txt extension
     const disguisedPdf = decodeTxtBytes(new TextEncoder().encode('%PDF-1.7\n1 0 obj'), 'fake.txt');
@@ -99,7 +122,9 @@ describe('readLocalTxtFile, decodeTxtBytes, and TxtFileUpload', () => {
         onError={vi.fn()}
       />,
     );
-    expect(html).toContain('Upload UTF-8 .txt file');
+    expect(html).toContain('Upload a plain-text (.txt) file');
+    expect(html).toContain('Have a PDF or Word resume?');
+    expect(html).not.toMatch(/UTF-8|BOM/i);
     expect(html).toContain('Download sample .txt');
     expect(html).toContain('type="button"');
     expect(html).toContain('accept=".txt,text/plain"');

@@ -2360,7 +2360,7 @@
     ],
     "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1). Plan: AUDIT_FIX_PLAN.md, RF-215",
     "acceptance": "Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-216",
