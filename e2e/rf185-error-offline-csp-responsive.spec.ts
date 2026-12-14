@@ -34,6 +34,7 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
 
     // Warm compiler/PDF.js chunks while online, then go completely offline
     await page.getByRole('button', { name: 'Compile PDF' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Compile anyway' }).click();
     const canvas = page.locator('[data-slot="pdf-page-canvas"]');
     await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 90_000 });
 
@@ -71,11 +72,13 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
     // Export both .pdf and .tex offline
     const pdfDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export PDF' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
     const pdfPath = await (await pdfDownloadPromise).path();
     expect(readFileSync(pdfPath!).subarray(0, 5).toString('ascii')).toBe('%PDF-');
 
     const texDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export .tex' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
     const texPath = await (await texDownloadPromise).path();
     expect(readFileSync(texPath!, 'utf8')).toContain('Hedy Lamarr');
 

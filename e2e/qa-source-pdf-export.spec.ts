@@ -21,6 +21,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
 
   const texDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export .tex' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const texDownload = await texDownloadPromise;
   expect(texDownload.suggestedFilename()).toBe('QA-Source-PDF-Resume.tex');
   const texPath = await texDownload.path();
@@ -73,6 +74,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
 
   const pdfDownloadPromise = page.waitForEvent('download');
   await exportPdfBtn.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toBe('QA-Source-PDF-Resume.pdf');
   const pdfPath = await pdfDownload.path();

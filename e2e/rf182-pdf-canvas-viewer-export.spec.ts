@@ -83,6 +83,7 @@ test.describe('RF-182: PDF Compile, Canvas Render, Viewer Controls, and .pdf Exp
     await expect(exportPdfBtn).toBeEnabled();
     const pdfDownloadPromise = page.waitForEvent('download');
     await exportPdfBtn.click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
     const pdfDownload = await pdfDownloadPromise;
     const pdfPath = await pdfDownload.path();
     expect(pdfPath).toBeTruthy();

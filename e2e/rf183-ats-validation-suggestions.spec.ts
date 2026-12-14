@@ -11,6 +11,7 @@ test.describe('RF-183: ATS Technical Readability Panel and Deterministic Suggest
 
     // 1. Compile sparse resume -> ATS panel shows honest non-guarantee disclaimer
     await page.getByRole('button', { name: 'Compile PDF' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Compile anyway' }).click();
     const atsPanel = page.locator('[data-slot="ats-validation-panel"]');
     await expect(atsPanel).toBeVisible();
     await expect(atsPanel).toContainText(/technical readability|not guarantee|does not/i);

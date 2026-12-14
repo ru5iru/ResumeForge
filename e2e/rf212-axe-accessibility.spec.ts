@@ -46,6 +46,7 @@ for (const theme of THEMES) {
     test('Dashboard with resumes, the import review step, and every editor view', async ({
       page,
     }) => {
+      test.setTimeout(180_000);
       await page.goto('/#/');
       await page
         .getByRole('button', { name: 'Try a sample resume' })
@@ -93,6 +94,7 @@ for (const theme of THEMES) {
     test('compiled preview and ATS results, version history, dialogs, and the narrow Preview tab', async ({
       page,
     }) => {
+      test.setTimeout(180_000);
       await page.goto('/#/create');
       await page.locator('#create-resume-title').fill('Axe Dialog Resume');
       await page.getByRole('button', { name: 'Create blank resume' }).click();

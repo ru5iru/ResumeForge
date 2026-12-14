@@ -23,6 +23,7 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
 
   const texDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export .tex' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const texDownload = await texDownloadPromise;
   expect(texDownload.suggestedFilename()).toBe('Staff-Systems-Engineer.tex');
 
@@ -37,12 +38,14 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
   const exportPdfBtn = page.getByRole('button', { name: 'Export PDF' });
   await expect(exportPdfBtn).toBeDisabled();
   await compileBtn.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Compile anyway' }).click();
 
   await expect(page.locator('[data-slot="pdf-viewer"]')).toBeVisible({ timeout: 90_000 });
   await expect(exportPdfBtn).toBeEnabled({ timeout: 90_000 });
 
   const pdfDownloadPromise = page.waitForEvent('download');
   await exportPdfBtn.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const pdfDownload = await pdfDownloadPromise;
   expect(pdfDownload.suggestedFilename()).toBe('Staff-Systems-Engineer.pdf');
 

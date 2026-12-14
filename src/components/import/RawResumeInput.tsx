@@ -33,7 +33,7 @@ export function RawResumeInput({
           <Textarea
             value={value}
             disabled={disabled}
-            rows={10}
+            rows={7}
             spellCheck={false}
             placeholder="Paste existing plain-text resume"
             onChange={(event) => onChange(event.target.value)}
