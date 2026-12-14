@@ -17,6 +17,10 @@ export {
   createEmptyContact,
   isSafeContactUrl,
   isValidContactEmail,
+  MAX_FULL_NAME_LENGTH,
+  MAX_LINK_LABEL_LENGTH,
+  MAX_LOCATION_LENGTH,
+  MAX_PHONE_LENGTH,
   safeContactUrlSchema,
 } from './contact';
 export type { Contact, ContactLink } from './contact';

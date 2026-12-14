@@ -1,7 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import type { FieldErrors, Resolver } from 'react-hook-form';
-import { createId } from '../../modules/core';
+import {
+  createId,
+  MAX_FULL_NAME_LENGTH,
+  MAX_LOCATION_LENGTH,
+  MAX_PHONE_LENGTH,
+} from '../../modules/core';
 import type { Contact } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
 import {
@@ -105,6 +110,9 @@ export function ContactForm({
   const removal = useRemovalUndo<ContactFormValues['links']>(replace);
   const watchedValues = useWatch({ control });
   const watchedLinks = watchedValues.links ?? [];
+  const fullNameLength = (watchedValues.fullName ?? '').length;
+  const phoneLength = (watchedValues.phone ?? '').length;
+  const locationLength = (watchedValues.location ?? '').length;
   const lastDraftRef = useRef<string>(JSON.stringify(initialContact));
 
   useEffect(() => {
@@ -168,7 +176,11 @@ export function ContactForm({
         />
         <Field
           label="Full name"
-          hint="Displayed in your resume header."
+          hint={
+            fullNameLength >= Math.floor(MAX_FULL_NAME_LENGTH * 0.8)
+              ? `Displayed in your resume header. ${fullNameLength.toLocaleString('en-US')} / ${MAX_FULL_NAME_LENGTH} characters.`
+              : 'Displayed in your resume header.'
+          }
           {...(errors.fullName?.message ? { error: errors.fullName.message } : {})}
         >
           {(controlProps) => (
@@ -182,7 +194,11 @@ export function ContactForm({
         </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Email" {...(errors.email?.message ? { error: errors.email.message } : {})}>
+          <Field
+            label="Email"
+            hint="Use a standard address, for example jordan@example.com."
+            {...(errors.email?.message ? { error: errors.email.message } : {})}
+          >
             {(controlProps) => (
               <Input
                 type="email"
@@ -194,7 +210,15 @@ export function ContactForm({
             )}
           </Field>
 
-          <Field label="Phone" {...(errors.phone?.message ? { error: errors.phone.message } : {})}>
+          <Field
+            label="Phone"
+            hint={
+              phoneLength >= Math.floor(MAX_PHONE_LENGTH * 0.8)
+                ? `Digits, spaces, and + - ( ) are accepted. ${phoneLength.toLocaleString('en-US')} / ${MAX_PHONE_LENGTH} characters.`
+                : 'Digits, spaces, and + - ( ) are accepted, for example +1 555-0100.'
+            }
+            {...(errors.phone?.message ? { error: errors.phone.message } : {})}
+          >
             {(controlProps) => (
               <Input
                 type="tel"
@@ -209,6 +233,11 @@ export function ContactForm({
 
         <Field
           label="Location"
+          {...(locationLength >= Math.floor(MAX_LOCATION_LENGTH * 0.8)
+            ? {
+                hint: `${locationLength.toLocaleString('en-US')} / ${MAX_LOCATION_LENGTH} characters.`,
+              }
+            : {})}
           {...(errors.location?.message ? { error: errors.location.message } : {})}
         >
           {(controlProps) => (

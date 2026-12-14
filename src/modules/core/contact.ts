@@ -60,21 +60,35 @@ export function isSafeContactUrl(value: string): boolean {
   return false;
 }
 
+export const MAX_FULL_NAME_LENGTH = 200;
+export const MAX_PHONE_LENGTH = 64;
+export const MAX_LOCATION_LENGTH = 200;
+export const MAX_LINK_LABEL_LENGTH = 120;
+
 export const contactEmailSchema = z
   .string()
-  .refine(isValidContactEmail, 'Must be a valid email address');
+  .refine(isValidContactEmail, 'Email must be a valid address, for example jordan@example.com.');
 
 export const safeContactUrlSchema = z
   .string()
-  .refine(isSafeContactUrl, 'Must be a valid https, http, or mailto link');
+  .refine(
+    isSafeContactUrl,
+    'Link URL must start with https://, http://, or mailto:, for example https://github.com/yourname.',
+  );
 
 export const contactLinkSchema = z
   .object({
     id: entityIdSchema,
     label: z
       .string()
-      .max(120, 'Link label must be at most 120 characters')
-      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Link label cannot contain control characters'),
+      .max(
+        MAX_LINK_LABEL_LENGTH,
+        `Link label must be ${MAX_LINK_LABEL_LENGTH} characters or fewer, for example GitHub.`,
+      )
+      .refine(
+        (v) => !CONTROL_CHAR_PATTERN.test(v),
+        'Link label cannot contain control characters.',
+      ),
     url: safeContactUrlSchema,
   })
   .strict();
@@ -85,18 +99,27 @@ export const contactSchema = z
   .object({
     fullName: z
       .string()
-      .max(200, 'Full name must be at most 200 characters')
-      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Full name cannot contain control characters'),
+      .max(
+        MAX_FULL_NAME_LENGTH,
+        `Full name must be ${MAX_FULL_NAME_LENGTH} characters or fewer, for example Jordan Taylor.`,
+      )
+      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Full name cannot contain control characters.'),
     email: contactEmailSchema.optional(),
     phone: z
       .string()
-      .max(64, 'Phone must be at most 64 characters')
-      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Phone cannot contain control characters')
+      .max(
+        MAX_PHONE_LENGTH,
+        `Phone must be ${MAX_PHONE_LENGTH} characters or fewer, for example +1 555-0100.`,
+      )
+      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Phone cannot contain control characters.')
       .optional(),
     location: z
       .string()
-      .max(200, 'Location must be at most 200 characters')
-      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Location cannot contain control characters')
+      .max(
+        MAX_LOCATION_LENGTH,
+        `Location must be ${MAX_LOCATION_LENGTH} characters or fewer, for example Seattle, WA.`,
+      )
+      .refine((v) => !CONTROL_CHAR_PATTERN.test(v), 'Location cannot contain control characters.')
       .optional(),
     links: z.array(contactLinkSchema).max(20, 'At most 20 contact links allowed').default([]),
   })

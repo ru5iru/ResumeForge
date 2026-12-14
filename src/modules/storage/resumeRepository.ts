@@ -89,6 +89,26 @@ export interface ResumeRepository {
 const COPY_SUFFIX = ' (Copy)';
 const MAX_TITLE_LENGTH = 200;
 
+function formatValidationErrorMessage(
+  issues: ReadonlyArray<ResumeValidationIssue> | undefined,
+  fallback: string,
+): string {
+  const first = issues?.[0];
+  if (!first) {
+    return fallback;
+  }
+  const path = first.path.trim();
+  if (path === 'title') {
+    return first.message.toLowerCase().includes('title')
+      ? first.message
+      : `Resume title is invalid: ${first.message}`;
+  }
+  if (first.message.trim().length > 0) {
+    return first.message;
+  }
+  return fallback;
+}
+
 function createDuplicateTitle(sourceTitle: string): string {
   const base = sourceTitle.trim().length > 0 ? sourceTitle : 'Untitled Resume';
   const candidate = `${base}${COPY_SUFFIX}`;
@@ -280,12 +300,16 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
 
       const parsed = parseResumeDocument(candidate);
       if (!parsed.ok) {
+        const issues = parsed.kind === 'invalid' ? parsed.issues : undefined;
         return {
           ok: false,
           error: {
             kind: 'invalid',
-            message: 'Resume document failed validation before storage.',
-            ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+            message: formatValidationErrorMessage(
+              issues,
+              'Some resume fields need attention before saving.',
+            ),
+            ...(issues ? { issues } : {}),
           },
         };
       }
@@ -475,12 +499,16 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
 
           const parsed = parseResumeDocument(candidate);
           if (!parsed.ok) {
+            const issues = parsed.kind === 'invalid' ? parsed.issues : undefined;
             return {
               ok: false,
               error: {
                 kind: 'invalid',
-                message: 'Updated resume document failed validation before storage.',
-                ...(parsed.kind === 'invalid' ? { issues: parsed.issues } : {}),
+                message: formatValidationErrorMessage(
+                  issues,
+                  'Some resume fields need attention before saving.',
+                ),
+                ...(issues ? { issues } : {}),
               },
             };
           }

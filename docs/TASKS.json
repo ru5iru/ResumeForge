@@ -2393,7 +2393,7 @@
     ],
     "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4). Plan: AUDIT_FIX_PLAN.md, RF-218",
     "acceptance": "Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-219",
