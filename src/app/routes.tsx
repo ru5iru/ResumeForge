@@ -11,10 +11,15 @@ import {
   ResumeList,
 } from '../components/dashboard';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
-import type { PageSize, ResumeDocument } from '../modules/core';
+import { Button } from '../components/ui';
+import { formatLocalTimestamp, type PageSize, type ResumeDocument } from '../modules/core';
 import {
   captureResumeBundle,
+  dismissBackupReminder,
+  evaluateBackupReminder,
   isBrowserStorageAvailable,
+  loadBackupReminderDismissedAt,
+  loadLastBackupAt,
   restoreResumeBundle,
   resumeRepository,
   type DeletedResumeBundle,
@@ -58,6 +63,11 @@ function DashboardPage() {
   const navigate = useNavigate();
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => loadLastBackupAt());
+  const [reminderDismissedAt, setReminderDismissedAt] = useState<string | null>(() =>
+    loadBackupReminderDismissedAt(),
+  );
+  const [persistedStorage, setPersistedStorage] = useState<boolean | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
   const storageBlocked = !isBrowserStorageAvailable();
 
@@ -142,6 +152,7 @@ function DashboardPage() {
     const outcome = await exportSingleResumeBackup(resume.id);
     setExportingId(null);
     if (outcome.ok) {
+      setLastBackupAt(loadLastBackupAt());
       setActionStatus(`Exported backup of "${resume.title}": ${outcome.filename}`);
     } else {
       setActionError(outcome.message);
@@ -231,6 +242,36 @@ function DashboardPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (storageBlocked || typeof navigator === 'undefined' || !navigator.storage?.persisted) {
+      return;
+    }
+    let active = true;
+    void navigator.storage
+      .persisted()
+      .then((granted) => {
+        if (active) setPersistedStorage(granted);
+      })
+      .catch(() => {
+        if (active) setPersistedStorage(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [storageBlocked]);
+
+  const backupReminder = evaluateBackupReminder({
+    resumeCount: resumes.length,
+    lastBackupAt,
+    dismissedAt: reminderDismissedAt,
+  });
+
+  function handleDismissBackupReminder() {
+    const now = new Date().toISOString();
+    dismissBackupReminder(now);
+    setReminderDismissedAt(now);
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header>
@@ -266,6 +307,60 @@ function DashboardPage() {
         onUndoDelete={() => void handleUndoDelete()}
         onDismissUndoDelete={clearUndoDeleteWindow}
       />
+      {!storageBlocked && backupReminder.show ? (
+        <div
+          role="status"
+          data-slot="backup-reminder-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-text"
+        >
+          <p className="m-0">
+            {backupReminder.reason === 'stale'
+              ? 'It has been over 30 days since your last backup. Export a fresh backup copy so your resumes stay safe if browser data is cleared.'
+              : 'Your resumes are saved only in this browser and have never been backed up. Export a backup copy so your work stays safe.'}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={APP_ROUTES.settings}
+              className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Export backup in Settings
+            </Link>
+            <Button type="button" variant="ghost" size="sm" onClick={handleDismissBackupReminder}>
+              Dismiss reminder
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {!storageBlocked ? (
+        <section
+          aria-label="Data safety status"
+          data-slot="dashboard-data-safety"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs text-text-secondary shadow-sm"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <span data-slot="dashboard-persistence-status">
+              <strong className="font-medium text-text">Persistent storage:</strong>{' '}
+              {persistedStorage === true
+                ? 'Protected'
+                : persistedStorage === false
+                  ? 'Not guaranteed (browser may clear data when space is low)'
+                  : 'Status unavailable'}
+            </span>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <span data-slot="dashboard-last-backup">
+              <strong className="font-medium text-text">Last backup:</strong>{' '}
+              {lastBackupAt ? formatLocalTimestamp(lastBackupAt) : 'Never backed up'}
+            </span>
+          </div>
+          <Link to={APP_ROUTES.settings} className="font-medium text-accent underline">
+            Backup &amp; storage settings
+          </Link>
+        </section>
+      ) : null}
+
       {!storageBlocked ? (
         <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       ) : null}

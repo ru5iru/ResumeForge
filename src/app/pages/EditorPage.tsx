@@ -63,6 +63,7 @@ import { useEditorStore } from '../../modules/editor';
 import { registerUpdateActivity } from '../../modules/offline';
 import {
   createAutosaveService,
+  ensurePersistentStorageRequestedOnce,
   getStorageQuotaEstimate,
   resolveConflictByDuplicate,
   resolveConflictByReload,
@@ -234,6 +235,7 @@ export function EditorPage() {
         const currentToken = useEditorStore.getState().sessionToken;
         useEditorStore.getState().applySavedDocument(savedDoc, currentToken);
         setActionError(null);
+        void ensurePersistentStorageRequestedOnce();
       },
       onStateChange: (state) => {
         setAutosaveStatus(state.status);
@@ -339,6 +341,7 @@ export function EditorPage() {
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
       autosaveRef.current?.syncRevision(result.value.revision);
+      void ensurePersistentStorageRequestedOnce();
       if (scope !== null) {
         setPanelStatus({ scope, text: messagePrefix });
       }

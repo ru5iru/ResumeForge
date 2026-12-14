@@ -2448,7 +2448,7 @@
     ],
     "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9). Plan: AUDIT_FIX_PLAN.md, RF-223",
     "acceptance": "A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-224",

@@ -1,5 +1,6 @@
 import type { DownloadableFileArtifact } from '../../modules/export';
 import {
+  recordBackupTimestamp,
   resumeRepository,
   sourceOverrideRepository,
   versionRepository,
@@ -57,6 +58,7 @@ export async function exportSingleResumeBackup(
       versions: versions.value,
     });
     await deps.download(exported.artifact);
+    recordBackupTimestamp();
     return { ok: true, filename: exported.artifact.filename };
   } catch (err) {
     return {
