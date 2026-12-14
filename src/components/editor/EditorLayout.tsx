@@ -122,7 +122,7 @@ export function EditorLayout({
                   onClick={() => onSelectSection(section.id)}
                   onKeyDown={(event) => handleNavKeyDown(index, event)}
                   className={cn(
-                    'rf-interactive flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-2 py-1 text-left text-sm font-medium',
+                    'rf-interactive flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border px-3 py-2 text-left text-sm font-medium md:min-h-8 md:px-2 md:py-1',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                     isActive
                       ? 'border-border bg-accent-subtle text-accent'
@@ -259,7 +259,7 @@ export function EditorLayout({
               onClick={() => setWorkspaceTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(index, event)}
               className={cn(
-                'rf-interactive -mb-px h-9 cursor-pointer border-b-2 px-4 text-sm font-medium',
+                'rf-interactive -mb-px min-h-11 cursor-pointer border-b-2 px-4 text-sm font-medium sm:min-h-0 sm:h-9',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                 tab.narrowOnly && 'lg:hidden',
                 selected
@@ -316,6 +316,26 @@ export function EditorLayout({
           {previewContent}
         </section>
       </div>
+      {workspaceTab !== 'preview' ? (
+        <div
+          data-slot="mobile-preview-shortcut-bar"
+          className="pointer-events-none sticky bottom-3 z-20 mt-4 flex justify-end lg:hidden"
+        >
+          <button
+            type="button"
+            data-slot="mobile-preview-shortcut"
+            onClick={() => {
+              setWorkspaceTab('preview');
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className="rf-interactive pointer-events-auto inline-flex min-h-11 cursor-pointer items-center rounded-md border border-transparent bg-accent px-4 text-sm font-medium text-accent-fg shadow-md hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Preview PDF
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

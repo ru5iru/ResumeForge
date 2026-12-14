@@ -67,7 +67,7 @@ export function Field({
 }
 
 const CONTROL_BASE_CLASSES =
-  'rf-interactive w-full rounded-sm border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50';
+  'rf-interactive w-full rounded-sm border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
@@ -81,7 +81,7 @@ export function Input({ className, ref, ...rest }: InputProps) {
       ref={ref}
       className={cn(
         CONTROL_BASE_CLASSES,
-        'h-9',
+        'min-h-11 sm:min-h-0 sm:h-9',
         hasError ? 'border-danger' : 'border-border-strong',
         className,
       )}

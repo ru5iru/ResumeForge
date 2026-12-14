@@ -2459,7 +2459,7 @@
     ],
     "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10). Plan: AUDIT_FIX_PLAN.md, RF-224",
     "acceptance": "On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-225",
