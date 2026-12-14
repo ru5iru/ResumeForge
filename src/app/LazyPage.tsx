@@ -1,6 +1,7 @@
 import { Component, Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../components/ui';
+import { isChunkLoadFailure } from './chunkLoadFailure';
 
 function PageLoading() {
   return (
@@ -30,17 +31,20 @@ function PageLoadFailed({ onRetry }: { readonly onRetry: () => void }) {
 
 interface BoundaryState {
   readonly failed: boolean;
+  readonly error: unknown;
 }
 
 class LoadFailureBoundary extends Component<{ readonly children: ReactNode }, BoundaryState> {
-  override state: BoundaryState = { failed: false };
+  override state: BoundaryState = { failed: false, error: null };
 
-  static getDerivedStateFromError(): BoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): BoundaryState {
+    return { failed: true, error };
   }
 
   override render(): ReactNode {
     if (this.state.failed) {
+      // Real render errors go to the application error boundary, which hides details safely.
+      if (!isChunkLoadFailure(this.state.error)) throw this.state.error;
       return <PageLoadFailed onRetry={() => window.location.reload()} />;
     }
     return this.props.children;

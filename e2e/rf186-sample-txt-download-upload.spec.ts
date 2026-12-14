@@ -72,6 +72,8 @@ test.describe('RF-186: Downloadable editable sample .txt template in Guided Impo
 
     // 4. Verify Download sample .txt also works completely offline with zero network calls
     await page.goto('/#/import');
+    // The import page is code-split: wait until it has downloaded before going offline.
+    await expect(page.getByRole('button', { name: 'Download sample .txt' })).toBeVisible();
     await context.setOffline(true);
     const offlineDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download sample .txt' }).click();
