@@ -31,6 +31,8 @@ export interface SummaryFormProps {
   errorMessage?: string | null;
   onSaveSummary: (summary: string | undefined) => void | Promise<void>;
   onDraftChange?: (summary: string | undefined) => void;
+  onClearStatus?: () => void;
+  onInvalidDraft?: () => void;
 }
 
 export function SummaryForm({
@@ -40,6 +42,8 @@ export function SummaryForm({
   errorMessage,
   onSaveSummary,
   onDraftChange,
+  onClearStatus,
+  onInvalidDraft,
 }: SummaryFormProps) {
   const {
     control,
@@ -78,6 +82,7 @@ export function SummaryForm({
     }
     const result = validateSummaryForm({ summary: watchedSummary });
     if (!result.ok) {
+      onInvalidDraft?.();
       return;
     }
     if (result.summary === lastDraftRef.current) {
@@ -85,15 +90,33 @@ export function SummaryForm({
     }
     lastDraftRef.current = result.summary;
     onDraftChange(result.summary);
-  }, [isDirty, onDraftChange, watchedSummary]);
+  }, [isDirty, onDraftChange, onInvalidDraft, watchedSummary]);
 
-  const submitHandler = handleSubmit(async (values) => {
-    const result = validateSummaryForm(values);
-    if (result.ok) {
-      await onSaveSummary(result.summary);
-      reset({ summary: result.summary ?? '' });
+  useEffect(() => {
+    if (isDirty) {
+      onClearStatus?.();
     }
-  });
+  }, [isDirty, onClearStatus]);
+
+  const submitHandler = handleSubmit(
+    async (values) => {
+      const result = validateSummaryForm(values);
+      if (result.ok) {
+        await onSaveSummary(result.summary);
+        reset({ summary: result.summary ?? '' });
+      } else {
+        onClearStatus?.();
+        onInvalidDraft?.();
+      }
+    },
+    () => {
+      onClearStatus?.();
+      onInvalidDraft?.();
+    },
+  );
+
+  const hasFieldErrors = Object.keys(errors).length > 0;
+  const visibleStatusMessage = !isDirty && !hasFieldErrors && !errorMessage ? statusMessage : null;
 
   return (
     <section
@@ -143,9 +166,9 @@ export function SummaryForm({
           </p>
         ) : null}
 
-        {statusMessage ? (
+        {visibleStatusMessage ? (
           <p role="status" className="m-0 text-xs font-medium text-success">
-            {statusMessage}
+            {visibleStatusMessage}
           </p>
         ) : null}
 

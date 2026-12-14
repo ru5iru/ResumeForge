@@ -18,6 +18,37 @@ export const RAW_IMPORT_NOTES_HEADING = 'Original Import Notes';
 export const UNASSIGNED_IMPORT_LINES_HEADING = 'Unassigned Import Lines';
 
 /**
+ * Counts how many candidate fields or sections have been explicitly accepted in the review state.
+ */
+export function countAcceptedReviewFields(state: ImportReviewState): number {
+  let count = 0;
+  if (state.fullName.decision === 'accepted' && state.fullName.value.trim().length > 0) count += 1;
+  if (state.email.decision === 'accepted' && state.email.value.trim().length > 0) count += 1;
+  if (state.phone.decision === 'accepted' && state.phone.value.trim().length > 0) count += 1;
+  if (state.location.decision === 'accepted' && state.location.value.trim().length > 0) count += 1;
+  count += state.links.filter((i) => i.decision === 'accepted' && i.value.trim().length > 0).length;
+  if (
+    state.summary &&
+    state.summary.decision === 'accepted' &&
+    state.summary.value.trim().length > 0
+  )
+    count += 1;
+  count += state.experience.filter((i) => i.decision === 'accepted').length;
+  count += state.education.filter((i) => i.decision === 'accepted').length;
+  count += state.skills.filter((i) => i.decision === 'accepted').length;
+  count += state.projects.filter((i) => i.decision === 'accepted').length;
+  count += state.certifications.filter((i) => i.decision === 'accepted').length;
+  count += state.achievements.filter((i) => i.decision === 'accepted').length;
+  count += state.languages.filter((i) => i.decision === 'accepted').length;
+  count += state.publications.filter((i) => i.decision === 'accepted').length;
+  count += state.customSections.filter((i) => i.decision === 'accepted').length;
+  count += state.unassignedLines.filter(
+    (i) => i.decision === 'accepted' && i.value.trim().length > 0,
+  ).length;
+  return count;
+}
+
+/**
  * Converts an ImportReviewState into a canonical CreateResumeInput containing ONLY
  * explicitly accepted (`decision === 'accepted'`) fields. Pending and rejected candidates
  * are excluded, and `retainRawText` controls whether raw lines are kept in a hidden section.

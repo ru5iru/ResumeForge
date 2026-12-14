@@ -21,13 +21,24 @@ export interface NormalizedDocument {
   readonly lines: ReadonlyArray<NormalizedLine>;
 }
 
-const ZERO_WIDTH_PATTERN = /[\u200B-\u200D\uFEFF]/g;
+const ZERO_WIDTH_PATTERN = /[\u200B-\u200D\uFEFF\u00AD]/g;
 const HORIZONTAL_WHITESPACE_PATTERN = /[\t\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]+/g;
 const MULTI_SPACE_PATTERN = / {2,}/g;
+const SMART_SINGLE_QUOTE_PATTERN = /[\u2018\u2019\u201A\u201B]/g;
+const SMART_DOUBLE_QUOTE_PATTERN = /[\u201C\u201D\u201E\u201F]/g;
+
+/**
+ * Bullet prefixes commonly produced by plain text, Markdown, Word, and PDF copy-paste.
+ */
+export const BULLET_PREFIX_PATTERN = /^[-*•◦▪‣●○■□➢✓–▸➤⁃]\s+/;
+export const BULLET_LINE_PATTERN = /^[-*•◦▪‣●○■□➢✓–▸➤⁃]\s+(.+)$/;
 
 export function normalizeLineText(rawLine: string): string {
   return rawLine
     .replace(ZERO_WIDTH_PATTERN, '')
+    .replace(SMART_SINGLE_QUOTE_PATTERN, "'")
+    .replace(SMART_DOUBLE_QUOTE_PATTERN, '"')
+    .replace(/\u2026/g, '...')
     .replace(HORIZONTAL_WHITESPACE_PATTERN, ' ')
     .replace(MULTI_SPACE_PATTERN, ' ')
     .trim();

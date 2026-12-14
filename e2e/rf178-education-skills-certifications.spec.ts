@@ -112,6 +112,7 @@ test.describe('RF-178: Education, Skills, and Certifications Editors', () => {
     // 5. Verify exported .tex escapes special chars safely (no raw unescaped % or $ or &)
     const texDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export .tex' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
     const texDownload = await texDownloadPromise;
     const texPath = await texDownload.path();
     expect(texPath).toBeTruthy();

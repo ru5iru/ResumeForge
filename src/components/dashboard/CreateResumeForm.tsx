@@ -1,6 +1,8 @@
-import type { FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { PageSize } from '../../modules/core';
 import { Button, cn, Field, Input } from '../ui';
+
+const MAX_RESUME_TITLE_LENGTH = 200;
 
 export interface CreateResumeFormProps {
   readonly title: string;
@@ -23,19 +25,51 @@ export function CreateResumeForm({
   onSubmit,
   onCancel,
 }: CreateResumeFormProps) {
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const [titleTouched, setTitleTouched] = useState(false);
+
+  const trimmedLength = title.trim().length;
+  const titleError =
+    trimmedLength > MAX_RESUME_TITLE_LENGTH
+      ? `Resume title must be ${MAX_RESUME_TITLE_LENGTH} characters or fewer (currently ${trimmedLength.toLocaleString('en-US')}). Shorten it, for example Senior Systems Engineer.`
+      : undefined;
+  const showTitleError = titleTouched && titleError !== undefined;
+  const showCounter = title.length >= Math.floor(MAX_RESUME_TITLE_LENGTH * 0.8);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    setTitleTouched(true);
+    if (titleError) {
+      event.preventDefault();
+      titleInputRef.current?.focus();
+      return;
+    }
+    onSubmit(event);
+  }
+
   return (
-    <form noValidate onSubmit={onSubmit} className="mt-4 flex flex-col gap-4">
+    <form noValidate onSubmit={handleFormSubmit} className="mt-4 flex flex-col gap-4">
       <Field
         id="create-resume-title"
         label="Resume title (optional)"
-        hint="Leave blank to start with 'Untitled Resume'. Nothing is saved until you click Create blank resume."
+        hint={
+          showCounter
+            ? `${title.length.toLocaleString('en-US')} / ${MAX_RESUME_TITLE_LENGTH} characters. Leave blank to start with 'Untitled Resume'.`
+            : "Leave blank to start with 'Untitled Resume'. Nothing is saved until you click Create blank resume."
+        }
+        {...(showTitleError ? { error: titleError } : {})}
       >
         {(controlProps) => (
           <Input
+            ref={titleInputRef}
             value={title}
             disabled={submitting}
             placeholder="Senior Systems Engineer"
-            onChange={(event) => onTitleChange(event.target.value)}
+            onChange={(event) => {
+              onTitleChange(event.target.value);
+              if (event.target.value.trim().length > MAX_RESUME_TITLE_LENGTH) {
+                setTitleTouched(true);
+              }
+            }}
             {...controlProps}
           />
         )}

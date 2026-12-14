@@ -2360,7 +2360,7 @@
     ],
     "deliverable": "Explain, next to the upload control, how to copy text out of PDF and Word; accept drag-and-drop; replace the bare Unsupported file message with the reason and the next step (U1). Plan: AUDIT_FIX_PLAN.md, RF-215",
     "acceptance": "Uploading a .pdf or .docx shows plain steps to copy and paste instead; dropping a .txt onto the page loads it; no instruction mentions internal formats.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-216",
@@ -2371,7 +2371,7 @@
     ],
     "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
     "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-217",
@@ -2382,7 +2382,7 @@
     ],
     "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3). Plan: AUDIT_FIX_PLAN.md, RF-217",
     "acceptance": "An empty or nameless resume cannot be exported without an explicit, specific confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-218",
@@ -2393,7 +2393,7 @@
     ],
     "deliverable": "Inline errors beside the field with the limit and an example, focus moved to the first error, counters near limits, hints for phone and email, and a plain message for over-long titles instead of Resume document failed validation (U4). Plan: AUDIT_FIX_PLAN.md, RF-218",
     "acceptance": "Every rejected field names itself and how to fix it; Contact save with a bad email or a 5000-character name never reports success.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-219",
@@ -2404,7 +2404,7 @@
     ],
     "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5). Plan: AUDIT_FIX_PLAN.md, RF-219",
     "acceptance": "A failed save never appears together with a success message from an earlier save; messages clear on the next edit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-220",

@@ -1,4 +1,11 @@
-import { contactSchema, isSafeContactUrl } from '../../modules/core';
+import {
+  contactSchema,
+  isSafeContactUrl,
+  MAX_FULL_NAME_LENGTH,
+  MAX_LINK_LABEL_LENGTH,
+  MAX_LOCATION_LENGTH,
+  MAX_PHONE_LENGTH,
+} from '../../modules/core';
 import type { Contact } from '../../modules/core';
 
 export interface ContactLinkFormRow {
@@ -83,39 +90,57 @@ export function validateAndNormalizeContactForm(
   }
 
   const parsed = contactSchema.safeParse(candidate);
-  if (parsed.success) {
+  const missingFullName = fullName.length === 0;
+  if (parsed.success && !missingFullName) {
     return { ok: true, contact: parsed.data };
   }
 
-  let fullNameError: string | undefined;
+  let fullNameError: string | undefined = missingFullName
+    ? 'Full name is required — enter your name, for example Jordan Taylor.'
+    : undefined;
   let emailError: string | undefined;
   let phoneError: string | undefined;
   let locationError: string | undefined;
   let rootError: string | undefined;
   const linkErrors: Record<number, { label?: string; url?: string }> = {};
 
-  for (const issue of parsed.error.issues) {
-    const [head, indexOrField, nestedField] = issue.path;
-    if (head === 'fullName' && !fullNameError) {
-      fullNameError = issue.message;
-    } else if (head === 'email' && !emailError) {
-      emailError = issue.message;
-    } else if (head === 'phone' && !phoneError) {
-      phoneError = issue.message;
-    } else if (head === 'location' && !locationError) {
-      locationError = issue.message;
-    } else if (head === 'links' && typeof indexOrField === 'number') {
-      const existing = linkErrors[indexOrField] ?? {};
-      if (nestedField === 'label' && !existing.label) {
-        existing.label = issue.message;
-      } else if (nestedField === 'url' && !existing.url) {
-        existing.url = issue.message;
-      } else if (!existing.url) {
-        existing.url = issue.message;
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const [head, indexOrField, nestedField] = issue.path;
+      if (head === 'fullName' && !fullNameError) {
+        fullNameError =
+          fullName.length > MAX_FULL_NAME_LENGTH
+            ? `Full name must be ${MAX_FULL_NAME_LENGTH} characters or fewer (currently ${fullName.length.toLocaleString('en-US')}), for example Jordan Taylor.`
+            : issue.message;
+      } else if (head === 'email' && !emailError) {
+        emailError = issue.message;
+      } else if (head === 'phone' && !phoneError) {
+        phoneError =
+          phone.length > MAX_PHONE_LENGTH
+            ? `Phone must be ${MAX_PHONE_LENGTH} characters or fewer (currently ${phone.length.toLocaleString('en-US')}), for example +1 555-0100.`
+            : issue.message;
+      } else if (head === 'location' && !locationError) {
+        locationError =
+          location.length > MAX_LOCATION_LENGTH
+            ? `Location must be ${MAX_LOCATION_LENGTH} characters or fewer (currently ${location.length.toLocaleString('en-US')}), for example Seattle, WA.`
+            : issue.message;
+      } else if (head === 'links' && typeof indexOrField === 'number') {
+        const existing = linkErrors[indexOrField] ?? {};
+        const rowLabelLen = (values.links[indexOrField]?.label ?? '').trim().length;
+        if (nestedField === 'label' && !existing.label) {
+          existing.label =
+            rowLabelLen > MAX_LINK_LABEL_LENGTH
+              ? `Link label must be ${MAX_LINK_LABEL_LENGTH} characters or fewer (currently ${rowLabelLen.toLocaleString('en-US')}), for example GitHub.`
+              : issue.message;
+        } else if (nestedField === 'url' && !existing.url) {
+          existing.url = issue.message;
+        } else if (!existing.url) {
+          existing.url = issue.message;
+        }
+        linkErrors[indexOrField] = existing;
+      } else if (!rootError) {
+        rootError = issue.message;
       }
-      linkErrors[indexOrField] = existing;
-    } else if (!rootError) {
-      rootError = issue.message;
     }
   }
 

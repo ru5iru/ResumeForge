@@ -78,11 +78,13 @@ test.describe('RF-204: offline app shell and compiler precache', () => {
 
       const downloadPromise = page.waitForEvent('download');
       await exportPdf.click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
       const pdfPath = await (await downloadPromise).path();
       expect(readFileSync(pdfPath!).subarray(0, 5).toString('ascii')).toBe('%PDF-');
 
       const texDownload = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Export .tex' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
       expect(readFileSync((await (await texDownload).path())!, 'utf8')).toContain('Offline Author');
     } finally {
       await context.setOffline(false);

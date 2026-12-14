@@ -40,7 +40,7 @@ export function TxtFileUpload({
     <div className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor="txt-resume-upload" className="text-sm font-medium text-text">
-          Upload UTF-8 .txt file
+          Upload a plain-text (.txt) file
         </label>
         <Button
           type="button"
@@ -61,9 +61,14 @@ export function TxtFileUpload({
         className="block w-full text-sm text-text-secondary file:mr-3 file:h-8 file:cursor-pointer file:rounded-sm file:border file:border-border-strong file:bg-surface file:px-3 file:text-xs file:font-medium file:text-text file:shadow-sm hover:file:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       />
       <p className="rf-folio m-0">
-        Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · UTF-8 plain text (BOM supported). Need a
-        starting format? Download the sample .txt, edit your details locally, and upload it back.
+        Max {Math.round(MAX_TXT_FILE_BYTES / 1024)} KiB · Plain-text (.txt) files. Need a starting
+        format? Download the sample .txt, edit your details locally, and upload or drop it below.
       </p>
+      <div className="rounded-sm border border-border bg-surface-muted px-3 py-2 text-xs text-text-secondary">
+        <strong className="font-medium text-text">Have a PDF or Word resume?</strong> Open your
+        document, press Ctrl+A (or Cmd+A on Mac) to select everything, copy it (Ctrl+C or Cmd+C),
+        and paste it into the box below.
+      </div>
       {loadedFilename ? (
         <p role="status" className="m-0 text-xs font-medium text-success">
           Loaded local file: {loadedFilename}

@@ -26,14 +26,14 @@ export function RawResumeInput({
       <Field
         id="raw-resume-text"
         label="Paste raw resume text"
-        hint="Plain text only. Your original text is retained verbatim locally and is never interpreted as HTML."
+        hint="Plain text only. Your text stays on this device and is kept as written. You can also drop a .txt file here."
         {...(lengthError ? { error: lengthError } : {})}
       >
         {(controlProps) => (
           <Textarea
             value={value}
             disabled={disabled}
-            rows={10}
+            rows={7}
             spellCheck={false}
             placeholder="Paste existing plain-text resume"
             onChange={(event) => onChange(event.target.value)}

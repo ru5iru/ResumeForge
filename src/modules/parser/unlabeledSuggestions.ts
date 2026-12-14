@@ -3,7 +3,7 @@ import { extractDateRangeFromText } from './dateExtractor';
 import type { EducationCandidate } from './educationExtractor';
 import type { ExperienceCandidate } from './experienceExtractor';
 import type { CertificationCandidate } from './extrasExtractor';
-import type { NormalizedLine, SourceLineRange } from './normalize';
+import { normalizeLineText, type NormalizedLine, type SourceLineRange } from './normalize';
 import type { ProjectCandidate } from './projectsExtractor';
 
 export interface SuggestedName {
@@ -43,7 +43,7 @@ export interface SuggestedCertificationFields {
 }
 
 const CONTACT_OR_NOISE_PATTERN = /@|https?:\/\/|www\.|\d|:|\|/;
-const NAME_WORD_PATTERN = /^[\p{L}][\p{L}'’-]*$/u;
+const NAME_WORD_PATTERN = /^[\p{L}][\p{L}'’-]*\.?$/u;
 
 /**
  * Deterministically suggests an unlabeled full name from the first clean
@@ -91,12 +91,13 @@ export function suggestUnlabeledExperience(
     const text = line.normalized.trim();
     if (text.length === 0 || text.length > 160) continue;
 
-    // Pattern 1: "Title | Company" or "Title | Company | dates"
-    if (text.includes('|')) {
-      const parts = text
-        .split('|')
-        .map((p) => p.trim())
-        .filter((p) => p.length > 0);
+    // Pattern 1: "Title | Company" or "Title | Company | dates" or tab-separated columns
+    if (text.includes('|') || line.raw.includes('\t')) {
+      const parts = (
+        text.includes('|')
+          ? text.split('|').map((p) => p.trim())
+          : line.raw.split(/\t+/).map((p) => normalizeLineText(p))
+      ).filter((p) => p.length > 0);
       if (parts.length >= 2 && parts.length <= 3 && parts[0] && parts[1]) {
         const third = parts[2];
         const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
@@ -160,13 +161,19 @@ export function suggestUnlabeledEducation(
     const text = line.normalized.trim();
     if (text.length === 0 || text.length > 180) continue;
 
-    const delimiter = text.includes('|') ? '|' : text.includes(',') ? ',' : null;
-    if (!delimiter) continue;
-
-    const parts = text
-      .split(delimiter)
-      .map((p) => p.trim())
-      .filter((p) => p.length > 0);
+    const parts = line.raw.includes('\t')
+      ? line.raw
+          .split(/\t+/)
+          .map((p) => normalizeLineText(p))
+          .filter((p) => p.length > 0)
+      : (() => {
+          const delimiter = text.includes('|') ? '|' : text.includes(',') ? ',' : null;
+          if (!delimiter) return [];
+          return text
+            .split(delimiter)
+            .map((p) => p.trim())
+            .filter((p) => p.length > 0);
+        })();
     if (parts.length >= 2 && parts.length <= 3 && parts[0] && parts[1]) {
       const third = parts[2];
       const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;

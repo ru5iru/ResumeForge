@@ -1,6 +1,6 @@
 import { isSafeContactUrl, type PartialDate } from '../core';
 import { parsePartialDateToken } from './dateExtractor';
-import type { NormalizedLine, SourceLineRange } from './normalize';
+import { BULLET_PREFIX_PATTERN, type NormalizedLine, type SourceLineRange } from './normalize';
 
 export interface CertificationCandidate {
   readonly name: string;
@@ -33,7 +33,6 @@ const CERT_ISSUER_PATTERN = /^(?:issuer|organization|authority|provider)\s*:\s*(
 const CERT_ISSUED_PATTERN = /^(?:issued|date|earned)\s*:\s*(.+)$/i;
 const CERT_EXPIRES_PATTERN = /^(?:expires|expiry|expiration|valid\s+until)\s*:\s*(.+)$/i;
 const CERT_URL_PATTERN = /^(?:url|link|credential\s+url|verify)\s*:\s*(.+)$/i;
-const BULLET_PREFIX_PATTERN = /^[-*•◦▪‣]\s+/;
 
 function splitBlocksByBlankLines(
   lines: ReadonlyArray<NormalizedLine>,

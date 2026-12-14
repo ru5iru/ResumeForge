@@ -4,6 +4,10 @@ import { expect, test } from '@playwright/test';
 async function downloadTex(page: import('@playwright/test').Page): Promise<string> {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export .tex' }).click();
+  const exportAnyway = page.getByRole('dialog').getByRole('button', { name: 'Export anyway' });
+  if (await exportAnyway.isVisible().catch(() => false)) {
+    await exportAnyway.click();
+  }
   const download = await downloadPromise;
   const path = await download.path();
   expect(path).toBeTruthy();
