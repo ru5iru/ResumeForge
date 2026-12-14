@@ -1,6 +1,6 @@
 import { isSafeContactUrl } from '../core';
 import type { ParsedBulletCandidate } from './experienceExtractor';
-import type { NormalizedLine, SourceLineRange } from './normalize';
+import { BULLET_LINE_PATTERN, type NormalizedLine, type SourceLineRange } from './normalize';
 import { splitSkillTokens } from './skillsExtractor';
 
 export interface ProjectLinkCandidate {
@@ -28,7 +28,6 @@ const TITLE_LABEL_PATTERN = /^(?:project|title|name)\s*:\s*(.+)$/i;
 const DESCRIPTION_LABEL_PATTERN = /^(?:description|summary)\s*:\s*(.+)$/i;
 const TECH_LABEL_PATTERN = /^(?:technologies|tech(?:\s+stack)?|stack|tools)\s*:\s*(.+)$/i;
 const LINK_LABEL_PATTERN = /^(?:links?|urls?|repo(?:sitory)?|demo|website)\s*:\s*(.+)$/i;
-const BULLET_LINE_PATTERN = /^[-*•◦▪‣]\s+(.+)$/;
 const HTTP_URL_PATTERN = /\bhttps?:\/\/[^\s<>"{}|\\^`[\]]+/gi;
 const UNSAFE_SCHEME_PATTERN = /\b(?:javascript|data|file|vbscript):[^\s<>"]*/gi;
 

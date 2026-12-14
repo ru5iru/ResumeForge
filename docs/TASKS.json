@@ -2371,7 +2371,7 @@
     ],
     "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
     "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-217",

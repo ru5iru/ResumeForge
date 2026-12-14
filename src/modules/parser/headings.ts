@@ -1,5 +1,10 @@
 import type { StandardSectionKey } from '../core';
-import type { NormalizedDocument, NormalizedLine, SourceLineRange } from './normalize';
+import {
+  BULLET_PREFIX_PATTERN,
+  type NormalizedDocument,
+  type NormalizedLine,
+  type SourceLineRange,
+} from './normalize';
 
 export type HeadingClassification =
   | {
@@ -97,7 +102,25 @@ const MARKDOWN_HEADING_PATTERN = /^#{1,3}\s+(.+?)\s*#*$/;
 const DECORATED_HEADING_PATTERN = /^[-=*_]{2,}\s*(.+?)\s*[-=*_]{2,}$/;
 const ALL_CAPS_HEADING_PATTERN = /^[A-Z][A-Z0-9 &/-]{2,50}:?$/;
 const COLON_HEADING_PATTERN = /^[A-Z][A-Za-z0-9 &/-]{2,50}:$/;
-const BULLET_PREFIX_PATTERN = /^[-*•◦▪‣]\s+/;
+const ALL_CAPS_NAME_WORD_PATTERN = /^[\p{Lu}][\p{Lu}'-]*\.?$/u;
+
+function looksLikeAllCapsNameHeader(normalizedLine: string): boolean {
+  if (normalizedLine.length < 3 || normalizedLine.length > 60) {
+    return false;
+  }
+  if (
+    normalizedLine.endsWith(':') ||
+    MARKDOWN_HEADING_PATTERN.test(normalizedLine) ||
+    DECORATED_HEADING_PATTERN.test(normalizedLine)
+  ) {
+    return false;
+  }
+  const words = normalizedLine.split(/\s+/);
+  if (words.length < 2 || words.length > 4) {
+    return false;
+  }
+  return words.every((word) => ALL_CAPS_NAME_WORD_PATTERN.test(word));
+}
 
 function stripHeadingDecoration(line: string): { cleaned: string; isMarkdown: boolean } {
   const mdMatch = MARKDOWN_HEADING_PATTERN.exec(line);
@@ -228,7 +251,14 @@ export function detectSections(doc: NormalizedDocument): SectionSegmentationResu
 
   for (const line of doc.lines) {
     const classification = classifyHeadingLine(line.normalized);
-    if (classification) {
+    const isLeadingAllCapsName =
+      classification?.kind === 'unknown' &&
+      sections.length === 0 &&
+      activeSection === null &&
+      headerLines.every((headerLine) => headerLine.isBlank) &&
+      looksLikeAllCapsNameHeader(line.normalized);
+
+    if (classification && !isLeadingAllCapsName) {
       flushActiveSection();
       activeSection = {
         kind: classification.kind,

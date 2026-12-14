@@ -1,6 +1,6 @@
 import type { PartialDate } from '../core';
 import { extractDateRangeFromText } from './dateExtractor';
-import type { NormalizedLine, SourceLineRange } from './normalize';
+import { BULLET_LINE_PATTERN, type NormalizedLine, type SourceLineRange } from './normalize';
 
 export interface ParsedBulletCandidate {
   readonly text: string;
@@ -29,7 +29,6 @@ const COMPANY_LABEL_PATTERN = /^(?:company|employer|organization)\s*:\s*(.+)$/i;
 const ROLE_LABEL_PATTERN = /^(?:role|title|position)\s*:\s*(.+)$/i;
 const LOCATION_LABEL_PATTERN = /^location\s*:\s*(.+)$/i;
 const DATES_LABEL_PATTERN = /^(?:dates?|period|duration)\s*:\s*(.+)$/i;
-const BULLET_LINE_PATTERN = /^[-*•◦▪‣]\s+(.+)$/;
 
 function splitBlocksByBlankLines(
   lines: ReadonlyArray<NormalizedLine>,

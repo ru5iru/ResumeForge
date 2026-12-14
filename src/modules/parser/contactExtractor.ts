@@ -1,5 +1,5 @@
 import { isSafeContactUrl, isValidContactEmail } from '../core';
-import type { NormalizedLine, SourceLineRange } from './normalize';
+import { normalizeLineText, type NormalizedLine, type SourceLineRange } from './normalize';
 
 export interface ContactCandidate {
   readonly value: string;
@@ -18,9 +18,28 @@ const EMAIL_TOKEN_PATTERN = /(?:mailto:)?([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})
 const HTTP_URL_PATTERN = /\bhttps?:\/\/[^\s<>"{}|\\^`[\]]+/gi;
 const UNSAFE_SCHEME_PATTERN = /\b(?:javascript|data|file|vbscript):[^\s<>"]*/gi;
 const EXPLICIT_LOCATION_LABEL_PATTERN = /^(?:location|city|address|based\s+in)\s*:\s*(.+)$/i;
-// Matches candidate phone runs with optional leading +, digits, spaces, hyphens, parens, dots
+// Matches candidate phone runs with optional leading +, digits, spaces, hyphens, en-dashes, parens, dots
 const PHONE_CANDIDATE_PATTERN =
-  /(?<![A-Za-z0-9/])((?:\+|\()?\d[\d\s().-]{6,22}\d)(?![A-Za-z0-9/])/g;
+  /(?<![A-Za-z0-9/])((?:\+|\()?\d[\d\s().–-]{6,22}\d)(?![A-Za-z0-9/])/g;
+const CONTACT_SEGMENT_SEPARATOR_PATTERN = /\s*[|•●▪◦]\s*/;
+
+function splitContactSegments(line: NormalizedLine): ReadonlyArray<string> {
+  const tabParts = line.raw.includes('\t')
+    ? line.raw.split(/\t+/).map((part) => normalizeLineText(part))
+    : [line.normalized];
+
+  const segments: string[] = [];
+  for (const part of tabParts) {
+    if (part.length === 0) continue;
+    for (const piece of part.split(CONTACT_SEGMENT_SEPARATOR_PATTERN)) {
+      const trimmed = piece.trim();
+      if (trimmed.length > 0) {
+        segments.push(trimmed);
+      }
+    }
+  }
+  return segments;
+}
 const YEAR_RANGE_PATTERN = /^(?:19|20)\d{2}\s*[-–—]\s*(?:19|20)\d{2}$/;
 const ISO_DATE_PATTERN = /^(?:19|20)\d{2}-\d{2}-\d{2}$/;
 
@@ -79,73 +98,77 @@ export function extractContacts(lines: ReadonlyArray<NormalizedLine>): ContactEx
       endLine: line.lineNumber,
     };
 
-    // 1. Flag and reject unsafe URL schemes explicitly
-    UNSAFE_SCHEME_PATTERN.lastIndex = 0;
-    let unsafeMatch = UNSAFE_SCHEME_PATTERN.exec(line.normalized);
-    while (unsafeMatch !== null) {
-      warnings.push(
-        `Line ${line.lineNumber}: Rejected unsafe URL scheme (${unsafeMatch[0].split(':')[0] ?? 'unknown'}:).`,
-      );
-      unsafeMatch = UNSAFE_SCHEME_PATTERN.exec(line.normalized);
-    }
+    const segments = splitContactSegments(line);
 
-    // 2. Extract safe http(s) URLs
-    HTTP_URL_PATTERN.lastIndex = 0;
-    let urlMatch = HTTP_URL_PATTERN.exec(line.normalized);
-    while (urlMatch !== null) {
-      const cleaned = stripTrailingUrlPunctuation(urlMatch[0]);
-      if (isSafeContactUrl(cleaned) && !seenUrls.has(cleaned)) {
-        seenUrls.add(cleaned);
-        urls.push({ value: cleaned, lineRange });
+    for (const segment of segments) {
+      // 1. Flag and reject unsafe URL schemes explicitly
+      UNSAFE_SCHEME_PATTERN.lastIndex = 0;
+      let unsafeMatch = UNSAFE_SCHEME_PATTERN.exec(segment);
+      while (unsafeMatch !== null) {
+        warnings.push(
+          `Line ${line.lineNumber}: Rejected unsafe URL scheme (${unsafeMatch[0].split(':')[0] ?? 'unknown'}:).`,
+        );
+        unsafeMatch = UNSAFE_SCHEME_PATTERN.exec(segment);
       }
-      urlMatch = HTTP_URL_PATTERN.exec(line.normalized);
-    }
 
-    // 3. Extract emails
-    EMAIL_TOKEN_PATTERN.lastIndex = 0;
-    let emailMatch = EMAIL_TOKEN_PATTERN.exec(line.normalized);
-    while (emailMatch !== null) {
-      const candidate = emailMatch[1]?.trim() ?? '';
-      const lower = candidate.toLowerCase();
-      if (candidate.length > 0 && !seenEmails.has(lower) && isValidContactEmail(candidate)) {
-        seenEmails.add(lower);
-        emails.push({ value: candidate, lineRange });
+      // 2. Extract safe http(s) URLs
+      HTTP_URL_PATTERN.lastIndex = 0;
+      let urlMatch = HTTP_URL_PATTERN.exec(segment);
+      while (urlMatch !== null) {
+        const cleaned = stripTrailingUrlPunctuation(urlMatch[0]);
+        if (isSafeContactUrl(cleaned) && !seenUrls.has(cleaned)) {
+          seenUrls.add(cleaned);
+          urls.push({ value: cleaned, lineRange });
+        }
+        urlMatch = HTTP_URL_PATTERN.exec(segment);
       }
-      emailMatch = EMAIL_TOKEN_PATTERN.exec(line.normalized);
-    }
 
-    // 4. Extract phone candidates verbatim (no country inference, skip URLs and date ranges)
-    const lineWithoutUrls = line.normalized.replace(HTTP_URL_PATTERN, ' ');
-    PHONE_CANDIDATE_PATTERN.lastIndex = 0;
-    let phoneMatch = PHONE_CANDIDATE_PATTERN.exec(lineWithoutUrls);
-    while (phoneMatch !== null) {
-      const rawPhone = phoneMatch[1]?.trim() ?? '';
-      const digitCount = countDigits(rawPhone);
-      if (
-        digitCount >= 7 &&
-        digitCount <= 15 &&
-        !YEAR_RANGE_PATTERN.test(rawPhone) &&
-        !ISO_DATE_PATTERN.test(rawPhone) &&
-        !seenPhones.has(rawPhone)
-      ) {
-        seenPhones.add(rawPhone);
-        phones.push({ value: rawPhone, lineRange });
+      // 3. Extract emails
+      EMAIL_TOKEN_PATTERN.lastIndex = 0;
+      let emailMatch = EMAIL_TOKEN_PATTERN.exec(segment);
+      while (emailMatch !== null) {
+        const candidate = emailMatch[1]?.trim() ?? '';
+        const lower = candidate.toLowerCase();
+        if (candidate.length > 0 && !seenEmails.has(lower) && isValidContactEmail(candidate)) {
+          seenEmails.add(lower);
+          emails.push({ value: candidate, lineRange });
+        }
+        emailMatch = EMAIL_TOKEN_PATTERN.exec(segment);
       }
-      phoneMatch = PHONE_CANDIDATE_PATTERN.exec(lineWithoutUrls);
-    }
 
-    // 5. Extract explicitly labeled location lines (never guess unlabeled text)
-    const locationMatch = EXPLICIT_LOCATION_LABEL_PATTERN.exec(line.normalized);
-    if (locationMatch?.[1]) {
-      const candidateLocation = locationMatch[1].trim();
-      const lowerLocation = candidateLocation.toLowerCase();
-      if (
-        candidateLocation.length > 0 &&
-        candidateLocation.length <= 160 &&
-        !seenLocations.has(lowerLocation)
-      ) {
-        seenLocations.add(lowerLocation);
-        locations.push({ value: candidateLocation, lineRange });
+      // 4. Extract phone candidates verbatim (no country inference, skip URLs and date ranges)
+      const segmentWithoutUrls = segment.replace(HTTP_URL_PATTERN, ' ');
+      PHONE_CANDIDATE_PATTERN.lastIndex = 0;
+      let phoneMatch = PHONE_CANDIDATE_PATTERN.exec(segmentWithoutUrls);
+      while (phoneMatch !== null) {
+        const rawPhone = phoneMatch[1]?.trim() ?? '';
+        const digitCount = countDigits(rawPhone);
+        if (
+          digitCount >= 7 &&
+          digitCount <= 15 &&
+          !YEAR_RANGE_PATTERN.test(rawPhone) &&
+          !ISO_DATE_PATTERN.test(rawPhone) &&
+          !seenPhones.has(rawPhone)
+        ) {
+          seenPhones.add(rawPhone);
+          phones.push({ value: rawPhone, lineRange });
+        }
+        phoneMatch = PHONE_CANDIDATE_PATTERN.exec(segmentWithoutUrls);
+      }
+
+      // 5. Extract explicitly labeled location lines (never guess unlabeled text)
+      const locationMatch = EXPLICIT_LOCATION_LABEL_PATTERN.exec(segment);
+      if (locationMatch?.[1]) {
+        const candidateLocation = locationMatch[1].trim();
+        const lowerLocation = candidateLocation.toLowerCase();
+        if (
+          candidateLocation.length > 0 &&
+          candidateLocation.length <= 160 &&
+          !seenLocations.has(lowerLocation)
+        ) {
+          seenLocations.add(lowerLocation);
+          locations.push({ value: candidateLocation, lineRange });
+        }
       }
     }
   }
