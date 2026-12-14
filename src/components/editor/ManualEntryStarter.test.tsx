@@ -75,7 +75,7 @@ describe('ManualEntryStarter (blank manual editor path)', () => {
       </MemoryRouter>,
     );
 
-    expect(html).toContain('Schema v1 · Revision 2');
+    expect(html).not.toMatch(/Schema v\d|Revision \d/);
     expect(html).toContain('Manual Staff Engineer');
     expect(html).toContain('Alex Example');
     expect(html).toContain('Saved revision 2');

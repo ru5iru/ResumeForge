@@ -102,8 +102,8 @@ describe('ExperienceBulletEditor (RF-072)', () => {
     expect(html).toContain(`data-bullet-id="${bullets[1]!.id}"`);
     expect(html).toContain('Shipped deterministic parser.');
     expect(html).toContain('Achieved 100% WCAG AA contrast.');
-    expect(html).toContain('Move bullet 1 up');
-    expect(html).toContain('Move bullet 2 down');
+    expect(html).toContain('Move up: bullet 1');
+    expect(html).toContain('Move down: bullet 2');
     expect(html).toContain('Add bullet');
   });
 });

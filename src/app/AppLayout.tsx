@@ -16,6 +16,7 @@ import {
 const NAV_ITEMS = [
   { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
   { to: APP_ROUTES.create, label: 'Create', end: false },
+  { to: APP_ROUTES.import, label: 'Import', end: false },
   { to: APP_ROUTES.editor, label: 'Editor', end: false },
   { to: APP_ROUTES.templates, label: 'Templates', end: false },
   { to: APP_ROUTES.settings, label: 'Settings', end: false },

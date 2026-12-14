@@ -58,7 +58,7 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
     }
   });
 
-  it('renders all four template cards with synthetic previews and custom-source guard banner', () => {
+  it('renders all four template cards with compiled previews and custom-source guard banner', () => {
     const html = renderToStaticMarkup(
       <TemplateGallery
         selectedTemplateId="modern"
@@ -73,7 +73,9 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
     expect(html).toContain('data-template-id="modern" data-selected="true"');
     expect(html).toContain('data-template-id="professional"');
     expect(html).toContain('data-template-id="academic"');
-    expect(html).toContain('Alex Example');
+    expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(4);
+    expect(html).toContain('/template-previews/classic.png');
+    expect(html).toContain('first page of a compiled sample resume');
     expect(html).toContain('v1.0.0');
   });
 });

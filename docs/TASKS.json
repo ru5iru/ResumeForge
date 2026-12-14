@@ -2305,7 +2305,7 @@
     ],
     "deliverable": "Remove UUID, revision and schema wording from the UI; add undo where an entry is deleted. Plan: AUDIT_FIX_PLAN.md, RF-210",
     "acceptance": "No internal identifiers are visible; deleted entries can be restored.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-211",
@@ -2316,7 +2316,7 @@
     ],
     "deliverable": "Separate import from blank creation; generate template thumbnails from real compiled output. Plan: AUDIT_FIX_PLAN.md, RF-211",
     "acceptance": "Import is reachable directly and thumbnails match exported PDFs.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-212",
@@ -2327,7 +2327,7 @@
     ],
     "deliverable": "Make visibility button names contain their visible labels and fix dark-theme editor syntax contrast. Plan: AUDIT_FIX_PLAN.md, RF-212",
     "acceptance": "axe reports zero violations on every route in light and dark themes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-213",
@@ -2338,7 +2338,7 @@
     ],
     "deliverable": "Code-split PDF.js, CodeMirror and secondary routes. Plan: AUDIT_FIX_PLAN.md, RF-213",
     "acceptance": "Main bundle is under half of the 1.1 MB baseline and offline tests still pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-214",
@@ -2349,7 +2349,7 @@
     ],
     "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist. Plan: AUDIT_FIX_PLAN.md, RF-214",
     "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-215",

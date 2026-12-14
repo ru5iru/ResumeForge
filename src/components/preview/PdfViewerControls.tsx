@@ -94,7 +94,7 @@ export function PdfViewerControls({
           }
         >
           <ChevronLeftIcon size={16} />
-          <span>Prev</span>
+          <span>Previous</span>
         </Button>
         <span className="rf-folio px-1" aria-live="polite">
           Page {safePage} of {safeTotal}

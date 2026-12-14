@@ -65,9 +65,9 @@ export function SectionOrderControls({
       data-slot="section-order-controls"
       className="rounded-md border border-border bg-surface p-5 shadow-sm"
     >
-      <h3 id="section-order-heading" className="mt-0 mb-1 text-sm font-medium text-text">
+      <h2 id="section-order-heading" className="mt-0 mb-1 text-sm font-medium text-text">
         Section order
-      </h3>
+      </h2>
       <p className="mt-0 mb-4 text-xs text-text-muted">
         Reorder with buttons, <kbd className="rf-kbd">Alt</kbd> + <kbd className="rf-kbd">↑</kbd> /{' '}
         <kbd className="rf-kbd">↓</kbd>, or drag-and-drop. The order persists and applies directly
@@ -100,7 +100,7 @@ export function SectionOrderControls({
                   variant="secondary"
                   size="sm"
                   disabled={saving || index === 0}
-                  aria-label={`Move ${label} up`}
+                  aria-label={`Move up: ${label}`}
                   onClick={() => handleMove(index, index - 1)}
                 >
                   <ArrowUpIcon size={14} />
@@ -111,7 +111,7 @@ export function SectionOrderControls({
                   variant="secondary"
                   size="sm"
                   disabled={saving || index === order.length - 1}
-                  aria-label={`Move ${label} down`}
+                  aria-label={`Move down: ${label}`}
                   onClick={() => handleMove(index, index + 1)}
                 >
                   <ArrowDownIcon size={14} />

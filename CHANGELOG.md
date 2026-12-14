@@ -16,6 +16,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Version history with restore (`RF-207`):** The editor sidebar can save named versions, compare one with the current resume and restore it; the replaced content is saved as a version first.
 - **Resumes first on the Dashboard (`RF-208`):** The resume list now leads the page with search, sorting and local-time stamps; first-time visitors can create, import or open a sample in one click.
 - **Editor Content, Design and Preview layout (`RF-209`):** The preview stays visible beside the editor on desktop, design controls live in their own tab, ATS and LaTeX panels collapse, section names wrap on phones, and the preview refreshes itself after the first compile.
+- **Plain language and Undo (`RF-210`):** Internal identifiers, revision numbers, schema wording and UTC times are gone from the screens, and a removed entry, role, link, skill or custom section can be brought back with Undo.
+- **Import page and real template previews (`RF-211`):** Importing a resume now has its own page and navigation item (old import links still work), and the template gallery shows page one of a real compiled sample resume instead of a drawing.
+- **Editor accessibility (`RF-212`):** Button names now contain their visible text (Show/Hide, Move up/down, Previous page, Remove role), the Design panel headings are in order, LaTeX syntax colours meet contrast in both themes, bullet inputs no longer collapse in the narrow editor column, and axe reports zero violations on every route in light and dark.
+- **Faster first load (`RF-213`):** The editor, LaTeX code editor, PDF viewer, templates, settings and import pages now download only when opened, cutting the first script from 1.17 MB to 539 KB; they still work offline, and a page that fails to download shows a clear Reload message.
+- **Post-audit sign-off (`RF-214`):** Added regression journeys for offline reload, type-navigate-verify, import-then-inspect and PDF-text equality; refreshed the user guide and release checklist. The deployed-site run is pending the merge.
 
 ## [0.1.0] - 2026-12-10
 

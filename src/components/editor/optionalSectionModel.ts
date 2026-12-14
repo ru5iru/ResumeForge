@@ -184,3 +184,46 @@ export function validateCustomSectionsList(
     error: parsed.error.issues[0]?.message ?? 'Custom section contains invalid values.',
   };
 }
+
+/** Puts a removed custom section back with its old position and visibility. */
+export function restoreCustomSectionToList(
+  customSections: readonly CustomSection[],
+  sectionOrder: readonly SectionKey[],
+  hiddenSections: readonly SectionKey[],
+  removed: {
+    readonly section: CustomSection;
+    readonly index: number;
+    readonly orderIndex: number;
+    readonly wasHidden: boolean;
+  },
+): {
+  readonly customSections: CustomSection[];
+  readonly sectionOrder: SectionKey[];
+  readonly hiddenSections: SectionKey[];
+} {
+  if (customSections.some((section) => section.id === removed.section.id)) {
+    return {
+      customSections: [...customSections],
+      sectionOrder: [...sectionOrder],
+      hiddenSections: [...hiddenSections],
+    };
+  }
+  const nextCustomSections = [...customSections];
+  nextCustomSections.splice(
+    Math.min(Math.max(removed.index, 0), nextCustomSections.length),
+    0,
+    removed.section,
+  );
+  const key = toCustomSectionKey(removed.section.id);
+  const synced = syncSectionKeysWithCustomSections(
+    nextCustomSections,
+    sectionOrder,
+    hiddenSections,
+  );
+  const withoutKey = synced.sectionOrder.filter((item) => item !== key);
+  withoutKey.splice(Math.min(Math.max(removed.orderIndex, 0), withoutKey.length), 0, key);
+  const hidden = removed.wasHidden
+    ? [...new Set<SectionKey>([...synced.hiddenSections, key])]
+    : synced.hiddenSections;
+  return { customSections: nextCustomSections, sectionOrder: withoutKey, hiddenSections: hidden };
+}

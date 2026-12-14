@@ -46,3 +46,17 @@ export function formatExperienceDateSummary(entry: ExperienceEntry): string | nu
   }
   return null;
 }
+
+/** Puts a removed role back at its old position (or the end if the list is now shorter). */
+export function restoreExperienceRole(
+  entries: readonly ExperienceEntry[],
+  removed: ExperienceEntry,
+  index: number,
+): ExperienceEntry[] {
+  if (entries.some((entry) => entry.id === removed.id)) {
+    return [...entries];
+  }
+  const next = [...entries];
+  next.splice(Math.min(Math.max(index, 0), next.length), 0, removed);
+  return next;
+}

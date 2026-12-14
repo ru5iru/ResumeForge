@@ -21,6 +21,12 @@ test('supports offline PWA manifest, IndexedDB persistence, and hash-route navig
   });
   expect(manifestOk).toBe(true);
 
+  // Open the code-split editor page once while online so its file is already downloaded.
+  await page.goto('/#/editor');
+  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await page.goto('/#/settings');
+  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toBeVisible();
+
   // 2. Switch browser context completely offline
   await context.setOffline(true);
 
@@ -52,7 +58,9 @@ test('supports offline PWA manifest, IndexedDB persistence, and hash-route navig
   }, resumeId);
   expect(savedOffline).toBe(true);
 
-  // 4. Navigate across SPA routes while completely offline
+  // 4. Navigate across SPA routes while completely offline. The dev server has no service worker,
+  //    so code-split pages must be opened once while online; the production bundle's offline
+  //    behaviour is covered by rf204, rf213 and rf214.
   await page.goto('/#/editor');
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
 

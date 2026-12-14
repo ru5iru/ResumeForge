@@ -1,11 +1,11 @@
-import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { renderWhenReady } from '../testing/renderWhenReady';
 import { APP_ROUTES } from './routePaths';
 import { AppRoutes } from './routes';
 
-function renderRoute(initialPath: string): string {
-  return renderToStaticMarkup(
+async function renderRoute(initialPath: string): Promise<string> {
+  return renderWhenReady(
     <MemoryRouter initialEntries={[initialPath]}>
       <AppRoutes />
     </MemoryRouter>,
@@ -13,17 +13,23 @@ function renderRoute(initialPath: string): string {
 }
 
 describe('application routes', () => {
-  it('renders Dashboard, Create, Editor, Templates, and Settings routes', () => {
-    expect(renderRoute(APP_ROUTES.dashboard)).toContain('ResumeForge');
-    expect(renderRoute(APP_ROUTES.create)).toContain('Create resume');
-    expect(renderRoute(APP_ROUTES.editor)).toContain('Resume editor');
-    expect(renderRoute('/editor/draft-42')).toContain('Active resume workspace: draft-42');
-    expect(renderRoute(APP_ROUTES.templates)).toContain('Templates');
-    expect(renderRoute(APP_ROUTES.settings)).toContain('Settings');
+  it('renders Dashboard, Create, Editor, Templates, and Settings routes', async () => {
+    expect(await renderRoute(APP_ROUTES.dashboard)).toContain('ResumeForge');
+    expect(await renderRoute(APP_ROUTES.create)).toContain('Create resume');
+    expect(await renderRoute(APP_ROUTES.create)).toContain('Import it from text');
+    const importHtml = await renderRoute(APP_ROUTES.import);
+    expect(importHtml).toContain('Import a resume');
+    expect(importHtml).not.toContain('Create blank resume');
+    expect(await renderRoute(APP_ROUTES.editor)).toContain('Resume editor');
+    const editorHtml = await renderRoute('/editor/draft-42');
+    expect(editorHtml).toContain('Opening your resume…');
+    expect(editorHtml).not.toContain('draft-42');
+    expect(await renderRoute(APP_ROUTES.templates)).toContain('Templates');
+    expect(await renderRoute(APP_ROUTES.settings)).toContain('Settings');
   });
 
-  it('handles unknown routes with a fallback view and dashboard link', () => {
-    const html = renderRoute('/unknown/route');
+  it('handles unknown routes with a fallback view and dashboard link', async () => {
+    const html = await renderRoute('/unknown/route');
     expect(html).toContain('Page not found');
     expect(html).toContain('Back to Dashboard');
     expect(html).toContain('href="/"');

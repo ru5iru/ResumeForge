@@ -9,17 +9,7 @@ export type {
   ResolveDivergenceInput,
   TemplateChangeGuardResult,
 } from './divergenceGuardModel';
-export { LatexCodeEditor } from './LatexCodeEditor';
-export type { LatexCodeEditorProps } from './LatexCodeEditor';
-export {
-  buildLatexContentAttributes,
-  computeExternalDocChangeSpec,
-  createLatexEditorExtensions,
-  createLatexEditorState,
-  DEFAULT_LATEX_EDITOR_ARIA_LABEL,
-  latexLanguage,
-  tokenizeLatexLine,
-} from './latexEditorModel';
-export type { LatexEditorExtensionsOptions, LatexTokenSlice } from './latexEditorModel';
+// LatexCodeEditor and latexEditorModel are intentionally not re-exported here: importing them
+// statically would pull CodeMirror into the editor page's main chunk (RF-213).
 export { SourceDivergenceGuard } from './SourceDivergenceGuard';
 export type { SourceDivergenceGuardProps } from './SourceDivergenceGuard';

@@ -12,6 +12,8 @@ import {
   validateOptionalItemList,
   type OptionalListSectionKind,
 } from './optionalSectionModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 const SECTION_META: Record<
   OptionalListSectionKind,
@@ -57,6 +59,7 @@ export function OptionalSectionEditor({
 }: OptionalSectionEditorProps) {
   const [items, setItems] = useState<BulletItem[]>(() => initialItems.map((item) => ({ ...item })));
   const [validationError, setValidationError] = useState<string | null>(null);
+  const removal = useRemovalUndo<BulletItem[]>(setItems);
   const meta = SECTION_META[kind];
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialItems));
@@ -137,16 +140,18 @@ export function OptionalSectionEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {items.length === 0 ? (
           <p className="m-0 text-xs text-text-muted">No {meta.heading.toLowerCase()} added yet.</p>
         ) : (
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
             {items.map((item, index) => (
-              <li
-                key={item.id}
-                data-item-id={item.id}
-                className="flex flex-col gap-2 sm:flex-row sm:items-end"
-              >
+              <li key={item.id} data-item-id={item.id} className="flex flex-col gap-2">
                 <div className="min-w-0 flex-1">
                   <Field label={`${meta.itemLabel} ${index + 1}`}>
                     {(controlProps) => (
@@ -169,7 +174,11 @@ export function OptionalSectionEditor({
                   size="sm"
                   disabled={saving}
                   aria-label={`Remove ${meta.itemLabel.toLowerCase()} ${index + 1}`}
-                  onClick={() => setItems((prev) => removeOptionalItemById(prev, item.id))}
+                  onClick={() =>
+                    removal.remove(`${meta.itemLabel.toLowerCase()} ${index + 1}`, items, () =>
+                      setItems((prev) => removeOptionalItemById(prev, item.id)),
+                    )
+                  }
                 >
                   Remove
                 </Button>
@@ -229,6 +238,7 @@ export function CustomSectionEditor({
     section.entries.map((entry) => ({ ...entry })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const removal = useRemovalUndo<BulletItem[]>(setEntries);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(allCustomSections));
 
@@ -301,6 +311,12 @@ export function CustomSectionEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         <Field label="Section heading">
           {(controlProps) => (
             <Input
@@ -333,11 +349,7 @@ export function CustomSectionEditor({
           ) : (
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {entries.map((entry, index) => (
-                <li
-                  key={entry.id}
-                  data-item-id={entry.id}
-                  className="flex flex-col gap-2 sm:flex-row sm:items-end"
-                >
+                <li key={entry.id} data-item-id={entry.id} className="flex flex-col gap-2">
                   <div className="min-w-0 flex-1">
                     <Field label={`Entry ${index + 1}`}>
                       {(controlProps) => (
@@ -359,7 +371,11 @@ export function CustomSectionEditor({
                     variant="secondary"
                     size="sm"
                     disabled={saving}
-                    onClick={() => setEntries((prev) => removeOptionalItemById(prev, entry.id))}
+                    onClick={() =>
+                      removal.remove(`entry ${index + 1}`, entries, () =>
+                        setEntries((prev) => removeOptionalItemById(prev, entry.id)),
+                      )
+                    }
                   >
                     Remove
                   </Button>

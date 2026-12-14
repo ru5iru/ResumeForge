@@ -1,4 +1,8 @@
-import type { ResumeDocument, VersionSnapshot } from '../../modules/core';
+import {
+  formatLocalTimestamp,
+  type ResumeDocument,
+  type VersionSnapshot,
+} from '../../modules/core';
 import { resumeRepository, versionRepository, type StorageResult } from '../../modules/storage';
 
 export interface VersionHistoryDeps {
@@ -85,7 +89,7 @@ export async function restoreVersionSnapshot(
   const safety = await deps.createSnapshot({
     resumeId,
     sourceMode,
-    label: `Before restoring revision ${target.value.revision}`,
+    label: `Before restoring the version from ${formatLocalTimestamp(target.value.createdAt)}`,
   });
   if (!safety.ok) {
     return {

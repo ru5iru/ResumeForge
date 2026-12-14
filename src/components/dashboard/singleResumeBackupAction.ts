@@ -1,5 +1,4 @@
-import { buildSingleResumeBackupExport } from '../../modules/backup';
-import { triggerBrowserFileDownload, type DownloadableFileArtifact } from '../../modules/export';
+import type { DownloadableFileArtifact } from '../../modules/export';
 import {
   resumeRepository,
   sourceOverrideRepository,
@@ -14,14 +13,18 @@ export interface SingleResumeBackupDeps {
   readonly getResume: typeof resumeRepository.get;
   readonly getOverride: typeof sourceOverrideRepository.getOverride;
   readonly listSnapshots: typeof versionRepository.listSnapshots;
-  readonly download: (artifact: DownloadableFileArtifact) => void;
+  readonly download: (artifact: DownloadableFileArtifact) => void | Promise<void>;
 }
 
 const DEFAULT_DEPS: SingleResumeBackupDeps = {
   getResume: (id) => resumeRepository.get(id),
   getOverride: (id) => sourceOverrideRepository.getOverride(id),
   listSnapshots: (id) => versionRepository.listSnapshots(id),
-  download: (artifact) => triggerBrowserFileDownload(artifact),
+  // Loaded on demand: the export module is only needed when a backup is actually downloaded.
+  download: async (artifact) => {
+    const { triggerBrowserFileDownload } = await import('../../modules/export');
+    triggerBrowserFileDownload(artifact);
+  },
 };
 
 /**
@@ -47,12 +50,13 @@ export async function exportSingleResumeBackup(
       return { ok: false, message: `Could not read its saved versions: ${versions.error.message}` };
     }
 
+    const { buildSingleResumeBackupExport } = await import('../../modules/backup');
     const exported = await buildSingleResumeBackupExport({
       resume: resume.value,
       sourceOverride: override.value,
       versions: versions.value,
     });
-    deps.download(exported.artifact);
+    await deps.download(exported.artifact);
     return { ok: true, filename: exported.artifact.filename };
   } catch (err) {
     return {

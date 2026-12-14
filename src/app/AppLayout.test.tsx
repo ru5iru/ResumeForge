@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { renderWhenReady } from '../testing/renderWhenReady';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { AppRoutes } from './routes';
@@ -19,8 +20,8 @@ describe('AppLayout and SplitPane slots', () => {
     expect(html).toContain('<footer');
   });
 
-  it('renders responsive SplitPane primary and secondary slots on /editor', () => {
-    const html = renderToStaticMarkup(
+  it('renders responsive SplitPane primary and secondary slots on /editor', async () => {
+    const html = await renderWhenReady(
       <MemoryRouter initialEntries={['/editor']}>
         <AppRoutes />
       </MemoryRouter>,

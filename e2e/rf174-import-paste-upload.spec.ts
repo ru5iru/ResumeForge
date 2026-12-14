@@ -4,7 +4,7 @@ test.describe('RF-174: Guided Import Raw Text Paste and .txt File Upload', () =>
   test('exercises RawResumeInput paste, line/char counter, Clear text, oversized validation, and TxtFileUpload negative & positive paths', async ({
     page,
   }) => {
-    await page.goto('/#/create');
+    await page.goto('/#/import');
 
     const textarea = page.locator('#raw-resume-text');
     const fileInput = page.locator('#txt-resume-upload');

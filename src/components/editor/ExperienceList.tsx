@@ -61,8 +61,7 @@ export function ExperienceList({
             Experience
           </h2>
           <p className="m-0 text-sm text-text-secondary">
-            Add or remove roles. Each role keeps a stable canonical ID; removing a role requires
-            confirmation.
+            Add or remove roles. Removing a role asks confirmation.
           </p>
         </div>
         <Button
@@ -128,7 +127,7 @@ export function ExperienceList({
                           variant="secondary"
                           size="sm"
                           disabled={saving || index === 0}
-                          aria-label={`Move ${cardTitle} up`}
+                          aria-label={`Move up: ${cardTitle}`}
                           onClick={() => void onReorderRole(index, index - 1)}
                         >
                           Move up
@@ -138,7 +137,7 @@ export function ExperienceList({
                           variant="secondary"
                           size="sm"
                           disabled={saving || index === entries.length - 1}
-                          aria-label={`Move ${cardTitle} down`}
+                          aria-label={`Move down: ${cardTitle}`}
                           onClick={() => void onReorderRole(index, index + 1)}
                         >
                           Move down
@@ -149,7 +148,7 @@ export function ExperienceList({
                       type="button"
                       variant="secondary"
                       disabled={saving}
-                      aria-label={`Remove ${cardTitle}`}
+                      aria-label={`Remove role: ${cardTitle}`}
                       onClick={() => setPendingDeleteId(entry.id)}
                     >
                       Remove role

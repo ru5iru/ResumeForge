@@ -28,6 +28,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "1.2.5",
     "dexie": "^4.4.7",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.2.0",
@@ -38,6 +39,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",

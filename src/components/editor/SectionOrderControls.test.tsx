@@ -48,8 +48,8 @@ describe('SectionOrderControls (RF-079)', () => {
     expect(html).toContain('data-slot="section-order-controls"');
     expect(html).toContain('draggable="true"');
     expect(html).toContain('data-section-key="summary" data-order-index="0"');
-    expect(html).toContain('aria-label="Move Summary up"');
-    expect(html).toContain('aria-label="Move Summary down"');
-    expect(html).toContain('aria-label="Move Experience up"');
+    expect(html).toContain('aria-label="Move up: Summary"');
+    expect(html).toContain('aria-label="Move down: Summary"');
+    expect(html).toContain('aria-label="Move up: Experience"');
   });
 });

@@ -12,6 +12,8 @@ import {
   type CertificationFormRow,
   type CertificationRowFieldErrors,
 } from './certificationsEditorModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface CertificationsEditorProps {
   initialEntries: readonly CertificationEntry[];
@@ -33,6 +35,7 @@ export function CertificationsEditor({
   const [rows, setRows] = useState<CertificationFormRow[]>(() =>
     initialEntries.map(certificationEntryToFormRow),
   );
+  const removal = useRemovalUndo<CertificationFormRow[]>(setRows);
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, CertificationRowFieldErrors>>>(
     {},
   );
@@ -105,6 +108,12 @@ export function CertificationsEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {rows.length === 0 ? (
           <div
             data-slot="certifications-empty-state"
@@ -138,7 +147,7 @@ export function CertificationsEditor({
                         variant="secondary"
                         size="sm"
                         disabled={saving || index === 0}
-                        aria-label={`Move certification ${index + 1} up`}
+                        aria-label={`Move up: certification ${index + 1}`}
                         onClick={() => {
                           setRows((prev) => reorderEntries(prev, index, index - 1));
                           setRowErrors({});
@@ -151,7 +160,7 @@ export function CertificationsEditor({
                         variant="secondary"
                         size="sm"
                         disabled={saving || index === rows.length - 1}
-                        aria-label={`Move certification ${index + 1} down`}
+                        aria-label={`Move down: certification ${index + 1}`}
                         onClick={() => {
                           setRows((prev) => reorderEntries(prev, index, index + 1));
                           setRowErrors({});
@@ -165,10 +174,12 @@ export function CertificationsEditor({
                         size="sm"
                         disabled={saving}
                         aria-label={`Remove certification ${index + 1}`}
-                        onClick={() => {
-                          setRows((prev) => prev.filter((item) => item.id !== row.id));
-                          setRowErrors({});
-                        }}
+                        onClick={() =>
+                          removal.remove(`certification ${index + 1}`, rows, () => {
+                            setRows((prev) => prev.filter((item) => item.id !== row.id));
+                            setRowErrors({});
+                          })
+                        }
                       >
                         Remove
                       </Button>

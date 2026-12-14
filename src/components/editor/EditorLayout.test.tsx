@@ -15,7 +15,6 @@ describe('EditorLayout (RF-067)', () => {
     const html = renderToStaticMarkup(
       <EditorLayout
         document={doc}
-        canonicalRevision={4}
         activeSection="summary"
         saveStatus="saved"
         onSelectSection={() => {}}
@@ -35,7 +34,8 @@ describe('EditorLayout (RF-067)', () => {
     expect(html).toContain('Summary form slot');
     expect(html).toContain('data-slot="editor-preview-placeholder"');
     expect(html).toContain('Staff Systems Engineer');
-    expect(html).toContain('>4</dd>');
+    expect(html).toContain('Last saved');
+    expect(html).not.toContain('Canonical revision');
     expect(html).toContain('Saved locally');
   });
 
@@ -80,7 +80,6 @@ describe('EditorLayout workspace tabs (RF-209)', () => {
     const html = renderToStaticMarkup(
       <EditorLayout
         document={createEmptyResumeDocument('Tabs')}
-        canonicalRevision={1}
         activeSection="summary"
         saveStatus="saved"
         onSelectSection={() => {}}
@@ -112,7 +111,6 @@ describe('EditorLayout workspace tabs (RF-209)', () => {
     const html = renderToStaticMarkup(
       <EditorLayout
         document={createEmptyResumeDocument('Names')}
-        canonicalRevision={1}
         activeSection="contact"
         saveStatus="saved"
         onSelectSection={() => {}}

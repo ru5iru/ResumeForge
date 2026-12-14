@@ -23,7 +23,7 @@ ResumeForge is a local-first resume builder and LaTeX authoring workspace that r
 ### Starting a Resume
 
 - **New blank resume:** From the Dashboard, click **New resume** (or open **Create**), enter a title, choose A4 or Letter, and click **Create blank resume**.
-- **Import existing text:** On the **Create** page, paste plain resume text or upload a `.txt` file. Need a starting format? Click **Download sample .txt** (`resumeforge-sample-resume.txt`), replace the placeholder details in any local text editor, and upload it back.
+- **Import existing text:** Open **Import** in the top navigation, paste plain resume text or upload a `.txt` file. Need a starting format? Click **Download sample .txt** (`resumeforge-sample-resume.txt`), replace the placeholder details in any local text editor, and upload it back.
 - **Review imported content:** ResumeForge parses your text deterministically without inventing or altering facts. Ambiguous or unclassified lines are shown in the review screen so you can accept, edit, or discard them before creating the resume.
 
 ### Editor Modes
@@ -31,7 +31,7 @@ ResumeForge is a local-first resume builder and LaTeX authoring workspace that r
 ResumeForge supports two editing modes:
 
 1. **Structured Mode (Default):**
-   - Edit Contact, Summary, Experience, Education, Skills, Projects, Certifications, and optional sections through guided forms. Click each section's **Save** button to persist changes to IndexedDB (automatic background autosave is scheduled in `RF-192`).
+   - Edit Contact, Summary, Experience, Education, Skills, Projects, Certifications, and optional sections through guided forms. Changes are saved automatically a moment after you stop typing, and each section's **Save** button saves immediately. The editor has **Content** and **Design** tabs (and **Preview** on narrow screens).
    - Choose one of the four built-in ATS-oriented templates (**Classic**, **Modern**, **Professional**, or **Academic**) and adjust typography, margins, section visibility, and section order.
    - ResumeForge automatically generates clean, escaped LaTeX source from your structured data.
 
@@ -67,14 +67,18 @@ All resumes live locally in your browser's IndexedDB storage — nothing is uplo
 - **Export Full Backup (`.json`):** Exports all local resumes, overrides, versions, and preferences from the **Settings** screen. *(Single-resume JSON backup export UI is planned in `RF-206`.)*
 - **Restore from Backup:** Open **Settings**, select a ResumeForge `.json` backup file, inspect the **Restore Preview** (counts and conflict summary), choose **Merge** or **Replace**, and confirm.
 - **Security Note:** Backup `.json` files are **unencrypted plaintext**. Store them in a private folder or encrypted drive.
+- **Single-resume backup:** Use **Export backup** on a resume card in the Dashboard to download one resume as a `.json` file.
+- **Rename, version history and undo:** Rename a resume from the Dashboard. **Version history** in the editor lists earlier saved versions with a preview; restoring one first saves a safety copy of what you have now. Removing a role, bullet, link or section shows an **Undo** notice right away. Removals of unsaved drafts can be undone only until you reload the page.
 - **Delete Local Data:** You can delete individual resumes from the Dashboard or clear all local ResumeForge data from **Settings**.
 
 ---
 
 ## 5. Offline Status and Updates
 
-- The status indicator on the Dashboard and Settings probes your browser's live Service Worker and Cache Storage state.
-- Currently, it reports **Not available offline yet** because Service Worker registration, app-shell/compiler precaching, and the non-disruptive update banner are scheduled for `RF-203`–`RF-205`. Once those tasks ship and local assets are cached, the indicator will report **Offline Ready**.
+- The status indicator on **Settings** reports **Offline Ready** once the app and the PDF compiler are saved on this device. After that, the Dashboard, editor, import, templates, settings, PDF compile and export all work without a connection.
+- When a new version is available, a banner offers **Update now** or **Later** and never reloads the page while you are editing.
+- The heavier parts of the app (editor, LaTeX code editor, PDF viewer, templates) download when first opened and are saved for offline use together with the rest.
+- If a page fails to download, ResumeForge shows **This page could not load** with a **Reload** button; your resumes are not affected.
 
 ---
 
@@ -87,7 +91,6 @@ All resumes live locally in your browser's IndexedDB storage — nothing is uplo
 - **Supported LaTeX scope:** Arbitrary external CTAN packages and shell-escape (`\write18`) commands are disabled for security and offline reliability.
 
 ### Current Known Issues (Tracked in `docs/AUDIT_FIX_PLAN.md`)
-- **Interim ASCII PDF generator (`RF-197`–`RF-200`):** BusyTeX WebAssembly compilation is not yet wired into the live preview; non-ASCII characters (e.g., `é`, `€`, Sinhala) block PDF export with a visible list of affected characters rather than silently disappearing.
-- **Offline reload & PWA install (`RF-203`–`RF-205`):** Service Worker registration, precaching of hashed app assets, install icons, and the update banner are not active yet.
-- **Single-resume backup & version history UI (`RF-206`–`RF-207`):** Only full-workspace JSON backup/restore is currently exposed in the UI.
-- **Manual saves in editor (`RF-192`–`RF-193`):** Automatic debounced autosave and custom LaTeX draft recovery are not yet wired; click Save in each section before leaving.
+- **PDF and Word resumes:** Only plain text (`.txt`) can be imported. Open a PDF or Word resume, copy its text and paste it into **Import**. Clearer guidance and drag-and-drop are planned in `RF-215`.
+- **Pasted Word and PDF formatting:** Some bullet symbols and tab-separated lines may need correcting in the review screen (`RF-216`).
+- **Screen readers:** Automated accessibility checks (axe) pass in light and dark themes, but a manual screen-reader review has not been done.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { computeSha256Hex } from '../../modules/compiler';
 import type {
   ResumeDocument,
@@ -19,10 +19,14 @@ import { createBeforeUnloadGuard } from '../editor/editorAutosaveBridge';
 import { Button } from '../ui';
 import { resolveSourceWorkspaceState } from './customSourceModel';
 import { resolveDivergenceAction, type DivergenceResolutionAction } from './divergenceGuardModel';
-import { LatexCodeEditor } from './LatexCodeEditor';
 import { SourceDivergenceGuard } from './SourceDivergenceGuard';
 
 const FALLBACK_HASH = '0'.repeat(64) as Sha256Hex;
+
+// CodeMirror is large, so it loads when the source panel is first shown (RF-213).
+const LatexCodeEditor = lazy(() =>
+  import('./LatexCodeEditor').then((m) => ({ default: m.LatexCodeEditor })),
+);
 
 export interface ActiveSourceSnapshot {
   readonly mode: SourceMode;
@@ -461,20 +465,28 @@ export function EditorSourceWorkspace({
         onResolve={(action) => void handleResolveDivergence(action)}
       />
 
-      <LatexCodeEditor
-        value={displayedSource}
-        readOnly={workspace.mode === 'generated'}
-        ariaLabel={
-          workspace.mode === 'custom'
-            ? 'Custom LaTeX source editor'
-            : 'Generated LaTeX source (read-only)'
+      <Suspense
+        fallback={
+          <p role="status" className="m-0 text-sm text-text-secondary">
+            Loading the LaTeX editor…
+          </p>
         }
-        onChange={(nextValue) => {
-          if (workspace.mode === 'custom') {
-            setDraftCustomSource(nextValue);
+      >
+        <LatexCodeEditor
+          value={displayedSource}
+          readOnly={workspace.mode === 'generated'}
+          ariaLabel={
+            workspace.mode === 'custom'
+              ? 'Custom LaTeX source editor'
+              : 'Generated LaTeX source (read-only)'
           }
-        }}
-      />
+          onChange={(nextValue) => {
+            if (workspace.mode === 'custom') {
+              setDraftCustomSource(nextValue);
+            }
+          }}
+        />
+      </Suspense>
     </section>
   );
 }

@@ -38,9 +38,8 @@ test.describe('RF-208: resumes first on the Dashboard', () => {
   }) => {
     await page.goto('/#/');
     await page.getByRole('link', { name: 'Import an existing resume' }).click();
-    await expect(page).toHaveURL(/#\/create\?import=1/);
-    const importSection = page.getByRole('region', { name: /Or paste existing plain text/ });
-    await expect(importSection).toBeFocused();
+    await expect(page).toHaveURL(/#\/import$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Import a resume' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Parse and review text' })).toBeInViewport();
 
     await page.getByRole('button', { name: 'Parse and review text' }).click();
@@ -58,7 +57,7 @@ test.describe('RF-208: resumes first on the Dashboard', () => {
 
     const time = page.locator('li time').first();
     await expect(time).not.toContainText('UTC');
-    await expect(time).toHaveAttribute('title', /\(UTC\)$/);
+    await expect(time).not.toHaveAttribute('title', /UTC/);
     await expect(time).toHaveAttribute('datetime', /Z$/);
   });
 

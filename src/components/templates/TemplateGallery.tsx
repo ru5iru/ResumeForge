@@ -2,6 +2,7 @@ import type { TemplateId } from '../../modules/core';
 import { defaultTemplateRegistry } from '../../modules/templates';
 import { Button, cn } from '../ui';
 import { SYNTHETIC_TEMPLATE_PREVIEWS } from './templateGalleryModel';
+import { TemplatePreview } from './TemplatePreview';
 
 export interface TemplateGalleryProps {
   readonly selectedTemplateId: TemplateId;
@@ -103,25 +104,12 @@ export function TemplateGallery({
                 </div>
                 <p className="mt-0 mb-4 text-xs text-text-secondary">{meta.description}</p>
 
-                {/* Specimen sheet resting on drafting mat */}
-                <div className="mb-3 rounded-sm border border-border bg-surface-muted p-3">
-                  <div
-                    aria-label={`${meta.name} synthetic preview`}
-                    data-slot="template-synthetic-preview"
-                    className={cn(
-                      'rounded-xs border border-border bg-surface p-4 shadow-sm',
-                      specimen.sheet,
-                    )}
-                  >
-                    <p className={cn('m-0', specimen.name)}>{preview.sampleName}</p>
-                    <p className={cn('mt-0.5', specimen.role)}>{preview.sampleRole}</p>
-                    <ul className={cn('m-0 flex list-none flex-col p-0', specimen.list)}>
-                      {preview.sampleLines.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                <TemplatePreview
+                  templateId={meta.id}
+                  templateName={meta.name}
+                  specimenClasses={specimen}
+                  fallback={preview}
+                />
                 <p className="m-0 text-xs text-text-muted">{preview.typographyNote}</p>
               </div>
 

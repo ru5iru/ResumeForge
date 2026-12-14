@@ -16,6 +16,8 @@ import {
   removeProjectEntryById,
   validateProjectsSection,
 } from './projectsEditorModel';
+import { UndoRemovalNotice } from './UndoRemovalNotice';
+import { useRemovalUndo } from './useRemovalUndo';
 
 export interface ProjectsEditorProps {
   initialEntries: readonly ProjectEntry[];
@@ -43,6 +45,7 @@ export function ProjectsEditor({
     })),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  const removal = useRemovalUndo<ProjectEntry[]>(setEntries);
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 
@@ -112,6 +115,12 @@ export function ProjectsEditor({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <UndoRemovalNotice
+          notice={removal.notice}
+          onUndo={removal.undo}
+          onDismiss={removal.dismiss}
+          disabled={saving}
+        />
         {entries.length === 0 ? (
           <div
             data-slot="projects-empty-state"
@@ -141,7 +150,7 @@ export function ProjectsEditor({
                       variant="secondary"
                       size="sm"
                       disabled={saving || index === 0}
-                      aria-label={`Move project ${index + 1} up`}
+                      aria-label={`Move up: project ${index + 1}`}
                       onClick={() => setEntries((prev) => reorderEntries(prev, index, index - 1))}
                     >
                       Move up
@@ -151,7 +160,7 @@ export function ProjectsEditor({
                       variant="secondary"
                       size="sm"
                       disabled={saving || index === entries.length - 1}
-                      aria-label={`Move project ${index + 1} down`}
+                      aria-label={`Move down: project ${index + 1}`}
                       onClick={() => setEntries((prev) => reorderEntries(prev, index, index + 1))}
                     >
                       Move down
@@ -162,7 +171,11 @@ export function ProjectsEditor({
                       size="sm"
                       disabled={saving}
                       aria-label={`Remove project ${index + 1}`}
-                      onClick={() => setEntries((prev) => removeProjectEntryById(prev, entry.id))}
+                      onClick={() =>
+                        removal.remove(`project ${index + 1}`, entries, () =>
+                          setEntries((prev) => removeProjectEntryById(prev, entry.id)),
+                        )
+                      }
                     >
                       Remove project
                     </Button>
@@ -284,10 +297,12 @@ export function ProjectsEditor({
                             size="sm"
                             disabled={saving}
                             onClick={() =>
-                              updateEntry(entry.id, (cur) => ({
-                                ...cur,
-                                links: cur.links.filter((l) => l.id !== link.id),
-                              }))
+                              removal.remove('project link', entries, () =>
+                                updateEntry(entry.id, (cur) => ({
+                                  ...cur,
+                                  links: cur.links.filter((l) => l.id !== link.id),
+                                })),
+                              )
                             }
                           >
                             Remove link
@@ -312,11 +327,7 @@ export function ProjectsEditor({
                     </Button>
                   </div>
                   {entry.technologies.map((tech, techIndex) => (
-                    <div
-                      key={tech.id}
-                      data-tech-id={tech.id}
-                      className="flex flex-col gap-2 sm:flex-row sm:items-end"
-                    >
+                    <div key={tech.id} data-tech-id={tech.id} className="flex flex-col gap-2">
                       <div className="min-w-0 flex-1">
                         <Field label={`Technology ${techIndex + 1}`}>
                           {(controlProps) => (
@@ -343,10 +354,12 @@ export function ProjectsEditor({
                         size="sm"
                         disabled={saving}
                         onClick={() =>
-                          updateEntry(entry.id, (cur) => ({
-                            ...cur,
-                            technologies: cur.technologies.filter((t) => t.id !== tech.id),
-                          }))
+                          removal.remove('technology', entries, () =>
+                            updateEntry(entry.id, (cur) => ({
+                              ...cur,
+                              technologies: cur.technologies.filter((t) => t.id !== tech.id),
+                            })),
+                          )
                         }
                       >
                         Remove
@@ -369,11 +382,7 @@ export function ProjectsEditor({
                     </Button>
                   </div>
                   {entry.bullets.map((bullet, bulletIndex) => (
-                    <div
-                      key={bullet.id}
-                      data-bullet-id={bullet.id}
-                      className="flex flex-col gap-2 sm:flex-row sm:items-end"
-                    >
+                    <div key={bullet.id} data-bullet-id={bullet.id} className="flex flex-col gap-2">
                       <div className="min-w-0 flex-1">
                         <Field label={`Bullet ${bulletIndex + 1}`}>
                           {(controlProps) => (
@@ -400,10 +409,12 @@ export function ProjectsEditor({
                         size="sm"
                         disabled={saving}
                         onClick={() =>
-                          updateEntry(entry.id, (cur) => ({
-                            ...cur,
-                            bullets: cur.bullets.filter((b) => b.id !== bullet.id),
-                          }))
+                          removal.remove('project bullet', entries, () =>
+                            updateEntry(entry.id, (cur) => ({
+                              ...cur,
+                              bullets: cur.bullets.filter((b) => b.id !== bullet.id),
+                            })),
+                          )
                         }
                       >
                         Remove

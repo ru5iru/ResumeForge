@@ -61,7 +61,8 @@ describe('ResumeList', () => {
     expect(middleIdx).toBeGreaterThan(newestIdx);
     expect(olderIdx).toBeGreaterThan(middleIdx);
     expect(html).toContain(`href="/editor/${newest.id}"`);
-    expect(html).toContain('Revision 3');
+    expect(html).not.toMatch(/Revision \d/);
+    expect(html).not.toContain('(UTC)');
   });
 
   it('renders accessible loading and error states', () => {
@@ -128,7 +129,7 @@ describe('ResumeList', () => {
     expect(html).toContain('data-slot="first-run"');
     expect(html).toContain('Create your first resume');
     expect(html).toContain('Import an existing resume');
-    expect(html).toContain('href="/create?import=1"');
+    expect(html).toContain('href="/import"');
     expect(html).toContain('Try a sample resume');
   });
 

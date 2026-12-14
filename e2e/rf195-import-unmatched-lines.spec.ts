@@ -16,7 +16,7 @@ test.describe('RF-195: Keep unmatched lines in import review', () => {
       'B.Sc. Computer Science, State University',
     ].join('\n');
 
-    await page.goto('/#/create');
+    await page.goto('/#/import');
     await page.getByLabel('Raw resume text').fill(rawText);
     await page.getByRole('button', { name: 'Parse and review text' }).click();
     await expect(page.getByRole('heading', { name: 'Review parsed candidates' })).toBeVisible();

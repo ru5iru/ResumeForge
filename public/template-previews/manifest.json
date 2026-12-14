@@ -1,0 +1,29 @@
+{
+  "generatedBy": "tools/generate-template-previews.mjs",
+  "templates": {
+    "classic": {
+      "file": "classic.png",
+      "latexSha256": "b76387ad1f207a942deba80b9c5d55e58da55a1a1b9803283efb2bfc468a0e7d",
+      "pdfSha256": "c7a2a978064ce84a9069444b1d3b18ac96a34e0834e121554dbb2dca484abe0d",
+      "width": 420
+    },
+    "modern": {
+      "file": "modern.png",
+      "latexSha256": "4d50a405416ddebd91546c21533263ccd5b1eaea7257a00d94e2d760f4e43fb0",
+      "pdfSha256": "fb0c98a9315fab3b1177dec8ec4a02175b1ca351758f60bdfc669e360e0bf1f3",
+      "width": 420
+    },
+    "professional": {
+      "file": "professional.png",
+      "latexSha256": "99dd931ae7af4b0684b9d21537f48fc47a07cd5b93624ae0e3341976680de5cd",
+      "pdfSha256": "36ed6dde1b5756219b665479e4700cdd605ddcae9114100d0c9cf4216c096e25",
+      "width": 420
+    },
+    "academic": {
+      "file": "academic.png",
+      "latexSha256": "a17c419bb259d1bb31b4dd3fbcbdb36604461d8617a4833971834ada378eeae4",
+      "pdfSha256": "862653dba05c749a894586ab2d7f47f15b65b065f8cc6de9f9a773505fbd824a",
+      "width": 420
+    }
+  }
+}

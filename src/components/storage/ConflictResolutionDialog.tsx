@@ -4,8 +4,6 @@ import { Button, Dialog } from '../ui';
 export interface ConflictResolutionDialogProps {
   readonly open: boolean;
   readonly resumeTitle: string;
-  readonly localRevision: number;
-  readonly currentRevision?: number | undefined;
   readonly busyAction?: 'reload' | 'duplicate' | null | undefined;
   readonly errorMessage?: string | null | undefined;
   readonly onReloadLatest: () => void;
@@ -16,8 +14,6 @@ export interface ConflictResolutionDialogProps {
 export function ConflictResolutionDialog({
   open,
   resumeTitle,
-  localRevision,
-  currentRevision,
   busyAction = null,
   errorMessage = null,
   onReloadLatest,
@@ -28,9 +24,7 @@ export function ConflictResolutionDialog({
   const isBusy = busyAction !== null;
 
   const revisionSummary =
-    currentRevision !== undefined
-      ? `This tab was editing revision ${localRevision}, but revision ${currentRevision} is already saved in local storage.`
-      : `This tab was editing revision ${localRevision}, but a newer revision is already saved in local storage.`;
+    'This tab was editing an older copy, but a newer copy of this resume is already saved on this device.';
 
   return (
     <Dialog
@@ -65,7 +59,7 @@ export function ConflictResolutionDialog({
           </li>
           <li>
             <strong className="font-medium text-text">Reload latest version</strong> loads the newer
-            saved revision and discards unsaved edits in this tab.
+            saved version and discards unsaved edits in this tab.
           </li>
         </ul>
         {errorMessage ? (

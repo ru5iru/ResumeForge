@@ -73,9 +73,9 @@ export function FormattingSettingsForm({
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id="formatting-settings-heading" className="m-0 text-sm font-medium text-text">
+          <h2 id="formatting-settings-heading" className="m-0 text-sm font-medium text-text">
             Formatting settings
-          </h3>
+          </h2>
           <p className="mt-1 mb-0 text-xs text-text-muted tabular-nums">
             Bounded page size, approved fonts, font size ({MIN_FONT_SIZE_PT}–{MAX_FONT_SIZE_PT} pt),
             margins ({MIN_MARGIN_MM}–{MAX_MARGIN_MM} mm), and spacing.
