@@ -5,9 +5,10 @@ import type {
   CompileTargetKey,
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
-import { downloadCurrentPdf } from '../../modules/export';
+import { assessResumeCompleteness, downloadCurrentPdf } from '../../modules/export';
 import { registerUpdateActivity } from '../../modules/offline';
 import { detectUnsupportedLatexScripts } from '../../modules/templates';
+import { Button, Dialog } from '../ui';
 import {
   compileResumeWithBusyTex,
   type BusyTexCompileOutcome,
@@ -60,6 +61,11 @@ export function EditorPreviewWorkspace({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [progressMessage, setProgressMessage] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<
+    | { readonly kind: 'compile' }
+    | { readonly kind: 'export'; readonly artifact: CompiledPreviewArtifact }
+    | null
+  >(null);
   const abortRef = useRef<AbortController | null>(null);
   const sequenceRef = useRef(0);
   const lastAutoCompiledKeyRef = useRef<string | null>(null);
@@ -76,6 +82,11 @@ export function EditorPreviewWorkspace({
         isCompiling: () => compileStatus === 'compiling',
       }),
     [compileStatus],
+  );
+
+  const completeness = useMemo(
+    () => assessResumeCompleteness(document, { sourceMode, customSource: activeSource }),
+    [document, sourceMode, activeSource],
   );
 
   const scriptWarningMessage = useMemo(() => {
@@ -220,7 +231,7 @@ export function EditorPreviewWorkspace({
     setCompileStatus('cancelled');
   }, []);
 
-  const handleExportPdf = useCallback(
+  const performExportPdf = useCallback(
     (artifact: CompiledPreviewArtifact) => {
       const result = downloadCurrentPdf({
         resumeTitle: document.title,
@@ -238,6 +249,36 @@ export function EditorPreviewWorkspace({
     },
     [compileStatus, document.title, expectedTarget],
   );
+
+  const handleRequestCompile = useCallback(() => {
+    if (completeness.missingName) {
+      setPendingConfirmAction({ kind: 'compile' });
+      return;
+    }
+    handleCompile();
+  }, [completeness.missingName, handleCompile]);
+
+  const handleRequestExportPdf = useCallback(
+    (artifact: CompiledPreviewArtifact) => {
+      if (completeness.needsWarning) {
+        setPendingConfirmAction({ kind: 'export', artifact });
+        return;
+      }
+      performExportPdf(artifact);
+    },
+    [completeness.needsWarning, performExportPdf],
+  );
+
+  const handleConfirmPendingAction = useCallback(() => {
+    const action = pendingConfirmAction;
+    setPendingConfirmAction(null);
+    if (!action) return;
+    if (action.kind === 'compile') {
+      handleCompile();
+    } else {
+      performExportPdf(action.artifact);
+    }
+  }, [handleCompile, pendingConfirmAction, performExportPdf]);
 
   return (
     <div data-slot="editor-preview-workspace" className="flex flex-col gap-3">
@@ -262,11 +303,39 @@ export function EditorPreviewWorkspace({
         diagnostics={diagnostics}
         errorMessage={errorMessage}
         exportBlockedReason={scriptWarningMessage}
+        incompleteWarningMessage={completeness.summaryMessage}
         progressMessage={progressMessage}
-        onCompile={handleCompile}
+        onCompile={handleRequestCompile}
         onCancel={handleCancel}
-        onExportPdf={handleExportPdf}
+        onExportPdf={handleRequestExportPdf}
       />
+
+      <Dialog
+        open={pendingConfirmAction !== null}
+        onClose={() => setPendingConfirmAction(null)}
+        title={
+          pendingConfirmAction?.kind === 'compile'
+            ? 'Compile an incomplete resume?'
+            : 'Export an incomplete resume?'
+        }
+        description="Some key information is still missing from this resume."
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setPendingConfirmAction(null)}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleConfirmPendingAction}>
+              {pendingConfirmAction?.kind === 'compile' ? 'Compile anyway' : 'Export anyway'}
+            </Button>
+          </>
+        }
+      >
+        <ul className="m-0 list-disc space-y-1 pl-5 text-sm text-text-secondary">
+          {completeness.reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      </Dialog>
     </div>
   );
 }

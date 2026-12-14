@@ -7,7 +7,11 @@ import type {
   SourceOverride,
   TemplateId,
 } from '../../modules/core';
-import { buildTexDownloadArtifact, triggerBrowserFileDownload } from '../../modules/export';
+import {
+  assessResumeCompleteness,
+  buildTexDownloadArtifact,
+  triggerBrowserFileDownload,
+} from '../../modules/export';
 import {
   draftRepository,
   sourceOverrideRepository,
@@ -16,7 +20,7 @@ import {
 } from '../../modules/storage';
 import { defaultTemplateRegistry } from '../../modules/templates';
 import { createBeforeUnloadGuard } from '../editor/editorAutosaveBridge';
-import { Button } from '../ui';
+import { Button, Dialog } from '../ui';
 import { resolveSourceWorkspaceState } from './customSourceModel';
 import { resolveDivergenceAction, type DivergenceResolutionAction } from './divergenceGuardModel';
 import { SourceDivergenceGuard } from './SourceDivergenceGuard';
@@ -69,6 +73,7 @@ export function EditorSourceWorkspace({
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmEmptyTexOpen, setConfirmEmptyTexOpen] = useState(false);
   const documentRef = useRef(document);
   const pendingDraftRef = useRef<string | null>(null);
 
@@ -333,7 +338,17 @@ export function EditorSourceWorkspace({
     setStatusMessage('Discarded unsaved custom LaTeX draft.');
   }
 
-  function handleExportTex() {
+  const completeness = useMemo(
+    () =>
+      assessResumeCompleteness(document, {
+        sourceMode: workspace.mode,
+        customSource: displayedSource,
+      }),
+    [document, workspace.mode, displayedSource],
+  );
+
+  function performExportTex() {
+    setConfirmEmptyTexOpen(false);
     setErrorMessage(null);
     if (onDownloadTex) {
       onDownloadTex(displayedSource, document.title);
@@ -342,6 +357,14 @@ export function EditorSourceWorkspace({
       triggerBrowserFileDownload(artifact);
     }
     setStatusMessage('Exported LaTeX source (.tex).');
+  }
+
+  function handleExportTex() {
+    if (completeness.needsWarning) {
+      setConfirmEmptyTexOpen(true);
+      return;
+    }
+    performExportTex();
   }
 
   return (
@@ -487,6 +510,29 @@ export function EditorSourceWorkspace({
           }}
         />
       </Suspense>
+
+      <Dialog
+        open={confirmEmptyTexOpen}
+        onClose={() => setConfirmEmptyTexOpen(false)}
+        title="Export an incomplete .tex file?"
+        description="Some key information is still missing from this resume."
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setConfirmEmptyTexOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" onClick={performExportTex}>
+              Export anyway
+            </Button>
+          </>
+        }
+      >
+        <ul className="m-0 list-disc space-y-1 pl-5 text-sm text-text-secondary">
+          {completeness.reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      </Dialog>
     </section>
   );
 }

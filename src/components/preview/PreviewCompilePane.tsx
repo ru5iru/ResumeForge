@@ -23,6 +23,7 @@ export interface PreviewCompilePaneProps {
   readonly diagnostics?: readonly CompilerDiagnostic[];
   readonly errorMessage?: string | null;
   readonly exportBlockedReason?: string | null;
+  readonly incompleteWarningMessage?: string | null;
   readonly progressMessage?: string | null;
   readonly onCompile: () => void;
   readonly onCancel: () => void;
@@ -41,6 +42,7 @@ export function PreviewCompilePane({
   diagnostics = [],
   errorMessage = null,
   exportBlockedReason = null,
+  incompleteWarningMessage = null,
   progressMessage = null,
   onCompile,
   onCancel,
@@ -135,6 +137,17 @@ export function PreviewCompilePane({
           className="rounded-sm border border-danger/40 bg-danger-bg px-4 py-3 text-xs text-danger"
         >
           {exportBlockedReason}
+        </div>
+      ) : null}
+
+      {incompleteWarningMessage ? (
+        <div
+          role="status"
+          data-slot="incomplete-resume-warning"
+          className="rounded-sm border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-text"
+        >
+          <strong className="font-medium text-warning">Incomplete resume: </strong>
+          {incompleteWarningMessage}
         </div>
       ) : null}
 

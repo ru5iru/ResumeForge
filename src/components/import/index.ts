@@ -1,6 +1,7 @@
 export {
   buildCreateInputFromReview,
   commitReviewedImport,
+  countAcceptedReviewFields,
   RAW_IMPORT_NOTES_HEADING,
 } from './commitReviewedImport';
 export { ImportReviewScreen } from './ImportReviewScreen';

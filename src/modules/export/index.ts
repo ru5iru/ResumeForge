@@ -1,3 +1,8 @@
+export { assessResumeCompleteness } from './emptyResumeGuard';
+export type {
+  AssessResumeCompletenessOptions,
+  ResumeCompletenessAssessment,
+} from './emptyResumeGuard';
 export {
   downloadCurrentPdf,
   downloadHistoricalPdf,

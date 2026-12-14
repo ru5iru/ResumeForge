@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import {
   acceptAllUnambiguous,
   commitReviewedImport,
+  countAcceptedReviewFields,
   createInitialReviewState,
   ImportReviewScreen,
   RawResumeInput,
@@ -11,7 +12,7 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../../components/import';
-import { Button } from '../../components/ui';
+import { Button, Dialog } from '../../components/ui';
 import { parseResume } from '../../modules/parser';
 import { resumeRepository } from '../../modules/storage';
 import { APP_ROUTES } from '../routePaths';
@@ -25,6 +26,7 @@ export function ImportPage() {
   const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
   const [committingReview, setCommittingReview] = useState(false);
   const [commitError, setCommitError] = useState<string | null>(null);
+  const [confirmEmptyImportOpen, setConfirmEmptyImportOpen] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   async function handleDroppedFile(file: File) {
@@ -76,10 +78,11 @@ export function ImportPage() {
     setReviewState(createInitialReviewState(report));
   }
 
-  async function handleCommitReview() {
+  async function performCommitReview() {
     if (!reviewState || committingReview) {
       return;
     }
+    setConfirmEmptyImportOpen(false);
     setCommittingReview(true);
     setCommitError(null);
     const result = await commitReviewedImport(reviewState, resumeRepository);
@@ -90,6 +93,17 @@ export function ImportPage() {
     } else {
       setCommitError(result.error.message);
     }
+  }
+
+  function handleCommitReview() {
+    if (!reviewState || committingReview) {
+      return;
+    }
+    if (countAcceptedReviewFields(reviewState) === 0) {
+      setConfirmEmptyImportOpen(true);
+      return;
+    }
+    void performCommitReview();
   }
 
   return (
@@ -193,6 +207,33 @@ export function ImportPage() {
           </div>
         )}
       </section>
+
+      <Dialog
+        open={confirmEmptyImportOpen}
+        onClose={() => setConfirmEmptyImportOpen(false)}
+        title="Create an empty resume?"
+        description="No fields have been accepted from your imported text yet."
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setConfirmEmptyImportOpen(false)}>
+              Go back to review
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              loading={committingReview}
+              onClick={() => void performCommitReview()}
+            >
+              Create empty resume
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0 text-sm text-text-secondary">
+          If you continue now, the new resume will be saved with no contact details or sections. Go
+          back to accept fields, or create an empty resume anyway.
+        </p>
+      </Dialog>
     </section>
   );
 }

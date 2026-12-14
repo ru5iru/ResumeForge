@@ -2382,7 +2382,7 @@
     ],
     "deliverable": "Confirm when an import commit has no accepted fields; warn on export, compile and .tex when name or all sections are empty (U3). Plan: AUDIT_FIX_PLAN.md, RF-217",
     "acceptance": "An empty or nameless resume cannot be exported without an explicit, specific confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-218",
