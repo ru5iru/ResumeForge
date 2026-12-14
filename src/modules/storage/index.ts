@@ -61,6 +61,7 @@ export type {
   StorageResult,
   UpdateResumePatch,
 } from './resumeRepository';
+export { isBrowserStorageAvailable } from './storageAvailability';
 export {
   createSourceOverrideRepository,
   sourceOverrideRepository,

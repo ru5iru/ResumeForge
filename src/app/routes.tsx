@@ -14,6 +14,7 @@ import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/of
 import type { PageSize, ResumeDocument } from '../modules/core';
 import {
   captureResumeBundle,
+  isBrowserStorageAvailable,
   restoreResumeBundle,
   resumeRepository,
   type DeletedResumeBundle,
@@ -58,6 +59,7 @@ function DashboardPage() {
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
+  const storageBlocked = !isBrowserStorageAvailable();
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -264,7 +266,9 @@ function DashboardPage() {
         onUndoDelete={() => void handleUndoDelete()}
         onDismissUndoDelete={clearUndoDeleteWindow}
       />
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+      {!storageBlocked ? (
+        <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+      ) : null}
       <RenameResumeDialog
         currentTitle={renameTarget ? renameTarget.title : null}
         renaming={renaming}
@@ -297,6 +301,7 @@ function CreatePage() {
   const [pageSize, setPageSize] = useState<PageSize>('A4');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const storageBlocked = !isBrowserStorageAvailable();
 
   // Old "/create?import=1" links keep working and land on the Import page.
   if (searchParams.get('import') === '1') {
@@ -336,6 +341,7 @@ function CreatePage() {
         title={title}
         pageSize={pageSize}
         submitting={submitting}
+        disabled={storageBlocked}
         errorMessage={errorMessage}
         onTitleChange={setTitle}
         onPageSizeChange={setPageSize}

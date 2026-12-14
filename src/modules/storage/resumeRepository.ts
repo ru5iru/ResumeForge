@@ -281,7 +281,8 @@ export function mapStorageError(error: unknown): StorageError {
   }
   return {
     kind: 'storage',
-    message: 'Local IndexedDB storage operation failed.',
+    message:
+      'Could not save to this browser. Check that you are not in a private window and that site data is allowed.',
   };
 }
 

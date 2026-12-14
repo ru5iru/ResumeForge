@@ -2437,7 +2437,7 @@
     ],
     "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8). Plan: AUDIT_FIX_PLAN.md, RF-222",
     "acceptance": "With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-223",

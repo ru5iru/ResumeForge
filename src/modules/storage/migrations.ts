@@ -165,7 +165,8 @@ export async function openAndMigrateDatabase(
     return {
       ok: false,
       kind: 'open_failed',
-      message: 'Could not open or migrate local IndexedDB storage.',
+      message:
+        'Saving is turned off because this browser is blocking site storage. Open a regular window or allow site data in your browser settings.',
     };
   }
 }

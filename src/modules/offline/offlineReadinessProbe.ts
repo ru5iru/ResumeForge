@@ -1,3 +1,4 @@
+import { isBrowserStorageAvailable } from '../storage/storageAvailability';
 import { COMPILER_CACHE_NAME_PREFIX, type CompilerPrecacheStatus } from './compilerPrecache';
 
 export const SHELL_CACHE_NAME_PREFIX = 'resumeforge-shell-';
@@ -19,6 +20,7 @@ export interface OfflineReadinessProbeEnv {
   readonly isOnline?: boolean | undefined;
   readonly serviceWorker?: ProbeServiceWorkerLike | undefined;
   readonly caches?: ProbeCacheStorageLike | undefined;
+  readonly storageAvailable?: boolean | undefined;
 }
 
 export interface ProbedOfflineReadiness {
@@ -109,7 +111,9 @@ export async function probeOfflineReadiness(
     }
   }
 
-  const offlineReady = serviceWorkerActive && shellCached && compilerCached;
+  const storageAvailable =
+    env?.storageAvailable !== undefined ? env.storageAvailable : isBrowserStorageAvailable();
+  const offlineReady = storageAvailable && serviceWorkerActive && shellCached && compilerCached;
 
   return {
     isOnline,
