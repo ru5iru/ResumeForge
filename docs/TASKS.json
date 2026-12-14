@@ -2349,7 +2349,7 @@
     ],
     "deliverable": "Regression suites for offline reload, type-navigate-verify, import-then-inspect and PDF text equality; refresh README screenshots, USER_GUIDE, CHANGELOG and release checklist. Plan: AUDIT_FIX_PLAN.md, RF-214",
     "acceptance": "npm run check and npm run test:e2e pass; the release checklist is completed against the deployed site.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-215",
