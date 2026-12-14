@@ -2415,7 +2415,7 @@
     ],
     "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6). Plan: AUDIT_FIX_PLAN.md, RF-220",
     "acceptance": "Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-221",

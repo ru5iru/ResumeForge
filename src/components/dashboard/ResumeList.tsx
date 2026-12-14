@@ -6,6 +6,7 @@ import { Button, Field, Input } from '../ui';
 import {
   filterAndSortResumes,
   formatLocalTimestamp,
+  getResumeCardPreview,
   MIN_RESUMES_FOR_FILTERING,
   RESUME_SORT_OPTIONS,
   type ResumeSortKey,
@@ -26,6 +27,10 @@ export interface ResumeListProps {
   readonly creatingSample?: boolean | undefined;
   readonly actionStatus?: string | null | undefined;
   readonly actionError?: string | null | undefined;
+  readonly undoDeletedTitle?: string | null | undefined;
+  readonly restoringDeleted?: boolean | undefined;
+  readonly onUndoDelete?: (() => void) | undefined;
+  readonly onDismissUndoDelete?: (() => void) | undefined;
 }
 
 export function ResumeList({
@@ -43,6 +48,10 @@ export function ResumeList({
   creatingSample = false,
   actionStatus = null,
   actionError = null,
+  undoDeletedTitle = null,
+  restoringDeleted = false,
+  onUndoDelete,
+  onDismissUndoDelete,
 }: ResumeListProps) {
   if (loading) {
     return (
@@ -94,6 +103,10 @@ export function ResumeList({
       creatingSample={creatingSample}
       actionStatus={actionStatus}
       actionError={actionError}
+      undoDeletedTitle={undoDeletedTitle}
+      restoringDeleted={restoringDeleted}
+      onUndoDelete={onUndoDelete}
+      onDismissUndoDelete={onDismissUndoDelete}
     />
   );
 }
@@ -111,6 +124,10 @@ type LoadedResumeListProps = Pick<
   | 'creatingSample'
   | 'actionStatus'
   | 'actionError'
+  | 'undoDeletedTitle'
+  | 'restoringDeleted'
+  | 'onUndoDelete'
+  | 'onDismissUndoDelete'
 >;
 
 function LoadedResumeList({
@@ -125,6 +142,10 @@ function LoadedResumeList({
   creatingSample = false,
   actionStatus = null,
   actionError = null,
+  undoDeletedTitle = null,
+  restoringDeleted = false,
+  onUndoDelete,
+  onDismissUndoDelete,
 }: LoadedResumeListProps) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ResumeSortKey>('updated-desc');
@@ -224,7 +245,39 @@ function LoadedResumeList({
         </p>
       ) : null}
 
-      {actionStatus ? (
+      {undoDeletedTitle && onUndoDelete ? (
+        <div
+          role="status"
+          data-slot="undo-delete-resume"
+          className="mt-0 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border-strong bg-surface-muted px-3 py-2 text-sm text-text"
+        >
+          <span>Deleted &ldquo;{undoDeletedTitle}&rdquo;. You can undo this for 15 seconds.</span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={restoringDeleted}
+              onClick={onUndoDelete}
+            >
+              Undo delete
+            </Button>
+            {onDismissUndoDelete ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={restoringDeleted}
+                onClick={onDismissUndoDelete}
+              >
+                Dismiss
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {actionStatus && !undoDeletedTitle ? (
         <p
           role="status"
           className="mt-0 mb-4 rounded-sm border border-border bg-surface-muted px-3 py-2 text-sm text-success"
@@ -283,6 +336,12 @@ function LoadedResumeList({
             >
               <div>
                 <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
+                <p
+                  data-slot="resume-card-preview"
+                  className="mt-1.5 mb-0 line-clamp-2 text-xs text-text-secondary"
+                >
+                  {getResumeCardPreview(resume)}
+                </p>
                 <p className="rf-folio mt-2 mb-0">
                   {resume.layout.templateId} template · {resume.layout.pageSize}
                 </p>

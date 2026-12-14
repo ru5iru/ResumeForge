@@ -12,7 +12,12 @@ import {
 } from '../components/dashboard';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import type { PageSize, ResumeDocument } from '../modules/core';
-import { resumeRepository } from '../modules/storage';
+import {
+  captureResumeBundle,
+  restoreResumeBundle,
+  resumeRepository,
+  type DeletedResumeBundle,
+} from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { LazyPage } from './LazyPage';
 import { clearLastOpenedResumeId } from './lastOpenedResume';
@@ -41,6 +46,9 @@ function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingUndoDelete, setPendingUndoDelete] = useState<DeletedResumeBundle | null>(null);
+  const [restoringDeleted, setRestoringDeleted] = useState(false);
+  const undoDeleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [renameTarget, setRenameTarget] = useState<ResumeDocument | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -138,12 +146,29 @@ function DashboardPage() {
     }
   }
 
+  const clearUndoDeleteWindow = useCallback(() => {
+    if (undoDeleteTimerRef.current !== null) {
+      clearTimeout(undoDeleteTimerRef.current);
+      undoDeleteTimerRef.current = null;
+    }
+    setPendingUndoDelete(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (undoDeleteTimerRef.current !== null) {
+        clearTimeout(undoDeleteTimerRef.current);
+      }
+    };
+  }, []);
+
   async function handleConfirmDelete(resume: ResumeDocument) {
     if (deleting) {
       return;
     }
     setDeleting(true);
     setDeleteError(null);
+    const captured = await captureResumeBundle(resume.id);
     const result = await resumeRepository.delete(resume.id);
     setDeleting(false);
 
@@ -152,9 +177,38 @@ function DashboardPage() {
       setDeleteTarget(null);
       setActionError(null);
       setActionStatus(`Deleted resume: ${resume.title}`);
+      if (captured.ok) {
+        if (undoDeleteTimerRef.current !== null) {
+          clearTimeout(undoDeleteTimerRef.current);
+        }
+        setPendingUndoDelete(captured.value);
+        undoDeleteTimerRef.current = setTimeout(() => {
+          undoDeleteTimerRef.current = null;
+          setPendingUndoDelete(null);
+        }, 15_000);
+      }
       await loadResumes();
     } else {
       setDeleteError(result.error.message);
+    }
+  }
+
+  async function handleUndoDelete() {
+    if (!pendingUndoDelete || restoringDeleted) {
+      return;
+    }
+    const bundle = pendingUndoDelete;
+    setRestoringDeleted(true);
+    setActionError(null);
+    const restored = await restoreResumeBundle(bundle);
+    setRestoringDeleted(false);
+
+    if (restored.ok) {
+      clearUndoDeleteWindow();
+      setActionStatus(`Restored resume: ${restored.value.title}`);
+      await loadResumes();
+    } else {
+      setActionError(restored.error.message);
     }
   }
 
@@ -205,6 +259,10 @@ function DashboardPage() {
         creatingSample={creatingSample}
         actionStatus={actionStatus}
         actionError={actionError}
+        undoDeletedTitle={pendingUndoDelete?.resume.title ?? null}
+        restoringDeleted={restoringDeleted}
+        onUndoDelete={() => void handleUndoDelete()}
+        onDismissUndoDelete={clearUndoDeleteWindow}
       />
       <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
       <RenameResumeDialog

@@ -26,8 +26,8 @@ export function DeleteResumeDialog({
       title="Delete resume?"
       description={
         resume
-          ? `Permanently delete "${resume.title}" and all of its local versions, drafts, and compiled artifacts.`
-          : 'Permanently delete this resume from local storage.'
+          ? `Delete "${resume.title}" and its local versions, drafts, and compiled preview.`
+          : 'Delete this resume from this browser.'
       }
       initialFocusRef={cancelBtnRef}
       footer={
@@ -52,9 +52,10 @@ export function DeleteResumeDialog({
     >
       <div className="space-y-3 text-sm text-text-secondary">
         <p className="m-0">
-          This action removes only{' '}
+          This removes{' '}
           <strong className="font-medium text-text">{resume ? resume.title : 'this resume'}</strong>{' '}
-          from local IndexedDB storage and cannot be undone. Other saved resumes are not affected.
+          from this browser. You can undo this from the dashboard for 15 seconds after deleting.
+          Other saved resumes are not affected.
         </p>
         {errorMessage ? (
           <div

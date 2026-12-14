@@ -44,9 +44,16 @@ export type {
   StorageManagerLike,
   StorageQuotaEstimate,
 } from './quotaRecovery';
-export { mapStorageError, resumeRepository } from './resumeRepository';
+export {
+  captureResumeBundle,
+  mapStorageError,
+  pickUniqueDefaultTitle,
+  restoreResumeBundle,
+  resumeRepository,
+} from './resumeRepository';
 export type {
   CreateResumeInput,
+  DeletedResumeBundle,
   DeleteResumeResult,
   DuplicateResumeOptions,
   ResumeRepository,
