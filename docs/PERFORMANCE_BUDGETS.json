@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-13",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
     "maxJsGzipBytes": 950000,
+    "maxEntryJsBytes": 563200,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
     "maxTemplatePreviewsTotalBytes": 98304,

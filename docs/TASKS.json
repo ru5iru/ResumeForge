@@ -2338,7 +2338,7 @@
     ],
     "deliverable": "Code-split PDF.js, CodeMirror and secondary routes. Plan: AUDIT_FIX_PLAN.md, RF-213",
     "acceptance": "Main bundle is under half of the 1.1 MB baseline and offline tests still pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-214",

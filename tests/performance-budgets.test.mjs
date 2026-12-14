@@ -17,6 +17,7 @@ test('performance budgets config is valid and public/dist asset sizes stay withi
   const { budgets } = config;
   assert.ok(budgets.maxIndexHtmlBytes > 0);
   assert.ok(budgets.maxJsGzipBytes > 0);
+  assert.ok(budgets.maxEntryJsBytes > 0);
   assert.ok(budgets.maxCssGzipBytes > 0);
   assert.ok(budgets.maxPwaIconsTotalBytes > 0);
   assert.ok(budgets.maxTemplatePreviewsTotalBytes > 0);
@@ -53,6 +54,20 @@ test('performance budgets config is valid and public/dist asset sizes stay withi
     assert.ok(
       indexBytes <= budgets.maxIndexHtmlBytes,
       `dist/index.html (${indexBytes} B) exceeds budget ${budgets.maxIndexHtmlBytes} B`,
+    );
+
+    // RF-213: the script that loads first must stay small; heavy modules load on demand.
+    const indexHtml = fs.readFileSync(distIndexPath, 'utf8');
+    const entryMatch = indexHtml.match(/<script[^>]*src="\.\/(assets\/[^"]+\.js)"/);
+    assert.ok(entryMatch, 'dist/index.html must reference an entry script');
+    const entryBytes = fs.statSync(path.join(DIST_DIR, entryMatch[1])).size;
+    assert.ok(
+      entryBytes <= budgets.maxEntryJsBytes,
+      `Entry script ${entryMatch[1]} (${entryBytes} B) exceeds budget ${budgets.maxEntryJsBytes} B`,
+    );
+    assert.ok(
+      !/modulepreload[^>]*(pdf|LatexCodeEditor|EditorPage)/.test(indexHtml),
+      'PDF.js, CodeMirror and the editor page must not be preloaded by index.html',
     );
 
     let jsGzipBytes = 0;

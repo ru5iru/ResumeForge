@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderWhenReady } from '../../testing/renderWhenReady';
 import { describe, expect, it, vi } from 'vitest';
 import { createEmptyResumeDocument } from '../../modules/core';
 import { buildTexDownloadArtifact } from '../../modules/export';
@@ -17,13 +17,13 @@ function createMockOverrideRepo(): SourceOverrideRepository {
 }
 
 describe('EditorSourceWorkspace (RF-161)', () => {
-  it('renders generated LaTeX source and Export .tex controls for all four templates', () => {
+  it('renders generated LaTeX source and Export .tex controls for all four templates', async () => {
     for (const templateId of ['classic', 'modern', 'professional', 'academic'] as const) {
       const doc = createEmptyResumeDocument(`Sample ${templateId}`);
       doc.layout.templateId = templateId;
       doc.contact.fullName = 'Alex Rivera';
 
-      const html = renderToStaticMarkup(
+      const html = await renderWhenReady(
         <EditorSourceWorkspace document={doc} overrideRepo={createMockOverrideRepo()} />,
       );
 

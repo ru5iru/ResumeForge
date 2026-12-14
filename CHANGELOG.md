@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Plain language and Undo (`RF-210`):** Internal identifiers, revision numbers, schema wording and UTC times are gone from the screens, and a removed entry, role, link, skill or custom section can be brought back with Undo.
 - **Import page and real template previews (`RF-211`):** Importing a resume now has its own page and navigation item (old import links still work), and the template gallery shows page one of a real compiled sample resume instead of a drawing.
 - **Editor accessibility (`RF-212`):** Button names now contain their visible text (Show/Hide, Move up/down, Previous page, Remove role), the Design panel headings are in order, LaTeX syntax colours meet contrast in both themes, bullet inputs no longer collapse in the narrow editor column, and axe reports zero violations on every route in light and dark.
+- **Faster first load (`RF-213`):** The editor, LaTeX code editor, PDF viewer, templates, settings and import pages now download only when opened, cutting the first script from 1.17 MB to 539 KB; they still work offline, and a page that fails to download shows a clear Reload message.
 
 ## [0.1.0] - 2026-12-10
 

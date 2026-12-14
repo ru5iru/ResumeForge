@@ -16,7 +16,9 @@ function deps(overrides: Partial<SingleResumeBackupDeps> = {}): {
       getResume: vi.fn().mockResolvedValue({ ok: true, value: resume }),
       getOverride: vi.fn().mockResolvedValue({ ok: true, value: null }),
       listSnapshots: vi.fn().mockResolvedValue({ ok: true, value: [] }),
-      download: (artifact) => downloads.push(artifact),
+      download: (artifact) => {
+        downloads.push(artifact);
+      },
       ...overrides,
     },
   };

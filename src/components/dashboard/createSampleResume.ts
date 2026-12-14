@@ -1,12 +1,5 @@
 import type { ResumeDocument } from '../../modules/core';
-import { parseResume } from '../../modules/parser';
 import type { ResumeRepository, StorageResult } from '../../modules/storage';
-import {
-  acceptAllUnambiguous,
-  commitReviewedImport,
-  createInitialReviewState,
-  SAMPLE_RESUME_TXT_CONTENT,
-} from '../import';
 
 export const SAMPLE_RESUME_TITLE = 'Sample resume (Jordan Taylor)';
 
@@ -17,6 +10,17 @@ export const SAMPLE_RESUME_TITLE = 'Sample resume (Jordan Taylor)';
 export async function createSampleResume(
   repository: Pick<ResumeRepository, 'create'>,
 ): Promise<StorageResult<ResumeDocument>> {
+  // The parser and import review code are only needed on this click, so they load on demand.
+  const [{ parseResume }, importModule] = await Promise.all([
+    import('../../modules/parser'),
+    import('../import'),
+  ]);
+  const {
+    acceptAllUnambiguous,
+    commitReviewedImport,
+    createInitialReviewState,
+    SAMPLE_RESUME_TXT_CONTENT,
+  } = importModule;
   const reviewed = acceptAllUnambiguous(
     createInitialReviewState(parseResume(SAMPLE_RESUME_TXT_CONTENT)),
   );

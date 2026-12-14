@@ -1,4 +1,7 @@
-import { canExportCompiledPdf, type CompileUiStatus } from '../../components/preview';
+import {
+  canExportCompiledPdf,
+  type CompileUiStatus,
+} from '../../components/preview/previewCompileModel';
 import {
   hasValidPdfHeader,
   type CompiledPreviewArtifact,
