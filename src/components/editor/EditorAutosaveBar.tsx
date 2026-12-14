@@ -32,10 +32,12 @@ export interface EditorAutosaveBarProps {
   readonly quotaEstimate?: StorageQuotaEstimate | null;
   readonly conflictBusyAction?: 'reload' | 'duplicate' | null;
   readonly conflictErrorMessage?: string | null;
+  readonly savingNewCopy?: boolean;
   readonly onRetrySave: () => void;
   readonly onExportDraft: () => void;
   readonly onReloadLatest: () => void;
   readonly onSaveAsDuplicate: () => void;
+  readonly onSaveAsNewCopy?: () => void;
   readonly onDismissConflict: () => void;
 }
 
@@ -47,13 +49,16 @@ export function EditorAutosaveBar({
   quotaEstimate = null,
   conflictBusyAction = null,
   conflictErrorMessage = null,
+  savingNewCopy = false,
   onRetrySave,
   onExportDraft,
   onReloadLatest,
   onSaveAsDuplicate,
+  onSaveAsNewCopy,
   onDismissConflict,
 }: EditorAutosaveBarProps) {
   const isConflict = saveError?.kind === 'conflict';
+  const isDeletedElsewhere = saveError?.kind === 'not_found';
 
   return (
     <div data-slot="editor-autosave-bar" className="flex flex-col gap-3">
@@ -91,6 +96,37 @@ export function EditorAutosaveBar({
           </Button>
         </div>
       </div>
+
+      {isDeletedElsewhere ? (
+        <div
+          role="alert"
+          data-slot="deleted-elsewhere-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger/40 bg-danger-bg px-4 py-3 text-xs text-text"
+        >
+          <p className="m-0">
+            <strong className="font-medium text-danger">
+              This resume was deleted in another tab or window.
+            </strong>{' '}
+            Your typed edits are still on this screen — save them as a new copy so nothing is lost.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {onSaveAsNewCopy ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                loading={savingNewCopy}
+                onClick={onSaveAsNewCopy}
+              >
+                Save as new copy
+              </Button>
+            ) : null}
+            <Button type="button" variant="secondary" size="sm" onClick={onExportDraft}>
+              Export draft (JSON)
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       <StorageQuotaBanner
         error={saveError}

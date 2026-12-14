@@ -2426,7 +2426,7 @@
     ],
     "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7). Plan: AUDIT_FIX_PLAN.md, RF-221",
     "acceptance": "Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-222",
