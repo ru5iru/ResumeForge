@@ -118,7 +118,10 @@ export function EditorPage() {
     readonly error: string | null;
   }>({ forId: null, error: null });
   const [creating, setCreating] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [panelStatus, setPanelStatus] = useState<{
+    readonly scope: EditorSectionId | 'design';
+    readonly text: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -195,6 +198,19 @@ export function EditorPage() {
     actionError ??
     saveError?.message ??
     (resumeId && loadResult.forId === resumeId ? loadResult.error : null);
+  const hasSaveError =
+    Boolean(errorMessage) || saveStatus === 'error' || autosaveStatus === 'error';
+
+  const getScopedStatus = (scope: EditorSectionId | 'design'): string | null => {
+    if (hasSaveError || !panelStatus || panelStatus.scope !== scope) {
+      return null;
+    }
+    return panelStatus.text;
+  };
+
+  const clearPanelStatus = useCallback(() => {
+    setPanelStatus(null);
+  }, []);
 
   useEffect(() => {
     if (!document) {
@@ -217,6 +233,7 @@ export function EditorPage() {
         const currentToken = useEditorStore.getState().sessionToken;
         if (state.status === 'error' && state.error) {
           useEditorStore.getState().applySaveError(state.error, currentToken);
+          setPanelStatus(null);
           setActionError(state.error.message);
           if (state.error.kind === 'quota') {
             void getStorageQuotaEstimate().then((estimate) => setQuotaEstimate(estimate));
@@ -272,6 +289,7 @@ export function EditorPage() {
   const scheduleAutosave = useCallback((patch: UpdateResumePatch) => {
     lastPatchRef.current = patch;
     setActionError(null);
+    setPanelStatus(null);
     autosaveRef.current?.schedule(patch);
   }, []);
 
@@ -280,19 +298,25 @@ export function EditorPage() {
       if (autosaveRef.current?.getState().hasPendingChanges) {
         void autosaveRef.current.flush();
       }
+      setPanelStatus(null);
+      setActionError(null);
       setActiveSection(nextSection);
     },
     [setActiveSection],
   );
 
-  async function persistPatch(patch: UpdateResumePatch, messagePrefix: string) {
+  async function persistPatch(
+    patch: UpdateResumePatch,
+    messagePrefix: string,
+    scope: EditorSectionId | 'design' | null = activeSection,
+  ) {
     if (!document || saving) {
       return null;
     }
     const token = sessionToken;
     lastPatchRef.current = patch;
     setActionError(null);
-    setStatusMessage(null);
+    setPanelStatus(null);
 
     if (autosaveRef.current?.getState().hasPendingChanges) {
       const flushResult = await autosaveRef.current.flush();
@@ -308,11 +332,14 @@ export function EditorPage() {
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
       autosaveRef.current?.syncRevision(result.value.revision);
-      setStatusMessage(messagePrefix);
+      if (scope !== null) {
+        setPanelStatus({ scope, text: messagePrefix });
+      }
       return result.value;
     }
 
     useEditorStore.getState().applySaveError(result.error, token);
+    setPanelStatus(null);
     setActionError(result.error.message);
     if (result.error.kind === 'quota') {
       void getStorageQuotaEstimate().then((estimate) => setQuotaEstimate(estimate));
@@ -353,7 +380,8 @@ export function EditorPage() {
       useEditorStore.getState().openResume(result.value);
       autosaveRef.current?.syncRevision(result.value.revision);
       setActionError(null);
-      setStatusMessage(`Reloaded latest revision ${result.value.revision}`);
+      setPanelStatus(null);
+      setHeaderNotice({ kind: 'status', text: 'Reloaded the latest saved version.' });
     } else {
       setConflictErrorMessage(result.error.message);
     }
@@ -389,18 +417,19 @@ export function EditorPage() {
   }
 
   async function handleSaveContact(contact: Contact) {
-    await persistPatch({ contact }, 'Saved contact');
+    await persistPatch({ contact }, 'Saved contact', 'contact');
   }
 
   async function handleSaveSummary(summary: string | undefined) {
     await persistPatch(
       { summary },
       summary === undefined ? 'Excluded blank summary' : 'Saved summary',
+      'summary',
     );
   }
 
   async function handleSaveExperience(nextEntries: ExperienceEntry[], messagePrefix: string) {
-    return persistPatch({ experience: nextEntries }, messagePrefix);
+    return persistPatch({ experience: nextEntries }, messagePrefix, 'experience');
   }
 
   async function handleRemoveRole(id: string) {
@@ -484,19 +513,23 @@ export function EditorPage() {
   }
 
   async function handleSaveEducation(nextEntries: EducationEntry[]) {
-    await persistPatch({ education: nextEntries }, 'Saved education');
+    await persistPatch({ education: nextEntries }, 'Saved education', 'education');
   }
 
   async function handleSaveSkills(nextSkills: SkillCategory[]) {
-    await persistPatch({ skills: nextSkills }, 'Saved skills');
+    await persistPatch({ skills: nextSkills }, 'Saved skills', 'skills');
   }
 
   async function handleSaveProjects(nextProjects: ProjectEntry[]) {
-    await persistPatch({ projects: nextProjects }, 'Saved projects');
+    await persistPatch({ projects: nextProjects }, 'Saved projects', 'projects');
   }
 
   async function handleSaveCertifications(nextCertifications: CertificationEntry[]) {
-    await persistPatch({ certifications: nextCertifications }, 'Saved certifications');
+    await persistPatch(
+      { certifications: nextCertifications },
+      'Saved certifications',
+      'certifications',
+    );
   }
 
   async function handleSaveOptionalList(kind: OptionalListSectionKind, nextItems: BulletItem[]) {
@@ -506,7 +539,7 @@ export function EditorPage() {
         : kind === 'languages'
           ? { languages: nextItems }
           : { publications: nextItems };
-    await persistPatch(patch, `Saved ${kind}`);
+    await persistPatch(patch, `Saved ${kind}`, kind);
   }
 
   async function handleSaveCustomSections(
@@ -523,6 +556,7 @@ export function EditorPage() {
         hiddenSections: nextHiddenSections,
       },
       messagePrefix,
+      selectSection ?? activeSection,
     );
     if (saved && selectSection) {
       setActiveSection(selectSection);
@@ -533,15 +567,15 @@ export function EditorPage() {
   async function handleToggleSectionVisibility(sectionKey: SectionKey) {
     if (!document) return;
     const nextHidden = toggleSectionVisibility(document.hiddenSections, sectionKey);
-    await persistPatch({ hiddenSections: nextHidden }, 'Updated section visibility');
+    await persistPatch({ hiddenSections: nextHidden }, 'Updated section visibility', 'design');
   }
 
   async function handleReorderSections(nextSectionOrder: SectionKey[]) {
-    await persistPatch({ sectionOrder: nextSectionOrder }, 'Updated section order');
+    await persistPatch({ sectionOrder: nextSectionOrder }, 'Updated section order', 'design');
   }
 
   async function handleSaveLayout(nextLayout: LayoutSettings) {
-    await persistPatch({ layout: nextLayout }, 'Saved formatting settings');
+    await persistPatch({ layout: nextLayout }, 'Saved formatting settings', 'design');
   }
 
   async function handleSelectInlineTemplate(nextTemplateId: TemplateId) {
@@ -576,6 +610,7 @@ export function EditorPage() {
     const saved = await persistPatch(
       { layout: evaluation.nextLayout },
       `Applied ${nextTemplateId} template`,
+      'design',
     );
     if (saved) {
       setPendingAutoCompileTemplateId(nextTemplateId);
@@ -597,7 +632,8 @@ export function EditorPage() {
     useEditorStore.getState().openResume(restored);
     autosaveRef.current?.syncRevision(restored.revision);
     setActionError(null);
-    setStatusMessage('Restored a saved version');
+    setPanelStatus(null);
+    setHeaderNotice({ kind: 'status', text: 'Restored a saved version.' });
   }
 
   async function handleConfirmRename(title: string) {
@@ -606,7 +642,7 @@ export function EditorPage() {
     }
     setRenaming(true);
     setRenameError(null);
-    const saved = await persistPatch({ title }, 'Renamed');
+    const saved = await persistPatch({ title }, 'Renamed', null);
     setRenaming(false);
     if (saved) {
       setRenameOpen(false);
@@ -752,7 +788,7 @@ export function EditorPage() {
           onRetrySave={() => void handleRetrySave()}
           onExportDraft={() => {
             triggerJsonDraftDownload(document);
-            setStatusMessage('Exported latest local draft (JSON)');
+            setHeaderNotice({ kind: 'status', text: 'Exported latest local draft (JSON)' });
           }}
           onReloadLatest={() => void handleReloadLatestFromConflict()}
           onSaveAsDuplicate={() => void handleSaveDuplicateFromConflict()}
@@ -825,9 +861,9 @@ export function EditorPage() {
         sidebarExtras={
           document ? (
             <div className="flex flex-col gap-4">
-              {statusMessage ? (
+              {getScopedStatus('design') ? (
                 <p role="status" className="m-0 text-xs font-medium text-success">
-                  {statusMessage}
+                  {getScopedStatus('design')}
                 </p>
               ) : null}
               <FormattingSettingsForm
@@ -880,27 +916,29 @@ export function EditorPage() {
               key={`${document.id}:${sessionToken}`}
               initialContact={document.contact}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('contact')}
               errorMessage={errorMessage}
               onSaveContact={(contact) => void handleSaveContact(contact)}
               onDraftChange={(contact) => scheduleAutosave({ contact })}
+              onClearStatus={clearPanelStatus}
             />
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
               key={`${document.id}:${sessionToken}`}
               initialSummary={document.summary}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('summary')}
               errorMessage={errorMessage}
               onSaveSummary={(summary) => void handleSaveSummary(summary)}
               onDraftChange={(summary) => scheduleAutosave({ summary })}
+              onClearStatus={clearPanelStatus}
             />
           ) : document && activeSection === 'experience' ? (
             <ExperienceList
               key={document.id}
               entries={document.experience}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('experience')}
               errorMessage={errorMessage}
               onAddRole={() =>
                 void handleSaveExperience(
@@ -965,7 +1003,7 @@ export function EditorPage() {
               key={`${document.id}:${sessionToken}`}
               initialEntries={document.education}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('education')}
               errorMessage={errorMessage}
               onSaveEducation={(nextEntries) => void handleSaveEducation(nextEntries)}
               onDraftChange={(nextEntries) => scheduleAutosave({ education: nextEntries })}
@@ -975,7 +1013,7 @@ export function EditorPage() {
               key={`${document.id}:${sessionToken}`}
               initialCategories={document.skills}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('skills')}
               errorMessage={errorMessage}
               onSaveSkills={(nextSkills) => void handleSaveSkills(nextSkills)}
               onDraftChange={(nextSkills) => scheduleAutosave({ skills: nextSkills })}
@@ -985,7 +1023,7 @@ export function EditorPage() {
               key={`${document.id}:${sessionToken}`}
               initialEntries={document.projects}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('projects')}
               errorMessage={errorMessage}
               onSaveProjects={(nextProjects) => void handleSaveProjects(nextProjects)}
               onDraftChange={(nextProjects) => scheduleAutosave({ projects: nextProjects })}
@@ -995,7 +1033,7 @@ export function EditorPage() {
               key={`${document.id}:${sessionToken}`}
               initialEntries={document.certifications}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus('certifications')}
               errorMessage={errorMessage}
               onSaveCertifications={(nextEntries) => void handleSaveCertifications(nextEntries)}
               onDraftChange={(nextEntries) => scheduleAutosave({ certifications: nextEntries })}
@@ -1009,7 +1047,7 @@ export function EditorPage() {
               kind={activeSection}
               initialItems={document[activeSection]}
               saving={saving}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus(activeSection)}
               errorMessage={errorMessage}
               onSaveItems={(nextItems) => void handleSaveOptionalList(activeSection, nextItems)}
               onDraftChange={(nextItems) => scheduleAutosave({ [activeSection]: nextItems })}
@@ -1043,7 +1081,7 @@ export function EditorPage() {
                   section={targetCustom}
                   allCustomSections={document.customSections}
                   saving={saving}
-                  statusMessage={statusMessage}
+                  statusMessage={getScopedStatus(activeSection)}
                   errorMessage={errorMessage}
                   onSaveCustomSections={(nextCustomSections) =>
                     void handleSaveCustomSections(
@@ -1067,12 +1105,12 @@ export function EditorPage() {
               loading={loading}
               saving={saving}
               creating={creating}
-              statusMessage={statusMessage}
+              statusMessage={getScopedStatus(activeSection)}
               errorMessage={errorMessage}
               onCreateBlank={() => void handleCreateBlankManually()}
               onChangeDocument={(next) => {
                 applyLocalEdit(() => next);
-                if (statusMessage) setStatusMessage(null);
+                clearPanelStatus();
               }}
               onSaveDocument={(event) => void handleSaveManual(event)}
             />

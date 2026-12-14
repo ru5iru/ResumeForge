@@ -31,6 +31,7 @@ export interface SummaryFormProps {
   errorMessage?: string | null;
   onSaveSummary: (summary: string | undefined) => void | Promise<void>;
   onDraftChange?: (summary: string | undefined) => void;
+  onClearStatus?: () => void;
 }
 
 export function SummaryForm({
@@ -40,6 +41,7 @@ export function SummaryForm({
   errorMessage,
   onSaveSummary,
   onDraftChange,
+  onClearStatus,
 }: SummaryFormProps) {
   const {
     control,
@@ -87,13 +89,29 @@ export function SummaryForm({
     onDraftChange(result.summary);
   }, [isDirty, onDraftChange, watchedSummary]);
 
-  const submitHandler = handleSubmit(async (values) => {
-    const result = validateSummaryForm(values);
-    if (result.ok) {
-      await onSaveSummary(result.summary);
-      reset({ summary: result.summary ?? '' });
+  useEffect(() => {
+    if (isDirty) {
+      onClearStatus?.();
     }
-  });
+  }, [isDirty, onClearStatus]);
+
+  const submitHandler = handleSubmit(
+    async (values) => {
+      const result = validateSummaryForm(values);
+      if (result.ok) {
+        await onSaveSummary(result.summary);
+        reset({ summary: result.summary ?? '' });
+      } else {
+        onClearStatus?.();
+      }
+    },
+    () => {
+      onClearStatus?.();
+    },
+  );
+
+  const hasFieldErrors = Object.keys(errors).length > 0;
+  const visibleStatusMessage = !isDirty && !hasFieldErrors && !errorMessage ? statusMessage : null;
 
   return (
     <section
@@ -143,9 +161,9 @@ export function SummaryForm({
           </p>
         ) : null}
 
-        {statusMessage ? (
+        {visibleStatusMessage ? (
           <p role="status" className="m-0 text-xs font-medium text-success">
-            {statusMessage}
+            {visibleStatusMessage}
           </p>
         ) : null}
 

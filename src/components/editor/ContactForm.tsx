@@ -64,6 +64,7 @@ export interface ContactFormProps {
   errorMessage?: string | null;
   onSaveContact: (contact: Contact) => void | Promise<void>;
   onDraftChange?: (contact: Contact) => void;
+  onClearStatus?: () => void;
 }
 
 export function ContactForm({
@@ -73,6 +74,7 @@ export function ContactForm({
   errorMessage,
   onSaveContact,
   onDraftChange,
+  onClearStatus,
 }: ContactFormProps) {
   const {
     control,
@@ -142,13 +144,29 @@ export function ContactForm({
     onDraftChange(result.contact);
   }, [isDirty, onDraftChange, watchedValues]);
 
-  const submitHandler = handleSubmit(async (values) => {
-    const result = validateAndNormalizeContactForm(values);
-    if (result.ok) {
-      await onSaveContact(result.contact);
-      reset(contactToFormValues(result.contact));
+  useEffect(() => {
+    if (isDirty) {
+      onClearStatus?.();
     }
-  });
+  }, [isDirty, onClearStatus]);
+
+  const submitHandler = handleSubmit(
+    async (values) => {
+      const result = validateAndNormalizeContactForm(values);
+      if (result.ok) {
+        await onSaveContact(result.contact);
+        reset(contactToFormValues(result.contact));
+      } else {
+        onClearStatus?.();
+      }
+    },
+    () => {
+      onClearStatus?.();
+    },
+  );
+
+  const hasFieldErrors = Object.keys(errors).length > 0;
+  const visibleStatusMessage = !isDirty && !hasFieldErrors && !errorMessage ? statusMessage : null;
 
   return (
     <section
@@ -364,9 +382,9 @@ export function ContactForm({
           </p>
         ) : null}
 
-        {statusMessage ? (
+        {visibleStatusMessage ? (
           <p role="status" className="m-0 text-xs font-medium text-success">
-            {statusMessage}
+            {visibleStatusMessage}
           </p>
         ) : null}
 

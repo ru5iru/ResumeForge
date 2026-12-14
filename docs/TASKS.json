@@ -2404,7 +2404,7 @@
     ],
     "deliverable": "Show one status line per save, scoped to its panel; remove Saved contact (revision 2) after a Summary failure (U5). Plan: AUDIT_FIX_PLAN.md, RF-219",
     "acceptance": "A failed save never appears together with a success message from an earlier save; messages clear on the next edit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-220",
