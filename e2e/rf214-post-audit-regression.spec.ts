@@ -124,22 +124,36 @@ test.describe('RF-214: post-audit regression journeys', () => {
     const bytes = readFileSync((await download.path())!);
     expect(bytes.subarray(0, 5).toString('ascii')).toBe('%PDF-');
 
-    const dir = mkdtempSync(join(tmpdir(), 'rf214-'));
-    const pdfPath = join(dir, 'resume.pdf');
-    writeFileSync(pdfPath, bytes);
-    const pdfText = execFileSync('pdftotext', ['-layout', pdfPath, '-'], { encoding: 'utf8' });
-
+    // The app-side anchors must be in the ATS panel regardless of the host tools.
     for (const anchor of ['Grace Hopper', 'grace.hopper@example.invalid', 'COBOL']) {
-      expect(pdfText).toContain(anchor);
       expect(panelText).toContain(anchor);
     }
-    // Every word poppler reads from the downloaded file is also read by the ATS panel.
-    const inPdf = words(pdfText);
-    const inPanel = words(panelText);
-    const missing = [...inPdf].filter((word) => !inPanel.has(word));
-    expect(missing, `words in the PDF the ATS panel did not read: ${missing.join(', ')}`).toEqual(
-      [],
-    );
+
+    // Compare with an independent reader (poppler) when it is installed, as the interop test does.
+    let pdfText: string | null = null;
+    try {
+      const dir = mkdtempSync(join(tmpdir(), 'rf214-'));
+      const pdfPath = join(dir, 'resume.pdf');
+      writeFileSync(pdfPath, bytes);
+      pdfText = execFileSync('pdftotext', ['-layout', pdfPath, '-'], { encoding: 'utf8' });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      test.info().annotations.push({
+        type: 'skipped-check',
+        description: 'pdftotext (poppler-utils) is not installed; PDF text equality not compared.',
+      });
+    }
+    if (pdfText !== null) {
+      for (const anchor of ['Grace Hopper', 'grace.hopper@example.invalid', 'COBOL']) {
+        expect(pdfText).toContain(anchor);
+      }
+      // Every word poppler reads from the downloaded file is also read by the ATS panel.
+      const inPanel = words(panelText);
+      const missing = [...words(pdfText)].filter((word) => !inPanel.has(word));
+      expect(missing, `words in the PDF the ATS panel did not read: ${missing.join(', ')}`).toEqual(
+        [],
+      );
+    }
   });
 
   test.describe('offline reload', () => {
