@@ -9,9 +9,9 @@ test('supports offline PWA manifest, IndexedDB persistence, and hash-route navig
 
   // 1. Online bootstrap: initialize IndexedDB and verify installable manifest
   await page.goto('/#/settings');
-  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toContainText(
-    'IndexedDB ready · 6 object stores',
-  );
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Local browser storage ready' }),
+  ).toBeVisible();
 
   const manifestOk = await page.evaluate(async () => {
     const res = await fetch('/manifest.webmanifest');
@@ -25,7 +25,9 @@ test('supports offline PWA manifest, IndexedDB persistence, and hash-route navig
   await page.goto('/#/editor');
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
   await page.goto('/#/settings');
-  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Local browser storage ready' }),
+  ).toBeVisible();
 
   // 2. Switch browser context completely offline
   await context.setOffline(true);
@@ -65,9 +67,9 @@ test('supports offline PWA manifest, IndexedDB persistence, and hash-route navig
   await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
 
   await page.goto('/#/settings');
-  await expect(page.getByRole('status').filter({ hasText: 'IndexedDB ready' })).toContainText(
-    'IndexedDB ready · 6 object stores',
-  );
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Local browser storage ready' }),
+  ).toBeVisible();
 
   // 5. Reopen / verify persisted record survived offline navigation and clean up
   const readBackTitle = await page.evaluate(async (id) => {

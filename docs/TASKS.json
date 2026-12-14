@@ -2415,7 +2415,7 @@
     ],
     "deliverable": "Unique default titles, template and first-line preview on each card, local-time dates, and a short undo or trash for deleted resumes (U6). Plan: AUDIT_FIX_PLAN.md, RF-220",
     "acceptance": "Three new resumes can be told apart at a glance; a deleted resume can be restored for at least 10 seconds or from trash.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-221",
@@ -2426,7 +2426,7 @@
     ],
     "deliverable": "Replace the Start blank resume manually screen for an unknown ID with a clear not found message and a Back to dashboard action; when a save fails because another tab deleted the resume, offer Save as new copy (U7). Plan: AUDIT_FIX_PLAN.md, RF-221",
     "acceptance": "Opening a deleted ID and saving after a cross-tab delete both end in a clear message and a way to keep the typed content.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-222",
@@ -2437,7 +2437,7 @@
     ],
     "deliverable": "Plain-language message for private browsing or disabled storage with likely causes and steps, disabled create actions, a download-your-work option, and no Offline ready claim in that state (U8). Plan: AUDIT_FIX_PLAN.md, RF-222",
     "acceptance": "With IndexedDB unavailable, every screen explains why saving is off and how to continue, with no technical wording.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-223",
@@ -2448,7 +2448,7 @@
     ],
     "deliverable": "Request persistent storage with an explanation after the first save, show last backup date on Dashboard and Settings, and remind after 30 days or before large edits when never backed up (U9). Plan: AUDIT_FIX_PLAN.md, RF-223",
     "acceptance": "A user who has never exported sees one dismissible reminder; persistent storage status is visible without opening Settings.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-224",
@@ -2459,7 +2459,7 @@
     ],
     "deliverable": "Touch targets of at least 44 px, input text of at least 16 px, section tabs that wrap or show a scroll cue, a sticky Preview shortcut, and a shorter page (U10). Plan: AUDIT_FIX_PLAN.md, RF-224",
     "acceptance": "On a 390 px phone no control is under 44 px, nothing zooms on focus, and the preview is one tap away.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-225",

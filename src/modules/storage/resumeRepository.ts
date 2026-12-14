@@ -21,8 +21,16 @@ import {
   type ResumeValidationIssue,
   type SectionKey,
   type SkillsSection,
+  type SourceOverride,
+  type VersionSnapshot,
 } from '../core';
-import { DB_SCHEMA_VERSION, getDefaultDatabase, type ResumeForgeDatabase } from './db';
+import {
+  DB_SCHEMA_VERSION,
+  getDefaultDatabase,
+  type DraftRecord,
+  type ResumeForgeDatabase,
+  type StoredArtifactRecord,
+} from './db';
 import { openAndMigrateDatabase } from './migrations';
 
 export type StorageError =
@@ -71,6 +79,29 @@ export interface DeleteResumeResult {
   readonly deletedArtifacts: number;
   readonly deletedSourceOverrides: number;
   readonly deletedDrafts: number;
+}
+
+export interface DeletedResumeBundle {
+  readonly resume: ResumeDocument;
+  readonly versions: ReadonlyArray<VersionSnapshot>;
+  readonly artifacts: ReadonlyArray<StoredArtifactRecord>;
+  readonly sourceOverride: SourceOverride | null;
+  readonly draft: DraftRecord | null;
+}
+
+export function pickUniqueDefaultTitle(
+  existingTitles: ReadonlyArray<string>,
+  base = 'Untitled Resume',
+): string {
+  const normalized = new Set(existingTitles.map((title) => title.trim().toLocaleLowerCase()));
+  if (!normalized.has(base.toLocaleLowerCase())) {
+    return base;
+  }
+  let counter = 2;
+  while (normalized.has(`${base} ${counter}`.toLocaleLowerCase())) {
+    counter += 1;
+  }
+  return `${base} ${counter}`;
 }
 
 export interface ResumeRepository {
@@ -250,7 +281,8 @@ export function mapStorageError(error: unknown): StorageError {
   }
   return {
     kind: 'storage',
-    message: 'Local IndexedDB storage operation failed.',
+    message:
+      'Could not save to this browser. Check that you are not in a private window and that site data is allowed.',
   };
 }
 
@@ -272,10 +304,17 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
         ...customSections.map((section) => toCustomSectionKey(section.id)),
       ];
 
+      const resolvedTitle =
+        input.title !== undefined
+          ? input.title
+          : pickUniqueDefaultTitle(
+              (await target.resumes.toArray()).map((existing) => existing.title),
+            );
+
       const candidate = {
         schemaVersion: RESUME_SCHEMA_VERSION,
         id: createId(),
-        title: input.title ?? 'Untitled Resume',
+        title: resolvedTitle,
         revision: 1,
         createdAt: now,
         updatedAt: now,
@@ -655,6 +694,95 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
       }
     },
   };
+}
+
+export async function captureResumeBundle(
+  id: string,
+  db?: ResumeForgeDatabase,
+): Promise<StorageResult<DeletedResumeBundle>> {
+  const dbResult = await openReadyDatabase(db ?? getDefaultDatabase());
+  if (!dbResult.ok) {
+    return dbResult;
+  }
+  const target = dbResult.value;
+  try {
+    return await target.transaction(
+      'r',
+      [target.resumes, target.sourceOverrides, target.versions, target.artifacts, target.drafts],
+      async () => {
+        const resume = await target.resumes.get(id);
+        if (!resume) {
+          return {
+            ok: false,
+            error: {
+              kind: 'not_found',
+              message: 'Resume record was not found.',
+            },
+          };
+        }
+        const versions = await target.versions.where('resumeId').equals(id).toArray();
+        const artifacts = await target.artifacts.where('resumeId').equals(id).toArray();
+        const sourceOverride = (await target.sourceOverrides.get(id)) ?? null;
+        const draft = (await target.drafts.get(id)) ?? null;
+        return {
+          ok: true,
+          value: {
+            resume: structuredClone(resume),
+            versions: structuredClone(versions),
+            artifacts: structuredClone(artifacts),
+            sourceOverride: sourceOverride ? structuredClone(sourceOverride) : null,
+            draft: draft ? structuredClone(draft) : null,
+          },
+        };
+      },
+    );
+  } catch (error) {
+    return {
+      ok: false,
+      error: mapStorageError(error),
+    };
+  }
+}
+
+export async function restoreResumeBundle(
+  bundle: DeletedResumeBundle,
+  db?: ResumeForgeDatabase,
+): Promise<StorageResult<ResumeDocument>> {
+  const dbResult = await openReadyDatabase(db ?? getDefaultDatabase());
+  if (!dbResult.ok) {
+    return dbResult;
+  }
+  const target = dbResult.value;
+  try {
+    return await target.transaction(
+      'rw',
+      [target.resumes, target.sourceOverrides, target.versions, target.artifacts, target.drafts],
+      async () => {
+        await target.resumes.put(structuredClone(bundle.resume));
+        if (bundle.versions.length > 0) {
+          await target.versions.bulkPut(structuredClone([...bundle.versions]));
+        }
+        if (bundle.artifacts.length > 0) {
+          await target.artifacts.bulkPut(structuredClone([...bundle.artifacts]));
+        }
+        if (bundle.sourceOverride) {
+          await target.sourceOverrides.put(structuredClone(bundle.sourceOverride));
+        }
+        if (bundle.draft) {
+          await target.drafts.put(structuredClone(bundle.draft));
+        }
+        return {
+          ok: true,
+          value: structuredClone(bundle.resume),
+        };
+      },
+    );
+  } catch (error) {
+    return {
+      ok: false,
+      error: mapStorageError(error),
+    };
+  }
 }
 
 export const resumeRepository: ResumeRepository = createResumeRepository();

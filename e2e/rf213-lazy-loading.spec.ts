@@ -81,7 +81,7 @@ test.describe('RF-213: heavy modules load on demand and still work offline', () 
       await page.goto(`${origin}${PREFIX}#/templates`);
       await expect(page.getByRole('heading', { level: 1, name: /Templates/ })).toBeVisible();
       await page.goto(`${origin}${PREFIX}#/editor/does-not-exist`);
-      await expect(page.getByText(/No saved resume was found/).first()).toBeVisible();
+      await expect(page.getByText(/doesn't exist or was deleted/).first()).toBeVisible();
     } finally {
       server.close();
     }

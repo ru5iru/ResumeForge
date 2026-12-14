@@ -45,13 +45,48 @@ export function ManualEntryStarter({
   }
 
   if (!document) {
+    if (resumeId) {
+      return (
+        <div
+          data-slot="resume-not-found"
+          className="rounded-md border border-border bg-surface p-6 shadow-sm"
+        >
+          <h2 className="mt-0 mb-2 text-base font-medium text-text">Resume not found</h2>
+          <p className="mt-0 mb-4 text-sm text-text-secondary">
+            This resume doesn&apos;t exist or was deleted. Return to your dashboard to open another
+            resume or create a new one.
+          </p>
+          {errorMessage ? (
+            <p
+              role="alert"
+              className="mt-0 mb-3 rounded-sm border border-danger bg-danger-bg px-3 py-2 text-xs text-danger"
+            >
+              {errorMessage}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={APP_ROUTES.dashboard}
+              className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Back to dashboard
+            </Link>
+            <Link
+              to={APP_ROUTES.create}
+              className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Create a new resume
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="rounded-md border border-border bg-surface p-6 shadow-sm">
         <h2 className="mt-0 mb-2 text-base font-medium text-text">Manual resume editor</h2>
         <p className="mt-0 mb-4 text-sm text-text-secondary">
-          {resumeId
-            ? 'No saved resume was found at this address. You can start a blank resume instead.'
-            : 'Start directly with a blank canonical resume. No text import, parser, or AI is required.'}
+          Start directly with a blank canonical resume. No text import, parser, or AI is required.
         </p>
         {errorMessage ? (
           <p

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatLocalTimestamp } from '../../modules/core';
 import type { StorageQuotaEstimate } from '../../modules/storage';
 import { Button, Input } from '../ui';
 import {
@@ -12,6 +13,7 @@ export interface StorageSettingsPanelProps {
   readonly quotaEstimate: StorageQuotaEstimate | null;
   readonly persisted: boolean | null;
   readonly persistApiSupported: boolean;
+  readonly lastBackupAt?: string | null;
   readonly busy?: boolean;
   readonly statusMessage?: string | null;
   readonly onRefreshEstimate: () => void;
@@ -23,6 +25,7 @@ export function StorageSettingsPanel({
   quotaEstimate,
   persisted,
   persistApiSupported,
+  lastBackupAt = null,
   busy = false,
   statusMessage = null,
   onRefreshEstimate,
@@ -53,6 +56,9 @@ export function StorageSettingsPanel({
               className="m-0 text-sm text-text-secondary tabular-nums"
             >
               {describeQuotaEstimate(quotaEstimate)}
+            </p>
+            <p data-slot="settings-last-backup" className="mt-2 mb-0 text-xs text-text-secondary">
+              Last backup: {lastBackupAt ? formatLocalTimestamp(lastBackupAt) : 'Never backed up'}
             </p>
           </div>
           <div>

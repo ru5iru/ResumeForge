@@ -63,6 +63,7 @@ import { useEditorStore } from '../../modules/editor';
 import { registerUpdateActivity } from '../../modules/offline';
 import {
   createAutosaveService,
+  ensurePersistentStorageRequestedOnce,
   getStorageQuotaEstimate,
   resolveConflictByDuplicate,
   resolveConflictByReload,
@@ -112,6 +113,7 @@ export function EditorPage() {
   const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
   const [conflictBusyAction, setConflictBusyAction] = useState<'reload' | 'duplicate' | null>(null);
   const [conflictErrorMessage, setConflictErrorMessage] = useState<string | null>(null);
+  const [savingNewCopy, setSavingNewCopy] = useState(false);
 
   const [loadResult, setLoadResult] = useState<{
     readonly forId: string | null;
@@ -233,6 +235,7 @@ export function EditorPage() {
         const currentToken = useEditorStore.getState().sessionToken;
         useEditorStore.getState().applySavedDocument(savedDoc, currentToken);
         setActionError(null);
+        void ensurePersistentStorageRequestedOnce();
       },
       onStateChange: (state) => {
         setAutosaveStatus(state.status);
@@ -338,6 +341,7 @@ export function EditorPage() {
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
       autosaveRef.current?.syncRevision(result.value.revision);
+      void ensurePersistentStorageRequestedOnce();
       if (scope !== null) {
         setPanelStatus({ scope, text: messagePrefix });
       }
@@ -403,6 +407,51 @@ export function EditorPage() {
       void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
     } else {
       setConflictErrorMessage(result.error.message);
+    }
+  }
+
+  async function handleSaveAsNewCopy() {
+    if (!document || savingNewCopy) return;
+    setSavingNewCopy(true);
+    setActionError(null);
+    const pending = lastPatchRef.current;
+    const mergedTitle = (pending?.title ?? document.title).trim();
+    const copyTitle =
+      mergedTitle.length > 0 ? `${mergedTitle} (Recovered copy)` : 'Recovered Resume';
+    const result = await resumeRepository.create({
+      title: copyTitle.slice(0, 200),
+      contact: pending?.contact ?? document.contact,
+      ...(pending && 'summary' in pending
+        ? pending.summary !== undefined
+          ? { summary: pending.summary }
+          : {}
+        : document.summary !== undefined
+          ? { summary: document.summary }
+          : {}),
+      experience: pending?.experience ?? document.experience,
+      education: pending?.education ?? document.education,
+      skills: pending?.skills ?? document.skills,
+      projects: pending?.projects ?? document.projects,
+      certifications: pending?.certifications ?? document.certifications,
+      achievements: pending?.achievements ?? document.achievements,
+      languages: pending?.languages ?? document.languages,
+      publications: pending?.publications ?? document.publications,
+      customSections: pending?.customSections ?? document.customSections,
+      sectionOrder: pending?.sectionOrder ?? document.sectionOrder,
+      hiddenSections: pending?.hiddenSections ?? document.hiddenSections,
+      layout: pending?.layout ? { ...document.layout, ...pending.layout } : document.layout,
+    });
+    setSavingNewCopy(false);
+    if (result.ok) {
+      autosaveRef.current?.clearPending();
+      lastPatchRef.current = null;
+      setHeaderNotice({
+        kind: 'status',
+        text: `Saved your edits as a new copy: "${result.value.title}".`,
+      });
+      void navigate(`${APP_ROUTES.editor}/${result.value.id}`, { replace: true });
+    } else {
+      setActionError(result.error.message);
     }
   }
 
@@ -791,6 +840,7 @@ export function EditorPage() {
           quotaEstimate={quotaEstimate}
           conflictBusyAction={conflictBusyAction}
           conflictErrorMessage={conflictErrorMessage}
+          savingNewCopy={savingNewCopy}
           onRetrySave={() => void handleRetrySave()}
           onExportDraft={() => {
             triggerJsonDraftDownload(document);
@@ -798,6 +848,7 @@ export function EditorPage() {
           }}
           onReloadLatest={() => void handleReloadLatestFromConflict()}
           onSaveAsDuplicate={() => void handleSaveDuplicateFromConflict()}
+          onSaveAsNewCopy={() => void handleSaveAsNewCopy()}
           onDismissConflict={() => setConflictErrorMessage(null)}
         />
       ) : null}

@@ -8,6 +8,7 @@ export interface CreateResumeFormProps {
   readonly title: string;
   readonly pageSize: PageSize;
   readonly submitting?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
   readonly errorMessage?: string | null | undefined;
   readonly onTitleChange: (title: string) => void;
   readonly onPageSizeChange: (pageSize: PageSize) => void;
@@ -19,12 +20,14 @@ export function CreateResumeForm({
   title,
   pageSize,
   submitting = false,
+  disabled = false,
   errorMessage = null,
   onTitleChange,
   onPageSizeChange,
   onSubmit,
   onCancel,
 }: CreateResumeFormProps) {
+  const isDisabled = submitting || disabled;
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [titleTouched, setTitleTouched] = useState(false);
 
@@ -119,7 +122,7 @@ export function CreateResumeForm({
         <Button variant="secondary" disabled={submitting} onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" loading={submitting}>
+        <Button type="submit" variant="primary" loading={submitting} disabled={isDisabled}>
           Create blank resume
         </Button>
       </div>

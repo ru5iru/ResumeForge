@@ -92,3 +92,20 @@
   transition-duration: var(--rf-duration-fast);
   transition-timing-function: var(--rf-ease);
 }
+
+/* Mobile ergonomics (RF-224): prevent iOS Safari zoom on focus and enforce 44 px touch targets */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+  textarea,
+  select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  button,
+  a.rf-interactive,
+  summary,
+  [role='tab'] {
+    min-height: 44px;
+  }
+}

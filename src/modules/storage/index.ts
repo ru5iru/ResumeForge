@@ -44,9 +44,16 @@ export type {
   StorageManagerLike,
   StorageQuotaEstimate,
 } from './quotaRecovery';
-export { mapStorageError, resumeRepository } from './resumeRepository';
+export {
+  captureResumeBundle,
+  mapStorageError,
+  pickUniqueDefaultTitle,
+  restoreResumeBundle,
+  resumeRepository,
+} from './resumeRepository';
 export type {
   CreateResumeInput,
+  DeletedResumeBundle,
   DeleteResumeResult,
   DuplicateResumeOptions,
   ResumeRepository,
@@ -54,6 +61,20 @@ export type {
   StorageResult,
   UpdateResumePatch,
 } from './resumeRepository';
+export {
+  BACKUP_REMINDER_DAYS,
+  BACKUP_REMINDER_DISMISSED_KEY,
+  dismissBackupReminder,
+  ensurePersistentStorageRequestedOnce,
+  evaluateBackupReminder,
+  LAST_BACKUP_AT_KEY,
+  loadBackupReminderDismissedAt,
+  loadLastBackupAt,
+  PERSIST_REQUESTED_KEY,
+  recordBackupTimestamp,
+} from './dataSafetyNudges';
+export type { BackupReminderDecision, KeyValueStorageLike } from './dataSafetyNudges';
+export { isBrowserStorageAvailable } from './storageAvailability';
 export {
   createSourceOverrideRepository,
   sourceOverrideRepository,

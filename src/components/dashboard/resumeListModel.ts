@@ -58,4 +58,25 @@ export function filterAndSortResumes(
   }
 }
 
+export function getResumeCardPreview(resume: ResumeDocument): string {
+  const fullName = resume.contact.fullName.trim();
+  const firstSummaryLine =
+    resume.summary
+      ?.split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0) ?? '';
+  const firstRole = resume.experience[0];
+  const rolePreview =
+    firstRole && (firstRole.role.trim() || firstRole.company.trim())
+      ? [firstRole.role.trim(), firstRole.company.trim()].filter(Boolean).join(' at ')
+      : '';
+
+  const parts = [fullName, firstSummaryLine || rolePreview].filter((part) => part.length > 0);
+  if (parts.length === 0) {
+    return 'No details added yet';
+  }
+  const combined = parts.join(' — ');
+  return combined.length > 110 ? `${combined.slice(0, 107).trimEnd()}…` : combined;
+}
+
 export { formatLocalTimestamp } from '../../modules/core';

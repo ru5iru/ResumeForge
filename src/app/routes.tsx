@@ -11,8 +11,19 @@ import {
   ResumeList,
 } from '../components/dashboard';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
-import type { PageSize, ResumeDocument } from '../modules/core';
-import { resumeRepository } from '../modules/storage';
+import { Button } from '../components/ui';
+import { formatLocalTimestamp, type PageSize, type ResumeDocument } from '../modules/core';
+import {
+  captureResumeBundle,
+  dismissBackupReminder,
+  evaluateBackupReminder,
+  isBrowserStorageAvailable,
+  loadBackupReminderDismissedAt,
+  loadLastBackupAt,
+  restoreResumeBundle,
+  resumeRepository,
+  type DeletedResumeBundle,
+} from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { LazyPage } from './LazyPage';
 import { clearLastOpenedResumeId } from './lastOpenedResume';
@@ -41,6 +52,9 @@ function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pendingUndoDelete, setPendingUndoDelete] = useState<DeletedResumeBundle | null>(null);
+  const [restoringDeleted, setRestoringDeleted] = useState(false);
+  const undoDeleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [renameTarget, setRenameTarget] = useState<ResumeDocument | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -49,7 +63,13 @@ function DashboardPage() {
   const navigate = useNavigate();
   const [actionStatus, setActionStatus] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => loadLastBackupAt());
+  const [reminderDismissedAt, setReminderDismissedAt] = useState<string | null>(() =>
+    loadBackupReminderDismissedAt(),
+  );
+  const [persistedStorage, setPersistedStorage] = useState<boolean | null>(null);
   const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
+  const storageBlocked = !isBrowserStorageAvailable();
 
   const loadResumes = useCallback(async () => {
     setLoadingResumes(true);
@@ -132,11 +152,28 @@ function DashboardPage() {
     const outcome = await exportSingleResumeBackup(resume.id);
     setExportingId(null);
     if (outcome.ok) {
+      setLastBackupAt(loadLastBackupAt());
       setActionStatus(`Exported backup of "${resume.title}": ${outcome.filename}`);
     } else {
       setActionError(outcome.message);
     }
   }
+
+  const clearUndoDeleteWindow = useCallback(() => {
+    if (undoDeleteTimerRef.current !== null) {
+      clearTimeout(undoDeleteTimerRef.current);
+      undoDeleteTimerRef.current = null;
+    }
+    setPendingUndoDelete(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (undoDeleteTimerRef.current !== null) {
+        clearTimeout(undoDeleteTimerRef.current);
+      }
+    };
+  }, []);
 
   async function handleConfirmDelete(resume: ResumeDocument) {
     if (deleting) {
@@ -144,6 +181,7 @@ function DashboardPage() {
     }
     setDeleting(true);
     setDeleteError(null);
+    const captured = await captureResumeBundle(resume.id);
     const result = await resumeRepository.delete(resume.id);
     setDeleting(false);
 
@@ -152,9 +190,38 @@ function DashboardPage() {
       setDeleteTarget(null);
       setActionError(null);
       setActionStatus(`Deleted resume: ${resume.title}`);
+      if (captured.ok) {
+        if (undoDeleteTimerRef.current !== null) {
+          clearTimeout(undoDeleteTimerRef.current);
+        }
+        setPendingUndoDelete(captured.value);
+        undoDeleteTimerRef.current = setTimeout(() => {
+          undoDeleteTimerRef.current = null;
+          setPendingUndoDelete(null);
+        }, 15_000);
+      }
       await loadResumes();
     } else {
       setDeleteError(result.error.message);
+    }
+  }
+
+  async function handleUndoDelete() {
+    if (!pendingUndoDelete || restoringDeleted) {
+      return;
+    }
+    const bundle = pendingUndoDelete;
+    setRestoringDeleted(true);
+    setActionError(null);
+    const restored = await restoreResumeBundle(bundle);
+    setRestoringDeleted(false);
+
+    if (restored.ok) {
+      clearUndoDeleteWindow();
+      setActionStatus(`Restored resume: ${restored.value.title}`);
+      await loadResumes();
+    } else {
+      setActionError(restored.error.message);
     }
   }
 
@@ -174,6 +241,36 @@ function DashboardPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (storageBlocked || typeof navigator === 'undefined' || !navigator.storage?.persisted) {
+      return;
+    }
+    let active = true;
+    void navigator.storage
+      .persisted()
+      .then((granted) => {
+        if (active) setPersistedStorage(granted);
+      })
+      .catch(() => {
+        if (active) setPersistedStorage(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [storageBlocked]);
+
+  const backupReminder = evaluateBackupReminder({
+    resumeCount: resumes.length,
+    lastBackupAt,
+    dismissedAt: reminderDismissedAt,
+  });
+
+  function handleDismissBackupReminder() {
+    const now = new Date().toISOString();
+    dismissBackupReminder(now);
+    setReminderDismissedAt(now);
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
@@ -205,8 +302,68 @@ function DashboardPage() {
         creatingSample={creatingSample}
         actionStatus={actionStatus}
         actionError={actionError}
+        undoDeletedTitle={pendingUndoDelete?.resume.title ?? null}
+        restoringDeleted={restoringDeleted}
+        onUndoDelete={() => void handleUndoDelete()}
+        onDismissUndoDelete={clearUndoDeleteWindow}
       />
-      <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+      {!storageBlocked && backupReminder.show ? (
+        <div
+          role="status"
+          data-slot="backup-reminder-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-text"
+        >
+          <p className="m-0">
+            {backupReminder.reason === 'stale'
+              ? 'It has been over 30 days since your last backup. Export a fresh backup copy so your resumes stay safe if browser data is cleared.'
+              : 'Your resumes are saved only in this browser and have never been backed up. Export a backup copy so your work stays safe.'}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={APP_ROUTES.settings}
+              className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              Export backup in Settings
+            </Link>
+            <Button type="button" variant="ghost" size="sm" onClick={handleDismissBackupReminder}>
+              Dismiss reminder
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {!storageBlocked ? (
+        <section
+          aria-label="Data safety status"
+          data-slot="dashboard-data-safety"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs text-text-secondary shadow-sm"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <span data-slot="dashboard-persistence-status">
+              <strong className="font-medium text-text">Persistent storage:</strong>{' '}
+              {persistedStorage === true
+                ? 'Protected'
+                : persistedStorage === false
+                  ? 'Not guaranteed (browser may clear data when space is low)'
+                  : 'Status unavailable'}
+            </span>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <span data-slot="dashboard-last-backup">
+              <strong className="font-medium text-text">Last backup:</strong>{' '}
+              {lastBackupAt ? formatLocalTimestamp(lastBackupAt) : 'Never backed up'}
+            </span>
+          </div>
+          <Link to={APP_ROUTES.settings} className="font-medium text-accent underline">
+            Backup &amp; storage settings
+          </Link>
+        </section>
+      ) : null}
+
+      {!storageBlocked ? (
+        <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+      ) : null}
       <RenameResumeDialog
         currentTitle={renameTarget ? renameTarget.title : null}
         renaming={renaming}
@@ -239,6 +396,7 @@ function CreatePage() {
   const [pageSize, setPageSize] = useState<PageSize>('A4');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const storageBlocked = !isBrowserStorageAvailable();
 
   // Old "/create?import=1" links keep working and land on the Import page.
   if (searchParams.get('import') === '1') {
@@ -278,6 +436,7 @@ function CreatePage() {
         title={title}
         pageSize={pageSize}
         submitting={submitting}
+        disabled={storageBlocked}
         errorMessage={errorMessage}
         onTitleChange={setTitle}
         onPageSizeChange={setPageSize}

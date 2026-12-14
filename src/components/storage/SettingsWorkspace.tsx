@@ -13,6 +13,8 @@ import {
 import { triggerBrowserFileDownload } from '../../modules/export';
 import {
   getStorageQuotaEstimate,
+  loadLastBackupAt,
+  recordBackupTimestamp,
   requestPersistentStorage,
   type StorageQuotaEstimate,
   type StoredArtifactRecord,
@@ -35,6 +37,7 @@ export function SettingsWorkspace() {
   const [quotaEstimate, setQuotaEstimate] = useState<StorageQuotaEstimate | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [persistApiSupported, setPersistApiSupported] = useState<boolean>(false);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => loadLastBackupAt());
   const [busy, setBusy] = useState(false);
   const [storageStatus, setStorageStatus] = useState<string | null>(null);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
@@ -123,6 +126,7 @@ export function SettingsWorkspace() {
       }
 
       triggerBrowserFileDownload(outcome.artifact);
+      setLastBackupAt(recordBackupTimestamp());
       const omissionNote =
         outcome.omissionReasons.length > 0
           ? ` (${outcome.omissionReasons.length} artifact note(s))`
@@ -217,7 +221,7 @@ export function SettingsWorkspace() {
       setStorageStatus(
         granted
           ? 'Persistent local storage granted by browser.'
-          : 'Browser did not grant persistent storage (data remains in best-effort IndexedDB).',
+          : 'Browser did not grant persistent storage (data remains in best-effort browser storage).',
       );
     } finally {
       setBusy(false);
@@ -342,6 +346,7 @@ export function SettingsWorkspace() {
         quotaEstimate={quotaEstimate}
         persisted={persisted}
         persistApiSupported={persistApiSupported}
+        lastBackupAt={lastBackupAt}
         busy={busy}
         statusMessage={storageStatus}
         onRefreshEstimate={() => void refreshStorageInfo()}

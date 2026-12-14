@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { AppUpdateBanner, useAppUpdate } from '../components/offline';
+import { BlockedStorageNotice } from '../components/storage';
 import { Button, cn, FolioMarkIcon } from '../components/ui';
+import { isBrowserStorageAvailable } from '../modules/storage';
 import { APP_ROUTES } from './routePaths';
 import {
   applyThemePreference,
@@ -26,6 +28,7 @@ export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const appUpdate = useAppUpdate();
   const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
+  const storageBlocked = !isBrowserStorageAvailable();
 
   useEffect(() => {
     applyThemePreference(theme);
@@ -137,6 +140,7 @@ export function AppLayout() {
         tabIndex={-1}
         className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
+        {storageBlocked ? <BlockedStorageNotice /> : null}
         <Outlet />
       </main>
 

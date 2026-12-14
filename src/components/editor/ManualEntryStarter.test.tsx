@@ -38,6 +38,24 @@ describe('ManualEntryStarter (blank manual editor path)', () => {
     expect(html).toContain('Back to Dashboard');
   });
 
+  it('renders a clear not-found screen with Back to dashboard for an unknown resume ID', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ManualEntryStarter
+          resumeId="missing-resume-id"
+          document={null}
+          onCreateBlank={vi.fn()}
+          onChangeDocument={vi.fn()}
+          onSaveDocument={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(html).toContain('Resume not found');
+    expect(html).toContain('Back to dashboard');
+    expect(html).not.toContain('Start blank resume manually');
+  });
+
   it('creates and saves a manual resume using the exact canonical v1 schema', async () => {
     const db = createDatabase({
       name: `resumeforge-manual-${createId()}`,

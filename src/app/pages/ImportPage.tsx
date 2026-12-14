@@ -14,7 +14,7 @@ import {
 } from '../../components/import';
 import { Button, Dialog } from '../../components/ui';
 import { parseResume } from '../../modules/parser';
-import { resumeRepository } from '../../modules/storage';
+import { isBrowserStorageAvailable, resumeRepository } from '../../modules/storage';
 import { APP_ROUTES } from '../routePaths';
 
 export function ImportPage() {
@@ -28,6 +28,7 @@ export function ImportPage() {
   const [commitError, setCommitError] = useState<string | null>(null);
   const [confirmEmptyImportOpen, setConfirmEmptyImportOpen] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const storageBlocked = !isBrowserStorageAvailable();
 
   async function handleDroppedFile(file: File) {
     const result = await readLocalTxtFile(file);
@@ -132,7 +133,7 @@ export function ImportPage() {
         {reviewState ? (
           <ImportReviewScreen
             state={reviewState}
-            committing={committingReview}
+            committing={committingReview || storageBlocked}
             errorMessage={commitError}
             onChangeState={setReviewState}
             onAcceptUnambiguous={() =>
