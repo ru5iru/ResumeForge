@@ -221,7 +221,7 @@ export function SettingsWorkspace() {
       setStorageStatus(
         granted
           ? 'Persistent local storage granted by browser.'
-          : 'Browser did not grant persistent storage (data remains in best-effort IndexedDB).',
+          : 'Browser did not grant persistent storage (data remains in best-effort browser storage).',
       );
     } finally {
       setBusy(false);

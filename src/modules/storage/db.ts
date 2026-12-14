@@ -106,7 +106,7 @@ export async function checkStorageHealth(db?: ResumeForgeDatabase): Promise<Stor
     return {
       ok: false,
       kind: 'unavailable',
-      message: 'IndexedDB is not available in this browser environment.',
+      message: 'Local browser storage is not available in this window.',
     };
   }
 

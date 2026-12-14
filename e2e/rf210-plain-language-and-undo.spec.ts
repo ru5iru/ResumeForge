@@ -37,7 +37,7 @@ test.describe('RF-210: plain language and recoverable destructive actions', () =
 
     // A missing resume gives a plain message, not an ID
     await page.goto('/#/editor/00000000-0000-4000-8000-000000000000');
-    await expect(page.getByText(/No saved resume was found/)).toBeVisible();
+    await expect(page.getByText(/doesn't exist or was deleted/)).toBeVisible();
     expect(await page.locator('body').innerText()).not.toMatch(INTERNAL);
   });
 

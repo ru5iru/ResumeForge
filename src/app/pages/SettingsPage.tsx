@@ -30,7 +30,7 @@ export function SettingsPage() {
         Settings
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Manage local IndexedDB backup/restore, offline readiness, persistent storage, and clear-data
+        Manage local browser backups, offline readiness, persistent storage, and clear-data
         controls. No data leaves your browser.
       </p>
       <div className="flex items-center gap-2 rounded-sm border border-border bg-surface-muted/60 px-4 py-3 text-sm">
@@ -46,9 +46,9 @@ export function SettingsPage() {
         />
         <p role="status" className="m-0 text-text tabular-nums">
           {storageHealth === null
-            ? 'Checking local IndexedDB storage…'
+            ? 'Checking local browser storage…'
             : storageHealth.ok
-              ? `IndexedDB ready · ${storageHealth.stores.length} object stores`
+              ? 'Local browser storage ready'
               : `Storage unavailable: ${storageHealth.message}`}
         </p>
       </div>

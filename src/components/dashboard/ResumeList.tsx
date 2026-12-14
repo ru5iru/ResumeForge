@@ -251,7 +251,7 @@ function LoadedResumeList({
           data-slot="undo-delete-resume"
           className="mt-0 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border-strong bg-surface-muted px-3 py-2 text-sm text-text"
         >
-          <span>Deleted &ldquo;{undoDeletedTitle}&rdquo;. You can undo this for 15 seconds.</span>
+          <span>Deleted resume: {undoDeletedTitle}. You can undo this for 15 seconds.</span>
           <div className="flex items-center gap-2">
             <Button
               type="button"
