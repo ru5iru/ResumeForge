@@ -35,7 +35,7 @@ test.describe('RF-218: Field-level validation with friendly wording', () => {
       page.getByRole('alert').filter({ hasText: /Full name is required/ }),
     ).toBeVisible();
     await expect(nameInput).toBeFocused();
-    await expect(page.getByRole('status').filter({ hasText: /Saved/i })).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: /\bSaved\b/i })).toHaveCount(0);
 
     // 5000-character name shows limit + current count, focuses name, and never reports success
     await nameInput.fill('A'.repeat(5000));
@@ -45,7 +45,7 @@ test.describe('RF-218: Field-level validation with friendly wording', () => {
       page.getByRole('alert').filter({ hasText: /Full name must be 200 characters or fewer/ }),
     ).toBeVisible();
     await expect(nameInput).toBeFocused();
-    await expect(page.getByRole('status').filter({ hasText: /Saved/i })).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: /\bSaved\b/i })).toHaveCount(0);
 
     // Valid name + bad email focuses email and never reports success
     await nameInput.fill('Ada Lovelace');
@@ -55,11 +55,16 @@ test.describe('RF-218: Field-level validation with friendly wording', () => {
       page.getByRole('alert').filter({ hasText: /Email must be a valid address/ }),
     ).toBeVisible();
     await expect(emailInput).toBeFocused();
-    await expect(page.getByRole('status').filter({ hasText: /Saved/i })).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: /\bSaved\b/i })).toHaveCount(0);
 
     // Fixing email saves cleanly
     await emailInput.fill('ada@example.com');
     await page.getByRole('button', { name: 'Save contact' }).click();
-    await expect(page.getByRole('status').filter({ hasText: /Saved/i }).first()).toBeVisible();
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: /\bSaved\b/i })
+        .first(),
+    ).toBeVisible();
   });
 });

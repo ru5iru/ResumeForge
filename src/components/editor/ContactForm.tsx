@@ -65,6 +65,7 @@ export interface ContactFormProps {
   onSaveContact: (contact: Contact) => void | Promise<void>;
   onDraftChange?: (contact: Contact) => void;
   onClearStatus?: () => void;
+  onInvalidDraft?: () => void;
 }
 
 export function ContactForm({
@@ -75,6 +76,7 @@ export function ContactForm({
   onSaveContact,
   onDraftChange,
   onClearStatus,
+  onInvalidDraft,
 }: ContactFormProps) {
   const {
     control,
@@ -134,6 +136,7 @@ export function ContactForm({
     };
     const result = validateAndNormalizeContactForm(candidate);
     if (!result.ok) {
+      onInvalidDraft?.();
       return;
     }
     const serialized = JSON.stringify(result.contact);
@@ -142,7 +145,7 @@ export function ContactForm({
     }
     lastDraftRef.current = serialized;
     onDraftChange(result.contact);
-  }, [isDirty, onDraftChange, watchedValues]);
+  }, [isDirty, onDraftChange, onInvalidDraft, watchedValues]);
 
   useEffect(() => {
     if (isDirty) {
@@ -158,10 +161,12 @@ export function ContactForm({
         reset(contactToFormValues(result.contact));
       } else {
         onClearStatus?.();
+        onInvalidDraft?.();
       }
     },
     () => {
       onClearStatus?.();
+      onInvalidDraft?.();
     },
   );
 

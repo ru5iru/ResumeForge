@@ -32,6 +32,7 @@ export interface SummaryFormProps {
   onSaveSummary: (summary: string | undefined) => void | Promise<void>;
   onDraftChange?: (summary: string | undefined) => void;
   onClearStatus?: () => void;
+  onInvalidDraft?: () => void;
 }
 
 export function SummaryForm({
@@ -42,6 +43,7 @@ export function SummaryForm({
   onSaveSummary,
   onDraftChange,
   onClearStatus,
+  onInvalidDraft,
 }: SummaryFormProps) {
   const {
     control,
@@ -80,6 +82,7 @@ export function SummaryForm({
     }
     const result = validateSummaryForm({ summary: watchedSummary });
     if (!result.ok) {
+      onInvalidDraft?.();
       return;
     }
     if (result.summary === lastDraftRef.current) {
@@ -87,7 +90,7 @@ export function SummaryForm({
     }
     lastDraftRef.current = result.summary;
     onDraftChange(result.summary);
-  }, [isDirty, onDraftChange, watchedSummary]);
+  }, [isDirty, onDraftChange, onInvalidDraft, watchedSummary]);
 
   useEffect(() => {
     if (isDirty) {
@@ -103,10 +106,12 @@ export function SummaryForm({
         reset({ summary: result.summary ?? '' });
       } else {
         onClearStatus?.();
+        onInvalidDraft?.();
       }
     },
     () => {
       onClearStatus?.();
+      onInvalidDraft?.();
     },
   );
 

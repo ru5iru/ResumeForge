@@ -212,6 +212,12 @@ export function EditorPage() {
     setPanelStatus(null);
   }, []);
 
+  const handleInvalidDraft = useCallback(() => {
+    autosaveRef.current?.clearPending();
+    setPanelStatus(null);
+    setAutosaveStatus((prev) => (prev === 'saved' || prev === 'idle' ? 'dirty' : prev));
+  }, []);
+
   useEffect(() => {
     if (!document) {
       autosaveRef.current?.dispose();
@@ -921,6 +927,7 @@ export function EditorPage() {
               onSaveContact={(contact) => void handleSaveContact(contact)}
               onDraftChange={(contact) => scheduleAutosave({ contact })}
               onClearStatus={clearPanelStatus}
+              onInvalidDraft={handleInvalidDraft}
             />
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
@@ -932,6 +939,7 @@ export function EditorPage() {
               onSaveSummary={(summary) => void handleSaveSummary(summary)}
               onDraftChange={(summary) => scheduleAutosave({ summary })}
               onClearStatus={clearPanelStatus}
+              onInvalidDraft={handleInvalidDraft}
             />
           ) : document && activeSection === 'experience' ? (
             <ExperienceList
