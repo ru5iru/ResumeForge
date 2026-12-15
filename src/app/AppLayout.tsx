@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { AppUpdateBanner, useAppUpdate } from '../components/offline';
 import { BlockedStorageNotice } from '../components/storage';
-import { Button, cn, FolioMarkIcon } from '../components/ui';
+import { Button, cn, Dialog, FolioMarkIcon } from '../components/ui';
 import { isBrowserStorageAvailable } from '../modules/storage';
 import { APP_ROUTES } from './routePaths';
 import {
@@ -14,6 +14,12 @@ import {
   saveThemePreference,
   type ThemePreference,
 } from './themePreference';
+import {
+  getActiveUnsavedNavigationGuard,
+  hasUnsavedEditorChanges,
+  recordConfirmedHash,
+  registerBlockedNavigationListener,
+} from './unsavedNavigationGuard';
 
 const NAV_ITEMS = [
   { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
@@ -30,8 +36,102 @@ export function AppLayout() {
   const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
   const storageBlocked = !isBrowserStorageAvailable();
   const location = useLocation();
+  const navigate = useNavigate();
   const lastPathnameRef = useRef(location.pathname);
   const [routeAnnouncement, setRouteAnnouncement] = useState('');
+  const [pendingNav, setPendingNav] = useState<{ readonly to: string } | null>(null);
+  const [savingBeforeLeave, setSavingBeforeLeave] = useState(false);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      recordConfirmedHash(window.location.hash || '#/');
+    }
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const handleCaptureClick = (event: globalThis.MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const anchor = target.closest('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement)) {
+        return;
+      }
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) {
+        return;
+      }
+      const href = anchor.getAttribute('href') ?? '';
+      if (!href.startsWith('#/')) {
+        return;
+      }
+      const currentHash = window.location.hash || '#/';
+      if (href === currentHash || !hasUnsavedEditorChanges()) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaveError(null);
+      setPendingNav({ to: href.slice(1) });
+    };
+
+    const detachPopStateListener = registerBlockedNavigationListener((destinationRoute) => {
+      setLeaveError(null);
+      setPendingNav({ to: destinationRoute });
+    });
+
+    document.addEventListener('click', handleCaptureClick, true);
+    return () => {
+      document.removeEventListener('click', handleCaptureClick, true);
+      detachPopStateListener();
+    };
+  }, []);
+
+  async function handleSaveAndLeave() {
+    if (!pendingNav || savingBeforeLeave) {
+      return;
+    }
+    const guard = getActiveUnsavedNavigationGuard();
+    setSavingBeforeLeave(true);
+    setLeaveError(null);
+    const saved = guard ? await guard.flushSave() : true;
+    setSavingBeforeLeave(false);
+    if (!saved) {
+      setLeaveError(
+        'Could not save your latest changes. Stay to fix any errors, or choose Leave without saving.',
+      );
+      return;
+    }
+    const destination = pendingNav.to;
+    setPendingNav(null);
+    void navigate(destination);
+  }
+
+  function handleLeaveWithoutSaving() {
+    if (!pendingNav || savingBeforeLeave) {
+      return;
+    }
+    getActiveUnsavedNavigationGuard()?.discardChanges();
+    const destination = pendingNav.to;
+    setPendingNav(null);
+    setLeaveError(null);
+    void navigate(destination);
+  }
 
   useEffect(() => {
     applyThemePreference(theme);
@@ -198,6 +298,59 @@ export function AppLayout() {
         {storageBlocked ? <BlockedStorageNotice /> : null}
         <Outlet />
       </main>
+
+      <Dialog
+        open={pendingNav !== null}
+        title="You have unsaved changes"
+        description="Your latest edits have not finished saving locally yet."
+        onClose={() => {
+          if (!savingBeforeLeave) {
+            setPendingNav(null);
+            setLeaveError(null);
+          }
+        }}
+        footer={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="ghost"
+              disabled={savingBeforeLeave}
+              onClick={() => {
+                setPendingNav(null);
+                setLeaveError(null);
+              }}
+            >
+              Stay
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={savingBeforeLeave}
+              onClick={handleLeaveWithoutSaving}
+            >
+              Leave without saving
+            </Button>
+            <Button
+              variant="primary"
+              loading={savingBeforeLeave}
+              onClick={() => void handleSaveAndLeave()}
+            >
+              Save and leave
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0 text-sm text-text-secondary">
+          Save your changes before leaving, stay to keep editing, or leave without saving your
+          latest typing.
+        </p>
+        {leaveError ? (
+          <p
+            role="alert"
+            className="mt-3 mb-0 rounded-sm border border-danger/40 bg-danger-bg px-3 py-2 text-sm text-danger"
+          >
+            {leaveError}
+          </p>
+        ) : null}
+      </Dialog>
 
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-text-muted">

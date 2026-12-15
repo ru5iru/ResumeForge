@@ -2536,7 +2536,7 @@
     ],
     "deliverable": "Ask before leaving when typed input has not been persisted, covering links, the Back button and route changes; the guard disappears once autosave confirms (V4). Plan: AUDIT_FIX_PLAN.md, RF-231",
     "acceptance": "Typing in Summary then clicking Dashboard either saves first or asks Leave without saving; nothing typed is lost silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-232",

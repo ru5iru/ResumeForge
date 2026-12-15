@@ -84,6 +84,7 @@ import {
   saveLastOpenedResumeId,
 } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
+import { registerUnsavedNavigationGuard } from '../unsavedNavigationGuard';
 import { usePageTitle } from '../usePageTitle';
 
 type SavedRemoval = { readonly documentId: string; readonly label: string } & (
@@ -341,6 +342,23 @@ export function EditorPage() {
         return flushed === null || flushed.ok;
       },
     });
+    const detachNavGuard = registerUnsavedNavigationGuard({
+      hasUnsavedChanges: () =>
+        controller.getState().hasPendingChanges ||
+        useEditorStore.getState().isDirty ||
+        useEditorStore.getState().saveStatus === 'saving',
+      flushSave: async () => {
+        const flushed = await controller.flush();
+        return flushed === null || flushed.ok;
+      },
+      discardChanges: () => {
+        controller.clearPending();
+        const latestDoc = useEditorStore.getState().document;
+        if (latestDoc) {
+          useEditorStore.getState().openResume(latestDoc);
+        }
+      },
+    });
     const detachUnload = createBeforeUnloadGuard(
       () =>
         controller.getState().hasPendingChanges ||
@@ -349,6 +367,7 @@ export function EditorPage() {
     );
 
     return () => {
+      detachNavGuard();
       detachUpdateActivity();
       detachUnload();
       detachFlush();
