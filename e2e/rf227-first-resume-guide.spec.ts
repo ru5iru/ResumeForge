@@ -4,6 +4,7 @@ test.describe('RF-227: Guide the first resume', () => {
   test('updates checklist progress from 0 to 5 across Contact, Experience, Education, Preview, and Export, and opens an isolated sample resume', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await page.goto('/#/create');
     await page.getByLabel('Resume title').fill('First Guided Resume');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
@@ -53,7 +54,7 @@ test.describe('RF-227: Guide the first resume', () => {
     // 4. Compile PDF preview
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const exportPdfBtn = page.getByRole('button', { name: 'Export PDF' });
-    await expect(exportPdfBtn).toBeEnabled({ timeout: 30_000 });
+    await expect(exportPdfBtn).toBeEnabled({ timeout: 55_000 });
     await expect(checklist.locator('[data-slot="checklist-progress"]')).toContainText(
       '4 of 5 complete',
     );

@@ -832,7 +832,10 @@ export function EditorPage() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="mt-0 mb-1 text-2xl font-medium text-text">
+          <h1
+            data-slot={document ? 'editor-resume-title' : undefined}
+            className="mt-0 mb-1 text-2xl font-medium text-text"
+          >
             {document ? document.title : 'Resume editor'}
           </h1>
           <p className="m-0 text-sm text-text-secondary">
@@ -845,9 +848,6 @@ export function EditorPage() {
         </div>
         {document ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rf-folio" data-slot="editor-resume-title">
-              {document.title}
-            </span>
             <Button
               variant="secondary"
               size="sm"

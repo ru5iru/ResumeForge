@@ -180,21 +180,22 @@ export function AppLayout() {
         </div>
       </header>
 
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-slot="route-announcer"
+        className="sr-only"
+      >
+        {routeAnnouncement}
+      </div>
+
       <main
         id="main-content"
         tabIndex={-1}
         className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         {storageBlocked ? <BlockedStorageNotice /> : null}
-        <div
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          data-slot="route-announcer"
-          className="sr-only"
-        >
-          {routeAnnouncement}
-        </div>
         <Outlet />
       </main>
 

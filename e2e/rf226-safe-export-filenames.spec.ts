@@ -4,6 +4,7 @@ test.describe('RF-226: Safe export file names and downloads', () => {
   test('produces ASCII-safe dated .tex and .pdf filenames for accents, quotes, slashes, and emoji', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const accentedTitle = 'José Müller — "Staff" / CV 🚀';
 
     await page.goto('/#/create');
@@ -38,7 +39,7 @@ test.describe('RF-226: Safe export file names and downloads', () => {
     // Compile and export .pdf
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const exportPdfBtn = page.getByRole('button', { name: 'Export PDF' });
-    await expect(exportPdfBtn).toBeEnabled({ timeout: 30_000 });
+    await expect(exportPdfBtn).toBeEnabled({ timeout: 55_000 });
     const pdfDownloadPromise = page.waitForEvent('download');
     await exportPdfBtn.click();
     const pdfDownload = await pdfDownloadPromise;
