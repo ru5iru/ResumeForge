@@ -127,7 +127,9 @@ describe('generationRepository (RF-114)', () => {
     expect(outcome.fallbackDownloads).not.toBeNull();
     expect(outcome.fallbackDownloads?.pdf.filename).toBe('Quota-Fallback-Resume.pdf');
     expect(outcome.fallbackDownloads?.pdf.bytes).toEqual(pdfBytes);
-    expect(outcome.fallbackDownloads?.tex.filename).toBe('Quota-Fallback-Resume.tex');
+    expect(outcome.fallbackDownloads?.tex.filename).toMatch(
+      /^Quota-Fallback-Resume-\d{4}-\d{2}-\d{2}\.tex$/,
+    );
     expect(outcome.fallbackDownloads?.tex.bytes).toEqual(new TextEncoder().encode(source));
 
     let downloadedName = '';
