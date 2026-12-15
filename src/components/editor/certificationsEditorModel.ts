@@ -4,6 +4,7 @@ import {
   isSafeHttpUrl,
 } from '../../modules/core';
 import type { CertificationEntry } from '../../modules/core';
+import { requireCertificationName } from './entryValidation';
 import { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 
 export const MAX_CERTIFICATION_ENTRIES = 40;
@@ -69,6 +70,12 @@ export function validateAndNormalizeCertificationRows(
   const rowErrors: Record<number, CertificationRowFieldErrors> = {};
 
   rows.forEach((row, index) => {
+    const nameRequiredError = requireCertificationName(row.name);
+    if (nameRequiredError) {
+      rowErrors[index] = { name: nameRequiredError };
+      return;
+    }
+
     const issuedParsed = parsePartialDateInputs(row.issuedYear, row.issuedMonth, 'Issued');
     const expiresParsed = parsePartialDateInputs(row.expiresYear, row.expiresMonth, 'Expiration');
 

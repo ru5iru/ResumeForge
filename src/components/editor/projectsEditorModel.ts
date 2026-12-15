@@ -5,6 +5,7 @@ import {
   projectsSectionSchema,
 } from '../../modules/core';
 import type { ProjectEntry } from '../../modules/core';
+import { requireProjectTitle } from './entryValidation';
 
 export const MAX_PROJECT_ENTRIES = 40;
 export const MAX_PROJECT_LINKS = 10;
@@ -89,6 +90,18 @@ export type ProjectsValidationResult =
 export function validateProjectsSection(
   entries: readonly ProjectEntry[],
 ): ProjectsValidationResult {
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index];
+    if (!entry) continue;
+    const titleError = requireProjectTitle(entry.title);
+    if (titleError) {
+      return {
+        ok: false,
+        error: `Project ${index + 1}: ${titleError}`,
+      };
+    }
+  }
+
   const candidate = entries.map((entry) => {
     const description = entry.description?.trim() ?? '';
     const next: Record<string, unknown> = {

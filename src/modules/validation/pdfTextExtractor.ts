@@ -1,3 +1,4 @@
+import { isChunkLoadFailure } from '../../app/chunkLoadFailure';
 import { hasValidPdfHeader } from '../compiler';
 import { loadPdfJsWithWorker } from './pdfjsLoader';
 
@@ -61,18 +62,21 @@ export async function extractPdfTextByPage(pdfBytes: Uint8Array): Promise<PdfTex
     };
   }
 
-  const { pdfjs, worker } = await loadPdfJsWithWorker();
-  const loadingTask = pdfjs.getDocument({
-    data: pdfBytes.slice(),
-    ...(worker ? { worker } : {}),
-    disableAutoFetch: true,
-    disableStream: true,
-    useSystemFonts: false,
-    stopAtErrors: true,
-  });
+  let loadingTask: { promise: Promise<unknown>; destroy: () => Promise<void> } | null = null;
 
   try {
-    const doc = await loadingTask.promise;
+    const { pdfjs, worker } = await loadPdfJsWithWorker();
+    const task = pdfjs.getDocument({
+      data: pdfBytes.slice(),
+      ...(worker ? { worker } : {}),
+      disableAutoFetch: true,
+      disableStream: true,
+      useSystemFonts: false,
+      stopAtErrors: true,
+    });
+    loadingTask = task;
+
+    const doc = await task.promise;
     const pages: ExtractedPdfPage[] = [];
     let totalNonWhitespaceChars = 0;
 
@@ -151,13 +155,23 @@ export async function extractPdfTextByPage(pdfBytes: Uint8Array): Promise<PdfTex
       },
     };
   } catch (err) {
+    if (isChunkLoadFailure(err)) {
+      return {
+        ok: false,
+        code: 'MALFORMED_PDF',
+        message:
+          'The PDF text inspector could not load while offline. Reconnect once to cache it and try again.',
+      };
+    }
     return {
       ok: false,
       code: 'MALFORMED_PDF',
       message: `PDF text extraction failed: ${err instanceof Error ? err.message : String(err)}`,
     };
   } finally {
-    await loadingTask.destroy();
+    if (loadingTask) {
+      await loadingTask.destroy();
+    }
   }
 }
 

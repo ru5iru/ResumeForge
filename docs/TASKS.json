@@ -2525,7 +2525,7 @@
     ],
     "deliverable": "Require the minimum meaningful fields per entry (institution, employer or role, project name, certification name) with inline messages; stop reporting success for empty entries (V3). Plan: AUDIT_FIX_PLAN.md, RF-230",
     "acceptance": "Saving an empty Education, Experience, Project or Certification entry is refused with a specific message or the empty entry is dropped with a visible note.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-231",
@@ -2536,7 +2536,7 @@
     ],
     "deliverable": "Ask before leaving when typed input has not been persisted, covering links, the Back button and route changes; the guard disappears once autosave confirms (V4). Plan: AUDIT_FIX_PLAN.md, RF-231",
     "acceptance": "Typing in Summary then clicking Dashboard either saves first or asks Leave without saving; nothing typed is lost silently.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-232",
@@ -2547,7 +2547,7 @@
     ],
     "deliverable": "Add a resume picker or move template choice into the editor only; show the target resume name before applying and navigate or confirm after (V5). Plan: AUDIT_FIX_PLAN.md, RF-232",
     "acceptance": "With three resumes the user can see and choose which one a template applies to; the result states the resume name and offers Open editor.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-233",
@@ -2558,7 +2558,7 @@
     ],
     "deliverable": "Preload the PDF viewer chunk with the app shell, and turn a failed dynamic import into a plain message with Retry; update the offline indicator when a dependency fails (V6). Plan: AUDIT_FIX_PLAN.md, RF-233",
     "acceptance": "With the network off after load, Compile shows either a working PDF or a plain explanation and Retry, never Failed to fetch dynamically imported module.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-234",
@@ -2569,7 +2569,7 @@
     ],
     "deliverable": "Add a content-sufficiency rule that reports Not enough content to assess before showing Pass, and say what is missing (V7). Plan: AUDIT_FIX_PLAN.md, RF-234",
     "acceptance": "A resume with only a name and email shows a clear not-enough-content state, not Pass 6.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-235",

@@ -18,6 +18,18 @@ test.describe('RF-202: ATS checks on real BusyTeX-compiled PDFs', () => {
     await page.getByRole('button', { name: 'Save contact' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Saved contact/i })).toBeVisible();
 
+    await page
+      .getByRole('navigation', { name: 'Resume sections' })
+      .getByRole('button', { name: 'Summary' })
+      .click();
+    await page
+      .getByRole('textbox', { name: /Summary/i })
+      .fill(
+        'Principal systems engineer specializing in deterministic compilers and PDF reliability.',
+      );
+    await page.getByRole('button', { name: 'Save summary' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /Saved summary/i })).toBeVisible();
+
     // 1. Real compiled PDF: every expected anchor is extracted, so completeness passes
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     const atsPanel = page.locator('[data-slot="ats-validation-panel"]');

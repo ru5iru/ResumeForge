@@ -1,3 +1,9 @@
+export {
+  CONTENT_SUFFICIENCY_RULE_ID,
+  evaluateContentSufficiency,
+  MIN_EXTRACTED_NON_WHITESPACE_CHARS,
+} from './contentSufficiencyRule';
+export type { ContentSufficiencyEvaluation } from './contentSufficiencyRule';
 export { CONTACT_READABILITY_RULE_ID, evaluateContactReadability } from './contactReadabilityRule';
 export type { ContactReadabilityEvaluation, SuppliedContactField } from './contactReadabilityRule';
 export {

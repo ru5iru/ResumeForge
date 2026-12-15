@@ -23,7 +23,8 @@ test.describe('RF-192: Autosave structured editor changes', () => {
       .getByRole('button', { name: 'Summary' })
       .click();
 
-    // 3. Type in Summary and immediately navigate away to Dashboard without clicking Save (tests flush on route change)
+    // 3. Type in Summary and immediately navigate away to Dashboard without clicking Save;
+    // RF-231 prompts with Save and leave so nothing typed is lost silently.
     await page
       .getByLabel('Summary', { exact: true })
       .fill('Persisted automatically via debounced autosave and navigation flush.');
@@ -31,6 +32,9 @@ test.describe('RF-192: Autosave structured editor changes', () => {
       .getByRole('navigation', { name: 'Primary' })
       .getByRole('link', { name: 'Dashboard', exact: true })
       .click();
+    const unsavedDialog = page.getByRole('dialog', { name: /You have unsaved changes/i });
+    await expect(unsavedDialog).toBeVisible();
+    await unsavedDialog.getByRole('button', { name: 'Save and leave' }).click();
     await expect(page).toHaveURL(/#\/$/);
     // The unmount flush is asynchronous: wait until the summary is durably stored before reloading,
     // otherwise a reload that lands mid-write can cut it off (a test-only race; a person cannot reload
