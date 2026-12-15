@@ -28,6 +28,7 @@ import { AppLayout } from './AppLayout';
 import { LazyPage } from './LazyPage';
 import { clearLastOpenedResumeId } from './lastOpenedResume';
 import { APP_ROUTES } from './routePaths';
+import { usePageTitle } from './usePageTitle';
 
 // Heavy pages load on demand so the first screen stays small (RF-213). All chunks are
 // precached by the service worker, so they still open offline.
@@ -45,6 +46,7 @@ const SettingsPage = lazy(() =>
 );
 
 function DashboardPage() {
+  usePageTitle('Dashboard');
   const [resumes, setResumes] = useState<ResumeDocument[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
@@ -389,6 +391,7 @@ function DashboardPage() {
 }
 
 function CreatePage() {
+  usePageTitle('Create resume');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
@@ -455,6 +458,7 @@ function CreatePage() {
 }
 
 function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <section
       aria-labelledby="not-found-heading"

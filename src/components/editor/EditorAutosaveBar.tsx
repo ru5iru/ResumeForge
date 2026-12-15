@@ -66,6 +66,8 @@ export function EditorAutosaveBar({
         <div className="flex flex-wrap items-center gap-3">
           <span
             role="status"
+            aria-live="polite"
+            aria-atomic="true"
             data-save-status={saveStatus}
             className="inline-flex items-center gap-2 font-medium text-text"
           >
@@ -74,6 +76,19 @@ export function EditorAutosaveBar({
               className={cn('h-2 w-2 rounded-xs', STATUS_DOTS[saveStatus])}
             />
             {STATUS_LABELS[saveStatus]}
+          </span>
+          <span
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-slot="autosave-live-announcer"
+            className="sr-only"
+          >
+            {saveStatus === 'saved'
+              ? 'Changes saved locally.'
+              : saveStatus === 'error'
+                ? `Save failed. ${saveError?.message ?? ''}`.trim()
+                : ''}
           </span>
           {lastSavedAt ? (
             <>

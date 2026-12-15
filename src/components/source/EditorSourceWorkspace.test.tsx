@@ -40,7 +40,7 @@ describe('EditorSourceWorkspace (RF-161)', () => {
   it('produces exact UTF-8 .tex download artifact matching active source', () => {
     const tex = '\\documentclass{article}\n\\begin{document}\nAlex Rivera\n\\end{document}\n';
     const artifact = buildTexDownloadArtifact(tex, 'Senior Systems Engineer');
-    expect(artifact.filename).toBe('Senior-Systems-Engineer.tex');
+    expect(artifact.filename).toMatch(/^Senior-Systems-Engineer-\d{4}-\d{2}-\d{2}\.tex$/);
     expect(new TextDecoder().decode(artifact.bytes)).toBe(tex);
   });
 });

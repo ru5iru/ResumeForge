@@ -2470,7 +2470,7 @@
     ],
     "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11). Plan: AUDIT_FIX_PLAN.md, RF-225",
     "acceptance": "After navigation focus is on the new heading; save results are announced; tab order is logical on every route.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-226",
@@ -2481,7 +2481,7 @@
     ],
     "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12). Plan: AUDIT_FIX_PLAN.md, RF-226",
     "acceptance": "Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-227",
@@ -2492,7 +2492,7 @@
     ],
     "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13). Plan: AUDIT_FIX_PLAN.md, RF-227",
     "acceptance": "A new user sees what to do next at every step and can finish a first export without reading documentation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-228",
@@ -2503,7 +2503,7 @@
     ],
     "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228",
     "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-229",
@@ -2514,7 +2514,7 @@
     ],
     "deliverable": "Set document.title per route and per resume (for example Alpha CV - Editor - ResumeForge); make the editor heading show the resume name (V1). Plan: AUDIT_FIX_PLAN.md, RF-229",
     "acceptance": "Every route and the 404 screen has a distinct tab title; browser history entries are distinguishable; the editor heading names the open resume.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-230",

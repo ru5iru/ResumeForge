@@ -25,7 +25,9 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
   await page.getByRole('button', { name: 'Export .tex' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const texDownload = await texDownloadPromise;
-  expect(texDownload.suggestedFilename()).toBe('Staff-Systems-Engineer.tex');
+  expect(texDownload.suggestedFilename()).toMatch(
+    /^Staff-Systems-Engineer-\d{4}-\d{2}-\d{2}\.tex$/,
+  );
 
   // Switch to custom LaTeX mode and verify mode changes without losing resume
   await page.getByRole('button', { name: 'Edit custom LaTeX' }).click();
@@ -47,7 +49,9 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
   await exportPdfBtn.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const pdfDownload = await pdfDownloadPromise;
-  expect(pdfDownload.suggestedFilename()).toBe('Staff-Systems-Engineer.pdf');
+  expect(pdfDownload.suggestedFilename()).toMatch(
+    /^Staff-Systems-Engineer-\d{4}-\d{2}-\d{2}\.pdf$/,
+  );
 
   const atsPanel = page.locator('[data-slot="ats-validation-panel"]');
   await expect(atsPanel).toBeVisible();

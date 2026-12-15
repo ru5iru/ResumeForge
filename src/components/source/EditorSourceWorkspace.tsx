@@ -46,6 +46,7 @@ export interface EditorSourceWorkspaceProps {
   readonly overrideRepo?: SourceOverrideRepository;
   readonly draftRepo?: DraftRepository;
   readonly onDownloadTex?: (source: string, title: string) => void;
+  readonly onExported?: () => void;
   readonly onActiveSourceChange?: (snapshot: ActiveSourceSnapshot) => void;
 }
 
@@ -54,6 +55,7 @@ export function EditorSourceWorkspace({
   overrideRepo = sourceOverrideRepository,
   draftRepo = draftRepository,
   onDownloadTex,
+  onExported,
   onActiveSourceChange,
 }: EditorSourceWorkspaceProps) {
   const rendered = useMemo(() => defaultTemplateRegistry.render(document), [document]);
@@ -357,6 +359,7 @@ export function EditorSourceWorkspace({
       triggerBrowserFileDownload(artifact);
     }
     setStatusMessage('Exported LaTeX source (.tex).');
+    onExported?.();
   }
 
   function handleExportTex() {

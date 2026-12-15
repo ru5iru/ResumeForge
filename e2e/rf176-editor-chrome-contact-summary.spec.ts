@@ -9,7 +9,9 @@ test.describe('RF-176: Editor Chrome, Autosave Bar, Contact, and Summary Forms',
     await page.locator('#create-resume-title').fill('RF-176 Contact Summary Resume');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
     await page.waitForURL(/#\/editor\//);
-    await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'RF-176 Contact Summary Resume' }),
+    ).toBeVisible();
 
     // Verify EditorAutosaveBar is visible
     await expect(page.locator('[data-slot="editor-autosave-bar"]')).toBeVisible();

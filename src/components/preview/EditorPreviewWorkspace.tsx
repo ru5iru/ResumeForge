@@ -38,6 +38,7 @@ export interface EditorPreviewWorkspaceProps {
     options?: BusyTexRuntimeOptions,
   ) => Promise<BusyTexCompileOutcome>;
   readonly onArtifactCompiled?: (artifact: CompiledPreviewArtifact) => void;
+  readonly onExported?: () => void;
   readonly autoCompileTemplateId?: TemplateId | null;
   readonly onAutoCompileTriggered?: () => void;
 }
@@ -51,6 +52,7 @@ export function EditorPreviewWorkspace({
   templateVersion,
   compileFn = compileResumeWithBusyTex,
   onArtifactCompiled,
+  onExported,
   autoCompileTemplateId = null,
   onAutoCompileTriggered,
 }: EditorPreviewWorkspaceProps) {
@@ -243,11 +245,12 @@ export function EditorPreviewWorkspace({
       if (result.ok) {
         setExportNotice(`Exported ${result.artifact.filename}`);
         setErrorMessage(null);
+        onExported?.();
       } else {
         setErrorMessage(result.message);
       }
     },
-    [compileStatus, document.title, expectedTarget],
+    [compileStatus, document.title, expectedTarget, onExported],
   );
 
   const handleRequestCompile = useCallback(() => {

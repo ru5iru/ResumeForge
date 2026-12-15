@@ -11,7 +11,7 @@ test('RF-169 QA Round 4: ATS extracted-text inspector, backup round-trip, hostil
   await page.locator('#create-resume-title').fill('QA Backup Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'QA Backup Resume' })).toBeVisible();
 
   await page.getByLabel('Full name', { exact: true }).fill('Alex Rivera');
   await page.getByLabel('Email', { exact: true }).fill('alex.rivera@example.invalid');
@@ -107,7 +107,7 @@ test('RF-169 QA Round 4: ATS extracted-text inspector, backup round-trip, hostil
   // 6. Multi-tab conflict resolution: Tab 2 updates revision, Tab 1 saves stale revision -> ConflictResolutionDialog
   const tab2 = await context.newPage();
   await tab2.goto(editorUrl);
-  await expect(tab2.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(tab2.getByRole('heading', { level: 1, name: 'QA Backup Resume' })).toBeVisible();
   await tab2.getByLabel('Location', { exact: true }).fill('Denver, CO');
   await tab2.getByRole('button', { name: 'Save contact' }).click();
   await expect(tab2.getByRole('status').filter({ hasText: /Saved contact/i })).toBeVisible();

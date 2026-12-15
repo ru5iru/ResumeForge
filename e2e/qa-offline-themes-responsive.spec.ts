@@ -53,7 +53,7 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
   await page.locator('#create-resume-title').fill('Offline QA Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Offline QA Resume' })).toBeVisible();
 
   // Warm initial PDF viewer/compiler modules while online (matching PWA asset setup), then cut network
   await page.getByRole('button', { name: 'Compile PDF' }).click();
@@ -76,7 +76,7 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
   await page.getByRole('button', { name: 'Export .tex' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const texDownload = await texDownloadPromise;
-  expect(texDownload.suggestedFilename()).toBe('Offline-QA-Resume.tex');
+  expect(texDownload.suggestedFilename()).toMatch(/^Offline-QA-Resume-\d{4}-\d{2}-\d{2}\.tex$/);
 
   // Verify OfflineReadinessIndicator honestly reports Offline status on Dashboard
   await page.goto('/#/');

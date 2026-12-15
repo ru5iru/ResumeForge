@@ -7,7 +7,9 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
   await page.locator('#create-resume-title').fill('QA Full Editor Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'QA Full Editor Resume' }),
+  ).toBeVisible();
 
   // 1. Contact + unsafe link negative path -> safe link positive path
   await page.getByLabel('Full name', { exact: true }).fill('Alex Rivera');
@@ -99,7 +101,9 @@ test('RF-167 QA Round 2: Structured editor sections, link sanitization, formatti
 
   // 8. Reload persistence check
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'QA Full Editor Resume' }),
+  ).toBeVisible();
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Alex Rivera');
   await page.getByRole('tab', { name: 'Design' }).click();
   await expect(

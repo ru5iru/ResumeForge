@@ -109,12 +109,14 @@ describe('pdfDownload (RF-113)', () => {
     let clickedFilename = '';
     let revoked = false;
 
+    const fixedDate = new Date(2026, 3, 18);
     const result = downloadCurrentPdf(
       {
         resumeTitle: 'Principal Engineer',
         expectedTarget: target,
         lastSuccessfulArtifact: artifact,
         compileStatus: 'succeeded',
+        date: fixedDate,
       },
       {
         createObjectURL: () => 'blob:pdf-current',
@@ -130,11 +132,11 @@ describe('pdfDownload (RF-113)', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.isHistorical).toBe(false);
-      expect(result.artifact.filename).toBe('Principal-Engineer.pdf');
+      expect(result.artifact.filename).toBe('Principal-Engineer-2026-04-18.pdf');
       expect(result.artifact.mimeType).toBe('application/pdf');
       expect(result.artifact.bytes).toEqual(artifact.pdf);
     }
-    expect(clickedFilename).toBe('Principal-Engineer.pdf');
+    expect(clickedFilename).toBe('Principal-Engineer-2026-04-18.pdf');
     expect(revoked).toBe(true);
   });
 

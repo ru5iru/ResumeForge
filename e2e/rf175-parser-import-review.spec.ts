@@ -61,7 +61,7 @@ test.describe('RF-175: Deterministic Parser and Import Review Screen', () => {
 
     await page.getByRole('button', { name: 'Create resume from approved fields' }).click();
     await page.waitForURL(/#\/editor\//);
-    await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     // Verify approved & edited fields persisted in Editor & survive reload; rejected phone omitted
     await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Ada Lovelace-Byron');

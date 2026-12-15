@@ -18,7 +18,9 @@ test.describe('RF-210: plain language and recoverable destructive actions', () =
     const id = await createResume(page, 'RF210 Plain Language');
     expect(id.length).toBeGreaterThan(8);
 
-    await expect(page.getByText('Editing “RF210 Plain Language”')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'RF210 Plain Language' }),
+    ).toBeVisible();
     await page.getByLabel('Full name', { exact: true }).fill('Plain Person');
     await page.getByRole('button', { name: 'Save contact' }).click();
     await expect(page.getByRole('status').filter({ hasText: /^Saved contact$/ })).toBeVisible();
