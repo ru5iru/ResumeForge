@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
+  createSampleResume,
   createSingleFlightResumeCreator,
   exportSingleResumeBackup,
   RenameResumeDialog,
@@ -9,6 +10,7 @@ import {
 import {
   addCustomSectionToList,
   addExperienceRole,
+  buildFirstResumeChecklistProgress,
   CertificationsEditor,
   ContactForm,
   createBeforeUnloadGuard,
@@ -19,6 +21,7 @@ import {
   ExperienceBulletEditor,
   ExperienceDetailForm,
   ExperienceList,
+  FirstResumeChecklist,
   FormattingSettingsForm,
   ManualEntryStarter,
   OptionalSectionEditor,
@@ -35,6 +38,7 @@ import {
   toggleSectionVisibility,
   triggerJsonDraftDownload,
   UndoRemovalNotice,
+  type FirstResumeStep,
   type OptionalListSectionKind,
 } from '../../components/editor';
 import { VersionHistoryPanel } from '../../components/history';
@@ -141,6 +145,78 @@ export function EditorPage() {
   const [templateWarning, setTemplateWarning] = useState<string | null>(null);
   const [pendingAutoCompileTemplateId, setPendingAutoCompileTemplateId] =
     useState<TemplateId | null>(null);
+  const [compiledForId, setCompiledForId] = useState<string | null>(null);
+  const [exportedForId, setExportedForId] = useState<string | null>(null);
+  const [creatingSample, setCreatingSample] = useState(false);
+  const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
+    Readonly<Record<string, boolean>>
+  >(() => ({}));
+
+  const isChecklistDismissed = (id: string): boolean => {
+    if (dismissedChecklistIds[id]) return true;
+    try {
+      return (
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem(`rf:checklist-dismissed:${id}`) === '1'
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  const handleDismissChecklist = (id: string) => {
+    setDismissedChecklistIds((prev) => ({ ...prev, [id]: true }));
+    try {
+      window.localStorage.setItem(`rf:checklist-dismissed:${id}`, '1');
+    } catch {
+      // Ignore storage quota or private-mode restrictions.
+    }
+  };
+
+  const handleTrySampleResume = async () => {
+    if (creatingSample) return;
+    setCreatingSample(true);
+    try {
+      const created = await createSampleResume(resumeRepository);
+      if (created.ok) {
+        void navigate(`${APP_ROUTES.editor}/${created.value.id}`);
+      } else {
+        setHeaderNotice({ kind: 'error', text: created.error.message });
+      }
+    } finally {
+      setCreatingSample(false);
+    }
+  };
+
+  const handleSelectChecklistStep = (step: FirstResumeStep) => {
+    if (step.targetSection) {
+      handleSelectSection(step.targetSection);
+      if (typeof window !== 'undefined') {
+        const contentTab = window.document.querySelector<HTMLButtonElement>(
+          '[data-workspace-tab-button="content"]',
+        );
+        if (contentTab && contentTab.getAttribute('aria-selected') !== 'true') {
+          contentTab.click();
+        }
+        window.document
+          .querySelector<HTMLElement>('[data-slot="editor-form-area"]')
+          ?.scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      const previewTab = window.document.querySelector<HTMLButtonElement>(
+        '[data-workspace-tab-button="preview"]',
+      );
+      if (previewTab && previewTab.offsetParent !== null) {
+        previewTab.click();
+      }
+      window.document
+        .querySelector<HTMLElement>('[data-slot="split-secondary"]')
+        ?.scrollIntoView({ block: 'nearest' });
+    }
+  };
 
   useEffect(() => {
     if (!resumeId) {
@@ -852,6 +928,19 @@ export function EditorPage() {
           onDismissConflict={() => setConflictErrorMessage(null)}
         />
       ) : null}
+      {document && !isChecklistDismissed(document.id) ? (
+        <FirstResumeChecklist
+          progress={buildFirstResumeChecklistProgress({
+            document,
+            hasCompiledPreview: compiledForId === document.id,
+            hasExported: exportedForId === document.id,
+          })}
+          creatingSample={creatingSample}
+          onSelectStep={handleSelectChecklistStep}
+          onTrySampleResume={() => void handleTrySampleResume()}
+          onDismiss={() => handleDismissChecklist(document.id)}
+        />
+      ) : null}
       <EditorLayout
         document={document}
         activeSection={activeSection}
@@ -878,12 +967,14 @@ export function EditorPage() {
                   autoCompileTemplateId={pendingAutoCompileTemplateId}
                   onAutoCompileTriggered={() => setPendingAutoCompileTemplateId(null)}
                   onArtifactCompiled={(artifact) => {
+                    setCompiledForId(document.id);
                     void runLocalAtsValidation({
                       resume: document,
                       artifact,
                       sourceMode: activeSourceSnapshot.mode,
                     }).then((report) => setValidationReport(report));
                   }}
+                  onExported={() => setExportedForId(document.id)}
                 />
               ) : null}
               <details
@@ -910,6 +1001,7 @@ export function EditorPage() {
                 <EditorSourceWorkspace
                   document={document}
                   onActiveSourceChange={setActiveSourceSnapshot}
+                  onExported={() => setExportedForId(document.id)}
                 />
               </details>
             </div>

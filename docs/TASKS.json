@@ -2492,7 +2492,7 @@
     ],
     "deliverable": "After creating a resume show a short checklist (contact, experience, education, preview, export) with progress and an optional sample resume to explore (U13). Plan: AUDIT_FIX_PLAN.md, RF-227",
     "acceptance": "A new user sees what to do next at every step and can finish a first export without reading documentation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-228",
