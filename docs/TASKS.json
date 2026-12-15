@@ -2503,7 +2503,7 @@
     ],
     "deliverable": "Automated scenarios for Word paste, wrong file types, empty export, blocked storage, quota full, deleted-in-another-tab, 390 px touch targets and keyboard-only flow (U14). Plan: AUDIT_FIX_PLAN.md, RF-228",
     "acceptance": "All scenarios pass in CI and the release checklist lists them for manual repetition.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-229",
