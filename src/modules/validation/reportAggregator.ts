@@ -10,6 +10,7 @@ import {
   type ValidationStatus,
 } from '../core';
 import { CONTACT_READABILITY_RULE_ID, evaluateContactReadability } from './contactReadabilityRule';
+import { CONTENT_SUFFICIENCY_RULE_ID, evaluateContentSufficiency } from './contentSufficiencyRule';
 import {
   DATE_CONSISTENCY_RULE_ID,
   evaluateDateConsistency,
@@ -79,6 +80,13 @@ interface RuleGuidanceMetadata {
 }
 
 const RULE_GUIDANCE: Readonly<Record<string, RuleGuidanceMetadata>> = {
+  [CONTENT_SUFFICIENCY_RULE_ID]: {
+    title: 'Content sufficiency',
+    limitation:
+      'Minimum content thresholds prevent misleading Pass results on sparse or empty drafts; they do not evaluate writing quality or job fit.',
+    correctiveAction:
+      'Add at least one populated section (Experience, Education, Summary, Skills, or Projects) and recompile to run full ATS readability checks.',
+  },
   [PDF_TEXT_EXTRACTION_RULE_ID]: {
     title: 'PDF text extraction',
     limitation:
@@ -344,14 +352,23 @@ export function aggregateValidationReport(
     rules = [extractionFailure];
   } else {
     normalizedPdf = normalizeExtractedPdfPages(input.extractionResult.extracted);
-    rules = runRulesOnExtractedPdf(
+    const sufficiency = evaluateContentSufficiency(
       input.resume,
-      input.sourceMode,
       input.extractionResult.extracted,
-      normalizedPdf,
-      input.fontEmbeddingInspectionSupported,
-      input.detectedFontNames,
+      input.sourceMode,
     );
+    if (!sufficiency.sufficient) {
+      rules = [sufficiency.ruleResult];
+    } else {
+      rules = runRulesOnExtractedPdf(
+        input.resume,
+        input.sourceMode,
+        input.extractionResult.extracted,
+        normalizedPdf,
+        input.fontEmbeddingInspectionSupported,
+        input.detectedFontNames,
+      );
+    }
   }
 
   const overallStatus = computeOverallStatus(rules);

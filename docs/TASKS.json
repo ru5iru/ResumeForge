@@ -2569,7 +2569,7 @@
     ],
     "deliverable": "Add a content-sufficiency rule that reports Not enough content to assess before showing Pass, and say what is missing (V7). Plan: AUDIT_FIX_PLAN.md, RF-234",
     "acceptance": "A resume with only a name and email shows a clear not-enough-content state, not Pass 6.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-235",

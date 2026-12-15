@@ -30,6 +30,6 @@ export function formatOverallStatusHeading(status: ValidationStatus): string {
     case 'fail':
       return 'Technical readability issues found';
     case 'not_assessed':
-      return 'Not assessed';
+      return 'Not enough content to assess';
   }
 }
