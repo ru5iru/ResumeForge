@@ -2547,7 +2547,7 @@
     ],
     "deliverable": "Add a resume picker or move template choice into the editor only; show the target resume name before applying and navigate or confirm after (V5). Plan: AUDIT_FIX_PLAN.md, RF-232",
     "acceptance": "With three resumes the user can see and choose which one a template applies to; the result states the resume name and offers Open editor.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-233",
