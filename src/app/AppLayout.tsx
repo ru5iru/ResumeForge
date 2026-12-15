@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { AppUpdateBanner, useAppUpdate } from '../components/offline';
 import { BlockedStorageNotice } from '../components/storage';
 import { Button, cn, FolioMarkIcon } from '../components/ui';
@@ -29,10 +29,55 @@ export function AppLayout() {
   const appUpdate = useAppUpdate();
   const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
   const storageBlocked = !isBrowserStorageAvailable();
+  const location = useLocation();
+  const lastPathnameRef = useRef(location.pathname);
+  const [routeAnnouncement, setRouteAnnouncement] = useState('');
 
   useEffect(() => {
     applyThemePreference(theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (location.pathname === lastPathnameRef.current) {
+      return;
+    }
+    lastPathnameRef.current = location.pathname;
+
+    const tryFocusHeading = (): boolean => {
+      const main = document.getElementById('main-content');
+      const heading = main?.querySelector<HTMLHeadingElement>('h1');
+      if (!heading) {
+        return false;
+      }
+      if (!heading.hasAttribute('tabindex')) {
+        heading.setAttribute('tabindex', '-1');
+      }
+      heading.focus();
+      const label = heading.textContent?.trim();
+      setRouteAnnouncement(label ? `Navigated to ${label}` : 'Page updated');
+      return true;
+    };
+
+    if (tryFocusHeading()) {
+      return;
+    }
+
+    const main = document.getElementById('main-content');
+    if (!main || typeof MutationObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (tryFocusHeading()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [location.pathname]);
 
   function handleCycleTheme() {
     setTheme((prev) => {
@@ -141,6 +186,15 @@ export function AppLayout() {
         className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         {storageBlocked ? <BlockedStorageNotice /> : null}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-slot="route-announcer"
+          className="sr-only"
+        >
+          {routeAnnouncement}
+        </div>
         <Outlet />
       </main>
 

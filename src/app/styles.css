@@ -93,6 +93,12 @@
   transition-timing-function: var(--rf-ease);
 }
 
+/* Visible focus ring everywhere (RF-225) */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--rf-focus-ring);
+  outline-offset: 2px;
+}
+
 /* Mobile ergonomics (RF-224): prevent iOS Safari zoom on focus and enforce 44 px touch targets */
 @media (max-width: 639px) {
   input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),

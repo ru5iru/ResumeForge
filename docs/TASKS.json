@@ -2470,7 +2470,7 @@
     ],
     "deliverable": "Focus the page heading on route change, announce save and error status through a live region, and keep a visible focus ring everywhere (U11). Plan: AUDIT_FIX_PLAN.md, RF-225",
     "acceptance": "After navigation focus is on the new heading; save results are announced; tab order is logical on every route.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-226",
