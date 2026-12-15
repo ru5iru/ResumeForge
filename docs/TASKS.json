@@ -2514,7 +2514,7 @@
     ],
     "deliverable": "Set document.title per route and per resume (for example Alpha CV - Editor - ResumeForge); make the editor heading show the resume name (V1). Plan: AUDIT_FIX_PLAN.md, RF-229",
     "acceptance": "Every route and the 404 screen has a distinct tab title; browser history entries are distinguishable; the editor heading names the open resume.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-230",

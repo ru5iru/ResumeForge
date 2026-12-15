@@ -53,7 +53,7 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
   await page.locator('#create-resume-title').fill('Offline QA Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Offline QA Resume' })).toBeVisible();
 
   // Warm initial PDF viewer/compiler modules while online (matching PWA asset setup), then cut network
   await page.getByRole('button', { name: 'Compile PDF' }).click();

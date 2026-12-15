@@ -5,8 +5,10 @@ import type { TemplateId } from '../../modules/core';
 import { useEditorStore } from '../../modules/editor';
 import { resumeRepository } from '../../modules/storage';
 import { APP_ROUTES } from '../routePaths';
+import { usePageTitle } from '../usePageTitle';
 
 export function TemplatesPage() {
+  usePageTitle('Templates');
   const activeDocument = useEditorStore((state) => state.document);
   const canonicalRevision = useEditorStore((state) => state.canonicalRevision);
   const sessionToken = useEditorStore((state) => state.sessionToken);

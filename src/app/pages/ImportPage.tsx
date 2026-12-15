@@ -16,8 +16,10 @@ import { Button, Dialog } from '../../components/ui';
 import { parseResume } from '../../modules/parser';
 import { isBrowserStorageAvailable, resumeRepository } from '../../modules/storage';
 import { APP_ROUTES } from '../routePaths';
+import { usePageTitle } from '../usePageTitle';
 
 export function ImportPage() {
+  usePageTitle('Import resume');
   const navigate = useNavigate();
   const [rawResumeText, setRawResumeText] = useState('');
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);

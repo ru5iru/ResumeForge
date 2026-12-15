@@ -59,7 +59,7 @@ test('RF-166 QA Round 1: Dashboard CRUD, UTF-8 .txt upload, parser review, and n
 
   await page.getByRole('button', { name: 'Create resume from approved fields' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByLabel('Full name', { exact: true })).toHaveValue('Alex Rivera');
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue(
     'alex.rivera@example.invalid',

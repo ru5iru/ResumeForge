@@ -9,7 +9,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await page.locator('#create-resume-title').fill('QA Source PDF Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
   await page.waitForURL(/#\/editor\//);
-  await expect(page.getByRole('heading', { level: 1, name: 'Resume editor' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'QA Source PDF Resume' })).toBeVisible();
 
   await page.getByLabel('Full name', { exact: true }).fill('Alex Rivera');
   await page.getByRole('button', { name: 'Save contact' }).click();

@@ -84,6 +84,7 @@ import {
   saveLastOpenedResumeId,
 } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
+import { usePageTitle } from '../usePageTitle';
 
 type SavedRemoval = { readonly documentId: string; readonly label: string } & (
   | { readonly kind: 'role'; readonly entry: ExperienceEntry; readonly index: number }
@@ -271,6 +272,7 @@ export function EditorPage() {
 
   const loading = Boolean(resumeId) && loadResult.forId !== resumeId;
   const document = resumeId && activeResumeId === resumeId ? storeDocument : null;
+  usePageTitle(document?.title, 'Editor');
   const saving = saveStatus === 'saving';
   const errorMessage =
     actionError ??
@@ -830,10 +832,12 @@ export function EditorPage() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="mt-0 mb-1 text-2xl font-medium text-text">Resume editor</h1>
+          <h1 className="mt-0 mb-1 text-2xl font-medium text-text">
+            {document ? document.title : 'Resume editor'}
+          </h1>
           <p className="m-0 text-sm text-text-secondary">
             {document
-              ? `Editing “${document.title}”`
+              ? 'Resume editor · Saved locally in this browser'
               : resumeId
                 ? 'Opening your resume…'
                 : 'Create a resume, or open one from the Dashboard.'}

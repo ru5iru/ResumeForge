@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { SettingsWorkspace } from '../../components/storage';
 import { checkStorageHealth, type StorageHealthResult } from '../../modules/storage';
+import { usePageTitle } from '../usePageTitle';
 
 export function SettingsPage() {
+  usePageTitle('Settings');
   const location = useLocation();
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('simulateError') === '1') {
     throw new Error('Simulated render failure for synthetic-pii@example.invalid (555-0199)');
