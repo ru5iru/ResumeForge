@@ -1,5 +1,6 @@
 import { createEmptyEducationEntry, educationEntrySchema } from '../../modules/core';
 import type { EducationEntry } from '../../modules/core';
+import { requireEducationInstitution } from './entryValidation';
 import { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 
 export const MAX_EDUCATION_ENTRIES = 30;
@@ -67,6 +68,16 @@ export function removeEducationEntryById(
 export function validateAndNormalizeEducationRow(
   row: EducationFormRow,
 ): EducationRowValidationResult {
+  const institutionRequiredError = requireEducationInstitution(row.institution);
+  if (institutionRequiredError) {
+    return {
+      ok: false,
+      fieldErrors: {
+        institution: institutionRequiredError,
+      },
+    };
+  }
+
   const startParsed = parsePartialDateInputs(row.startYear, row.startMonth, 'Start');
   const endParsed = parsePartialDateInputs(row.endYear, row.endMonth, 'End');
 

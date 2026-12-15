@@ -1,5 +1,6 @@
 import { experienceEntrySchema } from '../../modules/core';
 import type { ExperienceEntry } from '../../modules/core';
+import { requireExperienceCompanyOrRole } from './entryValidation';
 import { parsePartialDateInputs, partialDateToStrings } from './partialDateInput';
 
 export interface ExperienceDetailFormValues {
@@ -45,6 +46,14 @@ export function validateAndNormalizeExperienceDetail(
   existingEntry: ExperienceEntry,
   values: ExperienceDetailFormValues,
 ): ExperienceDetailValidationResult {
+  const requiredError = requireExperienceCompanyOrRole(values.company, values.role);
+  if (requiredError) {
+    return {
+      ok: false,
+      fieldErrors: requiredError,
+    };
+  }
+
   const startParsed = parsePartialDateInputs(values.startYear, values.startMonth, 'Start');
   const endParsed = parsePartialDateInputs(values.endYear, values.endMonth, 'End');
 

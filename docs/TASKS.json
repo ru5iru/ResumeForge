@@ -2525,7 +2525,7 @@
     ],
     "deliverable": "Require the minimum meaningful fields per entry (institution, employer or role, project name, certification name) with inline messages; stop reporting success for empty entries (V3). Plan: AUDIT_FIX_PLAN.md, RF-230",
     "acceptance": "Saving an empty Education, Experience, Project or Certification entry is refused with a specific message or the empty entry is dropped with a visible note.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-231",
