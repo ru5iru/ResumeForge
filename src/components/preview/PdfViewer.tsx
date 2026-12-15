@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../ui';
 import { loadPdfDocumentFromBytes, type LoadedPdfHandle } from './pdfViewerModel';
 
 export interface PdfViewerProps {
@@ -19,6 +20,7 @@ export function PdfViewer({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onDocumentLoadedRef = useRef(onDocumentLoaded);
   const [renderError, setRenderError] = useState<string | null>(initialErrorMessage);
+  const [retryCount, setRetryCount] = useState(0);
   const [textItems, setTextItems] = useState<readonly string[]>([]);
   const [numPages, setNumPages] = useState<number>(0);
   const [canvasRendered, setCanvasRendered] = useState<boolean>(false);
@@ -84,16 +86,28 @@ export function PdfViewer({
         void activeHandle.destroy();
       }
     };
-  }, [pdfBytes, pageNumber, scale]);
+  }, [pdfBytes, pageNumber, scale, retryCount]);
 
   if (renderError) {
     return (
       <div
         role="alert"
         data-slot="pdf-viewer-error"
-        className="rounded-sm border border-danger/40 bg-danger-bg p-4 text-xs text-danger"
+        className="flex flex-col items-start gap-3 rounded-sm border border-danger/40 bg-danger-bg p-4 text-xs text-danger"
       >
-        {renderError}
+        <p className="m-0">{renderError}</p>
+        {pdfBytes ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setRenderError(null);
+              setRetryCount((count) => count + 1);
+            }}
+          >
+            Retry
+          </Button>
+        ) : null}
       </div>
     );
   }

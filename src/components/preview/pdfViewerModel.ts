@@ -1,3 +1,4 @@
+import { isChunkLoadFailure } from '../../app/chunkLoadFailure';
 import { hasValidPdfHeader } from '../../modules/compiler';
 import { loadPdfJsWithWorker } from '../../modules/validation/pdfjsLoader';
 
@@ -15,9 +16,11 @@ export interface LoadedPdfHandle {
   destroy(): Promise<void>;
 }
 
+export type PdfLoadErrorCode = 'EMPTY_PDF' | 'MALFORMED_PDF' | 'VIEWER_LOAD_FAILED';
+
 export type PdfLoadResult =
   | { readonly ok: true; readonly pdf: LoadedPdfHandle }
-  | { readonly ok: false; readonly code: 'EMPTY_PDF' | 'MALFORMED_PDF'; readonly message: string };
+  | { readonly ok: false; readonly code: PdfLoadErrorCode; readonly message: string };
 
 interface PdfJsTextItemLike {
   readonly str?: string;
@@ -27,7 +30,10 @@ interface PdfJsTextItemLike {
  * Loads a PDF strictly from in-memory `Uint8Array` bytes via PDF.js with external
  * resource fetching, eval, and auto-fetch disabled. Fails closed on malformed PDFs.
  */
-export async function loadPdfDocumentFromBytes(pdfBytes: Uint8Array): Promise<PdfLoadResult> {
+export async function loadPdfDocumentFromBytes(
+  pdfBytes: Uint8Array,
+  loader: typeof loadPdfJsWithWorker = loadPdfJsWithWorker,
+): Promise<PdfLoadResult> {
   if (pdfBytes.byteLength === 0) {
     return {
       ok: false,
@@ -45,7 +51,7 @@ export async function loadPdfDocumentFromBytes(pdfBytes: Uint8Array): Promise<Pd
   }
 
   try {
-    const { pdfjs, worker } = await loadPdfJsWithWorker();
+    const { pdfjs, worker } = await loader();
     const loadingTask = pdfjs.getDocument({
       data: pdfBytes.slice(),
       ...(worker ? { worker } : {}),
@@ -97,6 +103,14 @@ export async function loadPdfDocumentFromBytes(pdfBytes: Uint8Array): Promise<Pd
 
     return { ok: true, pdf: handle };
   } catch (err) {
+    if (isChunkLoadFailure(err)) {
+      return {
+        ok: false,
+        code: 'VIEWER_LOAD_FAILED',
+        message:
+          'The PDF viewer could not be loaded offline. Reconnect once so your browser can cache it, then click Retry. You can still export your compiled PDF.',
+      };
+    }
     return {
       ok: false,
       code: 'MALFORMED_PDF',

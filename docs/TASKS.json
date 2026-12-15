@@ -2558,7 +2558,7 @@
     ],
     "deliverable": "Preload the PDF viewer chunk with the app shell, and turn a failed dynamic import into a plain message with Retry; update the offline indicator when a dependency fails (V6). Plan: AUDIT_FIX_PLAN.md, RF-233",
     "acceptance": "With the network off after load, Compile shows either a working PDF or a plain explanation and Retry, never Failed to fetch dynamically imported module.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-234",
