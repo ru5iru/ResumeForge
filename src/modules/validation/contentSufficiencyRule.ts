@@ -28,7 +28,7 @@ function countPopulatedBodySections(resume: ResumeDocument): number {
   if (resume.achievements.length > 0) count += 1;
   if (resume.languages.length > 0) count += 1;
   if (resume.publications.length > 0) count += 1;
-  if (resume.customSections.some((section) => section.items.length > 0)) count += 1;
+  if (resume.customSections.some((section) => section.entries.length > 0)) count += 1;
   return count;
 }
 
