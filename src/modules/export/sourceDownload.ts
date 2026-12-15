@@ -37,18 +37,38 @@ const WINDOWS_RESERVED_NAMES = new Set([
   'lpt9',
 ]);
 
+const ASCII_TRANSLITERATIONS: Readonly<Record<string, string>> = {
+  ß: 'ss',
+  Æ: 'AE',
+  æ: 'ae',
+  Œ: 'OE',
+  œ: 'oe',
+  Ø: 'O',
+  ø: 'o',
+  Ł: 'L',
+  ł: 'l',
+  Đ: 'D',
+  đ: 'd',
+};
+
 /**
- * Produces a cross-platform safe filename stem free of path traversal,
- * control characters, reserved Windows device names, and forbidden symbols.
+ * Produces an ASCII-only, cross-platform safe filename stem free of accents,
+ * quotes, slashes, non-Latin scripts, emoji, control characters, path traversal,
+ * and reserved Windows device names so browsers never fall back to `download`.
  */
 export function sanitizeDownloadBaseName(rawTitle: string, fallback = 'resume'): string {
-  const cleaned = rawTitle
-    .normalize('NFKC')
+  const transliterated = rawTitle.replace(
+    /[ßÆæŒœØøŁłĐđ]/g,
+    (ch) => ASCII_TRANSLITERATIONS[ch] ?? '',
+  );
+
+  const cleaned = transliterated
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[\p{Cc}]/gu, '')
-    .replace(/[<>:"/\\|?*]+/g, ' ')
     .replace(/\.\.+/g, ' ')
-    .trim()
-    .replace(/\s+/g, '-')
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/-+/g, '-')
     .replace(/^[.-]+|[.-]+$/g, '')
     .slice(0, MAX_BASE_FILENAME_LENGTH)
     .replace(/[.-]+$/g, '');
@@ -63,15 +83,43 @@ export function sanitizeDownloadBaseName(rawTitle: string, fallback = 'resume'):
 }
 
 /**
+ * Formats a local calendar date as `YYYY-MM-DD` for export file names.
+ */
+export function formatDownloadDateStamp(date: Date = new Date()): string {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Builds an ASCII-safe dated download stem (`<stem>-YYYY-MM-DD`), falling back
+ * to `resume-YYYY-MM-DD` when the title has no ASCII letters or digits.
+ */
+export function buildDatedDownloadBaseName(
+  rawTitle: string,
+  date: Date = new Date(),
+  fallback = 'resume',
+): string {
+  const stem = sanitizeDownloadBaseName(rawTitle, fallback);
+  const stamp = formatDownloadDateStamp(date);
+  if (stem.endsWith(`-${stamp}`)) {
+    return stem;
+  }
+  return `${stem}-${stamp}`;
+}
+
+/**
  * Builds an exact UTF-8 `.tex` download artifact whose bytes match the active
  * editor source verbatim (no BOM, no line-ending rewriting, no trimming).
  */
 export function buildTexDownloadArtifact(
   source: string,
   resumeTitle: string,
+  date?: Date,
 ): DownloadableFileArtifact {
   const bytes = new TextEncoder().encode(source);
-  const stem = sanitizeDownloadBaseName(resumeTitle);
+  const stem = buildDatedDownloadBaseName(resumeTitle, date);
   return {
     filename: `${stem}.tex`,
     mimeType: 'application/x-tex;charset=utf-8',

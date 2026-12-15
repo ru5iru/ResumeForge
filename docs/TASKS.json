@@ -2481,7 +2481,7 @@
     ],
     "deliverable": "ASCII-safe names such as name-resume-date.pdf, with a fallback when the title is non-Latin or only symbols, so the browser never saves a file called download (U12). Plan: AUDIT_FIX_PLAN.md, RF-226",
     "acceptance": "Titles with accents, quotes, slashes, Sinhala or emoji produce a readable, valid file name in Chrome, Edge and Firefox.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-227",

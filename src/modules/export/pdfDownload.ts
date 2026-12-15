@@ -9,6 +9,7 @@ import {
 } from '../compiler';
 import type { StoredArtifactRecord } from '../storage';
 import {
+  buildDatedDownloadBaseName,
   sanitizeDownloadBaseName,
   triggerBrowserFileDownload,
   type BrowserDownloadDeps,
@@ -35,6 +36,7 @@ export interface PrepareCurrentPdfDownloadInput {
   readonly expectedTarget: CompileTargetKey;
   readonly lastSuccessfulArtifact: CompiledPreviewArtifact | null;
   readonly compileStatus: CompileUiStatus;
+  readonly date?: Date;
 }
 
 /**
@@ -90,7 +92,7 @@ export function prepareCurrentPdfDownload(
     ok: true,
     isHistorical: false,
     artifact: {
-      filename: `${sanitizeDownloadBaseName(input.resumeTitle)}.pdf`,
+      filename: `${buildDatedDownloadBaseName(input.resumeTitle, input.date)}.pdf`,
       mimeType: 'application/pdf',
       bytes,
       byteLength: bytes.byteLength,

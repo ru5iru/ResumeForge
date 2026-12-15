@@ -16,7 +16,9 @@ export type {
   PrepareHistoricalPdfDownloadInput,
 } from './pdfDownload';
 export {
+  buildDatedDownloadBaseName,
   buildTexDownloadArtifact,
+  formatDownloadDateStamp,
   sanitizeDownloadBaseName,
   triggerBrowserFileDownload,
 } from './sourceDownload';

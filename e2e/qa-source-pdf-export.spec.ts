@@ -23,7 +23,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await page.getByRole('button', { name: 'Export .tex' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const texDownload = await texDownloadPromise;
-  expect(texDownload.suggestedFilename()).toBe('QA-Source-PDF-Resume.tex');
+  expect(texDownload.suggestedFilename()).toMatch(/^QA-Source-PDF-Resume-\d{4}-\d{2}-\d{2}\.tex$/);
   const texPath = await texDownload.path();
   expect(texPath).toBeTruthy();
   const texBytes = readFileSync(texPath!, 'utf8');
@@ -76,7 +76,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await exportPdfBtn.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Export anyway' }).click();
   const pdfDownload = await pdfDownloadPromise;
-  expect(pdfDownload.suggestedFilename()).toBe('QA-Source-PDF-Resume.pdf');
+  expect(pdfDownload.suggestedFilename()).toMatch(/^QA-Source-PDF-Resume-\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdfPath = await pdfDownload.path();
   expect(pdfPath).toBeTruthy();
   const pdfBytes = readFileSync(pdfPath!);
