@@ -275,11 +275,10 @@ function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <header>
-        <p className="rf-folio mt-0 mb-2">Local-first resume workbench</p>
-        <h1 className="m-0 text-3xl font-medium tracking-[-0.015em] text-text">ResumeForge</h1>
-        <p className="mt-2 mb-0 text-sm text-text-secondary">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="m-0 text-xl font-medium tracking-[-0.015em] text-text">ResumeForge</h1>
+        <p className="m-0 text-xs text-text-secondary">
           Browser-local structured and LaTeX resume authoring
         </p>
       </header>
@@ -335,36 +334,36 @@ function DashboardPage() {
       ) : null}
 
       {!storageBlocked ? (
-        <section
-          aria-label="Data safety status"
-          data-slot="dashboard-data-safety"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs text-text-secondary shadow-sm"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <span data-slot="dashboard-persistence-status">
-              <strong className="font-medium text-text">Persistent storage:</strong>{' '}
-              {persistedStorage === true
-                ? 'Protected'
-                : persistedStorage === false
-                  ? 'Not guaranteed (browser may clear data when space is low)'
-                  : 'Status unavailable'}
-            </span>
-            <span aria-hidden="true" className="text-border-strong">
-              ·
-            </span>
-            <span data-slot="dashboard-last-backup">
-              <strong className="font-medium text-text">Last backup:</strong>{' '}
-              {lastBackupAt ? formatLocalTimestamp(lastBackupAt) : 'Never backed up'}
-            </span>
-          </div>
-          <Link to={APP_ROUTES.settings} className="font-medium text-accent underline">
-            Backup &amp; storage settings
-          </Link>
-        </section>
-      ) : null}
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <section
+            aria-label="Data safety status"
+            data-slot="dashboard-data-safety"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface px-4 py-3 text-xs text-text-secondary shadow-sm"
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span data-slot="dashboard-persistence-status">
+                <strong className="font-medium text-text">Persistent storage:</strong>{' '}
+                {persistedStorage === true
+                  ? 'Protected'
+                  : persistedStorage === false
+                    ? 'Not guaranteed (browser may clear data when space is low)'
+                    : 'Status unavailable'}
+              </span>
+              <span aria-hidden="true" className="text-border-strong">
+                ·
+              </span>
+              <span data-slot="dashboard-last-backup">
+                <strong className="font-medium text-text">Last backup:</strong>{' '}
+                {lastBackupAt ? formatLocalTimestamp(lastBackupAt) : 'Never backed up'}
+              </span>
+            </div>
+            <Link to={APP_ROUTES.settings} className="font-medium text-accent underline">
+              Backup &amp; storage settings
+            </Link>
+          </section>
 
-      {!storageBlocked ? (
-        <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+          <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+        </div>
       ) : null}
       <RenameResumeDialog
         currentTitle={renameTarget ? renameTarget.title : null}
@@ -427,7 +426,7 @@ function CreatePage() {
   return (
     <section
       aria-labelledby="create-heading"
-      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
+      className="mx-auto w-full max-w-xl rounded-md border border-border bg-surface p-6 shadow-sm"
     >
       <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Create resume

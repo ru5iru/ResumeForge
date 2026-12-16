@@ -120,7 +120,7 @@ export function TemplatesPage() {
   return (
     <section
       aria-labelledby="templates-heading"
-      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
+      className="mx-auto w-full max-w-7xl rounded-md border border-border bg-surface p-5 shadow-sm"
     >
       <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Templates
@@ -175,8 +175,8 @@ export function TemplatesPage() {
                 ))}
               </select>
               {targetResume ? (
-                <span data-slot="templates-target-summary" className="text-xs text-text-secondary">
-                  Target: <strong className="font-medium text-text">{targetResume.title}</strong>
+                <span data-slot="templates-target-summary" className="sr-only">
+                  Target: {targetResume.title}
                 </span>
               ) : null}
             </div>

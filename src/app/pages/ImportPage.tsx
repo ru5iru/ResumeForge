@@ -112,7 +112,7 @@ export function ImportPage() {
   return (
     <section
       aria-labelledby="import-heading"
-      className="mx-auto w-full max-w-5xl rounded-md border border-border bg-surface p-6 shadow-sm"
+      className="mx-auto w-full max-w-7xl rounded-md border border-border bg-surface p-5 shadow-sm"
     >
       <h1 id="import-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Import a resume
@@ -126,12 +126,20 @@ export function ImportPage() {
         .
       </p>
       <section aria-labelledby="raw-input-heading" data-slot="import-section">
-        <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
-          Paste existing plain text
-        </h2>
-        <p className="mt-0 mb-4 text-sm text-text-secondary">
-          Nothing leaves this device while the text is read and sorted into sections.
-        </p>
+        {!reviewState ? (
+          <>
+            <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
+              Paste existing plain text
+            </h2>
+            <p className="mt-0 mb-4 text-sm text-text-secondary">
+              Nothing leaves this device while the text is read and sorted into sections.
+            </p>
+          </>
+        ) : (
+          <span id="raw-input-heading" className="sr-only">
+            Review imported text
+          </span>
+        )}
         {reviewState ? (
           <ImportReviewScreen
             state={reviewState}

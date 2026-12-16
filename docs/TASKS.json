@@ -2668,7 +2668,7 @@
     ],
     "deliverable": "Remove redundant Dashboard hero and duplicate nav buttons; merge Dashboard and Settings status banners into slim single-row strips; widen Dashboard (3-col), Templates (4-col, removing duplicate Target label and v1.0.0/pdflatex), Import Review, and Settings to max-w-7xl; narrow Create to max-w-xl; hide paste subheader during Import Review (L6, L7). Plan: AUDIT_FIX_PLAN.md, RF-243",
     "acceptance": "Every non-editor route uses horizontal space proportionally on 1440 px desktop with no duplicate navigation chrome, redundant status blocks, or awkward empty voids.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-244",
