@@ -140,3 +140,17 @@ Covers Phase 20 (`RF-229`–`RF-238`). All post-audit fix-plan sign-off tasks (`
 | Plain-language backup/restore wording & Replace-all safety backup | `e2e/rf236-plain-backup-restore.spec.ts`, `e2e/rf239-third-audit-signoff.spec.ts` | Import corrupt JSON and non-ResumeForge JSON; verify plain guidance. Import a valid backup; verify focus moves to preview, local date, per-mode impact text, and `Download safety backup first` on `Replace all`. |
 | Unified terminology & `Copy of` / `Copy N of` duplicates | `e2e/rf237-terminology-and-duplicate-names.spec.ts`, `e2e/rf239-third-audit-signoff.spec.ts` | Verify consistent `Create resume`, `Open editor`, and `Export backup` labels across routes and verify duplicating a resume twice yields `Copy of ...` and `Copy 2 of ...`. |
 | Mobile 390 px PDF preview & full-screen view | `e2e/rf238-mobile-pdf-preview.spec.ts` | Compile on a 390 px phone viewport; verify Fit-width default, readable inline canvas, and `Full screen` overlay with pinch-zoom, page/zoom controls, and `Export PDF`. |
+
+---
+
+## 10. Visual Density & Layout Redesign Sign-Off (`RF-244`, 2026-12-16)
+
+Covers Phase 21 (`RF-240`–`RF-244`). Resolves every finding from the live browser UI/UX visual audit across desktop (1440×900) and mobile (390×844) in light and dark themes.
+
+| Scenario | Automated CI Spec | Manual Repetition Checklist |
+| --- | --- | --- |
+| Header navigation hierarchy & single-row mobile bar | `e2e/rf244-ui-density-and-layout.spec.ts`, `e2e/rf171-shell-routing-theme-offline.spec.ts` | On 1440 px desktop confirm Brand + Primary nav sit left and Theme toggle sits far right; on 390 px mobile confirm header stays single-row (`<= 64 px`) and route navigation focuses `<h1>` without a full-width card outline. |
+| Compact editor top chrome & balanced desktop split pane | `e2e/rf244-ui-density-and-layout.spec.ts`, `e2e/rf209-editor-workspace-layout.spec.ts` | Open a resume at 1440×900; confirm merged title/status/actions toolbar, compact horizontal Getting started bar, Contact `Full name` visible above the fold, and Email/Phone fields not clipped. |
+| Streamlined PDF preview pane & zero technical clutter | `e2e/rf244-ui-density-and-layout.spec.ts`, `e2e/inline-template-selector.spec.ts` | Compile a resume on 1440×900; confirm compiled PDF canvas starts above the fold, zero `v1.0.0 · pdflatex` metadata appears, and `Fit width` has no `[0]` badge. |
+| Proportional non-editor routes (`Dashboard`, `Create`, `Import`, `Templates`, `Settings`) | `e2e/rf244-ui-density-and-layout.spec.ts`, `e2e/rf189-dashboard-clean.spec.ts`, `e2e/rf232-templates-target-resume.spec.ts` | Confirm 3-col Dashboard resume grid with side-by-side status strips, `max-w-xl` Create card, 4-col Templates row without duplicate Target text or engine jargon, and zero horizontal overflow on 390 px mobile. |
+| Accessibility & zero mobile sticky-button overlap | `e2e/rf244-ui-density-and-layout.spec.ts`, `e2e/rf212-axe-accessibility.spec.ts` | Verify zero axe violations in light/dark themes and confirm the mobile sticky `Preview PDF` button stays clear of editor controls. |

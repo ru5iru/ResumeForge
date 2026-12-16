@@ -2679,6 +2679,6 @@
     ],
     "deliverable": "Add Playwright layout and density assertions (single-row header, right-aligned theme toggle, above-the-fold editor inputs and PDF preview, zero mobile overlap), verify axe and mobile ergonomics pass, and update docs/RELEASE_CHECKLIST.md (L8). Plan: AUDIT_FIX_PLAN.md, RF-244",
     "acceptance": "All automated layout, accessibility, and E2E checks pass in CI and before/after screenshots confirm every Phase 21 finding is resolved.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]
