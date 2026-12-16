@@ -301,6 +301,7 @@ export function EditorPreviewWorkspace({
 
       <PreviewCompilePane
         expectedTarget={expectedTarget}
+        sourceMode={sourceMode}
         lastSuccessfulArtifact={lastSuccessfulArtifact}
         compileStatus={compileStatus}
         diagnostics={diagnostics}

@@ -4,6 +4,7 @@ import type {
   CompilerDiagnostic,
   CompileTargetKey,
 } from '../../modules/compiler';
+import type { SourceMode } from '../../modules/core';
 import { Button } from '../ui';
 import { PdfViewer } from './PdfViewer';
 import { PdfViewerControls } from './PdfViewerControls';
@@ -18,6 +19,7 @@ import { DEFAULT_ZOOM_SCALE, type ViewerControlState } from './viewerControlsMod
 
 export interface PreviewCompilePaneProps {
   readonly expectedTarget: CompileTargetKey;
+  readonly sourceMode?: SourceMode;
   readonly lastSuccessfulArtifact: CompiledPreviewArtifact | null;
   readonly compileStatus: CompileUiStatus;
   readonly diagnostics?: readonly CompilerDiagnostic[];
@@ -37,6 +39,7 @@ function formatSeverity(severity: string): string {
 
 export function PreviewCompilePane({
   expectedTarget,
+  sourceMode = 'generated',
   lastSuccessfulArtifact,
   compileStatus,
   diagnostics = [],
@@ -88,6 +91,14 @@ export function PreviewCompilePane({
         className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"
       >
         <div className="flex flex-wrap items-center gap-2">
+          {sourceMode === 'custom' ? (
+            <span
+              data-slot="preview-custom-mode-badge"
+              className="rounded-sm border border-warning/40 bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning"
+            >
+              Custom LaTeX mode
+            </span>
+          ) : null}
           <Button variant="primary" size="sm" disabled={isCompiling} onClick={onCompile}>
             Compile PDF
           </Button>

@@ -47,6 +47,7 @@ export interface EditorSourceWorkspaceProps {
   readonly draftRepo?: DraftRepository;
   readonly onDownloadTex?: (source: string, title: string) => void;
   readonly onExported?: () => void;
+  readonly returnToGeneratedToken?: number;
   readonly onActiveSourceChange?: (snapshot: ActiveSourceSnapshot) => void;
 }
 
@@ -56,6 +57,7 @@ export function EditorSourceWorkspace({
   draftRepo = draftRepository,
   onDownloadTex,
   onExported,
+  returnToGeneratedToken = 0,
   onActiveSourceChange,
 }: EditorSourceWorkspaceProps) {
   const rendered = useMemo(() => defaultTemplateRegistry.render(document), [document]);
@@ -78,6 +80,8 @@ export function EditorSourceWorkspace({
   const [confirmEmptyTexOpen, setConfirmEmptyTexOpen] = useState(false);
   const documentRef = useRef(document);
   const pendingDraftRef = useRef<string | null>(null);
+  const lastReturnTokenRef = useRef(returnToGeneratedToken);
+  const returnToGeneratedRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     documentRef.current = document;
@@ -273,6 +277,17 @@ export function EditorSourceWorkspace({
       setErrorMessage(result.error.message);
     }
   }
+
+  useEffect(() => {
+    returnToGeneratedRef.current = handleReturnToGenerated;
+  });
+
+  useEffect(() => {
+    if (returnToGeneratedToken > 0 && returnToGeneratedToken !== lastReturnTokenRef.current) {
+      lastReturnTokenRef.current = returnToGeneratedToken;
+      void returnToGeneratedRef.current();
+    }
+  }, [returnToGeneratedToken]);
 
   async function handleResolveDivergence(action: DivergenceResolutionAction) {
     if (busy || !override) return;

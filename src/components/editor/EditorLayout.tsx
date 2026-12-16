@@ -12,6 +12,7 @@ export interface EditorLayoutProps {
   activeSection: EditorSectionId;
   saveStatus?: EditorSaveStatus;
   onSelectSection: (section: EditorSectionId) => void;
+  formBanner?: ReactNode;
   formArea: ReactNode;
   sidebarExtras?: ReactNode;
   /** Rendered under the section form in the Content tab (for example version history). */
@@ -53,6 +54,7 @@ export function EditorLayout({
   activeSection,
   saveStatus = 'idle',
   onSelectSection,
+  formBanner,
   formArea,
   sidebarExtras,
   contentFooter,
@@ -145,6 +147,7 @@ export function EditorLayout({
         tabIndex={-1}
         className="flex min-w-0 flex-col gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
+        {formBanner}
         {formArea}
         {contentFooter}
       </div>

@@ -149,6 +149,7 @@ export function EditorPage() {
     useState<TemplateId | null>(null);
   const [compiledForId, setCompiledForId] = useState<string | null>(null);
   const [exportedForId, setExportedForId] = useState<string | null>(null);
+  const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
   const [creatingSample, setCreatingSample] = useState(false);
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
@@ -969,6 +970,52 @@ export function EditorPage() {
         activeSection={activeSection}
         saveStatus={saveStatus}
         onSelectSection={handleSelectSection}
+        formBanner={
+          document && activeSourceSnapshot?.mode === 'custom' ? (
+            <div
+              role="status"
+              data-slot="custom-mode-form-banner"
+              className="sticky top-2 z-10 flex flex-col gap-2 rounded-md border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning shadow-sm"
+            >
+              <p className="m-0 font-medium">
+                Custom LaTeX mode is active — edits to these structured fields are saved locally,
+                but will not change the compiled PDF or exported .tex until you return to generated
+                mode.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setReturnToGeneratedToken((token) => token + 1)}
+                >
+                  Return to generated mode
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (typeof window === 'undefined') return;
+                    const previewTab = window.document.querySelector<HTMLButtonElement>(
+                      '[data-workspace-tab-button="preview"]',
+                    );
+                    if (previewTab && previewTab.offsetParent !== null) {
+                      previewTab.click();
+                    }
+                    const latexDetails = window.document.querySelector<HTMLDetailsElement>(
+                      '[data-slot="latex-disclosure"]',
+                    );
+                    if (latexDetails) {
+                      latexDetails.open = true;
+                      latexDetails.scrollIntoView({ block: 'nearest' });
+                    }
+                  }}
+                >
+                  Compare
+                </Button>
+              </div>
+            </div>
+          ) : null
+        }
         preview={
           document ? (
             <div className="flex flex-col gap-4">
@@ -1023,6 +1070,7 @@ export function EditorPage() {
                 </summary>
                 <EditorSourceWorkspace
                   document={document}
+                  returnToGeneratedToken={returnToGeneratedToken}
                   onActiveSourceChange={setActiveSourceSnapshot}
                   onExported={() => setExportedForId(document.id)}
                 />

@@ -2580,7 +2580,7 @@
     ],
     "deliverable": "When custom mode is active, show a banner at the top of the form area stating that edits to these fields will not change the PDF, with Return to generated mode and Compare actions (V8). Plan: AUDIT_FIX_PLAN.md, RF-235",
     "acceptance": "A user editing the form in custom mode is told at the point of editing that the output will not change and how to change that.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-236",
