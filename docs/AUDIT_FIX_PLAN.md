@@ -265,6 +265,40 @@ Found in the third audit. Findings V1–V13 are in the roadmap.
 
 ---
 
+## Phase 21 · Visual density, header hierarchy, and workspace space utilization
+
+Source: live browser visual UI/UX audit on 2026-12-16 across `1440×900` (Light & Dark) and `390×844` (Mobile) on the production build (`478f68c`).
+
+**RF-240 Redesign header navigation bar and shell spacing (L1, L2)**
+- Files: `src/app/AppLayout.tsx`, `src/app/styles.css`.
+- Observed: `Theme: System` sits awkwardly in the center of the header because `justify-between` spaces 3 children (`Brand`, `Theme + Menu`, `Nav`); on 390 px mobile the header wraps onto 2 rows (~100 px); programmatic `.focus()` on `h1[tabindex="-1"]` draws a full-width focus rectangle on route arrival.
+- Approach: restructure the header into Brand + Primary Nav on the left/center-left and subtle `Local-only` badge + compact Theme switcher (+ mobile Menu) on the far right; keep mobile header single-row (`<= 60 px`); tighten `<main>` vertical padding (`py-5`); suppress full-width focus box on programmatic `h1[tabindex="-1"]` while preserving `:focus-visible` on all interactive controls.
+- Tests: Playwright layout assertions for header alignment, right-edge theme toggle, and single-row mobile header.
+
+**RF-241 Compact editor chrome and first-resume checklist (L3, L4)**
+- Files: `src/app/pages/EditorPage.tsx`, `src/components/editor/EditorAutosaveBar.tsx`, `src/components/editor/FirstResumeChecklist.tsx`, `src/components/editor/EditorLayout.tsx`.
+- Observed: ~430 px of stacked chrome on desktop (48% of 900 px) and ~660 px on mobile (78% of 844 px, zero form inputs visible above the fold); duplicate `Export backup` and `Export latest draft (JSON)` buttons stacked 16 px apart; `Email` input clips in the narrow 2-column grid at 1440 px; mobile sticky `Preview PDF` overlaps the `Experience` section tab.
+- Approach: merge editor title, Rename, compact save-status/timestamp, and Export backup into one ~48 px toolbar (keeping JSON draft rescue for error/conflict states); slim `FirstResumeChecklist` to a single horizontal bar (collapsed by default on narrow phones); adjust section nav to `10.5rem` and split ratio to `1.05fr / 0.95fr`; add bottom clearance for mobile sticky `Preview PDF`.
+- Tests: Playwright bounding-box assertions verifying desktop/mobile above-the-fold form visibility, zero overlap, and intact autosave/conflict/checklist flows.
+
+**RF-242 Streamline PDF preview pane controls and remove technical clutter (L5)**
+- Files: `src/components/templates/InlineTemplateSelector.tsx`, `src/components/preview/EditorPreviewWorkspace.tsx`, `src/components/preview/PreviewCompilePane.tsx`, `src/components/preview/PdfViewerControls.tsx`.
+- Observed: ~240 px of stacked preview chrome (`Template v1.0.0 · pdflatex` card + 2-line description, separate auto-refresh row, compile row, zoom row with misleading `Fit width [0]` keycap) leaves only ~150 px of PDF visible at 1440×900.
+- Approach: replace the tall inline template card with a compact single-row template bar without `v1.0.0 · pdflatex` or verbose descriptions; fold auto-refresh into the preview toolbar; remove the `[0]` badge inside `Fit width`; keep all compile/export/zoom/full-screen controls reachable.
+- Tests: Playwright assertions verifying compiled PDF visibility above the fold and all compile/zoom/template-switch E2E specs pass.
+
+**RF-243 Optimize space utilization on Dashboard, Create, Import, Templates, and Settings (L6, L7)**
+- Files: `src/app/routes.tsx`, `src/components/dashboard/ResumeList.tsx`, `src/app/pages/ImportPage.tsx`, `src/app/pages/TemplatesPage.tsx`, `src/components/templates/TemplateGallery.tsx`, `src/app/pages/SettingsPage.tsx`, `src/components/storage/SettingsWorkspace.tsx`.
+- Observed: `max-w-5xl` wastes ~400 px on 1440 px screens while stretching Create's 2-field form across 1024 px; Dashboard has a 130 px redundant hero, 4 duplicate nav buttons, and 2 stacked status cards (~180 px); Templates repeats `Target: <title>` beside the `<select>` and shows `v1.0.0 · pdflatex`; Import Review keeps the `Paste existing plain text` subheader visible; Settings stacks 2 full-width status cards above Backup & Restore.
+- Approach: promote `Your resumes` to the Dashboard `<h1>` with compact `Create resume` + `Import resume` CTAs and a single slim status strip; widen Dashboard (`lg:grid-cols-3`), Templates (`xl:grid-cols-4`, removing redundant `Target:` and `v1.0.0 · pdflatex`), Import Review, and Settings to `max-w-7xl`; narrow Create to `max-w-xl`; hide paste subheader during Import Review; merge Settings top status cards into one row.
+- Tests: Playwright E2E assertions across Dashboard, Create, Import, Templates, and Settings.
+
+**RF-244 Visually verify redesigned UI across desktop and mobile (L8)**
+- Files: `e2e/rf244-ui-density-and-layout.spec.ts`, `docs/RELEASE_CHECKLIST.md`.
+- Approach: add automated Playwright layout/density sign-off spec covering header alignment, above-the-fold editor inputs and PDF canvas, non-overlapping mobile controls, and responsive grid utilization; re-run full `npm run check` and `npm run test:e2e`; add Section 10 to `docs/RELEASE_CHECKLIST.md`.
+
+---
+
 ## Not scheduled
 
 Features suggested in the audit but not planned: job-description keyword matching, PDF and DOCX import, DOCX export, cover letters, page-fit assistant, bullet hints, JSON Resume, encrypted backups. Each needs an approved scope change and new task IDs.

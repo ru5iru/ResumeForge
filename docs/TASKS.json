@@ -2625,5 +2625,60 @@
     "deliverable": "Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239",
     "acceptance": "All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-240",
+    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "title": "Redesign header navigation bar and shell spacing",
+    "dependsOn": [
+      "RF-239"
+    ],
+    "deliverable": "Move the theme switcher out of the center to a right-aligned utility group, align brand and primary nav cleanly on the left, keep the 390 px mobile header single-row, tighten main shell padding, and refine programmatic h1 focus styling (L1, L2). Plan: AUDIT_FIX_PLAN.md, RF-240",
+    "acceptance": "Desktop header places Brand and Nav left/center-left with Theme on the far right; mobile 390 px header stays single-row (<= 60 px); route navigation focuses h1 without drawing a full-width card box.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-241",
+    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "title": "Compact editor chrome and first-resume checklist",
+    "dependsOn": [
+      "RF-240"
+    ],
+    "deliverable": "Merge editor title, Rename, save status/timestamp, and Export backup into one compact toolbar; slim the Getting started checklist into a single-row collapsible bar; widen the form column balance so Email/Phone never clip at 1440 px; keep mobile sticky Preview PDF clear of section tabs (L3, L4). Plan: AUDIT_FIX_PLAN.md, RF-241",
+    "acceptance": "Editor top chrome drops under 180 px on desktop; form inputs are visible above the fold on both 1440x900 desktop and 390x844 mobile without clipping or button overlap.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-242",
+    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "title": "Streamline PDF preview pane controls and remove technical clutter",
+    "dependsOn": [
+      "RF-241"
+    ],
+    "deliverable": "Replace the tall template card and separate auto-refresh row with compact inline preview controls; remove v1.0.0/pdflatex metadata, verbose descriptions, and the misleading [0] badge on Fit width so the compiled PDF dominates the preview pane (L5). Plan: AUDIT_FIX_PLAN.md, RF-242",
+    "acceptance": "On 1440x900 desktop the compiled PDF occupies the majority of the preview pane above the fold with no technical version/engine jargon or [0] keycap noise.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-243",
+    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "title": "Optimize space utilization on Dashboard, Create, Import, Templates, and Settings",
+    "dependsOn": [
+      "RF-242"
+    ],
+    "deliverable": "Remove redundant Dashboard hero and duplicate nav buttons; merge Dashboard and Settings status banners into slim single-row strips; widen Dashboard (3-col), Templates (4-col, removing duplicate Target label and v1.0.0/pdflatex), Import Review, and Settings to max-w-7xl; narrow Create to max-w-xl; hide paste subheader during Import Review (L6, L7). Plan: AUDIT_FIX_PLAN.md, RF-243",
+    "acceptance": "Every non-editor route uses horizontal space proportionally on 1440 px desktop with no duplicate navigation chrome, redundant status blocks, or awkward empty voids.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-244",
+    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "title": "Visually verify redesigned UI across desktop and mobile",
+    "dependsOn": [
+      "RF-243"
+    ],
+    "deliverable": "Add Playwright layout and density assertions (single-row header, right-aligned theme toggle, above-the-fold editor inputs and PDF preview, zero mobile overlap), verify axe and mobile ergonomics pass, and update docs/RELEASE_CHECKLIST.md (L8). Plan: AUDIT_FIX_PLAN.md, RF-244",
+    "acceptance": "All automated layout, accessibility, and E2E checks pass in CI and before/after screenshots confirm every Phase 21 finding is resolved.",
+    "status": "TODO"
   }
 ]
