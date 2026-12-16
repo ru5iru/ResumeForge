@@ -2646,7 +2646,7 @@
     ],
     "deliverable": "Merge editor title, Rename, save status/timestamp, and Export backup into one compact toolbar; slim the Getting started checklist into a single-row collapsible bar; widen the form column balance so Email/Phone never clip at 1440 px; keep mobile sticky Preview PDF clear of section tabs (L3, L4). Plan: AUDIT_FIX_PLAN.md, RF-241",
     "acceptance": "Editor top chrome drops under 180 px on desktop; form inputs are visible above the fold on both 1440x900 desktop and 390x844 mobile without clipping or button overlap.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-242",
