@@ -2624,6 +2624,6 @@
     ],
     "deliverable": "Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239",
     "acceptance": "All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]
