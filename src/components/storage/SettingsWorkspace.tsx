@@ -21,7 +21,7 @@ import {
 } from '../../modules/storage';
 import { DB_SCHEMA_VERSION, getDefaultDatabase } from '../../modules/storage/db';
 import { openAndMigrateDatabase } from '../../modules/storage/migrations';
-import { RestorePreviewDialog } from '../backup';
+import { formatBackupParseError, RestorePreviewDialog } from '../backup';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../offline';
 import { Button } from '../ui';
 import { StorageSettingsPanel } from './StorageSettingsPanel';
@@ -155,7 +155,7 @@ export function SettingsWorkspace() {
       const text = await file.text();
       const parsed = await parseBackupJson(text);
       if (!parsed.ok) {
-        setBackupError(parsed.message);
+        setBackupError(formatBackupParseError(parsed.code));
         return;
       }
 
@@ -333,6 +333,8 @@ export function SettingsWorkspace() {
         {pendingRestore ? (
           <RestorePreviewDialog
             preview={pendingRestore.preview}
+            exportingBackup={busy}
+            onExportCurrentBackup={handleExportFullBackup}
             onConfirm={(mode) => void handleConfirmRestore(mode)}
             onCancel={() => {
               setPendingRestore(null);

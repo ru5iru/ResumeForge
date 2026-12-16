@@ -2591,7 +2591,7 @@
     ],
     "deliverable": "Replace raw parser errors and internal terms with plain explanations, show readable dates, summarise what will change per mode, offer an automatic backup before Replace all, and move focus to the preview (V10). Plan: AUDIT_FIX_PLAN.md, RF-236",
     "acceptance": "Choosing a wrong or corrupt file explains what is wrong and what a valid file is; every restore mode states exactly what will be added, replaced or erased.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-237",
