@@ -98,11 +98,11 @@ export function EditorLayout({
   }
 
   const primaryContent = (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-[12.5rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[10rem_minmax(0,1fr)]">
       <nav
         aria-label="Resume sections"
         data-slot="editor-section-nav"
-        className="self-start rounded-md border border-border bg-surface p-3 shadow-sm"
+        className="self-start rounded-md border border-border bg-surface p-2.5 shadow-sm"
       >
         <p className="mt-0 mb-2 px-2 text-xs font-medium text-text-muted">Sections</p>
         <ul className="m-0 flex list-none flex-row flex-wrap gap-1 p-0 md:flex-col">
@@ -242,7 +242,7 @@ export function EditorLayout({
         role="tablist"
         aria-label="Editor views"
         data-slot="editor-workspace-tabs"
-        className="mb-4 flex gap-1 border-b border-border"
+        className="mb-3 flex gap-1 border-b border-border"
       >
         {WORKSPACE_TABS.map((tab, index) => {
           const selected = workspaceTab === tab.id;
@@ -276,11 +276,11 @@ export function EditorLayout({
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
         <section
           aria-label="Structured and LaTeX editor pane"
           data-slot="split-primary"
-          className={cn('min-w-0', workspaceTab === 'preview' && 'hidden lg:block')}
+          className={cn('min-w-0 pb-16 lg:pb-0', workspaceTab === 'preview' && 'hidden lg:block')}
         >
           <div
             role="tabpanel"

@@ -188,18 +188,6 @@ function LoadedResumeList({
           >
             Import resume
           </Link>
-          <Link
-            to={APP_ROUTES.templates}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Templates
-          </Link>
-          <Link
-            to={APP_ROUTES.settings}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            Settings
-          </Link>
         </div>
       </div>
 
@@ -328,7 +316,10 @@ function LoadedResumeList({
           </Button>
         </div>
       ) : (
-        <ul aria-label="Saved resumes" className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+        <ul
+          aria-label="Saved resumes"
+          className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {sorted.map((resume) => (
             <li
               key={resume.id}

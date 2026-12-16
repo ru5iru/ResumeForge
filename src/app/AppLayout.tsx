@@ -210,8 +210,8 @@ export function AppLayout() {
       />
 
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex min-h-14 w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-2">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex min-h-13 w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5 sm:px-6">
+          <div className="flex shrink-0 items-center gap-3">
             <Link
               to={APP_ROUTES.dashboard}
               onClick={() => setMenuOpen(false)}
@@ -220,13 +220,14 @@ export function AppLayout() {
               <FolioMarkIcon size={18} className="shrink-0 text-accent" />
               <span>ResumeForge</span>
             </Link>
-            <span aria-hidden="true" className="text-border-strong">
-              /
-            </span>
-            <span className="rf-folio">local-only</span>
+            <span aria-hidden="true" className="hidden h-4 w-px bg-border md:block" />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:order-3">
+            <span className="rf-folio hidden items-center gap-1.5 lg:inline-flex">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+              local-only
+            </span>
             <Button
               variant="secondary"
               size="sm"
@@ -234,7 +235,8 @@ export function AppLayout() {
               aria-label={`Theme: ${formatThemeLabel(theme)}. Switch theme`}
               onClick={handleCycleTheme}
             >
-              Theme: {formatThemeLabel(theme)}
+              <span className="hidden sm:inline">Theme:&nbsp;</span>
+              {formatThemeLabel(theme)}
             </Button>
 
             <Button
@@ -253,7 +255,7 @@ export function AppLayout() {
             id="primary-nav"
             aria-label="Primary"
             className={cn(
-              'w-full flex-col gap-1 py-2 md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:py-0',
+              'order-3 w-full flex-col gap-1 border-t border-border pt-2 pb-1 md:order-2 md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:border-0 md:py-0',
               menuOpen ? 'flex' : 'hidden',
             )}
           >
@@ -265,7 +267,7 @@ export function AppLayout() {
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'rf-interactive inline-flex h-8 items-center rounded-sm border px-3 text-sm font-medium no-underline',
+                    'rf-interactive inline-flex h-8 items-center rounded-sm border px-2.5 text-sm font-medium no-underline',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                     isActive
                       ? 'border-border bg-accent-subtle text-accent'
@@ -293,7 +295,7 @@ export function AppLayout() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-6 sm:py-5"
       >
         {storageBlocked ? <BlockedStorageNotice /> : null}
         <Outlet />

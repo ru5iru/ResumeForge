@@ -78,7 +78,7 @@ export function TemplateGallery({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {templates.map((meta) => {
           const isSelected = meta.id === selectedTemplateId;
           const preview = SYNTHETIC_TEMPLATE_PREVIEWS[meta.id];
@@ -96,13 +96,10 @@ export function TemplateGallery({
               )}
             >
               <div>
-                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="m-0 text-base font-medium text-text">{meta.name}</h2>
-                  <span className="rf-folio">
-                    v{meta.version} · {meta.engine}
-                  </span>
                 </div>
-                <p className="mt-0 mb-4 text-xs text-text-secondary">{meta.description}</p>
+                <p className="mt-0 mb-3 text-xs text-text-secondary">{meta.description}</p>
 
                 <TemplatePreview
                   templateId={meta.id}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { formatLocalTimestamp, type ResumeDocument } from '../../modules/core';
 import type { EditorSaveStatus } from '../../modules/editor';
 import type { StorageError, StorageQuotaEstimate } from '../../modules/storage';
@@ -26,6 +27,8 @@ function formatTimestamp(iso: string): string {
 
 export interface EditorAutosaveBarProps {
   readonly document: ResumeDocument;
+  readonly headerSlot?: ReactNode;
+  readonly actionsSlot?: ReactNode;
   readonly saveStatus: EditorSaveStatus;
   readonly saveError: StorageError | null;
   readonly lastSavedAt: string | null;
@@ -43,6 +46,8 @@ export interface EditorAutosaveBarProps {
 
 export function EditorAutosaveBar({
   document,
+  headerSlot,
+  actionsSlot,
   saveStatus,
   saveError,
   lastSavedAt,
@@ -61,15 +66,16 @@ export function EditorAutosaveBar({
   const isDeletedElsewhere = saveError?.kind === 'not_found';
 
   return (
-    <div data-slot="editor-autosave-bar" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3 text-xs shadow-sm">
-        <div className="flex flex-wrap items-center gap-3">
+    <div data-slot="editor-autosave-bar" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-border bg-surface px-3 py-2 text-xs shadow-sm sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          {headerSlot}
           <span
             role="status"
             aria-live="polite"
             aria-atomic="true"
             data-save-status={saveStatus}
-            className="inline-flex items-center gap-2 font-medium text-text"
+            className="inline-flex shrink-0 items-center gap-1.5 font-medium text-text"
           >
             <span
               aria-hidden="true"
@@ -91,22 +97,20 @@ export function EditorAutosaveBar({
                 : ''}
           </span>
           {lastSavedAt ? (
-            <>
-              <span aria-hidden="true" className="text-border-strong">
-                ·
-              </span>
-              <span className="rf-folio">Updated {formatTimestamp(lastSavedAt)}</span>
-            </>
+            <span className="rf-folio hidden sm:inline">
+              Updated {formatTimestamp(lastSavedAt)}
+            </span>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {actionsSlot}
           {saveStatus === 'error' ? (
             <Button type="button" variant="secondary" size="sm" onClick={onRetrySave}>
               Retry save
             </Button>
           ) : null}
-          <Button type="button" variant="secondary" size="sm" onClick={onExportDraft}>
+          <Button type="button" variant="ghost" size="sm" onClick={onExportDraft}>
             Export latest draft (JSON)
           </Button>
         </div>

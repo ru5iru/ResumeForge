@@ -284,20 +284,23 @@ export function EditorPreviewWorkspace({
   }, [handleCompile, pendingConfirmAction, performExportPdf]);
 
   return (
-    <div data-slot="editor-preview-workspace" className="flex flex-col gap-3">
-      <label className="flex items-center gap-2 text-xs text-text-secondary">
-        <input
-          type="checkbox"
-          checked={autoRefresh}
-          onChange={(event) => setAutoRefresh(event.target.checked)}
-        />
-        Refresh the preview automatically after changes are saved
-      </label>
-      {exportNotice ? (
-        <p role="status" className="m-0 text-xs font-medium text-success">
-          {exportNotice}
-        </p>
-      ) : null}
+    <div data-slot="editor-preview-workspace" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary">
+          <input
+            type="checkbox"
+            checked={autoRefresh}
+            onChange={(event) => setAutoRefresh(event.target.checked)}
+            className="accent-accent"
+          />
+          Refresh the preview automatically after changes are saved
+        </label>
+        {exportNotice ? (
+          <p role="status" className="m-0 text-xs font-medium text-success">
+            {exportNotice}
+          </p>
+        ) : null}
+      </div>
 
       <PreviewCompilePane
         expectedTarget={expectedTarget}
