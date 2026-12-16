@@ -299,6 +299,102 @@ Source: live browser visual UI/UX audit on 2026-12-16 across `1440×900` (Light 
 
 ---
 
+## Phase 22 · Re-audit fixes
+
+Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production build, Chromium). The live pages, screen readers, real phones, Safari and Firefox were not tested.
+
+**RF-245 Keep valid edits when a field is invalid**
+- Files: `EditorPage.tsx`, the structured section forms, the autosave service and navigation guard.
+- Observed: An invalid email, date or link discards every other edit in that form on section switch, navigation, reload or "Update now". With a bad year the header still says "Changes saved locally".
+- Approach: Save valid fields, or mark the form dirty so status and navigation guard cover it (F01).
+- Tests: Section switch, navigation, reload and update prompt never drop edits silently; e2e covers each.
+
+**RF-246 Confirm and preserve custom LaTeX before regenerating**
+- Files: `EditorSourceWorkspace.tsx`, `versionRepository.ts`.
+- Observed: "Return to generated mode" deletes hand-edited LaTeX with no confirmation, and version history does not hold it.
+- Approach: Confirmation dialog and a restorable copy of the custom source in version history (F02).
+- Tests: Cancel keeps the source; after confirming, the source can be restored.
+
+**RF-247 Never print the resume title as the person's name**
+- Files: The LaTeX and PDF generation path for the resume header.
+- Observed: A blank full name makes the private resume title the printed name.
+- Approach: Remove the title fallback from PDF and .tex output (F03).
+- Tests: A blank name yields output without the title.
+
+**RF-248 Fix phone overflow and the floating Preview button**
+- Files: Dashboard resume cards, editor layout styles.
+- Observed: A 200-character title makes the 360 px Dashboard about 2,030 px wide. The floating Preview PDF button covers form controls at 360 and 768 px.
+- Approach: Wrap long titles; give the Preview button reserved space (F05, F06).
+- Tests: No horizontal scroll or covered control at 360 and 768 px, at any scroll position.
+
+**RF-249 Remove the false ATS reading-order failure**
+- Files: `src/modules/validation/readingOrderRule.ts`.
+- Observed: The built-in sample reports one reading-order failure because anchors match the first substring occurrence.
+- Approach: Sequential anchor matching on whole lines (F07).
+- Tests: The sample resume passes; a truly reordered PDF still fails.
+
+**RF-250 Bring user documentation up to date**
+- Files: `README.md`, `docs/USER_GUIDE.md`, `docs/THIRD_PARTY.md`, `docs/RELEASE_CHECKLIST.md`.
+- Observed: Documents describe an interim PDF engine, inactive offline support and missing features that have shipped.
+- Approach: Rewrite stale parts of README, USER_GUIDE and THIRD_PARTY (F08).
+- Tests: Each capability statement matches observed behaviour.
+
+**RF-251 Disclose the compiler download**
+- Files: Service worker registration, offline status strip.
+- Observed: About 125 MB downloads on first visit without saying so.
+- Approach: State the size and let the user choose when to download (F04).
+- Tests: No large download starts before it is disclosed.
+
+**RF-252 Use plain language for errors and empty states**
+- Files: Compile and character errors, empty and not-found preview states.
+- Observed: ADR IDs, version strings and internal nouns are visible.
+- Approach: Rewrite character and LaTeX errors and remove internal terms (F09, F14).
+- Tests: No ADR IDs, version strings or internal nouns in the UI.
+
+**RF-253 Improve import pairing and keep review state**
+- Files: `src/components/import/`, the import parser suggestions.
+- Observed: A tab-separated role line swaps company and role; leaving the review discards it silently.
+- Approach: Better company and role assignment, swap control, unsaved guard (F10, F11).
+- Tests: Tab-separated sample maps correctly; leaving warns.
+
+**RF-254 Make restore, focus and undo consistent**
+- Files: Backup restore, delete and remove actions.
+- Observed: Overwrite restore keeps a newer source override; focus falls to the page body after deletes; delete Undo is lost on navigation.
+- Approach: Overwrite handles overrides and drafts; manage focus; keep undo across routes (F12, F13).
+- Tests: Restored resume matches the backup; focus never falls to body after delete.
+
+**RF-255 Use multi-line bullet fields**
+- Files: Experience, project and custom section forms.
+- Observed: Bullets are single-line inputs and are cut off on phones.
+- Approach: Auto-growing text areas for bullets and descriptions (F15).
+- Tests: Full text is visible at 360 px.
+
+**RF-256 Fix minor navigation and accessibility issues**
+- Files: Templates page, not-found route, styles, lazy-load boundaries.
+- Observed: Stale template target, loading chrome on not-found, invisible selection in forced colours, no focus on the invalid field, whole-page chunk failures.
+- Approach: Template target, not-found state, forced colours, error focus, chunk errors (F16, F19 to F22).
+- Tests: A test covers each item.
+
+**RF-257 Close CI and branch protection gaps**
+- Files: `.github/workflows/ci.yml`, branch settings (owner).
+- Observed: `main` is unprotected, the Poppler test is skipped and browser tests only use the dev server.
+- Approach: Protect main, install poppler-utils, smoke-test the production build (F18).
+- Tests: Checks are required and the Poppler test runs.
+
+**RF-258 Harden assets, PDF metadata, headers and budget**
+- Files: Compiler asset loading, templates, performance budgets.
+- Observed: A tampered compiler file still runs, PDFs lack Title and Author, header limits are undocumented and the JavaScript budget waiver is pending.
+- Approach: Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25).
+- Tests: A tampered asset blocks compile; budget waiver is decided.
+
+**RF-259 Run the release gate on the deployed site**
+- Files: `docs/RELEASE_CHECKLIST.md`.
+- Observed: The RF-214 deployed-site checklist row is still PENDING.
+- Approach: Complete the RF-214 checklist against the live URL and record owner decisions on waivers.
+- Tests: No PENDING or REQUESTED row remains.
+
+---
+
 ## Not scheduled
 
 Features suggested in the audit but not planned: job-description keyword matching, PDF and DOCX import, DOCX export, cover letters, page-fit assistant, bullet hints, JSON Resume, encrypted backups. Each needs an approved scope change and new task IDs.
