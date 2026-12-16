@@ -117,7 +117,7 @@ export interface ResumeRepository {
   delete(id: string): Promise<StorageResult<DeleteResumeResult>>;
 }
 
-const COPY_SUFFIX = ' (Copy)';
+const COPY_PREFIX = 'Copy of ';
 const MAX_TITLE_LENGTH = 200;
 
 function formatValidationErrorMessage(
@@ -140,13 +140,39 @@ function formatValidationErrorMessage(
   return fallback;
 }
 
-function createDuplicateTitle(sourceTitle: string): string {
-  const base = sourceTitle.trim().length > 0 ? sourceTitle : 'Untitled Resume';
-  const candidate = `${base}${COPY_SUFFIX}`;
+function formatCopyCandidate(prefix: string, base: string): string {
+  const candidate = `${prefix}${base}`;
   if (candidate.length <= MAX_TITLE_LENGTH) {
     return candidate;
   }
-  return `${base.slice(0, MAX_TITLE_LENGTH - COPY_SUFFIX.length)}${COPY_SUFFIX}`;
+  return `${prefix}${base.slice(0, Math.max(1, MAX_TITLE_LENGTH - prefix.length))}`;
+}
+
+/**
+ * Generates a clearly distinguishable duplicate title (`Copy of Alpha CV`,
+ * `Copy 2 of Alpha CV`, `Copy 3 of Alpha CV`, ...) that never collides with
+ * existing saved resume titles (RF-237).
+ */
+export function createDuplicateTitle(
+  sourceTitle: string,
+  existingTitles: readonly string[] = [],
+): string {
+  const base = sourceTitle.trim().length > 0 ? sourceTitle.trim() : 'Untitled Resume';
+  const taken = new Set(existingTitles.map((t) => t.trim().toLowerCase()));
+
+  const first = formatCopyCandidate(COPY_PREFIX, base);
+  if (!taken.has(first.toLowerCase())) {
+    return first;
+  }
+
+  for (let n = 2; n < 10_000; n += 1) {
+    const numbered = formatCopyCandidate(`Copy ${n} of `, base);
+    if (!taken.has(numbered.toLowerCase())) {
+      return numbered;
+    }
+  }
+
+  return first;
 }
 
 function cloneResumeWithFreshIds(
@@ -601,7 +627,11 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
             };
           }
 
-          const title = options?.title ?? createDuplicateTitle(existingParsed.value.title);
+          const allExistingTitles = options?.title
+            ? []
+            : (await target.resumes.toArray()).map((record) => record.title);
+          const title =
+            options?.title ?? createDuplicateTitle(existingParsed.value.title, allExistingTitles);
           const candidate = cloneResumeWithFreshIds(existingParsed.value, title, nowUtcTimestamp());
 
           const parsed = parseResumeDocument(candidate);

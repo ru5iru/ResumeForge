@@ -474,7 +474,7 @@ describe('resumeRepository.duplicate()', () => {
     const orig = originalUpdated.value;
     const copy = duplicated.value;
 
-    expect(copy.title).toBe('Principal Engineer v2 (Copy)');
+    expect(copy.title).toBe('Copy of Principal Engineer v2');
     expect(copy.revision).toBe(1);
     expect(copy.createdAt).toBe(copy.updatedAt);
 
@@ -521,7 +521,7 @@ describe('resumeRepository.duplicate()', () => {
     expect(clampedCopy.ok).toBe(true);
     if (clampedCopy.ok) {
       expect(clampedCopy.value.title.length).toBe(200);
-      expect(clampedCopy.value.title.endsWith(' (Copy)')).toBe(true);
+      expect(clampedCopy.value.title.startsWith('Copy of ')).toBe(true);
     }
 
     const customNamed = await repo.duplicate(created.value.id, { title: 'Tailored for Acme' });

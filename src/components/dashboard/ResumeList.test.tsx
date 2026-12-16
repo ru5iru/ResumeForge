@@ -100,7 +100,7 @@ describe('ResumeList', () => {
     if (!duplicated.ok) return;
 
     expect(duplicated.value.id).not.toBe(created.value.id);
-    expect(duplicated.value.title).toBe('Staff Engineer (Copy)');
+    expect(duplicated.value.title).toBe('Copy of Staff Engineer');
 
     // Mutating the duplicate leaves the original completely independent
     await repo.update(duplicated.value.id, 1, { summary: 'Changed copy summary' });
@@ -121,7 +121,7 @@ describe('ResumeList', () => {
 
     expect(html).toContain('aria-label="Duplicate Staff Engineer"');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain('Created copy: Staff Engineer (Copy)');
+    expect(html).toContain('Created copy: Copy of Staff Engineer');
   });
 
   it('offers three first-run choices: blank, import and sample', () => {
