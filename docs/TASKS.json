@@ -2635,7 +2635,7 @@
     ],
     "deliverable": "Move the theme switcher out of the center to a right-aligned utility group, align brand and primary nav cleanly on the left, keep the 390 px mobile header single-row, tighten main shell padding, and refine programmatic h1 focus styling (L1, L2). Plan: AUDIT_FIX_PLAN.md, RF-240",
     "acceptance": "Desktop header places Brand and Nav left/center-left with Theme on the far right; mobile 390 px header stays single-row (<= 60 px); route navigation focuses h1 without drawing a full-width card box.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-241",

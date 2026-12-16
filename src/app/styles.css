@@ -93,10 +93,14 @@
   transition-timing-function: var(--rf-ease);
 }
 
-/* Visible focus ring everywhere (RF-225) */
-:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+/* Visible focus ring everywhere (RF-225), excluding programmatic route-change h1 focus (RF-240) */
+:where(a, button, input, textarea, select, summary, [tabindex='0']):focus-visible {
   outline: 2px solid var(--rf-focus-ring);
   outline-offset: 2px;
+}
+
+h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* Mobile ergonomics (RF-224): prevent iOS Safari zoom on focus and enforce 44 px touch targets */
