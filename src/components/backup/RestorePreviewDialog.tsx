@@ -1,14 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   canExecuteRestore,
   type RestoreMode,
   type RestorePreviewSummary,
 } from '../../modules/backup';
+import { formatLocalTimestamp } from '../../modules/core';
 import { Button } from '../ui';
+import { describeRestoreModeImpact, formatBackupScopeLabel } from './backupWording';
 
 export interface RestorePreviewDialogProps {
   readonly preview: RestorePreviewSummary;
   readonly initialMode?: RestoreMode;
+  readonly exportingBackup?: boolean;
+  readonly onExportCurrentBackup?: () => Promise<void> | void;
   readonly onConfirm: (mode: RestoreMode) => void;
   readonly onCancel: () => void;
 }
@@ -16,6 +20,8 @@ export interface RestorePreviewDialogProps {
 export function RestorePreviewDialog({
   preview,
   initialMode,
+  exportingBackup = false,
+  onExportCurrentBackup,
   onConfirm,
   onCancel,
 }: RestorePreviewDialogProps) {
@@ -23,21 +29,30 @@ export function RestorePreviewDialog({
     initialMode ?? preview.recommendedMode,
   );
   const [explicitConfirmation, setExplicitConfirmation] = useState(false);
+  const previewRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previewRef.current?.focus();
+  }, []);
 
   const confirmEnabled = canExecuteRestore(preview, selectedMode, explicitConfirmation);
+  const modeImpactSummary = describeRestoreModeImpact(preview, selectedMode);
 
   return (
     <section
+      ref={previewRef}
+      tabIndex={-1}
       role="region"
       aria-label="Backup restore preview"
       data-slot="restore-preview"
       data-conflict-count={preview.counts.conflictingResumes}
-      className="flex flex-col gap-5 rounded-md border border-border bg-surface p-6 shadow-sm"
+      className="flex flex-col gap-5 rounded-md border border-border bg-surface p-6 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
     >
       <header className="border-b border-border pb-4">
         <h2 className="m-0 text-lg font-medium text-text">Restore backup preview</h2>
         <p className="rf-folio mt-1 mb-0">
-          Scope: {preview.scope} · Exported: {preview.exportedAt}
+          {formatBackupScopeLabel(preview.scope)} · Exported{' '}
+          {formatLocalTimestamp(preview.exportedAt)}
         </p>
       </header>
 
@@ -156,6 +171,31 @@ export function RestorePreviewDialog({
           </span>
         </label>
       </fieldset>
+
+      <div
+        role="note"
+        data-slot="restore-mode-impact"
+        className="flex flex-col gap-2 rounded-sm border border-border bg-surface-muted/60 px-4 py-3 text-xs text-text"
+      >
+        <p className="m-0 font-medium">{modeImpactSummary}</p>
+        {selectedMode === 'replace-all' &&
+        preview.existingResumeCount > 0 &&
+        onExportCurrentBackup ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-text-secondary">
+              Save a copy of your current resumes before erasing them:
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={exportingBackup}
+              onClick={() => void onExportCurrentBackup()}
+            >
+              Download safety backup first
+            </Button>
+          </div>
+        ) : null}
+      </div>
 
       <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-text-secondary">
         <input

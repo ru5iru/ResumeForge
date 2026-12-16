@@ -106,7 +106,7 @@ test.describe('RF-181: LaTeX Source Workspace, Divergence Guard, and .tex Export
     expect(regeneratedTex).toContain('Manchester, UK');
 
     // Return to generated mode
-    await page.getByRole('button', { name: 'Return to generated mode' }).click();
+    await workspace.getByRole('button', { name: 'Return to generated mode' }).click();
     await expect(workspace).toHaveAttribute('data-source-mode', 'generated');
   });
 });

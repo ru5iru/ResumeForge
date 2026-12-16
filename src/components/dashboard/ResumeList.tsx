@@ -180,7 +180,7 @@ function LoadedResumeList({
                 : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
             }
           >
-            New resume
+            Create resume
           </Link>
           <Link
             to={APP_ROUTES.import}

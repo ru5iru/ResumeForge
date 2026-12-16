@@ -6,6 +6,7 @@ export interface PdfViewerProps {
   readonly pdfBytes: Uint8Array | null;
   readonly pageNumber?: number;
   readonly scale?: number;
+  readonly fitWidth?: boolean;
   readonly initialErrorMessage?: string | null;
   readonly onDocumentLoaded?: (numPages: number) => void;
 }
@@ -14,6 +15,7 @@ export function PdfViewer({
   pdfBytes,
   pageNumber = 1,
   scale = 1,
+  fitWidth = false,
   initialErrorMessage = null,
   onDocumentLoaded,
 }: PdfViewerProps) {
@@ -125,15 +127,22 @@ export function PdfViewer({
 
   return (
     <div data-slot="pdf-viewer" className="flex flex-col gap-4">
-      {/* Rendered PDF sheet resting on calm drafting mat */}
-      <div className="overflow-auto rounded-sm border border-border bg-surface-muted p-4">
+      {/* Rendered PDF sheet resting on calm drafting mat with native pinch-zoom support */}
+      <div
+        style={{ touchAction: 'pinch-zoom pan-x pan-y' }}
+        className="overflow-auto rounded-sm border border-border bg-surface-muted p-1.5 sm:p-4"
+      >
         <canvas
           ref={canvasRef}
           data-slot="pdf-page-canvas"
           data-rendered={canvasRendered ? 'true' : 'false'}
           data-rendered-scale={String(renderedScale)}
           aria-label={`Resume PDF page ${pageNumber}${numPages > 0 ? ` of ${numPages}` : ''}`}
-          className="mx-auto block max-w-full bg-white shadow-md"
+          className={
+            fitWidth
+              ? 'mx-auto block h-auto w-full bg-white shadow-md'
+              : 'mx-auto block max-w-full bg-white shadow-md'
+          }
         />
       </div>
       <div

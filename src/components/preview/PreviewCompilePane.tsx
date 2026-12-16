@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type {
   CompiledPreviewArtifact,
   CompilerDiagnostic,
   CompileTargetKey,
 } from '../../modules/compiler';
+import type { SourceMode } from '../../modules/core';
 import { Button } from '../ui';
 import { PdfViewer } from './PdfViewer';
 import { PdfViewerControls } from './PdfViewerControls';
@@ -18,6 +19,7 @@ import { DEFAULT_ZOOM_SCALE, type ViewerControlState } from './viewerControlsMod
 
 export interface PreviewCompilePaneProps {
   readonly expectedTarget: CompileTargetKey;
+  readonly sourceMode?: SourceMode;
   readonly lastSuccessfulArtifact: CompiledPreviewArtifact | null;
   readonly compileStatus: CompileUiStatus;
   readonly diagnostics?: readonly CompilerDiagnostic[];
@@ -37,6 +39,7 @@ function formatSeverity(severity: string): string {
 
 export function PreviewCompilePane({
   expectedTarget,
+  sourceMode = 'generated',
   lastSuccessfulArtifact,
   compileStatus,
   diagnostics = [],
@@ -48,12 +51,31 @@ export function PreviewCompilePane({
   onCancel,
   onExportPdf,
 }: PreviewCompilePaneProps) {
-  const [viewerState, setViewerState] = useState<ViewerControlState>({
-    pageNumber: 1,
-    numPages: 1,
-    scale: DEFAULT_ZOOM_SCALE,
-    fitMode: 'custom',
+  const [viewerState, setViewerState] = useState<ViewerControlState>(() => {
+    const isNarrowPhone = typeof window !== 'undefined' && window.innerWidth < 640;
+    return {
+      pageNumber: 1,
+      numPages: 1,
+      scale: isNarrowPhone ? 1.25 : DEFAULT_ZOOM_SCALE,
+      fitMode: isNarrowPhone ? 'fit-width' : 'custom',
+    };
   });
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!isFullscreen || typeof window === 'undefined') {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
 
   const handleDocumentLoaded = useCallback((numPages: number) => {
     setViewerState((prev) => {
@@ -81,13 +103,21 @@ export function PreviewCompilePane({
       aria-label="PDF preview and compile controls"
       data-slot="preview-compile-pane"
       data-freshness={freshness}
-      className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5 shadow-sm"
+      className="flex flex-col gap-4 rounded-md border border-border bg-surface p-3 shadow-sm sm:p-5"
     >
       <div
         data-slot="preview-compile-controls"
         className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"
       >
         <div className="flex flex-wrap items-center gap-2">
+          {sourceMode === 'custom' ? (
+            <span
+              data-slot="preview-custom-mode-badge"
+              className="rounded-sm border border-warning/40 bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning"
+            >
+              Custom LaTeX mode
+            </span>
+          ) : null}
           <Button variant="primary" size="sm" disabled={isCompiling} onClick={onCompile}>
             Compile PDF
           </Button>
@@ -112,6 +142,15 @@ export function PreviewCompilePane({
             }}
           >
             Export PDF
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-slot="preview-fullscreen-toggle"
+            disabled={lastSuccessfulArtifact === null}
+            onClick={() => setIsFullscreen(true)}
+          >
+            Full screen
           </Button>
         </div>
 
@@ -194,8 +233,59 @@ export function PreviewCompilePane({
         pdfBytes={lastSuccessfulArtifact?.pdf ?? null}
         pageNumber={viewerState.pageNumber}
         scale={viewerState.scale}
+        fitWidth={viewerState.fitMode === 'fit-width'}
         onDocumentLoaded={handleDocumentLoaded}
       />
+
+      {isFullscreen && lastSuccessfulArtifact ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen PDF preview"
+          data-slot="pdf-fullscreen-overlay"
+          className="fixed inset-0 z-50 flex flex-col bg-bg"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2 shadow-sm sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setIsFullscreen(false)}>
+                Exit full screen
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={!exportAllowed}
+                onClick={() => {
+                  if (exportAllowed && onExportPdf) {
+                    onExportPdf(lastSuccessfulArtifact);
+                  }
+                }}
+              >
+                Export PDF
+              </Button>
+            </div>
+            <PdfViewerControls
+              pageNumber={viewerState.pageNumber}
+              numPages={viewerState.numPages}
+              scale={viewerState.scale}
+              fitMode={viewerState.fitMode}
+              disabled={false}
+              onChange={setViewerState}
+            />
+          </div>
+          <div
+            style={{ touchAction: 'pinch-zoom pan-x pan-y' }}
+            className="flex-1 overflow-auto p-2 sm:p-4"
+          >
+            <PdfViewer
+              pdfBytes={lastSuccessfulArtifact.pdf}
+              pageNumber={viewerState.pageNumber}
+              scale={Math.max(viewerState.scale, 1.25)}
+              fitWidth={viewerState.fitMode === 'fit-width'}
+              onDocumentLoaded={handleDocumentLoaded}
+            />
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

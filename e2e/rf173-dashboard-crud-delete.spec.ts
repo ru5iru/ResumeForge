@@ -51,13 +51,15 @@ test.describe('RF-173: Dashboard CRUD, Create Form, Resume List, and Delete Dial
     const archCard = page.locator('li', { hasText: 'RF-173 Systems Architect' }).first();
     await archCard.getByRole('button', { name: 'Duplicate' }).click();
     await expect(
-      page.getByRole('status').filter({ hasText: 'Created copy: RF-173 Systems Architect (Copy)' }),
+      page
+        .getByRole('status')
+        .filter({ hasText: 'Created copy: Copy of RF-173 Systems Architect' }),
     ).toBeVisible();
-    const copyHeading = page.getByRole('heading', { name: 'RF-173 Systems Architect (Copy)' });
+    const copyHeading = page.getByRole('heading', { name: 'Copy of RF-173 Systems Architect' });
     await expect(copyHeading).toBeVisible();
 
     // Delete dialog: Cancel keeps resume
-    const copyCard = page.locator('li', { hasText: 'RF-173 Systems Architect (Copy)' }).first();
+    const copyCard = page.locator('li', { hasText: 'Copy of RF-173 Systems Architect' }).first();
     await copyCard.getByRole('button', { name: 'Delete' }).click();
     const deleteDialog = page.getByRole('dialog');
     await expect(deleteDialog).toBeVisible();

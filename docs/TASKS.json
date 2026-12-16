@@ -2580,7 +2580,7 @@
     ],
     "deliverable": "When custom mode is active, show a banner at the top of the form area stating that edits to these fields will not change the PDF, with Return to generated mode and Compare actions (V8). Plan: AUDIT_FIX_PLAN.md, RF-235",
     "acceptance": "A user editing the form in custom mode is told at the point of editing that the output will not change and how to change that.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-236",
@@ -2591,7 +2591,7 @@
     ],
     "deliverable": "Replace raw parser errors and internal terms with plain explanations, show readable dates, summarise what will change per mode, offer an automatic backup before Replace all, and move focus to the preview (V10). Plan: AUDIT_FIX_PLAN.md, RF-236",
     "acceptance": "Choosing a wrong or corrupt file explains what is wrong and what a valid file is; every restore mode states exactly what will be added, replaced or erased.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-237",
@@ -2602,7 +2602,7 @@
     ],
     "deliverable": "One name per action across screens (Create or New resume, Export backup or Export draft, Open or Editor) and duplicate titles such as Copy of Alpha CV (V11). Plan: AUDIT_FIX_PLAN.md, RF-237",
     "acceptance": "The same action has the same label everywhere; a duplicated resume is distinguishable from its source.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-238",
@@ -2613,7 +2613,7 @@
     ],
     "deliverable": "Give the preview a full-screen view with pinch zoom and a Fit width default on phones (V13). Plan: AUDIT_FIX_PLAN.md, RF-238",
     "acceptance": "On a 390 px phone the compiled page is readable without leaving the app.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-239",
@@ -2624,6 +2624,6 @@
     ],
     "deliverable": "Automated and manual scenarios for titles, empty entries, unsaved navigation, template target, offline Compile, ATS on empty content, custom-mode notice, restore errors and mobile preview. Plan: AUDIT_FIX_PLAN.md, RF-239",
     "acceptance": "All scenarios pass in CI and are listed in docs/RELEASE_CHECKLIST.md.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]

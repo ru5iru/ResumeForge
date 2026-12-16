@@ -32,7 +32,7 @@ test('live workspace supports creating a resume, exporting .tex, compiling/expor
   // Switch to custom LaTeX mode and verify mode changes without losing resume
   await page.getByRole('button', { name: 'Edit custom LaTeX' }).click();
   await expect(sourceWorkspace).toHaveAttribute('data-source-mode', 'custom');
-  await page.getByRole('button', { name: 'Return to generated mode' }).click();
+  await sourceWorkspace.getByRole('button', { name: 'Return to generated mode' }).click();
   await expect(sourceWorkspace).toHaveAttribute('data-source-mode', 'generated');
 
   // RF-162 & RF-163: Compile PDF, verify preview & ATS readability panel, and Export PDF

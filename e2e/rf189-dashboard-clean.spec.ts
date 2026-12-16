@@ -17,7 +17,7 @@ test.describe('RF-189: Dashboard contains only user-facing content', () => {
 
     // Resume list header provides working links to Create, Templates, and Settings
     const resumesSection = page.locator('section[aria-labelledby="resumes-heading"]');
-    await expect(resumesSection.getByRole('link', { name: 'New resume' })).toHaveAttribute(
+    await expect(resumesSection.getByRole('link', { name: 'Create resume' })).toHaveAttribute(
       'href',
       /#\/create$/,
     );
