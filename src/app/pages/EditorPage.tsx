@@ -154,6 +154,21 @@ export function EditorPage() {
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
   >(() => ({}));
+  const resumeTitleHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    if (!storeDocument?.id) {
+      return;
+    }
+    const heading = resumeTitleHeadingRef.current;
+    if (!heading || typeof window === 'undefined') {
+      return;
+    }
+    const active = window.document.activeElement;
+    if (!active || active === window.document.body || active === window.document.documentElement) {
+      heading.focus({ preventScroll: true });
+    }
+  }, [storeDocument?.id]);
 
   const isChecklistDismissed = (id: string): boolean => {
     if (dismissedChecklistIds[id]) return true;
@@ -899,6 +914,8 @@ export function EditorPage() {
           document={document}
           headerSlot={
             <h1
+              ref={resumeTitleHeadingRef}
+              tabIndex={-1}
               data-slot="editor-resume-title"
               className="m-0 max-w-[28rem] truncate text-lg font-medium text-text sm:text-xl"
             >
