@@ -29,6 +29,6 @@ describe('AppLayout and SplitPane slots', () => {
 
     expect(html).toContain('data-slot="split-primary"');
     expect(html).toContain('data-slot="split-secondary"');
-    expect(html).toContain('lg:grid-cols-2');
+    expect(html).toContain('lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]');
   });
 });

@@ -76,6 +76,7 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
     expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(4);
     expect(html).toContain('/template-previews/classic.png');
     expect(html).toContain('first page of a compiled sample resume');
-    expect(html).toContain('v1.0.0');
+    expect(html).not.toContain('v1.0.0');
+    expect(html).not.toContain('pdflatex');
   });
 });
