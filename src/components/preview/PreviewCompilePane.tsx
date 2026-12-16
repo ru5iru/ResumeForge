@@ -103,11 +103,11 @@ export function PreviewCompilePane({
       aria-label="PDF preview and compile controls"
       data-slot="preview-compile-pane"
       data-freshness={freshness}
-      className="flex flex-col gap-4 rounded-md border border-border bg-surface p-3 shadow-sm sm:p-5"
+      className="flex flex-col gap-2.5 rounded-md border border-border bg-surface p-2.5 shadow-sm sm:p-3.5"
     >
       <div
         data-slot="preview-compile-controls"
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
       >
         <div className="flex flex-wrap items-center gap-2">
           {sourceMode === 'custom' ? (

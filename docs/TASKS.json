@@ -2657,7 +2657,7 @@
     ],
     "deliverable": "Replace the tall template card and separate auto-refresh row with compact inline preview controls; remove v1.0.0/pdflatex metadata, verbose descriptions, and the misleading [0] badge on Fit width so the compiled PDF dominates the preview pane (L5). Plan: AUDIT_FIX_PLAN.md, RF-242",
     "acceptance": "On 1440x900 desktop the compiled PDF occupies the majority of the preview pane above the fold with no technical version/engine jargon or [0] keycap noise.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-243",

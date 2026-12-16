@@ -18,27 +18,19 @@ export function InlineTemplateSelector({
   onSelectTemplate,
 }: InlineTemplateSelectorProps) {
   const templates = defaultTemplateRegistry.list();
-  const activeMeta = templates.find((meta) => meta.id === selectedTemplateId) ?? templates[0];
 
   return (
     <section
       aria-label="Template switcher"
       data-slot="inline-template-selector"
-      className="flex flex-col gap-2.5 rounded-md border border-border bg-surface p-4 shadow-sm"
+      className="flex flex-col gap-2 rounded-md border border-border bg-surface px-3 py-2 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <h2 className="m-0 text-sm font-medium text-text">Template</h2>
-          {activeMeta ? (
-            <span className="rf-folio">
-              v{activeMeta.version} · {activeMeta.engine}
-            </span>
-          ) : null}
-        </div>
+        <h2 className="m-0 text-xs font-medium text-text-secondary">Template</h2>
         <div
           role="group"
           aria-label="Select resume template"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-1"
         >
           {templates.map((meta) => {
             const isSelected = meta.id === selectedTemplateId;
@@ -59,10 +51,6 @@ export function InlineTemplateSelector({
           })}
         </div>
       </div>
-
-      {activeMeta ? (
-        <p className="m-0 text-xs text-text-secondary">{activeMeta.description}</p>
-      ) : null}
 
       {hasCustomSourceOverride ? (
         <p

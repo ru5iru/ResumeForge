@@ -76,7 +76,7 @@ export function PdfViewerControls({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       data-slot="pdf-viewer-controls"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-surface-muted/60 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted/60 px-2.5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
     >
       <div className="flex items-center gap-2">
         <Button
@@ -159,6 +159,7 @@ export function PdfViewerControls({
           size="sm"
           disabled={disabled}
           aria-pressed={fitMode === 'fit-width'}
+          title="Fit width (shortcut: 0)"
           onClick={() => {
             if (onFitWidth) {
               onFitWidth();
@@ -181,7 +182,6 @@ export function PdfViewerControls({
           }}
         >
           <span>Fit width</span>
-          <kbd className="rf-kbd hidden sm:inline-flex">0</kbd>
         </Button>
       </div>
     </div>

@@ -1021,7 +1021,7 @@ export function EditorPage() {
         }
         preview={
           document ? (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2.5">
               <InlineTemplateSelector
                 selectedTemplateId={document.layout.templateId}
                 busy={saving}
