@@ -53,7 +53,7 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await expect(sourceWorkspace).toHaveAttribute('data-source-mode', 'custom');
 
   // Return to generated mode
-  await page.getByRole('button', { name: 'Return to generated mode' }).click();
+  await sourceWorkspace.getByRole('button', { name: 'Return to generated mode' }).click();
   await expect(sourceWorkspace).toHaveAttribute('data-source-mode', 'generated');
 
   // 3. Compile PDF, exercise viewer zoom controls, and verify real downloaded %PDF-1.4 bytes

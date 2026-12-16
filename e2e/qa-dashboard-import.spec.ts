@@ -76,7 +76,7 @@ test('RF-166 QA Round 1: Dashboard CRUD, UTF-8 .txt upload, parser review, and n
 
   // Open delete dialog on the copy and cancel first (negative/safe-cancel path)
   const deleteCopyBtn = savedList.getByRole('button', {
-    name: /Delete QA Imported Resume \(Copy\)/i,
+    name: /Delete Copy of QA Imported Resume/i,
   });
   await deleteCopyBtn.click();
   const deleteDialog = page.getByRole('dialog', { name: 'Delete resume?' });
