@@ -2613,7 +2613,7 @@
     ],
     "deliverable": "Give the preview a full-screen view with pinch zoom and a Fit width default on phones (V13). Plan: AUDIT_FIX_PLAN.md, RF-238",
     "acceptance": "On a 390 px phone the compiled page is readable without leaving the app.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-239",
