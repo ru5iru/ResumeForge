@@ -509,6 +509,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-257 — Close CI and branch protection gaps | Protect main, install poppler-utils, smoke-test the production build (F18). Plan: AUDIT_FIX_PLAN.md, RF-257 | Checks are required and the Poppler test runs. | RF-244 |
 | RF-258 — Harden assets, PDF metadata, headers and budget | Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25). Plan: AUDIT_FIX_PLAN.md, RF-258 | A tampered asset blocks compile; budget waiver is decided. | RF-244 |
 | RF-259 — Run the release gate on the deployed site | Complete the RF-214 checklist against the live URL and record owner decisions on waivers. Plan: AUDIT_FIX_PLAN.md, RF-259 | No PENDING or REQUESTED row remains. | RF-250, RF-257 |
+| RF-260 — Stop saves racing into a false conflict | Make direct saves and the autosave queue take turns on the resume revision. Plan: AUDIT_FIX_PLAN.md, RF-260 | A draft autosave that comes due during a direct save waits and then succeeds; no conflict is raised. | RF-244 |
 
 ## Execution rules
 

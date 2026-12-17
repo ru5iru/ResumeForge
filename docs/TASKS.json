@@ -2712,7 +2712,7 @@
     ],
     "deliverable": "Remove the title fallback from PDF and .tex output (F03).",
     "acceptance": "A blank name yields output without the title.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-248",
@@ -2850,5 +2850,16 @@
     "deliverable": "Complete the RF-214 checklist against the live URL and record owner decisions on waivers.",
     "acceptance": "No PENDING or REQUESTED row remains.",
     "status": "TODO"
+  },
+  {
+    "id": "RF-260",
+    "phase": "22 · Re-audit fixes",
+    "title": "Stop saves racing into a false conflict",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Make direct saves and the autosave queue take turns on the resume revision.",
+    "acceptance": "A draft autosave that comes due during a direct save waits and then succeeds; no conflict is raised.",
+    "status": "DONE"
   }
 ]
