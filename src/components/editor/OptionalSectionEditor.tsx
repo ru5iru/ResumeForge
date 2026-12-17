@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { BulletItem, CustomSection } from '../../modules/core';
-import { Button, Field, Input } from '../ui';
+import { Button, Field, Input, AutoGrowTextarea } from '../ui';
 import {
   addOptionalItem,
   MAX_CUSTOM_SECTION_ENTRIES,
@@ -162,7 +162,7 @@ export function OptionalSectionEditor({
                 <div className="min-w-0 flex-1">
                   <Field label={`${meta.itemLabel} ${index + 1}`}>
                     {(controlProps) => (
-                      <Input
+                      <AutoGrowTextarea
                         value={item.text}
                         disabled={saving}
                         placeholder={meta.placeholder}
@@ -370,7 +370,7 @@ export function CustomSectionEditor({
                   <div className="min-w-0 flex-1">
                     <Field label={`Entry ${index + 1}`}>
                       {(controlProps) => (
-                        <Input
+                        <AutoGrowTextarea
                           value={entry.text}
                           disabled={saving}
                           placeholder="Custom section line..."

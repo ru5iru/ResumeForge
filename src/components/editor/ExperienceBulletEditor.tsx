@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import type { BulletItem } from '../../modules/core';
-import { Button, Field, Input } from '../ui';
+import { Button, Field, AutoGrowTextarea } from '../ui';
 import {
   addExperienceBullet,
   getKeyboardReorderTargetIndex,
@@ -33,7 +33,7 @@ export function ExperienceBulletEditor({
   const [bullets, setBullets] = useState<BulletItem[]>(() => [...initialBullets]);
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, string>>>({});
   const removal = useRemovalUndo<BulletItem[]>(setBullets);
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const inputRefs = useRef<Array<HTMLTextAreaElement | null>>([]);
   const [initialSnapshot] = useState(() => bullets);
   const liveResult = hasTypedChanges(bullets, initialSnapshot)
     ? validateExperienceBullets(bullets)
@@ -76,7 +76,7 @@ export function ExperienceBulletEditor({
     }
   }
 
-  function handleInputKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+  function handleInputKeyDown(index: number, event: KeyboardEvent<HTMLTextAreaElement>) {
     const target = getKeyboardReorderTargetIndex(index, event.key, event.altKey, bullets.length);
     if (target === null) {
       return;
@@ -149,7 +149,7 @@ export function ExperienceBulletEditor({
                   {...(rowErrors[index] ? { error: rowErrors[index] } : {})}
                 >
                   {(controlProps) => (
-                    <Input
+                    <AutoGrowTextarea
                       ref={(node) => {
                         inputRefs.current[index] = node;
                       }}

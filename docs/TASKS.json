@@ -2804,7 +2804,7 @@
     ],
     "deliverable": "Auto-growing text areas for bullets and descriptions (F15).",
     "acceptance": "Full text is visible at 360 px.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-256",

@@ -1,3 +1,4 @@
+export { AutoGrowTextarea } from './AutoGrowTextarea';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { cn } from './cn';
 export { Dialog, type DialogProps } from './Dialog';

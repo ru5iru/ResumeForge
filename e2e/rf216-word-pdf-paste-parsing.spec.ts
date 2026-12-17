@@ -42,11 +42,12 @@ test.describe('RF-216: Pasted Word and PDF text parsing', () => {
 
     await expect(page).toHaveURL(/#\/editor\//);
     await page.getByRole('button', { name: 'Experience', exact: true }).click();
-    await expect(page.locator('input[value*="zero-downtime"], textarea').first()).toBeVisible();
-    await expect(
-      page.locator('input[value=\'Led "zero-downtime" billing migration\']'),
-    ).toHaveCount(1);
-    await expect(page.locator('input[value="Reduced p95 latency by 35%"]')).toHaveCount(1);
-    await expect(page.locator('input[value="Mentored 4 engineers"]')).toHaveCount(1);
+    for (const [index, text] of [
+      'Led "zero-downtime" billing migration',
+      'Reduced p95 latency by 35%',
+      'Mentored 4 engineers',
+    ].entries()) {
+      await expect(page.getByRole('textbox', { name: `Bullet ${index + 1}` })).toHaveValue(text);
+    }
   });
 });

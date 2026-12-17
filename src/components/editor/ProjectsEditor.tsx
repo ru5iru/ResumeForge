@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ProjectEntry } from '../../modules/core';
-import { Button, Field, Input } from '../ui';
+import { Button, Field, Input, AutoGrowTextarea } from '../ui';
 import { reorderEntries } from './entryOrderModel';
 import {
   addProjectBullet,
@@ -206,7 +206,7 @@ export function ProjectsEditor({
 
                   <Field label="Short description">
                     {(controlProps) => (
-                      <Input
+                      <AutoGrowTextarea
                         value={entry.description ?? ''}
                         disabled={saving}
                         placeholder="Local-first LaTeX resume builder"
@@ -393,7 +393,7 @@ export function ProjectsEditor({
                       <div className="min-w-0 flex-1">
                         <Field label={`Bullet ${bulletIndex + 1}`}>
                           {(controlProps) => (
-                            <Input
+                            <AutoGrowTextarea
                               value={bullet.text}
                               disabled={saving}
                               placeholder="Implemented WebAssembly compilation pipeline"
