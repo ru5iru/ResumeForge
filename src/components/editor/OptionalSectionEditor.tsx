@@ -14,6 +14,7 @@ import {
 } from './optionalSectionModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 const SECTION_META: Record<
   OptionalListSectionKind,
@@ -61,6 +62,12 @@ export function OptionalSectionEditor({
   const [validationError, setValidationError] = useState<string | null>(null);
   const removal = useRemovalUndo<BulletItem[]>(setItems);
   const meta = SECTION_META[kind];
+  const [initialSnapshot] = useState(() => items);
+  const liveResult = hasTypedChanges(items, initialSnapshot)
+    ? validateOptionalItemList(kind, items)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? liveResult.error : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialItems));
 
@@ -239,6 +246,16 @@ export function CustomSectionEditor({
   );
   const [validationError, setValidationError] = useState<string | null>(null);
   const removal = useRemovalUndo<BulletItem[]>(setEntries);
+  const [initialSnapshot] = useState(() => [heading, entries]);
+  const liveResult = hasTypedChanges([heading, entries], initialSnapshot)
+    ? validateCustomSectionsList(
+        allCustomSections.map((item) =>
+          item.id === section.id ? { ...item, heading, entries } : item,
+        ),
+      )
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? liveResult.error : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(allCustomSections));
 

@@ -42,6 +42,8 @@ export interface EditorAutosaveBarProps {
   readonly onSaveAsDuplicate: () => void;
   readonly onSaveAsNewCopy?: () => void;
   readonly onDismissConflict: () => void;
+  /** Set while some typed input cannot be saved (RF-245). */
+  readonly unsavedInputMessage?: string | null;
 }
 
 export function EditorAutosaveBar({
@@ -61,9 +63,12 @@ export function EditorAutosaveBar({
   onSaveAsDuplicate,
   onSaveAsNewCopy,
   onDismissConflict,
+  unsavedInputMessage = null,
 }: EditorAutosaveBarProps) {
   const isConflict = saveError?.kind === 'conflict';
   const isDeletedElsewhere = saveError?.kind === 'not_found';
+  const blocked = unsavedInputMessage !== null && saveStatus !== 'error';
+  const shownStatus = blocked ? 'dirty' : saveStatus;
 
   return (
     <div data-slot="editor-autosave-bar" className="flex flex-col gap-2">
@@ -74,14 +79,14 @@ export function EditorAutosaveBar({
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            data-save-status={saveStatus}
+            data-save-status={shownStatus}
             className="inline-flex shrink-0 items-center gap-1.5 font-medium text-text"
           >
             <span
               aria-hidden="true"
-              className={cn('h-2 w-2 rounded-xs', STATUS_DOTS[saveStatus])}
+              className={cn('h-2 w-2 rounded-xs', STATUS_DOTS[shownStatus])}
             />
-            {STATUS_LABELS[saveStatus]}
+            {STATUS_LABELS[shownStatus]}
           </span>
           <span
             role="status"
@@ -90,7 +95,7 @@ export function EditorAutosaveBar({
             data-slot="autosave-live-announcer"
             className="sr-only"
           >
-            {saveStatus === 'saved'
+            {shownStatus === 'saved'
               ? 'Changes saved locally.'
               : saveStatus === 'error'
                 ? `Save failed. ${saveError?.message ?? ''}`.trim()

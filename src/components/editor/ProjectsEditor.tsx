@@ -18,6 +18,7 @@ import {
 } from './projectsEditorModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 export interface ProjectsEditorProps {
   initialEntries: readonly ProjectEntry[];
@@ -46,6 +47,12 @@ export function ProjectsEditor({
   );
   const [validationError, setValidationError] = useState<string | null>(null);
   const removal = useRemovalUndo<ProjectEntry[]>(setEntries);
+  const [initialSnapshot] = useState(() => entries);
+  const liveResult = hasTypedChanges(entries, initialSnapshot)
+    ? validateProjectsSection(entries)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult) : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 
