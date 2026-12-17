@@ -1,6 +1,6 @@
 import { validationRuleResultSchema, type ValidationRuleResult } from '../core';
 import type { ExpectedTextAnchor, ExpectedTextModel } from './expectedTextModel';
-import type { NormalizedExtractedPdf } from './textNormalizer';
+import { normalizeForTokenMatch, type NormalizedExtractedPdf } from './textNormalizer';
 
 export const READING_ORDER_RULE_ID = 'ats.reading-order';
 
@@ -66,6 +66,61 @@ function pageForOffset(offset: number, spans: readonly PageSpan[]): number {
   return spans[spans.length - 1]?.pageNumber ?? 1;
 }
 
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+
+function cutsWord(left: string | undefined, right: string | undefined): boolean {
+  return Boolean(left && right && WORD_CHAR.test(left) && WORD_CHAR.test(right));
+}
+
+/** Start offset to end offset of every extracted line within the page stream. */
+function lineRanges(
+  normalizedPdf: NormalizedExtractedPdf,
+  combined: string,
+): ReadonlyMap<number, number> {
+  const ranges = new Map<number, number>();
+  let cursor = 0;
+  for (const page of normalizedPdf.pages) {
+    for (const line of page.text.split('\n')) {
+      const match = normalizeForTokenMatch(line);
+      if (!match) continue;
+      const start = combined.indexOf(match, cursor);
+      if (start === -1) continue;
+      ranges.set(start, start + match.length);
+      cursor = start + match.length;
+    }
+  }
+  return ranges;
+}
+
+/**
+ * Offset of the occurrence of `needle` that continues the reading order. A heading
+ * that is a whole line somewhere only matches whole lines; otherwise
+ * matches that cut a word in half are ignored when possible. The first candidate
+ * at or after `from` wins, so text quoted earlier (a skill named in a bullet, a
+ * role inside a longer title) does not look like a reordering. With no candidate
+ * after `from`, the earliest one is returned and reported as an inversion.
+ */
+function findInReadingOrder(
+  combined: string,
+  needle: string,
+  lines: ReadonlyMap<number, number>,
+  from: number,
+  isHeading: boolean,
+): number {
+  const all: number[] = [];
+  for (let at = combined.indexOf(needle); at !== -1; at = combined.indexOf(needle, at + 1)) {
+    all.push(at);
+  }
+  const wholeLines = isHeading ? all.filter((at) => lines.get(at) === at + needle.length) : [];
+  const wholeWords = all.filter(
+    (at) =>
+      !cutsWord(combined[at - 1], needle[0]) &&
+      !cutsWord(needle[needle.length - 1], combined[at + needle.length]),
+  );
+  const candidates = wholeLines.length > 0 ? wholeLines : wholeWords.length > 0 ? wholeWords : all;
+  return candidates.find((at) => at >= from) ?? candidates[0] ?? -1;
+}
+
 function formatInversionEvidence(inversions: readonly ReadingOrderInversion[]): string {
   const shown = inversions
     .slice(0, MAX_EVIDENCE_ITEMS)
@@ -98,9 +153,19 @@ export function evaluateReadingOrder(
     readonly page: number;
   }> = [];
 
+  const lines = lineRanges(normalizedPdf, combined);
+  let furthest = 0;
+
   for (const anchor of expected.anchors) {
-    const offset = combined.indexOf(anchor.normalizedText);
+    const offset = findInReadingOrder(
+      combined,
+      anchor.normalizedText,
+      lines,
+      furthest,
+      anchor.category === 'heading',
+    );
     if (offset !== -1) {
+      furthest = Math.max(furthest, offset);
       located.push({
         anchor,
         offset,
