@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { focusIfLost } from '../ui/focusIfLost';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { APP_ROUTES } from '../../app/routePaths';
@@ -147,6 +149,12 @@ function LoadedResumeList({
   onUndoDelete,
   onDismissUndoDelete,
 }: LoadedResumeListProps) {
+  const undoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!undoDeletedTitle) return;
+    return focusIfLost(() => undoRef.current?.querySelector('button'));
+  }, [undoDeletedTitle]);
+
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ResumeSortKey>('updated-desc');
   const sorted = filterAndSortResumes(resumes, query, sort);
@@ -235,6 +243,7 @@ function LoadedResumeList({
 
       {undoDeletedTitle && onUndoDelete ? (
         <div
+          ref={undoRef}
           role="status"
           data-slot="undo-delete-resume"
           className="mt-0 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border-strong bg-surface-muted px-3 py-2 text-sm text-text"
