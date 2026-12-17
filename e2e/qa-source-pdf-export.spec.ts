@@ -49,6 +49,8 @@ test('RF-168 QA Round 3: LaTeX source, divergence guard resolution, PDF compile,
   await page.getByRole('button', { name: 'Save contact' }).click();
   await expect(divergenceGuard).toBeVisible();
   await divergenceGuard.getByRole('button', { name: 'Regenerate into custom' }).click();
+  // A source you chose to keep is replaced only after confirming (RF-246).
+  await page.getByRole('button', { name: 'Save a version and replace' }).click();
   await expect(divergenceGuard).toBeHidden();
   await expect(sourceWorkspace).toHaveAttribute('data-source-mode', 'custom');
 

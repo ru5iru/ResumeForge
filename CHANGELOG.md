@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Confirm and preserve custom LaTeX before regenerating (`RF-246`):** replacing hand-edited LaTeX now asks first and saves it as a restorable version.
 - **Keep valid edits when a field is invalid (`RF-245`):** an invalid field no longer lets a section switch, navigation, reload or update drop a form's edits silently.
 
 ### Changed

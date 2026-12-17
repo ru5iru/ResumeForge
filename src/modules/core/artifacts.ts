@@ -157,6 +157,10 @@ export const versionSnapshotSchema = z
       .optional(),
     createdAt: utcTimestampSchema,
     document: resumeDocumentSchema,
+    // Hand-edited LaTeX that existed when the version was saved (RF-246).
+    customSource: sourceOverrideSchema
+      .pick({ source: true, baseRevision: true, baseHash: true })
+      .optional(),
   })
   .strict()
   .superRefine((snapshot, ctx) => {

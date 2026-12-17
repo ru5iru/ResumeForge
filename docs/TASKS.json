@@ -2701,7 +2701,7 @@
     ],
     "deliverable": "Confirmation dialog and a restorable copy of the custom source in version history (F02).",
     "acceptance": "Cancel keeps the source; after confirming, the source can be restored.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-247",

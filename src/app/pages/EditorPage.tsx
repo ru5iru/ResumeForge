@@ -155,6 +155,7 @@ export function EditorPage() {
   const [compiledForId, setCompiledForId] = useState<string | null>(null);
   const [exportedForId, setExportedForId] = useState<string | null>(null);
   const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
+  const [versionListToken, setVersionListToken] = useState(0);
   const [creatingSample, setCreatingSample] = useState(false);
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
@@ -1141,7 +1142,9 @@ export function EditorPage() {
                   LaTeX source
                 </summary>
                 <EditorSourceWorkspace
+                  key={`${document.id}:${sessionToken}`}
                   document={document}
+                  onVersionSaved={() => setVersionListToken((token) => token + 1)}
                   returnToGeneratedToken={returnToGeneratedToken}
                   onActiveSourceChange={setActiveSourceSnapshot}
                   onExported={() => setExportedForId(document.id)}
@@ -1192,7 +1195,7 @@ export function EditorPage() {
               </summary>
               <div className="p-2">
                 <VersionHistoryPanel
-                  key={document.id}
+                  key={`${document.id}:${versionListToken}`}
                   document={document}
                   sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
                   onBeforeAction={handleFlushBeforeVersionAction}
