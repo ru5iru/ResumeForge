@@ -198,7 +198,7 @@ function resolveCorrectiveAction(
 
   if (ruleResult.ruleId === TEXT_COMPLETENESS_RULE_ID) {
     if (ctx.unsupportedScripts.length > 0) {
-      return `Text written in ${ctx.unsupportedScripts.join(', ')} cannot be typeset by the pdfLaTeX engine (ADR-0002), so those characters are missing from the PDF. This is not an error in your LaTeX: replace them with Latin text, or export .tex and compile it with XeLaTeX or LuaLaTeX.`;
+      return `Text written in ${ctx.unsupportedScripts.join(', ')} cannot be shown in the PDF, so those characters are missing from it. This is not an error in your resume: replace them with Latin text, or export .tex and compile it with XeLaTeX or LuaLaTeX.`;
     }
     if (ctx.sourceMode === 'generated') {
       return 'ResumeForge generated this LaTeX, so the missing text is not caused by hand-written LaTeX. Recompile the PDF; if it persists, try another template or font in Formatting settings.';

@@ -129,7 +129,7 @@ export function SettingsWorkspace() {
       setLastBackupAt(recordBackupTimestamp());
       const omissionNote =
         outcome.omissionReasons.length > 0
-          ? ` (${outcome.omissionReasons.length} artifact note(s))`
+          ? ` (${outcome.omissionReasons.length} note(s) about saved PDFs)`
           : '';
       setBackupStatus(
         `Exported full local backup: ${outcome.artifact.filename} (${resumes.length} resume(s))${omissionNote}.`,
@@ -276,7 +276,7 @@ export function SettingsWorkspace() {
             Local backup and restore
           </h2>
           <p className="m-0 text-sm text-text-secondary">
-            Export all resumes, custom LaTeX overrides, version snapshots, and preferences as a
+            Export all resumes, custom LaTeX overrides, saved versions, and preferences as a
             versioned JSON file, or restore a previous backup locally.
           </p>
         </div>

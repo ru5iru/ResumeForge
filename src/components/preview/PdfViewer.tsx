@@ -120,7 +120,7 @@ export function PdfViewer({
         data-slot="pdf-viewer-empty"
         className="rounded-sm border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8 text-center text-xs text-text-secondary"
       >
-        Compile your resume locally to preview the rendered PDF page and accessible text layer.
+        Compile your resume to preview the PDF.
       </div>
     );
   }
@@ -147,11 +147,11 @@ export function PdfViewer({
       </div>
       <div
         data-slot="pdf-text-layer"
-        aria-label={`Extracted text layer for page ${pageNumber}`}
+        aria-label={`Text on page ${pageNumber}`}
         className="rounded-sm border border-border bg-surface-muted/60 p-3 text-xs text-text"
       >
         <div className="mb-1 flex items-baseline justify-between gap-2">
-          <p className="m-0 font-medium text-text-secondary">Accessible text layer</p>
+          <p className="m-0 font-medium text-text-secondary">Text on this page</p>
           <span className="rf-folio">p. {pageNumber}</span>
         </div>
         <p className="m-0 whitespace-pre-wrap break-words text-text-secondary">

@@ -108,9 +108,8 @@ export function StorageSettingsPanel({
         <div>
           <h3 className="mt-0 mb-1 text-base font-medium text-danger">Delete all local data</h3>
           <p className="m-0 text-sm text-text-secondary">
-            Permanently erases all local resumes, custom LaTeX overrides, version snapshots,
-            compiled PDFs, drafts, and preferences from this browser. Export a backup first if
-            needed.
+            Permanently erases all local resumes, custom LaTeX overrides, saved versions, compiled
+            PDFs, drafts, and preferences from this browser. Export a backup first if needed.
           </p>
         </div>
 

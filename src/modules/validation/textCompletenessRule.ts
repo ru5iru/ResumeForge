@@ -92,7 +92,7 @@ export function evaluateTextCompleteness(
       ruleId: TEXT_COMPLETENESS_RULE_ID,
       status: 'pass',
       severity: 'info',
-      message: `All ${totalExpected} expected contact, heading, entry, and bullet anchors were found in extracted PDF text.`,
+      message: `All ${totalExpected} contact details, headings, entries and bullets were found in the PDF.`,
       ...(expected.caveat ? { caveat: expected.caveat } : {}),
     });
     return {
@@ -109,7 +109,7 @@ export function evaluateTextCompleteness(
     ruleId: TEXT_COMPLETENESS_RULE_ID,
     status: isCustomMode ? 'warn' : 'fail',
     severity: isCustomMode ? 'warning' : 'error',
-    message: `${missingAnchors.length} of ${totalExpected} expected text anchors were missing from extracted PDF text.`,
+    message: `${missingAnchors.length} of ${totalExpected} expected items are missing from the PDF text.`,
     evidence: buildMissingEvidence(missingAnchors),
     ...(expected.caveat ? { caveat: expected.caveat } : {}),
   });

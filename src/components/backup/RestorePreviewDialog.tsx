@@ -93,13 +93,13 @@ export function RestorePreviewDialog({
           </dd>
         </div>
         <div>
-          <dt className="text-text-muted">Version snapshots</dt>
+          <dt className="text-text-muted">Saved versions</dt>
           <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
             {preview.counts.versions}
           </dd>
         </div>
         <div>
-          <dt className="text-text-muted">Embedded PDF artifacts</dt>
+          <dt className="text-text-muted">Saved PDF files</dt>
           <dd className="rf-folio mt-1 ml-0 text-sm font-medium text-text">
             {preview.counts.artifacts} (omitted: {preview.counts.omittedArtifacts})
           </dd>

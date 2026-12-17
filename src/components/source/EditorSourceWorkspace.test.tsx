@@ -31,7 +31,7 @@ describe('EditorSourceWorkspace (RF-161)', () => {
       expect(html).toContain('data-source-mode="generated"');
       expect(html).toContain('Export .tex');
       expect(html).toContain('Edit custom LaTeX');
-      expect(html).toContain(`${templateId} v1.0.0`);
+      expect(html).toContain(`${templateId} template`);
       expect(html).toContain('\\begin{document}');
       expect(html).toContain('Alex Rivera');
     }

@@ -86,7 +86,7 @@ export function ManualEntryStarter({
       <div className="rounded-md border border-border bg-surface p-6 shadow-sm">
         <h2 className="mt-0 mb-2 text-base font-medium text-text">Manual resume editor</h2>
         <p className="mt-0 mb-4 text-sm text-text-secondary">
-          Start directly with a blank canonical resume. No text import, parser, or AI is required.
+          Start with a blank resume and type your details. Nothing needs to be imported.
         </p>
         {errorMessage ? (
           <p

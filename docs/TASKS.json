@@ -2771,7 +2771,7 @@
     ],
     "deliverable": "Rewrite character and LaTeX errors and remove internal terms (F09, F14).",
     "acceptance": "No ADR IDs, version strings or internal nouns in the UI.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-253",

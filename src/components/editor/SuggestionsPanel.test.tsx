@@ -77,6 +77,6 @@ describe('Deterministic suggestions (RF-083)', () => {
 
     expect(analyzeResumeSuggestions(cleanDoc)).toEqual([]);
     const html = renderToStaticMarkup(<SuggestionsPanel document={cleanDoc} />);
-    expect(html).toContain('No deterministic warnings found.');
+    expect(html).toContain('No suggestions right now.');
   });
 });

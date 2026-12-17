@@ -37,7 +37,7 @@ test.describe('Editor Inline Template Switcher', () => {
       'aria-pressed',
       'true',
     );
-    await expect(page.getByText(/Generated mode · modern v/i)).toBeVisible();
+    await expect(page.getByText(/Generated mode · modern template/i)).toBeVisible();
     await expect(page.getByText(/Preview up to date/i)).toBeVisible({ timeout: 45_000 });
     await expect
       .poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL('image/png')), {
@@ -51,7 +51,7 @@ test.describe('Editor Inline Template Switcher', () => {
       'aria-pressed',
       'true',
     );
-    await expect(page.getByText(/Generated mode · professional v/i)).toBeVisible();
+    await expect(page.getByText(/Generated mode · professional template/i)).toBeVisible();
 
     // Negative path: Custom LaTeX mode blocks silent overwrite when clicking another template
     await page.getByRole('button', { name: 'Edit custom LaTeX' }).click();

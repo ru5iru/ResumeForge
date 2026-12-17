@@ -33,7 +33,7 @@ describe('ManualEntryStarter (blank manual editor path)', () => {
     );
 
     expect(html).toContain('Manual resume editor');
-    expect(html).toContain('No text import, parser, or AI is required.');
+    expect(html).toContain('Nothing needs to be imported.');
     expect(html).toContain('Start blank resume manually');
     expect(html).toContain('Back to Dashboard');
   });

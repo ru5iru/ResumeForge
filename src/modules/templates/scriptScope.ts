@@ -125,6 +125,6 @@ export function detectUnsupportedLatexScripts(source: string): readonly Unsuppor
     count: entry.count,
     sampleChars: entry.sampleChars,
     sampleCodePoints: entry.sampleCodePoints,
-    message: `Unsupported script "${entry.script}" detected on line ${entry.firstLine} (${entry.sampleChars.join(' ')}). The current pdfLaTeX engine (ADR-0002) supports Latin, Latin-1, Latin Extended-A, and common resume symbols; unsupported text is preserved in .tex export but cannot be typeset to PDF.`,
+    message: `The PDF cannot show ${entry.script} text (line ${entry.firstLine}: ${entry.sampleChars.join(' ')}). It supports Latin letters, including accented ones, and common resume symbols. Your text is kept in the .tex export.`,
   }));
 }
