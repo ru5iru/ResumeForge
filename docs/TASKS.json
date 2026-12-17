@@ -2749,7 +2749,7 @@
     ],
     "deliverable": "Rewrite stale parts of README, USER_GUIDE and THIRD_PARTY (F08).",
     "acceptance": "Each capability statement matches observed behaviour.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-251",
