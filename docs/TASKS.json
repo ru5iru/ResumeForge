@@ -2712,7 +2712,7 @@
     ],
     "deliverable": "Remove the title fallback from PDF and .tex output (F03).",
     "acceptance": "A blank name yields output without the title.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-248",

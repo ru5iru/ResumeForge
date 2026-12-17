@@ -18,7 +18,7 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
   const preamble = buildBoundedLatexPreamble(document.layout);
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
-  const fullName = escapeLatexInline(document.contact.fullName.trim() || document.title.trim());
+  const fullName = escapeLatexInline(document.contact.fullName.trim());
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -34,15 +34,18 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
 
   const headerLines = [
     '\\begin{center}',
-    `{\\LARGE\\bfseries ${fullName}}\\\\[0.25em]`,
+    // The resume title is private; a blank name prints nothing (RF-247).
+    ...(fullName ? [`{\\LARGE\\bfseries ${fullName}}\\\\[0.25em]`] : []),
     ...(contactLine ? [`{\\small ${contactLine}}`] : []),
     '\\end{center}',
   ].join('\n');
+  // An empty center environment does not compile; keep a page to typeset.
+  const header = fullName || contactLine ? headerLines : '\\mbox{}';
 
   const source = [
     ...preamble,
     '\\begin{document}',
-    headerLines,
+    header,
     ...(sectionsLatex ? ['', sectionsLatex] : []),
     '\\end{document}',
     '',

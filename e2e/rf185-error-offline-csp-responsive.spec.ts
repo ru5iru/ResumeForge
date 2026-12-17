@@ -33,8 +33,10 @@ test.describe('RF-185: Error Boundary, Full-Workflow Offline Painted PDF, Privac
     await page.waitForURL(/#\/editor\//);
 
     // Warm compiler/PDF.js chunks while online, then go completely offline
+    // A name gives the first page text, so the dev server serves text rendering while online.
+    await page.getByLabel('Full name', { exact: true }).fill('Warm Up');
+    await page.getByRole('button', { name: 'Save contact' }).click();
     await page.getByRole('button', { name: 'Compile PDF' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Compile anyway' }).click();
     const canvas = page.locator('[data-slot="pdf-page-canvas"]');
     await expect(canvas).toHaveAttribute('data-rendered', 'true', { timeout: 90_000 });
 
