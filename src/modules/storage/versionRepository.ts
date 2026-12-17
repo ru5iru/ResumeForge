@@ -163,7 +163,7 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
             ok: false,
             error: {
               kind: 'not_found',
-              message: 'Version snapshot was not found.',
+              message: 'That saved version was not found.',
             },
           };
         }
@@ -174,7 +174,7 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
             ok: false,
             error: {
               kind: 'invalid',
-              message: 'Stored version snapshot failed validation.',
+              message: 'That saved version is damaged and cannot be opened.',
             },
           };
         }
@@ -262,7 +262,7 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
                 ok: false,
                 error: {
                   kind: 'not_found',
-                  message: 'Version snapshot was not found.',
+                  message: 'That saved version was not found.',
                 },
               };
             }
@@ -273,7 +273,7 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
                 ok: false,
                 error: {
                   kind: 'invalid',
-                  message: 'Stored version snapshot failed validation.',
+                  message: 'That saved version is damaged and cannot be opened.',
                 },
               };
             }
@@ -309,7 +309,7 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
                 error: {
                   kind: 'conflict',
                   message:
-                    'Resume was modified in another session or tab. Reload before restoring a snapshot.',
+                    'Resume was modified in another session or tab. Reload before restoring a version.',
                   currentRevision: current.revision,
                 },
               };

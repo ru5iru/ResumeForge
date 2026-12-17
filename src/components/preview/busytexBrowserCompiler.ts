@@ -191,7 +191,7 @@ async function ensureWorkerReady(
     };
 
     const timer = setTimeout(() => {
-      fail(new Error('Timed out while initializing the local BusyTeX compiler.'));
+      fail(new Error('The PDF compiler took too long to start. Try compiling again.'));
     }, initTimeoutMs);
 
     if (signal?.aborted) {
@@ -218,8 +218,8 @@ async function ensureWorkerReady(
       }
     };
 
-    worker.onerror = (event) => {
-      fail(new Error(event?.message || 'BusyTeX compiler worker crashed during initialization.'));
+    worker.onerror = () => {
+      fail(new Error('The PDF compiler could not start. Check your connection and try again.'));
     };
 
     worker.postMessage({ cmd: 'init' });
@@ -251,7 +251,7 @@ export async function compileResumeWithBusyTex(
   if (preflightDiagnostics.length > 0) {
     return {
       ok: false,
-      errorMessage: `LaTeX validation failed with ${preflightDiagnostics.length} error(s).`,
+      errorMessage: `Fix ${preflightDiagnostics.length} problem(s) before compiling.`,
       diagnostics: preflightDiagnostics,
     };
   }
@@ -288,7 +288,7 @@ export async function compileResumeWithBusyTex(
     };
   }
 
-  options.onProgress?.('Compiling LaTeX with pdfLaTeX…');
+  options.onProgress?.('Compiling your PDF…');
 
   return new Promise<BusyTexCompileOutcome>((resolve) => {
     let settled = false;
@@ -348,7 +348,7 @@ export async function compileResumeWithBusyTex(
         const parsed = parseCompilerLog(logChunks.join('\n'));
         finish({
           ok: false,
-          errorMessage: data.exception,
+          errorMessage: 'The PDF compiler stopped unexpectedly. Try compiling again.',
           diagnostics:
             parsed.diagnostics.length > 0
               ? parsed.diagnostics
@@ -391,7 +391,7 @@ export async function compileResumeWithBusyTex(
                       id: 'busytex-compile-failed',
                       severity: 'error',
                       line: null,
-                      message: 'pdfLaTeX exited without producing PDF output.',
+                      message: 'The compiler finished without producing a PDF.',
                       rawExcerpt: rawLog.slice(-400),
                     },
                   ],
@@ -411,9 +411,9 @@ export async function compileResumeWithBusyTex(
       }
     };
 
-    worker.onerror = (event) => {
+    worker.onerror = () => {
       resetBusyTexWorker();
-      const message = event?.message || 'BusyTeX worker encountered an unexpected runtime error.';
+      const message = 'The PDF compiler stopped unexpectedly. Try compiling again.';
       finish({
         ok: false,
         errorMessage: message,

@@ -290,6 +290,6 @@ describe('Structured editor full editing journey integration (RF-084)', () => {
     );
     expect(layoutHtml).toContain('Staff Engineer — Full Journey');
     expect(layoutHtml).toContain('Patents');
-    expect(layoutHtml).toContain('No deterministic warnings found.');
+    expect(layoutHtml).toContain('No suggestions right now.');
   });
 });

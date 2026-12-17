@@ -340,7 +340,7 @@ export function EditorSourceWorkspace({
       setRecoverableDraft(null);
       setOverride(null);
       setDraftCustomSource('');
-      setStatusMessage('Returned to deterministic generated LaTeX mode.');
+      setStatusMessage('Returned to generated LaTeX.');
     } else {
       setErrorMessage(result.error.message);
     }
@@ -470,7 +470,7 @@ export function EditorSourceWorkspace({
           <h2 className="m-0 text-base font-medium text-text">LaTeX source</h2>
           <span className="rf-folio">
             {workspace.mode === 'custom' ? 'Custom mode' : 'Generated mode'} ·{' '}
-            {document.layout.templateId} v{templateVersion}
+            {document.layout.templateId} template
           </span>
         </div>
 

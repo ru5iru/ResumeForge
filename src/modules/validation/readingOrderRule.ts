@@ -179,7 +179,7 @@ export function evaluateReadingOrder(
       ruleId: READING_ORDER_RULE_ID,
       status: 'not_assessed',
       severity: 'info',
-      message: 'Fewer than two matched text anchors available to verify reading order.',
+      message: 'Not enough matching text to check the reading order.',
       ...(expected.caveat ? { caveat: expected.caveat } : {}),
     });
     return {
@@ -213,7 +213,7 @@ export function evaluateReadingOrder(
       ruleId: READING_ORDER_RULE_ID,
       status: 'pass',
       severity: 'info',
-      message: `All ${located.length} matched anchors appear in expected reading order across ${normalizedPdf.pageCount} page(s).`,
+      message: `All ${located.length} checked items appear in the expected order across ${normalizedPdf.pageCount} page(s).`,
       ...(expected.caveat ? { caveat: expected.caveat } : {}),
     });
     return {

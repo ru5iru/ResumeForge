@@ -78,8 +78,8 @@ describe('cause-aware ATS corrective actions (RF-202)', () => {
     );
     expect(check.ruleResult.status).toBe('fail');
     expect(check.correctiveAction).toContain('Sinhala');
-    expect(check.correctiveAction).toContain('pdfLaTeX');
-    expect(check.correctiveAction).toMatch(/not an error in your LaTeX/);
+    expect(check.correctiveAction).not.toMatch(/pdfLaTeX|ADR-/);
+    expect(check.correctiveAction).toMatch(/not an error in your resume/);
   });
 
   it('still points custom-source users at their own LaTeX', () => {

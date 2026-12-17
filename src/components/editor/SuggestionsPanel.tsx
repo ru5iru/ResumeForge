@@ -16,7 +16,7 @@ export function SuggestionsPanel({ document }: SuggestionsPanelProps) {
     >
       <div className="mb-1 flex items-baseline justify-between gap-2">
         <h3 id="deterministic-suggestions-heading" className="m-0 text-xs font-medium text-text">
-          Deterministic review notes ({suggestions.length})
+          Review notes ({suggestions.length})
         </h3>
         <span className="rf-folio">read-only</span>
       </div>
@@ -25,7 +25,7 @@ export function SuggestionsPanel({ document }: SuggestionsPanelProps) {
         never rewrites your text or invents metrics.
       </p>
       {suggestions.length === 0 ? (
-        <p className="m-0 text-text-secondary">No deterministic warnings found.</p>
+        <p className="m-0 text-text-secondary">No suggestions right now.</p>
       ) : (
         <ul className="m-0 flex list-disc flex-col gap-1 pl-4 text-text">
           {suggestions.map((item) => (

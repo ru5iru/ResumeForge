@@ -83,7 +83,7 @@ export function evaluateDuplicateText(
       ruleId: DUPLICATE_TEXT_RULE_ID,
       status: 'not_assessed',
       severity: 'info',
-      message: 'No sufficiently long expected text anchors available for duplicate-text detection.',
+      message: 'Not enough text to check for duplicates.',
       ...(expected.caveat ? { caveat: expected.caveat } : {}),
     });
     return {
@@ -117,7 +117,7 @@ export function evaluateDuplicateText(
       ruleId: DUPLICATE_TEXT_RULE_ID,
       status: 'pass',
       severity: 'info',
-      message: `Checked ${expectedCounts.size} expected text anchor(s); no unexpected PDF text duplication detected.`,
+      message: `Checked ${expectedCounts.size} text item(s); nothing is unexpectedly repeated in the PDF.`,
       ...(expected.caveat ? { caveat: expected.caveat } : {}),
     });
     return {
