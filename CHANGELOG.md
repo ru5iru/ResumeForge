@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Disclose the compiler download (`RF-251`):** The PDF compiler (about 125 MB) is no longer downloaded on first visit without asking. The size is stated, and it is downloaded when you choose Download compiler or compile a PDF.
 - **Bring user documentation up to date (`RF-250`):** README, user guide and third-party review now describe the shipped app (BusyTeX compiler, offline use, version history, single-resume backup) and state the download size and current limits.
 - **Remove the false ATS reading-order failure (`RF-249`):** The ATS reading-order check no longer fails a correct PDF (including the sample resume) just because a skill, job title or heading word also appears earlier in the text.
 - **Fix phone overflow and the floating Preview button (`RF-248`):** Long resume titles no longer cause sideways scrolling on phones, and the editor's Preview PDF button now sits in its own bar instead of floating over form controls.

@@ -4,7 +4,7 @@ Local-first, deterministic ATS-friendly LaTeX resume builder running in your web
 
 **Status:** Active development (`v0.1.0`). The built application stores resumes in IndexedDB, imports pasted text and `.txt` files with a review step, edits them in structured forms or as custom LaTeX, compiles PDFs in the browser with BusyTeX (pdfLaTeX) using four templates, exports `.pdf` and `.tex`, runs technical ATS readability checks, keeps version history, backs up one resume or the whole workspace as JSON, and works offline after the app and compiler have been saved on the device.
 
-The first visit downloads the PDF compiler, about 125 MB. Avoid it on a metered connection.
+Compiling needs the PDF compiler, about 125 MB. It is only downloaded when you ask for it or compile your first PDF.
 
 ## Quick start
 

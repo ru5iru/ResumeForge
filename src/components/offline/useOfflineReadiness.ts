@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  allowCompilerDownload,
   getOfflineSetupProgress,
   probeOfflineReadiness,
   startOfflineSetup,
@@ -61,6 +62,7 @@ export function useOfflineReadiness(): {
   }, []);
 
   const retrySetup = useCallback(() => {
+    allowCompilerDownload();
     void startOfflineSetup().then(() => refresh());
   }, [refresh]);
 

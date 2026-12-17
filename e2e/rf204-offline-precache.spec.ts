@@ -30,8 +30,24 @@ test.describe('RF-204: offline app shell and compiler precache', () => {
     test.setTimeout(300_000);
     const { server, origin } = await serveProductionBundle(distDir, PREFIX);
     try {
+      const compilerRequests: string[] = [];
+      context.on('request', (request) => {
+        if (request.url().includes('/compiler/busytex/')) compilerRequests.push(request.url());
+      });
       await page.goto(`${origin}${PREFIX}`);
       const indicator = page.locator(INDICATOR);
+
+      // Nothing large is fetched until the person, told the size, asks for it (RF-251)
+      const download = indicator.getByRole('button', { name: 'Download compiler (about 125 MB)' });
+      await expect(download).toBeVisible();
+      expect(
+        await page.evaluate(async () =>
+          (await caches.keys()).filter((n) => n.startsWith('resumeforge-compiler-')),
+        ),
+      ).toEqual([]);
+      await page.waitForTimeout(3000);
+      expect(compilerRequests).toEqual([]);
+      await download.click();
 
       // Readiness is not claimed until every compiler asset is verified and cached
       await expect(indicator).toHaveAttribute('data-offline-ready', 'true', { timeout: 180_000 });
@@ -102,6 +118,7 @@ test.describe('RF-204: offline app shell and compiler precache', () => {
       await page.goto(`${origin}${PREFIX}`);
       const indicator = page.locator(INDICATOR);
 
+      await indicator.getByRole('button', { name: /Download compiler/ }).click();
       await expect(indicator).toContainText('Offline compiler setup failed', { timeout: 180_000 });
       await expect(indicator).toHaveAttribute('data-offline-ready', 'false');
       await expect(indicator).not.toContainText(/Offline ready/);

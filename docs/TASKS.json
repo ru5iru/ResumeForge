@@ -2760,7 +2760,7 @@
     ],
     "deliverable": "State the size and let the user choose when to download (F04).",
     "acceptance": "No large download starts before it is disclosed.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-252",

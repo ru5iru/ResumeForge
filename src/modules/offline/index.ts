@@ -83,3 +83,10 @@ export type {
   UpdateActivityProvider,
   UpdateRegistrationLike,
 } from './appUpdateStore';
+export {
+  allowCompilerDownload,
+  COMPILER_DOWNLOAD_SIZE_LABEL,
+  hasCompilerDownloadConsent,
+  isCompilerCached,
+  mayDownloadCompilerUnprompted,
+} from './compilerDownload';

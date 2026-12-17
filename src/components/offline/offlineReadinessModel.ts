@@ -1,4 +1,4 @@
-import type { CompilerPrecacheStatus } from '../../modules/offline';
+import { COMPILER_DOWNLOAD_SIZE_LABEL, type CompilerPrecacheStatus } from '../../modules/offline';
 
 export interface OfflineReadinessSnapshot {
   readonly isOnline: boolean;
@@ -16,6 +16,8 @@ export interface OfflineReadinessView {
   readonly editingAvailable: true;
   readonly compilerOfflineAvailable: boolean;
   readonly showRetry: boolean;
+  /** Label for the setup button; only meaningful when `showRetry` is true. */
+  readonly actionLabel: string;
   readonly severity: 'ready' | 'info' | 'warning';
 }
 
@@ -39,6 +41,7 @@ export function evaluateOfflineReadinessView(
       editingAvailable: true,
       compilerOfflineAvailable: true,
       showRetry: false,
+      actionLabel: '',
       severity: 'ready',
     };
   }
@@ -52,6 +55,7 @@ export function evaluateOfflineReadinessView(
       editingAvailable: true,
       compilerOfflineAvailable: false,
       showRetry: true,
+      actionLabel: 'Retry offline setup',
       severity: 'warning',
     };
   }
@@ -65,6 +69,7 @@ export function evaluateOfflineReadinessView(
       editingAvailable: true,
       compilerOfflineAvailable: false,
       showRetry: false,
+      actionLabel: '',
       severity: 'info',
     };
   }
@@ -79,6 +84,7 @@ export function evaluateOfflineReadinessView(
       editingAvailable: true,
       compilerOfflineAvailable: false,
       showRetry: true,
+      actionLabel: 'Retry offline setup',
       severity: 'warning',
     };
   }
@@ -86,11 +92,11 @@ export function evaluateOfflineReadinessView(
   return {
     networkLabel,
     headline: 'Not available offline yet',
-    detail:
-      'Editing and local browser storage work in this session, but offline app-shell and compiler caching are not active yet.',
+    detail: `Editing works now. To compile PDFs offline, download the PDF compiler once (${COMPILER_DOWNLOAD_SIZE_LABEL}, and again only if it is updated). Nothing is downloaded until you ask.`,
     editingAvailable: true,
     compilerOfflineAvailable: false,
     showRetry: true,
+    actionLabel: `Download compiler (${COMPILER_DOWNLOAD_SIZE_LABEL})`,
     severity: 'info',
   };
 }
