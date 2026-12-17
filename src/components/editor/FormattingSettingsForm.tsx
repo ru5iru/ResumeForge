@@ -19,6 +19,7 @@ import {
   type FormattingSettingsFieldErrors,
   type FormattingSettingsFormValues,
 } from './formattingSettingsModel';
+import { useUnsavedInput } from './unsavedInput';
 
 export interface FormattingSettingsFormProps {
   layout: LayoutSettings;
@@ -38,6 +39,14 @@ export function FormattingSettingsForm({
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
 
   const values = draftValues ?? layoutSettingsToFormValues(layout);
+
+  const pending =
+    draftValues !== null &&
+    JSON.stringify(draftValues) !== JSON.stringify(layoutSettingsToFormValues(layout));
+  useUnsavedInput(
+    pending ? 'Formatting changes are not applied yet. Use "Save formatting".' : null,
+    'page',
+  );
 
   function updateField<K extends keyof FormattingSettingsFormValues>(
     field: K,

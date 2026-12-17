@@ -17,6 +17,7 @@ import {
 } from './contactFormModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 const MAX_CONTACT_LINKS = 20;
 
@@ -118,6 +119,14 @@ export function ContactForm({
   const phoneLength = (watchedValues.phone ?? '').length;
   const locationLength = (watchedValues.location ?? '').length;
   const lastDraftRef = useRef<string>(JSON.stringify(initialContact));
+
+  const typed =
+    isDirty &&
+    hasTypedChanges({ ...getValues(), ...watchedValues }, contactToFormValues(initialContact));
+  const liveResult = typed
+    ? validateAndNormalizeContactForm({ ...getValues(), ...watchedValues } as ContactFormValues)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult.fieldErrors) : null);
 
   useEffect(() => {
     if (!onDraftChange || !isDirty) {

@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **Keep valid edits when a field is invalid (`RF-245`):** an invalid field no longer lets a section switch, navigation, reload or update drop a form's edits silently.
+
 ### Changed
 - **Truthful offline and compiler status (`RF-187`):** Replaced hard-coded `offlineReady: true` snapshots on Dashboard and Settings with a live Service Worker and Cache Storage probe; the UI now reports **Not available offline yet** until `RF-203`–`RF-204` ship, and inaccurate `WebAssembly` preview wording has been removed.
 - **PDF character-loss guard (`RF-188`):** Added an interim guard to the local ASCII PDF generator that detects unencodable characters (such as `é`, `€`, or Sinhala), lists them explicitly, and blocks PDF export instead of silently dropping them (to be removed when BusyTeX ships in `RF-199`).

@@ -13,6 +13,7 @@ import {
 import { reorderEntries } from './entryOrderModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 export interface EducationEditorProps {
   initialEntries: readonly EducationEntry[];
@@ -36,6 +37,12 @@ export function EducationEditor({
   );
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, EducationRowFieldErrors>>>({});
   const removal = useRemovalUndo<EducationFormRow[]>(setRows);
+  const [initialSnapshot] = useState(() => rows);
+  const liveResult = hasTypedChanges(rows, initialSnapshot)
+    ? validateAndNormalizeEducationRows(rows)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult) : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 

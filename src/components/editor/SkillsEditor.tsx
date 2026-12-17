@@ -18,6 +18,7 @@ import {
 } from './skillsEditorModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 export interface SkillsEditorProps {
   initialCategories: readonly SkillCategory[];
@@ -44,6 +45,12 @@ export function SkillsEditor({
   );
   const [validationError, setValidationError] = useState<string | null>(null);
   const removal = useRemovalUndo<SkillCategory[]>(setCategories);
+  const [initialSnapshot] = useState(() => categories);
+  const liveResult = hasTypedChanges(categories, initialSnapshot)
+    ? validateSkillsSection(categories)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult) : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialCategories));
 

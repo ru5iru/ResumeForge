@@ -2690,7 +2690,7 @@
     ],
     "deliverable": "Save valid fields, or mark the form dirty so status and navigation guard cover it (F01).",
     "acceptance": "Section switch, navigation, reload and update prompt never drop edits silently; e2e covers each.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-246",
