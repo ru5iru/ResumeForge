@@ -101,6 +101,8 @@ test.describe('RF-181: LaTeX Source Workspace, Divergence Guard, and .tex Export
     await page.getByRole('button', { name: 'Save contact' }).click();
     await expect(guard).toBeVisible();
     await guard.getByRole('button', { name: 'Regenerate into custom' }).click();
+    // Hand-written source is replaced only after confirming (RF-246).
+    await page.getByRole('button', { name: 'Save a version and replace' }).click();
     await expect(guard).toBeHidden();
     const regeneratedTex = await downloadTex(page);
     expect(regeneratedTex).toContain('Manchester, UK');

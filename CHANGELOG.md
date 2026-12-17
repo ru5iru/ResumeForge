@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Stop saves racing into a false conflict (`RF-260`):** a Design-tab save made while an autosave was due no longer reports a false change from another tab.
+- **Never print the resume title as the person's name (`RF-247`):** a blank full name no longer prints the private resume title in the PDF or .tex.
+- **Confirm and preserve custom LaTeX before regenerating (`RF-246`):** replacing hand-edited LaTeX now asks first and saves it as a restorable version.
 - **Keep valid edits when a field is invalid (`RF-245`):** an invalid field no longer lets a section switch, navigation, reload or update drop a form's edits silently.
 
 ### Changed

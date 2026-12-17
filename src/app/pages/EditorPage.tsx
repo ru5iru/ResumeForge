@@ -155,6 +155,7 @@ export function EditorPage() {
   const [compiledForId, setCompiledForId] = useState<string | null>(null);
   const [exportedForId, setExportedForId] = useState<string | null>(null);
   const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
+  const [versionListToken, setVersionListToken] = useState(0);
   const [creatingSample, setCreatingSample] = useState(false);
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
@@ -470,13 +471,17 @@ export function EditorPage() {
       }
     }
 
+    const release = await autosaveRef.current?.hold();
     useEditorStore.getState().markSaving(token);
     const latestRevision = useEditorStore.getState().canonicalRevision ?? document.revision;
     const result = await resumeRepository.update(document.id, latestRevision, patch);
+    if (result.ok) {
+      autosaveRef.current?.syncRevision(result.value.revision);
+    }
+    release?.();
 
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
-      autosaveRef.current?.syncRevision(result.value.revision);
       void ensurePersistentStorageRequestedOnce();
       if (scope !== null) {
         setPanelStatus({ scope, text: messagePrefix });
@@ -1141,7 +1146,9 @@ export function EditorPage() {
                   LaTeX source
                 </summary>
                 <EditorSourceWorkspace
+                  key={`${document.id}:${sessionToken}`}
                   document={document}
+                  onVersionSaved={() => setVersionListToken((token) => token + 1)}
                   returnToGeneratedToken={returnToGeneratedToken}
                   onActiveSourceChange={setActiveSourceSnapshot}
                   onExported={() => setExportedForId(document.id)}
@@ -1192,7 +1199,7 @@ export function EditorPage() {
               </summary>
               <div className="p-2">
                 <VersionHistoryPanel
-                  key={document.id}
+                  key={`${document.id}:${versionListToken}`}
                   document={document}
                   sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
                   onBeforeAction={handleFlushBeforeVersionAction}

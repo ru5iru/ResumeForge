@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { computeSha256Hex } from '../../modules/compiler';
 import type {
   ResumeDocument,
@@ -17,6 +18,8 @@ import {
   sourceOverrideRepository,
   type DraftRepository,
   type SourceOverrideRepository,
+  versionRepository,
+  type VersionRepository,
 } from '../../modules/storage';
 import { defaultTemplateRegistry } from '../../modules/templates';
 import { createBeforeUnloadGuard } from '../editor/editorAutosaveBridge';
@@ -41,6 +44,14 @@ export interface ActiveSourceSnapshot {
   readonly diverged: boolean;
 }
 
+const CUSTOM_SOURCE_VERSION_LABEL = 'Custom LaTeX before regenerating';
+
+type ReplaceAction = 'return' | 'regenerate-custom';
+
+function inBody(node: ReactElement) {
+  return typeof window === 'undefined' ? node : createPortal(node, window.document.body);
+}
+
 export interface EditorSourceWorkspaceProps {
   readonly document: ResumeDocument;
   readonly overrideRepo?: SourceOverrideRepository;
@@ -48,6 +59,9 @@ export interface EditorSourceWorkspaceProps {
   readonly onDownloadTex?: (source: string, title: string) => void;
   readonly onExported?: () => void;
   readonly returnToGeneratedToken?: number;
+  /** Called after custom source was saved as a version. */
+  readonly onVersionSaved?: () => void;
+  readonly versionRepo?: Pick<VersionRepository, 'createSnapshot'>;
   readonly onActiveSourceChange?: (snapshot: ActiveSourceSnapshot) => void;
 }
 
@@ -59,6 +73,8 @@ export function EditorSourceWorkspace({
   onExported,
   returnToGeneratedToken = 0,
   onActiveSourceChange,
+  onVersionSaved,
+  versionRepo = versionRepository,
 }: EditorSourceWorkspaceProps) {
   const rendered = useMemo(() => defaultTemplateRegistry.render(document), [document]);
 
@@ -78,6 +94,7 @@ export function EditorSourceWorkspace({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmEmptyTexOpen, setConfirmEmptyTexOpen] = useState(false);
+  const [pendingReplace, setPendingReplace] = useState<ReplaceAction | null>(null);
   const documentRef = useRef(document);
   const pendingDraftRef = useRef<string | null>(null);
   const lastReturnTokenRef = useRef(returnToGeneratedToken);
@@ -259,11 +276,62 @@ export function EditorSourceWorkspace({
     }
   }
 
+  // Only hand edits count: source still identical to what was generated holds nothing to lose.
+  const untouched =
+    draftCustomSource === generatedSource ||
+    (hashedActive?.source === draftCustomSource && hashedActive.hash === override?.baseHash);
+  const hasCustomWork = override !== null && (recoverableDraft !== null || !untouched);
+
+  /** Saves the custom source as a version so replacing it can be undone. */
+  async function preserveCustomSource(): Promise<boolean> {
+    if (!override || !hasCustomWork) return true;
+    const saved = await overrideRepo.saveOverride({
+      resumeId: document.id,
+      source: recoverableDraft ?? draftCustomSource,
+      baseRevision: override.baseRevision,
+      baseHash: override.baseHash,
+    });
+    if (!saved.ok) {
+      setErrorMessage(`Your custom source is unchanged: ${saved.error.message}`);
+      return false;
+    }
+    const version = await versionRepo.createSnapshot({
+      resumeId: document.id,
+      sourceMode: 'custom',
+      label: CUSTOM_SOURCE_VERSION_LABEL,
+    });
+    if (!version.ok) {
+      setErrorMessage(`Your custom source is unchanged: ${version.error.message}`);
+      return false;
+    }
+    onVersionSaved?.();
+    return true;
+  }
+
+  function requestReplace(action: ReplaceAction) {
+    if (busy) return;
+    if (hasCustomWork) {
+      setPendingReplace(action);
+      return;
+    }
+    runReplace(action);
+  }
+
+  function runReplace(action: ReplaceAction) {
+    setPendingReplace(null);
+    if (action === 'return') void handleReturnToGenerated();
+    else void handleResolveDivergence(action);
+  }
+
   async function handleReturnToGenerated() {
     if (busy) return;
     setBusy(true);
     setErrorMessage(null);
     setStatusMessage(null);
+    if (!(await preserveCustomSource())) {
+      setBusy(false);
+      return;
+    }
     const result = await overrideRepo.clearOverride(document.id);
     setBusy(false);
     if (result.ok) {
@@ -279,7 +347,7 @@ export function EditorSourceWorkspace({
   }
 
   useEffect(() => {
-    returnToGeneratedRef.current = handleReturnToGenerated;
+    returnToGeneratedRef.current = async () => requestReplace('return');
   });
 
   useEffect(() => {
@@ -301,6 +369,11 @@ export function EditorSourceWorkspace({
       latestGeneratedSource: generatedSource,
       latestGeneratedHash: generatedHash,
     });
+
+    if (action !== 'keep-custom' && !(await preserveCustomSource())) {
+      setBusy(false);
+      return;
+    }
 
     if (resolution.nextOverride === null) {
       const clearResult = await overrideRepo.clearOverride(document.id);
@@ -434,7 +507,7 @@ export function EditorSourceWorkspace({
                 variant="ghost"
                 size="sm"
                 disabled={busy}
-                onClick={() => void handleReturnToGenerated()}
+                onClick={() => requestReplace('return')}
               >
                 Return to generated mode
               </Button>
@@ -503,7 +576,10 @@ export function EditorSourceWorkspace({
       <SourceDivergenceGuard
         diverged={workspace.diverged}
         reason="structured-edit"
-        onResolve={(action) => void handleResolveDivergence(action)}
+        onResolve={(action) => {
+          if (action === 'keep-custom') void handleResolveDivergence(action);
+          else requestReplace(action === 'return-to-generated' ? 'return' : action);
+        }}
       />
 
       <Suspense
@@ -528,6 +604,36 @@ export function EditorSourceWorkspace({
           }}
         />
       </Suspense>
+
+      {inBody(
+        // In the body so it still shows when the LaTeX panel is closed or off screen.
+        <Dialog
+          open={pendingReplace !== null}
+          onClose={() => setPendingReplace(null)}
+          title="Replace your custom LaTeX?"
+          description="Your hand-edited source will be replaced by generated LaTeX."
+          footer={
+            <>
+              <Button variant="secondary" size="sm" onClick={() => setPendingReplace(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  if (pendingReplace) runReplace(pendingReplace);
+                }}
+              >
+                Save a version and replace
+              </Button>
+            </>
+          }
+        >
+          <p className="m-0 text-sm text-text-secondary">
+            A copy is saved in Version history first, as “{CUSTOM_SOURCE_VERSION_LABEL}”.
+          </p>
+        </Dialog>,
+      )}
 
       <Dialog
         open={confirmEmptyTexOpen}
