@@ -72,12 +72,32 @@ export function suggestUnlabeledName(
   return null;
 }
 
+const JOB_TITLE_PATTERN =
+  /\b(engineer|developer|programmer|manager|lead|director|designer|analyst|consultant|architect|intern|trainee|officer|specialist|administrator|coordinator|assistant|associate|scientist|researcher|founder|president|head|executive|supervisor|technician|teacher|lecturer|accountant|nurse|writer|editor)\b/i;
+const ORGANISATION_PATTERN =
+  /\b(inc|incorporated|ltd|limited|llc|llp|plc|gmbh|corp|corporation|company|pvt|pty|group|holdings|technologies|labs|solutions|university|bank|agency|studios?)\b/i;
+
+/**
+ * Orders two header parts as role then company. "Role, Company" is assumed unless the
+ * words say otherwise: only the second reads as a job title, or only the first reads
+ * as an organisation.
+ */
+function orderRoleAndCompany(first: string, second: string): { role: string; company: string } {
+  const firstIsTitle = JOB_TITLE_PATTERN.test(first);
+  const reversed =
+    !firstIsTitle &&
+    (JOB_TITLE_PATTERN.test(second) ||
+      (ORGANISATION_PATTERN.test(first) && !ORGANISATION_PATTERN.test(second)));
+  return reversed ? { role: second, company: first } : { role: first, company: second };
+}
+
 /**
  * Deterministically suggests Role, Company, and optional dates from common
  * unlabeled experience header lines:
  * - "Title | Company | dates" or "Title | Company"
  * - "Title, Company"
  * - "Title at Company" / "Title @ Company"
+ * Separated columns may also be written company first.
  * Always marked `ambiguous: true`; never invents facts.
  */
 export function suggestUnlabeledExperience(
@@ -102,8 +122,7 @@ export function suggestUnlabeledExperience(
         const third = parts[2];
         const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
         return {
-          role: parts[0],
-          company: parts[1],
+          ...orderRoleAndCompany(parts[0], parts[1]),
           ...(parsedDate?.start ? { start: parsedDate.start } : {}),
           ...(parsedDate?.end ? { end: parsedDate.end } : {}),
           ...(parsedDate ? { current: parsedDate.current } : {}),
@@ -130,11 +149,7 @@ export function suggestUnlabeledExperience(
         .filter((p) => p.length > 0);
       if (parts.length === 2 && parts[0] && parts[1]) {
         if (parts[0].length <= 80 && parts[1].length <= 80) {
-          return {
-            role: parts[0],
-            company: parts[1],
-            ambiguous: true,
-          };
+          return { ...orderRoleAndCompany(parts[0], parts[1]), ambiguous: true };
         }
       }
     }

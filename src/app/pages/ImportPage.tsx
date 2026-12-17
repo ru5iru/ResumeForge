@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   acceptAllUnambiguous,
@@ -12,10 +12,14 @@ import {
   validateRawResumeText,
   type ImportReviewState,
 } from '../../components/import';
+import { createBeforeUnloadGuard } from '../../components/editor/editorAutosaveBridge';
+import { clearUnsavedInput, useUnsavedInput } from '../../components/editor/unsavedInput';
 import { Button, Dialog } from '../../components/ui';
 import { parseResume } from '../../modules/parser';
 import { isBrowserStorageAvailable, resumeRepository } from '../../modules/storage';
+import { registerUpdateActivity } from '../../modules/offline';
 import { APP_ROUTES } from '../routePaths';
+import { registerUnsavedNavigationGuard } from '../unsavedNavigationGuard';
 import { usePageTitle } from '../usePageTitle';
 
 export function ImportPage() {
@@ -31,6 +35,31 @@ export function ImportPage() {
   const [confirmEmptyImportOpen, setConfirmEmptyImportOpen] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const storageBlocked = !isBrowserStorageAvailable();
+
+  // A review exists only in memory, so leaving it has to be a deliberate choice (RF-253).
+  const reviewing = reviewState !== null;
+  useUnsavedInput(
+    reviewing ? 'Your import review has not been saved as a resume yet.' : null,
+    'page',
+  );
+  useEffect(() => {
+    if (!reviewing) return;
+    const unsaved = {
+      hasUnsavedChanges: () => true,
+      flushSave: () => Promise.resolve(false),
+    };
+    const detachNavigation = registerUnsavedNavigationGuard({
+      ...unsaved,
+      discardChanges: clearUnsavedInput,
+    });
+    const detachUpdate = registerUpdateActivity('import-review', unsaved);
+    const detachUnload = createBeforeUnloadGuard(() => true);
+    return () => {
+      detachNavigation();
+      detachUpdate();
+      detachUnload();
+    };
+  }, [reviewing]);
 
   async function handleDroppedFile(file: File) {
     const result = await readLocalTxtFile(file);
