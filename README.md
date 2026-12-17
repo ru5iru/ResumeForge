@@ -2,7 +2,9 @@
 
 Local-first, deterministic ATS-friendly LaTeX resume builder running in your web browser. No backend, AI, user accounts, telemetry, or cloud storage.
 
-**Status:** Active development (`v0.1.0` baseline with post-audit fixes in progress; see [AUDIT_FIX_PLAN.md](docs/AUDIT_FIX_PLAN.md)). The built application currently provides local IndexedDB resume storage, deterministic raw-text and `.txt` import with review, structured and custom LaTeX editing with a divergence guard, four ATS-oriented LaTeX templates, local ASCII PDF preview/export (with character-loss protection), `.tex` export, PDF.js technical ATS readability checks, and full-workspace JSON backup/restore.
+**Status:** Active development (`v0.1.0`). The built application stores resumes in IndexedDB, imports pasted text and `.txt` files with a review step, edits them in structured forms or as custom LaTeX, compiles PDFs in the browser with BusyTeX (pdfLaTeX) using four templates, exports `.pdf` and `.tex`, runs technical ATS readability checks, keeps version history, backs up one resume or the whole workspace as JSON, and works offline after the app and compiler have been saved on the device.
+
+The first visit downloads the PDF compiler, about 125 MB. Avoid it on a metered connection.
 
 ## Quick start
 
@@ -10,6 +12,7 @@ Use Node.js 22.12+ (22.x recommended), npm 10+, and Git. From this directory:
 
 ```sh
 npm ci
+npm run stage:compiler   # fetch the BusyTeX assets needed to compile PDFs
 npm run dev
 ```
 
@@ -26,15 +29,14 @@ npm run preview      # serve the production build locally
 
 Optional native fixture smoke test (Linux/WSL with pdfLaTeX, Latin Modern, and Poppler installed): `bash tools/native-fixture-smoke.sh`. This is not browser-compiler evidence.
 
-## Known issues
+## Known limits
 
-The following gaps were identified during the 2026-12-11 production-build audits and are tracked in [docs/AUDIT_FIX_PLAN.md](docs/AUDIT_FIX_PLAN.md):
+- PDF compile supports Latin, Latin-1, Latin Extended-A and common resume symbols. Other scripts (for example Sinhala, Tamil, CJK or Arabic) are reported, and are kept in the `.tex` export for XeLaTeX or LuaLaTeX.
+- Only pasted text and `.txt` files can be imported. PDF and Word files cannot.
+- Automated tests run in Chromium only. Firefox, Safari, real phones and screen readers have not been verified for the current build.
+- IndexedDB data and backup files are not encrypted.
 
-- **Interim local PDF generator (not BusyTeX WASM yet):** PDF preview and export currently use a browser-local deterministic ASCII PDF generator rather than the BusyTeX WebAssembly engine approved in ADR-0002. Characters it cannot encode (such as `é`, `€`, or Sinhala) are blocked with an explicit alert naming them rather than silently dropped; `.tex` export preserves full Unicode text. Full BusyTeX compilation is scheduled in `RF-197`–`RF-200`.
-- **Offline mode, install icons, and update banner not active yet:** Although Service Worker and precache modules exist in `src/modules/offline/`, the Service Worker is not yet registered at startup and hashed JS/CSS bundles are not precached (`RF-203`–`RF-205`). The status indicator reports **Not available offline yet** until those tasks ship.
-- **No single-resume backup or version-history UI yet:** Settings currently exposes **Export full backup** and **Restore from backup** for the whole workspace. Single-resume backup export (`RF-206`) and version-history restore (`RF-207`) are not wired into the UI yet.
-- **Manual section saves required:** Structured section forms currently persist when you click their Save button; automatic debounced autosave and custom LaTeX draft recovery are scheduled in `RF-192`–`RF-193`.
-- **Limited compiler diagnostics:** Diagnostics currently report syntax, sandbox (`\write18`/path traversal), and unencodable-character errors; full TeX engine logs arrive with BusyTeX in `RF-199`.
+Open work from the latest re-audit is planned as `RF-245`–`RF-260` in [docs/AUDIT_FIX_PLAN.md](docs/AUDIT_FIX_PLAN.md).
 
 ## Agent-driven implementation — start here
 
@@ -51,7 +53,7 @@ See the [Pages preview runbook](docs/RELEASE.md#github-pages-development-preview
 1. [Project specification](docs/PROJECT_SPECIFICATION.md) — scope, behaviors, and acceptance.
 2. [Architecture](docs/ARCHITECTURE.md) — module boundaries, data flow, stack, and storage.
 3. [End-user guide](docs/USER_GUIDE.md) — current capabilities and known issues.
-4. [Post-audit fix plan](docs/AUDIT_FIX_PLAN.md) — file-level plan for `RF-187`–`RF-239`.
+4. [Post-audit fix plan](docs/AUDIT_FIX_PLAN.md) — file-level plan for post-audit tasks from `RF-187`.
 5. [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) and [machine-readable tasks](docs/TASKS.json).
 6. [Data model](docs/DATA_MODEL.md), [interface contracts](docs/INTERFACE_CONTRACTS.md), and [template guide](docs/TEMPLATE_GUIDE.md).
 7. [ATS validation](docs/ATS_VALIDATION.md), [security/privacy](docs/SECURITY_PRIVACY.md), and [testing](docs/TEST_STRATEGY.md).
@@ -63,7 +65,7 @@ See the [Pages preview runbook](docs/RELEASE.md#github-pages-development-preview
 src/app/                  React router, layout shell, and route views
 src/components/           UI primitives, dashboard, import, editor, preview, source, storage
 src/modules/              Domain schemas, Dexie storage, parser, templates, compiler, validation, offline
-src/workers/              Compiler worker module (wired to UI in RF-199)
+src/workers/              Compiler worker that runs BusyTeX
 e2e/                      Playwright Chromium end-to-end tests
 fixtures/                 Synthetic raw text, TeX, and expected extraction fixtures
 tests/                    Dependency-free node:test repository and contract checks
