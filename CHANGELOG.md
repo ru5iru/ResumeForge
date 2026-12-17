@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Fix phone overflow and the floating Preview button (`RF-248`):** Long resume titles no longer cause sideways scrolling on phones, and the editor's Preview PDF button now sits in its own bar instead of floating over form controls.
 - **Stop saves racing into a false conflict (`RF-260`):** a Design-tab save made while an autosave was due no longer reports a false change from another tab.
 - **Never print the resume title as the person's name (`RF-247`):** a blank full name no longer prints the private resume title in the PDF or .tex.
 - **Confirm and preserve custom LaTeX before regenerating (`RF-246`):** replacing hand-edited LaTeX now asks first and saves it as a restorable version.
