@@ -2734,7 +2734,7 @@
     ],
     "deliverable": "Sequential anchor matching on whole lines (F07).",
     "acceptance": "The sample resume passes; a truly reordered PDF still fails.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-250",

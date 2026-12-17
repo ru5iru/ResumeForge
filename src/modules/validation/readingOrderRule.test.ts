@@ -89,4 +89,58 @@ describe('readingOrderRule (RF-120)', () => {
     expect(customEval.ruleResult.severity).toBe('warning');
     expect(customEval.ruleResult.caveat).toBe(CUSTOM_SOURCE_EXPECTED_CONTENT_CAVEAT);
   });
+
+  describe('repeated text (RF-249)', () => {
+    const resume = () => {
+      const base = makeOrderedResume();
+      const job = (role: string, company: string, text: string) => ({
+        id: createId(),
+        role,
+        company,
+        current: false,
+        bullets: [{ id: createId(), text }],
+      });
+      return {
+        ...base,
+        education: [],
+        experience: [
+          job('Staff Software Engineer', 'Northstar', 'Designed LaTeX export workflows.'),
+          job('Software Engineer', 'Cascade', 'Built TypeScript form editors.'),
+        ],
+        skills: [
+          {
+            id: createId(),
+            label: 'Languages',
+            items: ['TypeScript', 'LaTeX'].map((text) => ({ id: createId(), text })),
+          },
+        ],
+        languages: [{ id: createId(), text: 'English' }],
+      };
+    };
+    const header = 'Ada Lovelace\nada@example.com';
+    const staff = 'Staff Software Engineer — Northstar\n• Designed LaTeX export workflows.';
+    const junior = 'Software Engineer — Cascade\n• Built TypeScript form editors.';
+    const tail = 'Skills\nLanguages: TypeScript, LaTeX\nLanguages\n• English';
+    const evaluate = (...parts: string[]) =>
+      evaluateReadingOrder(
+        buildExpectedTextModel(resume(), 'generated'),
+        makeMultiPagePdf([parts.join('\n')]),
+      );
+
+    it('passes when skills, titles and headings also occur earlier in other text', () => {
+      const evaluation = evaluate(header, 'Experience', staff, junior, tail);
+      expect(evaluation.inversions).toEqual([]);
+      expect(evaluation.ruleResult.status).toBe('pass');
+    });
+
+    it('still fails when two entries are swapped', () => {
+      const evaluation = evaluate(header, 'Experience', junior, staff, tail);
+      expect(evaluation.ruleResult.status).toBe('fail');
+    });
+
+    it('still fails when a whole section moves above another', () => {
+      const evaluation = evaluate(header, tail, 'Experience', staff, junior);
+      expect(evaluation.ruleResult.status).toBe('fail');
+    });
+  });
 });
