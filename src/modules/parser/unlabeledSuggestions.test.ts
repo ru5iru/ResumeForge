@@ -164,3 +164,21 @@ describe('unlabeledSuggestions (RF-196)', () => {
     ).toBeNull();
   });
 });
+
+describe('role and company order (RF-253)', () => {
+  const suggest = (raw: string) =>
+    suggestUnlabeledExperience(
+      parseResume(`Experience\n${raw}\n- Built things`).candidates.experience[0]!,
+    );
+
+  it.each([
+    ['Acme Corp\tSenior Engineer\tJan 2020 - Present', 'Senior Engineer', 'Acme Corp'],
+    ['Senior Engineer\tAcme Corp\tJan 2020 - Present', 'Senior Engineer', 'Acme Corp'],
+    ['Northstar Labs | Product Designer', 'Product Designer', 'Northstar Labs'],
+    ['Globex Ltd, Fellow', 'Fellow', 'Globex Ltd'],
+    ['Staff Engineer, Initech', 'Staff Engineer', 'Initech'],
+    ['Something, Somewhere', 'Something', 'Somewhere'],
+  ])('reads %j', (raw, role, company) => {
+    expect(suggest(raw)).toMatchObject({ role, company });
+  });
+});

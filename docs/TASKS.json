@@ -2782,7 +2782,7 @@
     ],
     "deliverable": "Better company and role assignment, swap control, unsaved guard (F10, F11).",
     "acceptance": "Tab-separated sample maps correctly; leaving warns.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-254",

@@ -357,6 +357,25 @@ export function ImportReviewScreen({
                           )}
                         </Field>
                       </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={committing}
+                        aria-label={`Swap company and role for experience ${idx + 1}`}
+                        onClick={() =>
+                          onChangeState({
+                            ...state,
+                            experience: updateItemValue(
+                              state.experience,
+                              idx,
+                              (val) => ({ ...val, company: val.role, role: val.company }),
+                              (val, i) => val.company || val.role || `Experience block ${i + 1}`,
+                            ),
+                          })
+                        }
+                      >
+                        Swap company and role
+                      </Button>
                     </div>
                   );
                 })}

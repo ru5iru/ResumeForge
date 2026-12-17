@@ -143,7 +143,7 @@ export function extractExperienceBlocks(
 
     if (company.length === 0 && role.length === 0 && blockUnparsed.length > 0) {
       warnings.push(
-        `Lines ${firstLine.lineNumber}-${lastLine.lineNumber}: Experience block had no explicit Company/Role labels; left blank for manual review.`,
+        `Lines ${firstLine.lineNumber}-${lastLine.lineNumber}: Experience block had no explicit Company/Role labels; check the company and role.`,
       );
     }
 
