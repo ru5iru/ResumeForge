@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import {
   checkForAppUpdate,
+  mayDownloadCompilerUnprompted,
   registerShellServiceWorker,
   startOfflineSetup,
   watchForAppUpdates,
@@ -23,7 +24,10 @@ if (import.meta.env.PROD) {
     void registerShellServiceWorker().then((registration) => {
       // Cache and verify the compiler only once the shell worker is registered (RF-204).
       if (registration.ok) {
-        void startOfflineSetup();
+        // Never fetch the large compiler unasked on a first visit (RF-251).
+        void mayDownloadCompilerUnprompted().then((allowed) => {
+          if (allowed) void startOfflineSetup();
+        });
         // Offer new deployments without interrupting work (RF-205).
         watchForAppUpdates(registration.registration);
         const check = () => checkForAppUpdate(registration.registration);

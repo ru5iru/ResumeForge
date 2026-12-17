@@ -35,6 +35,7 @@ test.describe('RF-213: heavy modules load on demand and still work offline', () 
     try {
       await page.goto(`${origin}${PREFIX}`);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await page.getByRole('button', { name: /^Download compiler/ }).click();
       await expect(page.locator(INDICATOR)).toHaveAttribute('data-offline-ready', 'true', {
         timeout: 180_000,
       });
@@ -68,6 +69,7 @@ test.describe('RF-213: heavy modules load on demand and still work offline', () 
     const { server, origin } = await serveProductionBundle(distDir, PREFIX);
     try {
       await page.goto(`${origin}${PREFIX}`);
+      await page.getByRole('button', { name: /^Download compiler/ }).click();
       await expect(page.locator(INDICATOR)).toHaveAttribute('data-offline-ready', 'true', {
         timeout: 180_000,
       });

@@ -181,6 +181,7 @@ test.describe('RF-214: post-audit regression journeys', () => {
         await expect(page.getByRole('status').filter({ hasText: /Saved contact/i })).toBeVisible();
         const editorUrl = page.url();
         await page.goto(`${origin}${PREFIX}#/settings`);
+        await page.getByRole('button', { name: /^Download compiler/ }).click();
         await expect(page.locator(INDICATOR)).toHaveAttribute('data-offline-ready', 'true', {
           timeout: 180_000,
         });

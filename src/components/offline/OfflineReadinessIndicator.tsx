@@ -45,7 +45,7 @@ export function OfflineReadinessIndicator({
         </div>
         {view.showRetry && onRetrySetup ? (
           <Button variant="secondary" size="sm" onClick={onRetrySetup}>
-            Retry offline setup
+            {view.actionLabel}
           </Button>
         ) : null}
       </div>

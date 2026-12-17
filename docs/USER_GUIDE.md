@@ -9,7 +9,7 @@ ResumeForge is a local-first resume builder and LaTeX authoring workspace that r
 ### In the browser
 
 - Open ResumeForge in a current desktop or mobile browser. Editing, storage, import, PDF compile and export, ATS checks and backups all run on your device.
-- The first visit downloads the PDF compiler, **about 125 MB**. Use a connection where that is acceptable.
+- Compiling needs the PDF compiler, **about 125 MB**. Nothing is downloaded until you choose **Download compiler** (on the Dashboard or Settings) or compile your first PDF. It is downloaded again only if the compiler is updated.
 - Automated tests run in Chromium (Chrome, Edge). Firefox and Safari have not been verified for the current build.
 
 ### Installing as an app

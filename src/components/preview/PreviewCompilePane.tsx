@@ -28,6 +28,8 @@ export interface PreviewCompilePaneProps {
   readonly incompleteWarningMessage?: string | null;
   readonly progressMessage?: string | null;
   readonly onCompile: () => void;
+  /** Shown until the compiler is on this device, so the download is never a surprise. */
+  readonly downloadNotice?: string | null;
   readonly onCancel: () => void;
   readonly onExportPdf?: (artifact: CompiledPreviewArtifact) => void;
 }
@@ -48,6 +50,7 @@ export function PreviewCompilePane({
   incompleteWarningMessage = null,
   progressMessage = null,
   onCompile,
+  downloadNotice = null,
   onCancel,
   onExportPdf,
 }: PreviewCompilePaneProps) {
@@ -158,6 +161,12 @@ export function PreviewCompilePane({
           {statusLabel}
         </span>
       </div>
+
+      {downloadNotice ? (
+        <p data-slot="compiler-download-notice" className="m-0 text-xs text-text-secondary">
+          {downloadNotice}
+        </p>
+      ) : null}
 
       {isCompiling && progressMessage ? (
         <div

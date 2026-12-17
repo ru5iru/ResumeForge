@@ -6,7 +6,15 @@ import type {
 } from '../../modules/compiler';
 import type { ResumeDocument, Sha256Hex, SourceMode, TemplateId } from '../../modules/core';
 import { assessResumeCompleteness, downloadCurrentPdf } from '../../modules/export';
-import { registerUpdateActivity } from '../../modules/offline';
+import {
+  registerUpdateActivity,
+  allowCompilerDownload,
+  COMPILER_DOWNLOAD_SIZE_LABEL,
+  isCompilerCached,
+  mayDownloadCompilerUnprompted,
+  startOfflineSetup,
+  subscribeOfflineSetup,
+} from '../../modules/offline';
 import { detectUnsupportedLatexScripts } from '../../modules/templates';
 import { Button, Dialog } from '../ui';
 import {
@@ -86,6 +94,22 @@ export function EditorPreviewWorkspace({
     [compileStatus],
   );
 
+  // Unknown (null) until checked, so the notice never flashes for people who have the compiler.
+  const [compilerCached, setCompilerCached] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    const check = () =>
+      void isCompilerCached().then((cached) => {
+        if (active) setCompilerCached(cached);
+      });
+    check();
+    const unsubscribe = subscribeOfflineSetup(check);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
   const completeness = useMemo(
     () => assessResumeCompleteness(document, { sourceMode, customSource: activeSource }),
     [document, sourceMode, activeSource],
@@ -128,23 +152,37 @@ export function EditorPreviewWorkspace({
     setDiagnostics([]);
     setExportNotice(null);
 
-    void compileFn(
-      {
-        document,
-        target: expectedTarget,
-        source: activeSource,
-        mode: sourceMode,
-      },
-      controller.signal,
-      {
-        onProgress: (msg) => {
-          if (seq === sequenceRef.current) {
-            setProgressMessage(msg);
-          }
+    // Download once through the verified cache first, so the compiler is not fetched twice.
+    const prepare = async () => {
+      if (!import.meta.env.PROD || (await isCompilerCached())) return;
+      allowCompilerDownload();
+      setProgressMessage(`Downloading the PDF compiler (${COMPILER_DOWNLOAD_SIZE_LABEL})…`);
+      await startOfflineSetup();
+    };
+
+    const run = async () => {
+      await prepare();
+      if (controller.signal.aborted || seq !== sequenceRef.current) return null;
+      return compileFn(
+        {
+          document,
+          target: expectedTarget,
+          source: activeSource,
+          mode: sourceMode,
         },
-      },
-    ).then((outcome) => {
-      if (seq !== sequenceRef.current) {
+        controller.signal,
+        {
+          onProgress: (msg) => {
+            if (seq === sequenceRef.current) {
+              setProgressMessage(msg);
+            }
+          },
+        },
+      );
+    };
+
+    void run().then((outcome) => {
+      if (!outcome || seq !== sequenceRef.current) {
         return;
       }
 
@@ -192,8 +230,10 @@ export function EditorPreviewWorkspace({
         return;
       }
       lastAutoCompiledKeyRef.current = compileKey;
-      queueMicrotask(() => {
+      queueMicrotask(async () => {
         onAutoCompileTriggeredRef.current?.();
+        // An automatic compile must not start the download nobody asked for.
+        if (import.meta.env.PROD && !(await mayDownloadCompilerUnprompted())) return;
         handleCompileRef.current();
       });
     }
@@ -313,6 +353,11 @@ export function EditorPreviewWorkspace({
         incompleteWarningMessage={completeness.summaryMessage}
         progressMessage={progressMessage}
         onCompile={handleRequestCompile}
+        downloadNotice={
+          compilerCached === false
+            ? `The first compile downloads the PDF compiler (${COMPILER_DOWNLOAD_SIZE_LABEL}).`
+            : null
+        }
         onCancel={handleCancel}
         onExportPdf={handleRequestExportPdf}
       />
