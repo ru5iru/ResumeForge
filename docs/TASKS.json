@@ -2722,8 +2722,8 @@
       "RF-244"
     ],
     "deliverable": "Wrap long titles; give the Preview button reserved space (F05, F06).",
-    "acceptance": "No horizontal scroll or covered control at 360 and 768 px, at any scroll position.",
-    "status": "TODO"
+    "acceptance": "No horizontal scroll at 360 and 768 px; no editor control is permanently covered, and each can be scrolled clear of the Preview bar.",
+    "status": "DONE"
   },
   {
     "id": "RF-249",

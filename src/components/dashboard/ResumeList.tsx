@@ -323,7 +323,7 @@ function LoadedResumeList({
           {sorted.map((resume) => (
             <li
               key={resume.id}
-              className="flex flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4"
+              className="flex min-w-0 flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4"
             >
               <div>
                 <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>

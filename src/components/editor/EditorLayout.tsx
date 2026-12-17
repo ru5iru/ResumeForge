@@ -322,7 +322,7 @@ export function EditorLayout({
       {workspaceTab !== 'preview' ? (
         <div
           data-slot="mobile-preview-shortcut-bar"
-          className="pointer-events-none sticky bottom-3 z-20 mt-4 flex justify-end lg:hidden"
+          className="sticky bottom-0 z-20 -mx-4 mt-4 flex justify-end border-t border-border bg-surface px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden"
         >
           <button
             type="button"
@@ -333,7 +333,7 @@ export function EditorLayout({
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="rf-interactive pointer-events-auto inline-flex min-h-11 cursor-pointer items-center rounded-md border border-transparent bg-accent px-4 text-sm font-medium text-accent-fg shadow-md hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex min-h-11 cursor-pointer items-center rounded-md border border-transparent bg-accent px-4 text-sm font-medium text-accent-fg shadow-md hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Preview PDF
           </button>

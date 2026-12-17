@@ -152,7 +152,7 @@ export function TemplatesPage() {
           </>
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
               <label htmlFor="templates-target-resume" className="text-sm font-medium text-text">
                 Apply template to
               </label>
@@ -166,7 +166,7 @@ export function TemplatesPage() {
                   setWarningMessage(null);
                   setAppliedResumeId(null);
                 }}
-                className="min-h-11 rounded-sm border border-border-strong bg-surface px-3 py-1.5 text-base text-text sm:min-h-0 sm:h-9 sm:text-sm"
+                className="min-h-11 max-w-full min-w-0 rounded-sm border border-border-strong bg-surface px-3 py-1.5 text-base text-text sm:min-h-0 sm:h-9 sm:text-sm"
               >
                 {resumes.map((resume) => (
                   <option key={resume.id} value={resume.id}>

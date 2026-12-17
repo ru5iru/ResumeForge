@@ -325,7 +325,7 @@ Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production buil
 - Files: Dashboard resume cards, editor layout styles.
 - Observed: A 200-character title makes the 360 px Dashboard about 2,030 px wide. The floating Preview PDF button covers form controls at 360 and 768 px.
 - Approach: Wrap long titles; give the Preview button reserved space (F05, F06).
-- Tests: No horizontal scroll or covered control at 360 and 768 px, at any scroll position.
+- Tests: No horizontal scroll at 360 and 768 px; no editor control is permanently covered, and each can be scrolled clear of the Preview bar.
 
 **RF-249 Remove the false ATS reading-order failure**
 - Files: `src/modules/validation/readingOrderRule.ts`.

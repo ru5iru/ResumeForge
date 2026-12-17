@@ -137,3 +137,18 @@
   --rf-shadow-sm: none;
   --rf-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
+
+/* Resume titles are user text and may have no spaces (RF-248). */
+h1,
+h2,
+h3,
+dialog p {
+  overflow-wrap: anywhere;
+}
+
+/* Keep focused and scrolled-to controls clear of the phone Preview bar (RF-248). */
+@media (max-width: 1023.98px) {
+  html:has([data-slot='mobile-preview-shortcut-bar']) {
+    scroll-padding-bottom: 5rem;
+  }
+}
