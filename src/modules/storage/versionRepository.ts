@@ -75,59 +75,73 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
       const target = dbResult.value;
 
       try {
-        return await target.transaction('rw', [target.resumes, target.versions], async () => {
-          const existing = await target.resumes.get(input.resumeId);
-          if (!existing) {
-            return {
-              ok: false,
-              error: {
-                kind: 'not_found',
-                message: 'Resume record was not found.',
-              },
+        return await target.transaction(
+          'rw',
+          [target.resumes, target.versions, target.sourceOverrides],
+          async () => {
+            const existing = await target.resumes.get(input.resumeId);
+            if (!existing) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'not_found',
+                  message: 'Resume record was not found.',
+                },
+              };
+            }
+
+            const existingParsed = parseResumeDocument(existing);
+            if (!existingParsed.ok) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'invalid',
+                  message: 'Stored resume record failed validation.',
+                  ...(existingParsed.kind === 'invalid' ? { issues: existingParsed.issues } : {}),
+                },
+              };
+            }
+
+            const current = existingParsed.value;
+            const override = await target.sourceOverrides.get(current.id);
+            const candidate = {
+              id: createId(),
+              resumeId: current.id,
+              revision: current.revision,
+              sourceMode: input.sourceMode,
+              ...(input.artifactId !== undefined ? { artifactId: input.artifactId } : {}),
+              ...(input.label !== undefined ? { label: input.label } : {}),
+              createdAt: nowUtcTimestamp(),
+              document: structuredClone(current),
+              ...(override
+                ? {
+                    customSource: {
+                      source: override.source,
+                      baseRevision: override.baseRevision,
+                      baseHash: override.baseHash,
+                    },
+                  }
+                : {}),
             };
-          }
 
-          const existingParsed = parseResumeDocument(existing);
-          if (!existingParsed.ok) {
+            const parsed = versionSnapshotSchema.safeParse(candidate);
+            if (!parsed.success) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'invalid',
+                  message: 'Version snapshot failed validation before storage.',
+                },
+              };
+            }
+
+            await target.versions.add(parsed.data);
             return {
-              ok: false,
-              error: {
-                kind: 'invalid',
-                message: 'Stored resume record failed validation.',
-                ...(existingParsed.kind === 'invalid' ? { issues: existingParsed.issues } : {}),
-              },
+              ok: true,
+              value: structuredClone(parsed.data),
             };
-          }
-
-          const current = existingParsed.value;
-          const candidate = {
-            id: createId(),
-            resumeId: current.id,
-            revision: current.revision,
-            sourceMode: input.sourceMode,
-            ...(input.artifactId !== undefined ? { artifactId: input.artifactId } : {}),
-            ...(input.label !== undefined ? { label: input.label } : {}),
-            createdAt: nowUtcTimestamp(),
-            document: structuredClone(current),
-          };
-
-          const parsed = versionSnapshotSchema.safeParse(candidate);
-          if (!parsed.success) {
-            return {
-              ok: false,
-              error: {
-                kind: 'invalid',
-                message: 'Version snapshot failed validation before storage.',
-              },
-            };
-          }
-
-          await target.versions.add(parsed.data);
-          return {
-            ok: true,
-            value: structuredClone(parsed.data),
-          };
-        });
+          },
+        );
       } catch (error) {
         return {
           ok: false,
@@ -238,95 +252,108 @@ export function createVersionRepository(db?: ResumeForgeDatabase): VersionReposi
       const target = dbResult.value;
 
       try {
-        return await target.transaction('rw', [target.resumes, target.versions], async () => {
-          const snapshotRaw = await target.versions.get(snapshotId);
-          if (!snapshotRaw) {
-            return {
-              ok: false,
-              error: {
-                kind: 'not_found',
-                message: 'Version snapshot was not found.',
-              },
+        return await target.transaction(
+          'rw',
+          [target.resumes, target.versions, target.sourceOverrides],
+          async () => {
+            const snapshotRaw = await target.versions.get(snapshotId);
+            if (!snapshotRaw) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'not_found',
+                  message: 'Version snapshot was not found.',
+                },
+              };
+            }
+
+            const snapshotParsed = versionSnapshotSchema.safeParse(snapshotRaw);
+            if (!snapshotParsed.success) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'invalid',
+                  message: 'Stored version snapshot failed validation.',
+                },
+              };
+            }
+            const snapshot = snapshotParsed.data;
+
+            const currentRaw = await target.resumes.get(snapshot.resumeId);
+            if (!currentRaw) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'not_found',
+                  message: 'Target resume record was not found.',
+                },
+              };
+            }
+
+            const currentParsed = parseResumeDocument(currentRaw);
+            if (!currentParsed.ok) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'invalid',
+                  message: 'Stored resume record failed validation.',
+                  ...(currentParsed.kind === 'invalid' ? { issues: currentParsed.issues } : {}),
+                },
+              };
+            }
+            const current = currentParsed.value;
+
+            if (current.revision !== expectedRevision) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'conflict',
+                  message:
+                    'Resume was modified in another session or tab. Reload before restoring a snapshot.',
+                  currentRevision: current.revision,
+                },
+              };
+            }
+
+            const now = nowUtcTimestamp();
+            const nextUpdatedAt = now >= current.updatedAt ? now : current.updatedAt;
+            const restoredCandidate = {
+              ...structuredClone(snapshot.document),
+              schemaVersion: RESUME_SCHEMA_VERSION,
+              id: current.id,
+              revision: current.revision + 1,
+              createdAt: current.createdAt,
+              updatedAt: nextUpdatedAt,
             };
-          }
 
-          const snapshotParsed = versionSnapshotSchema.safeParse(snapshotRaw);
-          if (!snapshotParsed.success) {
+            const restoredParsed = parseResumeDocument(restoredCandidate);
+            if (!restoredParsed.ok) {
+              return {
+                ok: false,
+                error: {
+                  kind: 'invalid',
+                  message: 'Restored resume document failed validation before storage.',
+                  ...(restoredParsed.kind === 'invalid' ? { issues: restoredParsed.issues } : {}),
+                },
+              };
+            }
+
+            await target.resumes.put(restoredParsed.value);
+            if (snapshot.customSource) {
+              await target.sourceOverrides.put({
+                resumeId: current.id,
+                mode: 'custom',
+                detached: true,
+                ...snapshot.customSource,
+                updatedAt: nextUpdatedAt,
+              });
+            }
             return {
-              ok: false,
-              error: {
-                kind: 'invalid',
-                message: 'Stored version snapshot failed validation.',
-              },
+              ok: true,
+              value: structuredClone(restoredParsed.value),
             };
-          }
-          const snapshot = snapshotParsed.data;
-
-          const currentRaw = await target.resumes.get(snapshot.resumeId);
-          if (!currentRaw) {
-            return {
-              ok: false,
-              error: {
-                kind: 'not_found',
-                message: 'Target resume record was not found.',
-              },
-            };
-          }
-
-          const currentParsed = parseResumeDocument(currentRaw);
-          if (!currentParsed.ok) {
-            return {
-              ok: false,
-              error: {
-                kind: 'invalid',
-                message: 'Stored resume record failed validation.',
-                ...(currentParsed.kind === 'invalid' ? { issues: currentParsed.issues } : {}),
-              },
-            };
-          }
-          const current = currentParsed.value;
-
-          if (current.revision !== expectedRevision) {
-            return {
-              ok: false,
-              error: {
-                kind: 'conflict',
-                message:
-                  'Resume was modified in another session or tab. Reload before restoring a snapshot.',
-                currentRevision: current.revision,
-              },
-            };
-          }
-
-          const now = nowUtcTimestamp();
-          const nextUpdatedAt = now >= current.updatedAt ? now : current.updatedAt;
-          const restoredCandidate = {
-            ...structuredClone(snapshot.document),
-            schemaVersion: RESUME_SCHEMA_VERSION,
-            id: current.id,
-            revision: current.revision + 1,
-            createdAt: current.createdAt,
-            updatedAt: nextUpdatedAt,
-          };
-
-          const restoredParsed = parseResumeDocument(restoredCandidate);
-          if (!restoredParsed.ok) {
-            return {
-              ok: false,
-              error: {
-                kind: 'invalid',
-                message: 'Restored resume document failed validation before storage.',
-                ...(restoredParsed.kind === 'invalid' ? { issues: restoredParsed.issues } : {}),
-              },
-            };
-          }
-
-          await target.resumes.put(restoredParsed.value);
-          return {
-            ok: true,
-            value: structuredClone(restoredParsed.value),
-          };
-        });
+          },
+        );
       } catch (error) {
         return {
           ok: false,

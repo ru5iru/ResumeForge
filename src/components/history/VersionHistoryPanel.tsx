@@ -217,6 +217,7 @@ export function VersionHistoryPanel({
                 <p className="m-0 text-sm font-medium text-text">{title}</p>
                 <p className="rf-folio mt-1 mb-2">
                   <time dateTime={snapshot.createdAt}>{formatLocal(snapshot.createdAt)}</time>
+                  {snapshot.customSource ? ' · includes custom LaTeX' : null}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button

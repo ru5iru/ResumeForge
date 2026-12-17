@@ -7,6 +7,7 @@ import {
   validateSummaryForm,
   type SummaryFormValues,
 } from './summaryFormModel';
+import { useUnsavedInput } from './unsavedInput';
 
 const summaryFormResolver: Resolver<SummaryFormValues> = async (values) => {
   const result = validateSummaryForm(values);
@@ -75,6 +76,9 @@ export function SummaryForm({
   const normalizedLength = watchedSummary.replace(/\r\n?/g, '\n').length;
   const isBlank = watchedSummary.trim().length === 0;
   const lastDraftRef = useRef<string | undefined>(initialSummary);
+
+  const liveResult = isDirty ? validateSummaryForm({ summary: watchedSummary }) : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? liveResult.error : null);
 
   useEffect(() => {
     if (!onDraftChange || !isDirty) {

@@ -32,7 +32,7 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
   const preamble = buildBoundedLatexPreamble(document.layout);
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
-  const fullName = escapeLatexInline(document.contact.fullName.trim() || document.title.trim());
+  const fullName = escapeLatexInline(document.contact.fullName.trim());
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -54,7 +54,8 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
 
   const headerLines = [
     '\\begin{flushleft}',
-    `{\\LARGE\\scshape\\bfseries ${fullName}}\\\\[0.3em]`,
+    // The resume title is private; a blank name prints nothing (RF-247).
+    ...(fullName ? [`{\\LARGE\\scshape\\bfseries ${fullName}}\\\\[0.3em]`] : []),
     ...(contactLine ? [`{\\small ${contactLine}}\\\\[0.35em]`] : []),
     '\\rule{\\linewidth}{0.8pt}',
     '\\end{flushleft}',

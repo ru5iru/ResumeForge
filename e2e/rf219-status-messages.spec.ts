@@ -41,6 +41,8 @@ test.describe('RF-219: Clear stale and contradictory status messages', () => {
 
     // 5. Switch back to Contact, enter invalid email, click Save contact -> no "Saved contact" alongside error
     await page.getByRole('button', { name: 'Contact', exact: true }).click();
+    // The invalid summary cannot be saved, so leaving it asks first (RF-245).
+    await page.getByRole('button', { name: 'Discard and switch' }).click();
     await emailInput.fill('bad-email');
     await page.getByRole('button', { name: 'Save contact' }).click();
     await expect(

@@ -41,11 +41,16 @@ import {
   type FirstResumeStep,
   type OptionalListSectionKind,
 } from '../../components/editor';
+import {
+  clearUnsavedInput,
+  getUnsavedInputMessage,
+  useUnsavedInputMessage,
+} from '../../components/editor/unsavedInput';
 import { VersionHistoryPanel } from '../../components/history';
 import { EditorPreviewWorkspace } from '../../components/preview';
 import { EditorSourceWorkspace, type ActiveSourceSnapshot } from '../../components/source';
 import { evaluateTemplateSelection, InlineTemplateSelector } from '../../components/templates';
-import { Button } from '../../components/ui';
+import { Button, Dialog } from '../../components/ui';
 import { AtsValidationPanel, runLocalAtsValidation } from '../../components/validation';
 import type {
   BulletItem,
@@ -150,6 +155,7 @@ export function EditorPage() {
   const [compiledForId, setCompiledForId] = useState<string | null>(null);
   const [exportedForId, setExportedForId] = useState<string | null>(null);
   const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
+  const [versionListToken, setVersionListToken] = useState(0);
   const [creatingSample, setCreatingSample] = useState(false);
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
@@ -305,14 +311,17 @@ export function EditorPage() {
     return panelStatus.text;
   };
 
+  const unsavedInputMessage = useUnsavedInputMessage();
+  const [pendingSection, setPendingSection] = useState<EditorSectionId | null>(null);
+
   const clearPanelStatus = useCallback(() => {
     setPanelStatus(null);
   }, []);
 
   const handleInvalidDraft = useCallback(() => {
-    autosaveRef.current?.clearPending();
+    // The last valid snapshot stays queued; what cannot be saved yet is tracked by
+    // the editors themselves (see unsavedInput).
     setPanelStatus(null);
-    setAutosaveStatus((prev) => (prev === 'saved' || prev === 'idle' ? 'dirty' : prev));
   }, []);
 
   useEffect(() => {
@@ -352,22 +361,25 @@ export function EditorPage() {
       hasUnsavedChanges: () =>
         controller.getState().hasPendingChanges ||
         useEditorStore.getState().isDirty ||
-        useEditorStore.getState().saveStatus === 'saving',
+        useEditorStore.getState().saveStatus === 'saving' ||
+        getUnsavedInputMessage() !== null,
       flushSave: async () => {
         const flushed = await controller.flush();
-        return flushed === null || flushed.ok;
+        return (flushed === null || flushed.ok) && getUnsavedInputMessage() === null;
       },
     });
     const detachNavGuard = registerUnsavedNavigationGuard({
       hasUnsavedChanges: () =>
         controller.getState().hasPendingChanges ||
         useEditorStore.getState().isDirty ||
-        useEditorStore.getState().saveStatus === 'saving',
+        useEditorStore.getState().saveStatus === 'saving' ||
+        getUnsavedInputMessage() !== null,
       flushSave: async () => {
         const flushed = await controller.flush();
-        return flushed === null || flushed.ok;
+        return (flushed === null || flushed.ok) && getUnsavedInputMessage() === null;
       },
       discardChanges: () => {
+        clearUnsavedInput();
         controller.clearPending();
         const latestDoc = useEditorStore.getState().document;
         if (latestDoc) {
@@ -379,7 +391,8 @@ export function EditorPage() {
       () =>
         controller.getState().hasPendingChanges ||
         useEditorStore.getState().isDirty ||
-        useEditorStore.getState().saveStatus === 'saving',
+        useEditorStore.getState().saveStatus === 'saving' ||
+        getUnsavedInputMessage() !== null,
     );
 
     return () => {
@@ -415,7 +428,7 @@ export function EditorPage() {
     autosaveRef.current?.schedule(patch);
   }, []);
 
-  const handleSelectSection = useCallback(
+  const switchSection = useCallback(
     (nextSection: EditorSectionId) => {
       if (autosaveRef.current?.getState().hasPendingChanges) {
         void autosaveRef.current.flush();
@@ -425,6 +438,17 @@ export function EditorPage() {
       setActiveSection(nextSection);
     },
     [setActiveSection],
+  );
+
+  const handleSelectSection = useCallback(
+    (nextSection: EditorSectionId) => {
+      if (nextSection !== activeSection && getUnsavedInputMessage('section') !== null) {
+        setPendingSection(nextSection);
+        return;
+      }
+      switchSection(nextSection);
+    },
+    [activeSection, switchSection],
   );
 
   async function persistPatch(
@@ -447,13 +471,17 @@ export function EditorPage() {
       }
     }
 
+    const release = await autosaveRef.current?.hold();
     useEditorStore.getState().markSaving(token);
     const latestRevision = useEditorStore.getState().canonicalRevision ?? document.revision;
     const result = await resumeRepository.update(document.id, latestRevision, patch);
+    if (result.ok) {
+      autosaveRef.current?.syncRevision(result.value.revision);
+    }
+    release?.();
 
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
-      autosaveRef.current?.syncRevision(result.value.revision);
       void ensurePersistentStorageRequestedOnce();
       if (scope !== null) {
         setPanelStatus({ scope, text: messagePrefix });
@@ -727,7 +755,7 @@ export function EditorPage() {
       selectSection ?? activeSection,
     );
     if (saved && selectSection) {
-      setActiveSection(selectSection);
+      handleSelectSection(selectSection);
     }
     return saved;
   }
@@ -970,6 +998,7 @@ export function EditorPage() {
           onSaveAsDuplicate={() => void handleSaveDuplicateFromConflict()}
           onSaveAsNewCopy={() => void handleSaveAsNewCopy()}
           onDismissConflict={() => setConflictErrorMessage(null)}
+          unsavedInputMessage={unsavedInputMessage}
         />
       ) : null}
       {document && !isChecklistDismissed(document.id) ? (
@@ -985,6 +1014,34 @@ export function EditorPage() {
           onDismiss={() => handleDismissChecklist(document.id)}
         />
       ) : null}
+      <Dialog
+        open={pendingSection !== null}
+        title="This section is not saved"
+        {...(pendingSection && unsavedInputMessage ? { description: unsavedInputMessage } : {})}
+        onClose={() => setPendingSection(null)}
+        footer={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const next = pendingSection;
+                setPendingSection(null);
+                clearUnsavedInput();
+                if (next) switchSection(next);
+              }}
+            >
+              Discard and switch
+            </Button>
+            <Button variant="primary" onClick={() => setPendingSection(null)}>
+              Stay and fix
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0 text-sm text-text-secondary">
+          Switching sections now loses what you typed here since it was last saved.
+        </p>
+      </Dialog>
       <EditorLayout
         document={document}
         activeSection={activeSection}
@@ -1089,7 +1146,9 @@ export function EditorPage() {
                   LaTeX source
                 </summary>
                 <EditorSourceWorkspace
+                  key={`${document.id}:${sessionToken}`}
                   document={document}
+                  onVersionSaved={() => setVersionListToken((token) => token + 1)}
                   returnToGeneratedToken={returnToGeneratedToken}
                   onActiveSourceChange={setActiveSourceSnapshot}
                   onExported={() => setExportedForId(document.id)}
@@ -1140,7 +1199,7 @@ export function EditorPage() {
               </summary>
               <div className="p-2">
                 <VersionHistoryPanel
-                  key={document.id}
+                  key={`${document.id}:${versionListToken}`}
                   document={document}
                   sourceMode={activeSourceSnapshot?.mode ?? 'generated'}
                   onBeforeAction={handleFlushBeforeVersionAction}

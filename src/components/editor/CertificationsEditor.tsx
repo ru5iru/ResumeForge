@@ -14,6 +14,7 @@ import {
 } from './certificationsEditorModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 export interface CertificationsEditorProps {
   initialEntries: readonly CertificationEntry[];
@@ -39,6 +40,12 @@ export function CertificationsEditor({
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, CertificationRowFieldErrors>>>(
     {},
   );
+  const [initialSnapshot] = useState(() => rows);
+  const liveResult = hasTypedChanges(rows, initialSnapshot)
+    ? validateAndNormalizeCertificationRows(rows)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult) : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialEntries));
 

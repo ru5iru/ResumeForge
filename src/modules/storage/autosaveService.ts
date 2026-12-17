@@ -35,6 +35,11 @@ export interface NavigationEventTarget {
 export interface AutosaveController {
   schedule(patch: UpdateResumePatch): void;
   flush(): Promise<StorageResult<ResumeDocument> | null>;
+  /**
+   * Waits for any running save, then keeps queued drafts from writing until released, so a
+   * direct repository write cannot use the same revision as an autosave.
+   */
+  hold(): Promise<() => void>;
   clearPending(): void;
   getState(): AutosaveState;
   syncRevision(revision: number): void;
@@ -76,6 +81,8 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlightLoop: Promise<StorageResult<ResumeDocument> | null> | null = null;
   let disposed = false;
+  // Set while a caller writes the resume directly; queued drafts wait for it (RF-260).
+  let held: Promise<void> | null = null;
   const detachCallbacks: Array<() => void> = [];
 
   function snapshotState(): AutosaveState {
@@ -104,6 +111,10 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
     let lastResult: StorageResult<ResumeDocument> | null = null;
 
     while (pendingPatch !== null && !disposed) {
+      if (held) {
+        await held;
+        continue;
+      }
       const patchToSave = pendingPatch;
       pendingPatch = null;
       status = 'saving';
@@ -190,6 +201,20 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
     return result;
   }
 
+  async function hold(): Promise<() => void> {
+    while (held || inFlightLoop) {
+      await (held ?? inFlightLoop);
+    }
+    let open: () => void = () => undefined;
+    held = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    return () => {
+      held = null;
+      open();
+    };
+  }
+
   function clearPending(): void {
     clearDebounce();
     pendingPatch = null;
@@ -270,6 +295,7 @@ export function createAutosaveService(options: AutosaveOptions): AutosaveControl
     schedule,
     flush,
     clearPending,
+    hold,
     getState: snapshotState,
     syncRevision,
     attachNavigationFlush,

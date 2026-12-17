@@ -13,6 +13,7 @@ import {
 } from './experienceBulletModel';
 import { UndoRemovalNotice } from './UndoRemovalNotice';
 import { useRemovalUndo } from './useRemovalUndo';
+import { firstErrorMessage, useUnsavedInput, hasTypedChanges } from './unsavedInput';
 
 export interface ExperienceBulletEditorProps {
   entryId: string;
@@ -33,6 +34,12 @@ export function ExperienceBulletEditor({
   const [rowErrors, setRowErrors] = useState<Readonly<Record<number, string>>>({});
   const removal = useRemovalUndo<BulletItem[]>(setBullets);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const [initialSnapshot] = useState(() => bullets);
+  const liveResult = hasTypedChanges(bullets, initialSnapshot)
+    ? validateExperienceBullets(bullets)
+    : null;
+  useUnsavedInput(liveResult && !liveResult.ok ? firstErrorMessage(liveResult) : null);
+
   const mountedRef = useRef(false);
   const lastDraftRef = useRef<string>(JSON.stringify(initialBullets));
 

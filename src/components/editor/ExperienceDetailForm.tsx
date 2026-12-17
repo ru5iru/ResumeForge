@@ -8,6 +8,7 @@ import {
   validateAndNormalizeExperienceDetail,
   type ExperienceDetailFormValues,
 } from './experienceDetailModel';
+import { firstErrorMessage, useUnsavedInput } from './unsavedInput';
 
 export interface ExperienceDetailFormProps {
   entry: ExperienceEntry;
@@ -79,6 +80,10 @@ export function ExperienceDetailForm({
   const liveStartError =
     errors.startYear?.message ??
     (!liveValidation.ok ? liveValidation.fieldErrors.start : undefined);
+
+  useUnsavedInput(
+    isDirty && !liveValidation.ok ? firstErrorMessage(liveValidation.fieldErrors) : null,
+  );
 
   const lastDraftRef = useRef<string>(JSON.stringify(entry));
 

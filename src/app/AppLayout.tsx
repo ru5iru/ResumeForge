@@ -20,6 +20,7 @@ import {
   recordConfirmedHash,
   registerBlockedNavigationListener,
 } from './unsavedNavigationGuard';
+import { useUnsavedInputMessage } from '../components/editor/unsavedInput';
 
 const NAV_ITEMS = [
   { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
@@ -101,6 +102,8 @@ export function AppLayout() {
       detachPopStateListener();
     };
   }, []);
+
+  const unsavedInput = useUnsavedInputMessage();
 
   async function handleSaveAndLeave() {
     if (!pendingNav || savingBeforeLeave) {
@@ -304,7 +307,9 @@ export function AppLayout() {
       <Dialog
         open={pendingNav !== null}
         title="You have unsaved changes"
-        description="Your latest edits have not finished saving locally yet."
+        description={
+          (pendingNav && unsavedInput) || 'Your latest edits have not finished saving locally yet.'
+        }
         onClose={() => {
           if (!savingBeforeLeave) {
             setPendingNav(null);
@@ -330,19 +335,22 @@ export function AppLayout() {
             >
               Leave without saving
             </Button>
-            <Button
-              variant="primary"
-              loading={savingBeforeLeave}
-              onClick={() => void handleSaveAndLeave()}
-            >
-              Save and leave
-            </Button>
+            {unsavedInput ? null : (
+              <Button
+                variant="primary"
+                loading={savingBeforeLeave}
+                onClick={() => void handleSaveAndLeave()}
+              >
+                Save and leave
+              </Button>
+            )}
           </div>
         }
       >
         <p className="m-0 text-sm text-text-secondary">
-          Save your changes before leaving, stay to keep editing, or leave without saving your
-          latest typing.
+          {unsavedInput
+            ? 'Stay to fix it, or leave without saving what you typed.'
+            : 'Save your changes before leaving, stay to keep editing, or leave without saving your latest typing.'}
         </p>
         {leaveError ? (
           <p
