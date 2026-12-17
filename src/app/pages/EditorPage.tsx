@@ -471,13 +471,17 @@ export function EditorPage() {
       }
     }
 
+    const release = await autosaveRef.current?.hold();
     useEditorStore.getState().markSaving(token);
     const latestRevision = useEditorStore.getState().canonicalRevision ?? document.revision;
     const result = await resumeRepository.update(document.id, latestRevision, patch);
+    if (result.ok) {
+      autosaveRef.current?.syncRevision(result.value.revision);
+    }
+    release?.();
 
     if (result.ok) {
       useEditorStore.getState().applySavedDocument(result.value, token);
-      autosaveRef.current?.syncRevision(result.value.revision);
       void ensurePersistentStorageRequestedOnce();
       if (scope !== null) {
         setPanelStatus({ scope, text: messagePrefix });

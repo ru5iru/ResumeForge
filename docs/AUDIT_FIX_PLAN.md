@@ -393,6 +393,12 @@ Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production buil
 - Approach: Complete the RF-214 checklist against the live URL and record owner decisions on waivers.
 - Tests: No PENDING or REQUESTED row remains.
 
+**RF-260 Stop saves racing into a false conflict**
+- Files: `src/modules/storage/autosaveService.ts`, `EditorPage.tsx`.
+- Observed: found while verifying RF-247. A Design-tab save and the debounced autosave can write from the same revision, raising "Resume changed in another tab" with one tab open. Reproduces on `223f816` (1 in 60 runs of the RF-191 test).
+- Approach: Make direct saves and the autosave queue take turns on the resume revision.
+- Tests: A draft autosave that comes due during a direct save waits and then succeeds; no conflict is raised.
+
 ---
 
 ## Not scheduled

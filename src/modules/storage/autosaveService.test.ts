@@ -29,6 +29,33 @@ afterEach(async () => {
 });
 
 describe('createAutosaveService', () => {
+  it('makes a queued draft wait for a direct write instead of conflicting (RF-260)', async () => {
+    const { repo } = createTestEnv();
+    const created = await repo.create({ title: 'Base' });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const service = createAutosaveService({
+      resumeId: created.value.id,
+      initialRevision: 1,
+      debounceMs: 0,
+      repository: repo,
+    });
+
+    const release = await service.hold();
+    service.schedule({ summary: 'Typed during the direct save' });
+    const queued = service.flush();
+    const direct = await repo.update(created.value.id, 1, { title: 'Direct' });
+    expect(direct.ok).toBe(true);
+    if (direct.ok) service.syncRevision(direct.value.revision);
+    release();
+
+    expect((await queued)?.ok).toBe(true);
+    const stored = await repo.get(created.value.id);
+    expect(stored.ok && stored.value.title).toBe('Direct');
+    expect(stored.ok && stored.value.summary).toBe('Typed during the direct save');
+    service.dispose();
+  });
+
   it('coalesces rapid edits and persists the final state with serialized revisions', async () => {
     const { repo } = createTestEnv();
     const created = await repo.create({ title: 'Initial', layout: { pageSize: 'A4' } });
