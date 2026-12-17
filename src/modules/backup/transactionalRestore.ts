@@ -235,6 +235,11 @@ export async function executeTransactionalRestore(
         } else {
           // merge-overwrite-conflicts
           for (const resume of resumes) {
+            // An overwritten resume must match the backup, so local custom LaTeX, drafts
+            // and compiled PDFs of the replaced copy go with it (RF-254).
+            await target.sourceOverrides.delete(resume.id);
+            await target.drafts.delete(resume.id);
+            await target.artifacts.where('resumeId').equals(resume.id).delete();
             await target.resumes.put(structuredClone(resume));
             resumesWritten += 1;
           }

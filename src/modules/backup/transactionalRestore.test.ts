@@ -134,4 +134,38 @@ describe('transactionalRestore (RF-135)', () => {
       expect(listAfterFailure.value.map((r) => r.title)).toEqual(['Must Survive Failure']);
     }
   });
+
+  it('overwrite drops the local custom source and draft of the replaced resume (RF-254)', async () => {
+    const { db, resumes } = createTestDb();
+    const local = await resumes.create({ title: 'Local' });
+    const untouched = await resumes.create({ title: 'Untouched' });
+    expect(local.ok && untouched.ok).toBe(true);
+    if (!local.ok || !untouched.ok) return;
+    for (const id of [local.value.id, untouched.value.id]) {
+      await db.sourceOverrides.put({ resumeId: id, source: 'custom' } as never);
+      await db.drafts.put({ resumeId: id } as never);
+    }
+
+    const exported = await buildFullBackupExport({
+      resumes: [{ ...structuredClone(local.value), title: 'From backup' }],
+    });
+    expect(exported.ok).toBe(true);
+    if (!exported.ok) return;
+    const parsed = await parseBackupJson(exported.artifact.bytes);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const restored = await executeTransactionalRestore({
+      envelope: parsed.envelope,
+      decodedArtifacts: parsed.decodedArtifacts,
+      mode: 'merge-overwrite-conflicts',
+      explicitConfirmation: true,
+      db,
+    });
+    expect(restored.ok).toBe(true);
+    expect(await db.sourceOverrides.get(local.value.id)).toBeUndefined();
+    expect(await db.drafts.get(local.value.id)).toBeUndefined();
+    expect(await db.sourceOverrides.get(untouched.value.id)).toBeDefined();
+    expect(await db.drafts.get(untouched.value.id)).toBeDefined();
+  });
 });

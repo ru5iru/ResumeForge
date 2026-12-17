@@ -2793,7 +2793,7 @@
     ],
     "deliverable": "Overwrite handles overrides and drafts; manage focus; keep undo across routes (F12, F13).",
     "acceptance": "Restored resume matches the backup; focus never falls to body after delete.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-255",

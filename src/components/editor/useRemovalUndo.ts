@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 
 interface RemovalNotice {
+  /** Tells two removals with the same label apart. */
+  readonly id: number;
   readonly label: string;
   readonly restore: () => void;
 }
 
 export interface RemovalUndo<S> {
-  readonly notice: { readonly label: string } | null;
+  readonly notice: { readonly id?: number; readonly label: string } | null;
   /** Remembers `snapshot` (state before removal), applies the removal, and offers Undo. */
   readonly remove: (label: string, snapshot: S, apply: () => void) => void;
   readonly undo: () => void;
@@ -23,7 +25,11 @@ export function useRemovalUndo<S>(restoreState: (snapshot: S) => void): RemovalU
   const remove = useCallback(
     (label: string, snapshot: S, apply: () => void) => {
       apply();
-      setNotice({ label, restore: () => restoreState(snapshot) });
+      setNotice((previous) => ({
+        id: (previous?.id ?? 0) + 1,
+        label,
+        restore: () => restoreState(snapshot),
+      }));
     },
     [restoreState],
   );
@@ -33,5 +39,5 @@ export function useRemovalUndo<S>(restoreState: (snapshot: S) => void): RemovalU
   }, [notice]);
   const dismiss = useCallback(() => setNotice(null), []);
 
-  return { notice: notice ? { label: notice.label } : null, remove, undo, dismiss };
+  return { notice: notice ? { id: notice.id, label: notice.label } : null, remove, undo, dismiss };
 }

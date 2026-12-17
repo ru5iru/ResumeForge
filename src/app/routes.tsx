@@ -1,4 +1,9 @@
 import type { FormEvent } from 'react';
+import {
+  setPendingDeleteUndo,
+  usePendingDeleteUndo,
+} from '../components/dashboard/pendingDeleteUndo';
+import { focusPageHeading } from '../components/ui/focusIfLost';
 import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router';
 import {
@@ -22,7 +27,6 @@ import {
   loadLastBackupAt,
   restoreResumeBundle,
   resumeRepository,
-  type DeletedResumeBundle,
 } from '../modules/storage';
 import { AppLayout } from './AppLayout';
 import { LazyPage } from './LazyPage';
@@ -54,9 +58,8 @@ function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<ResumeDocument | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [pendingUndoDelete, setPendingUndoDelete] = useState<DeletedResumeBundle | null>(null);
+  const pendingUndoDelete = usePendingDeleteUndo();
   const [restoringDeleted, setRestoringDeleted] = useState(false);
-  const undoDeleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [renameTarget, setRenameTarget] = useState<ResumeDocument | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -162,19 +165,8 @@ function DashboardPage() {
   }
 
   const clearUndoDeleteWindow = useCallback(() => {
-    if (undoDeleteTimerRef.current !== null) {
-      clearTimeout(undoDeleteTimerRef.current);
-      undoDeleteTimerRef.current = null;
-    }
-    setPendingUndoDelete(null);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (undoDeleteTimerRef.current !== null) {
-        clearTimeout(undoDeleteTimerRef.current);
-      }
-    };
+    setPendingDeleteUndo(null);
+    focusPageHeading();
   }, []);
 
   async function handleConfirmDelete(resume: ResumeDocument) {
@@ -193,14 +185,7 @@ function DashboardPage() {
       setActionError(null);
       setActionStatus(`Deleted resume: ${resume.title}`);
       if (captured.ok) {
-        if (undoDeleteTimerRef.current !== null) {
-          clearTimeout(undoDeleteTimerRef.current);
-        }
-        setPendingUndoDelete(captured.value);
-        undoDeleteTimerRef.current = setTimeout(() => {
-          undoDeleteTimerRef.current = null;
-          setPendingUndoDelete(null);
-        }, 15_000);
+        setPendingDeleteUndo(captured.value);
       }
       await loadResumes();
     } else {

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Make restore, focus and undo consistent (`RF-254`):** Restoring a backup over an existing resume now also replaces its custom LaTeX, draft and compiled PDFs. Delete Undo takes keyboard focus and survives leaving the Dashboard, and removing an entry no longer drops focus.
 - **Improve import pairing and keep review state (`RF-253`):** Importing a line written company first (for example tab-separated columns) now fills company and role correctly, each entry has a swap button, and leaving an import review asks first.
 - **Use plain language for errors and empty states (`RF-252`):** Error messages, empty states and ATS results now use plain words: no decision-record IDs, engine names, template version numbers or internal terms such as canonical, artifact or snapshot.
 - **Disclose the compiler download (`RF-251`):** The PDF compiler (about 125 MB) is no longer downloaded on first visit without asking. The size is stated, and it is downloaded when you choose Download compiler or compile a PDF.

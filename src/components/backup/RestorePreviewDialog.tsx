@@ -154,7 +154,10 @@ export function RestorePreviewDialog({
             onChange={() => setSelectedMode('merge-overwrite-conflicts')}
             className="mt-0.5 accent-accent"
           />
-          <span>Merge — overwrite conflicting local resumes with backup copies</span>
+          <span>
+            Merge — overwrite conflicting local resumes, including their custom LaTeX, with backup
+            copies
+          </span>
         </label>
         <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-danger/30 bg-danger-bg/40 p-3 text-xs text-text">
           <input
