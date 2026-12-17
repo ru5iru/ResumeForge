@@ -2680,5 +2680,175 @@
     "deliverable": "Add Playwright layout and density assertions (single-row header, right-aligned theme toggle, above-the-fold editor inputs and PDF preview, zero mobile overlap), verify axe and mobile ergonomics pass, and update docs/RELEASE_CHECKLIST.md (L8). Plan: AUDIT_FIX_PLAN.md, RF-244",
     "acceptance": "All automated layout, accessibility, and E2E checks pass in CI and before/after screenshots confirm every Phase 21 finding is resolved.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-245",
+    "phase": "22 · Re-audit fixes",
+    "title": "Keep valid edits when a field is invalid",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Save valid fields, or mark the form dirty so status and navigation guard cover it (F01).",
+    "acceptance": "Section switch, navigation, reload and update prompt never drop edits silently; e2e covers each.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-246",
+    "phase": "22 · Re-audit fixes",
+    "title": "Confirm and preserve custom LaTeX before regenerating",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Confirmation dialog and a restorable copy of the custom source in version history (F02).",
+    "acceptance": "Cancel keeps the source; after confirming, the source can be restored.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-247",
+    "phase": "22 · Re-audit fixes",
+    "title": "Never print the resume title as the person's name",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Remove the title fallback from PDF and .tex output (F03).",
+    "acceptance": "A blank name yields output without the title.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-248",
+    "phase": "22 · Re-audit fixes",
+    "title": "Fix phone overflow and the floating Preview button",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Wrap long titles; give the Preview button reserved space (F05, F06).",
+    "acceptance": "No horizontal scroll or covered control at 360 and 768 px, at any scroll position.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-249",
+    "phase": "22 · Re-audit fixes",
+    "title": "Remove the false ATS reading-order failure",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Sequential anchor matching on whole lines (F07).",
+    "acceptance": "The sample resume passes; a truly reordered PDF still fails.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-250",
+    "phase": "22 · Re-audit fixes",
+    "title": "Bring user documentation up to date",
+    "dependsOn": [
+      "RF-245",
+      "RF-246",
+      "RF-247",
+      "RF-248",
+      "RF-249"
+    ],
+    "deliverable": "Rewrite stale parts of README, USER_GUIDE and THIRD_PARTY (F08).",
+    "acceptance": "Each capability statement matches observed behaviour.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-251",
+    "phase": "22 · Re-audit fixes",
+    "title": "Disclose the compiler download",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "State the size and let the user choose when to download (F04).",
+    "acceptance": "No large download starts before it is disclosed.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-252",
+    "phase": "22 · Re-audit fixes",
+    "title": "Use plain language for errors and empty states",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Rewrite character and LaTeX errors and remove internal terms (F09, F14).",
+    "acceptance": "No ADR IDs, version strings or internal nouns in the UI.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-253",
+    "phase": "22 · Re-audit fixes",
+    "title": "Improve import pairing and keep review state",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Better company and role assignment, swap control, unsaved guard (F10, F11).",
+    "acceptance": "Tab-separated sample maps correctly; leaving warns.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-254",
+    "phase": "22 · Re-audit fixes",
+    "title": "Make restore, focus and undo consistent",
+    "dependsOn": [
+      "RF-246"
+    ],
+    "deliverable": "Overwrite handles overrides and drafts; manage focus; keep undo across routes (F12, F13).",
+    "acceptance": "Restored resume matches the backup; focus never falls to body after delete.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-255",
+    "phase": "22 · Re-audit fixes",
+    "title": "Use multi-line bullet fields",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Auto-growing text areas for bullets and descriptions (F15).",
+    "acceptance": "Full text is visible at 360 px.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-256",
+    "phase": "22 · Re-audit fixes",
+    "title": "Fix minor navigation and accessibility issues",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Template target, not-found state, forced colours, error focus, chunk errors (F16, F19 to F22).",
+    "acceptance": "A test covers each item.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-257",
+    "phase": "22 · Re-audit fixes",
+    "title": "Close CI and branch protection gaps",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Protect main, install poppler-utils, smoke-test the production build (F18).",
+    "acceptance": "Checks are required and the Poppler test runs.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-258",
+    "phase": "22 · Re-audit fixes",
+    "title": "Harden assets, PDF metadata, headers and budget",
+    "dependsOn": [
+      "RF-244"
+    ],
+    "deliverable": "Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25).",
+    "acceptance": "A tampered asset blocks compile; budget waiver is decided.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-259",
+    "phase": "22 · Re-audit fixes",
+    "title": "Run the release gate on the deployed site",
+    "dependsOn": [
+      "RF-250",
+      "RF-257"
+    ],
+    "deliverable": "Complete the RF-214 checklist against the live URL and record owner decisions on waivers.",
+    "acceptance": "No PENDING or REQUESTED row remains.",
+    "status": "TODO"
   }
 ]

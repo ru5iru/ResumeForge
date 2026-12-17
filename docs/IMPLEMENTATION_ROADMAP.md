@@ -488,6 +488,28 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-243 — Optimize space utilization on Dashboard, Create, Import, Templates, and Settings | Remove redundant Dashboard hero and duplicate nav buttons; merge Dashboard and Settings status banners into slim single-row strips; widen Dashboard (3-col), Templates (4-col, removing duplicate Target label and v1.0.0/pdflatex), Import Review, and Settings to max-w-7xl; narrow Create to max-w-xl; hide paste subheader during Import Review (L6, L7). Plan: AUDIT_FIX_PLAN.md, RF-243 | Every non-editor route uses horizontal space proportionally on 1440 px desktop with no duplicate navigation chrome, redundant status blocks, or awkward empty voids. | RF-242 |
 | RF-244 — Visually verify redesigned UI across desktop and mobile | Add Playwright layout and density assertions (single-row header, right-aligned theme toggle, above-the-fold editor inputs and PDF preview, zero mobile overlap), verify axe and mobile ergonomics pass, and update docs/RELEASE_CHECKLIST.md (L8). Plan: AUDIT_FIX_PLAN.md, RF-244 | All automated layout, accessibility, and E2E checks pass in CI and before/after screenshots confirm every Phase 21 finding is resolved. | RF-243 |
 
+## 22 · Re-audit fixes
+
+**Exit gate:** No silent data loss or wrong output remains, user documents match the app, and the release checklist has been run against the deployed site.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-245 — Keep valid edits when a field is invalid | Save valid fields, or mark the form dirty so status and navigation guard cover it (F01). Plan: AUDIT_FIX_PLAN.md, RF-245 | Section switch, navigation, reload and update prompt never drop edits silently; e2e covers each. | RF-244 |
+| RF-246 — Confirm and preserve custom LaTeX before regenerating | Confirmation dialog and a restorable copy of the custom source in version history (F02). Plan: AUDIT_FIX_PLAN.md, RF-246 | Cancel keeps the source; after confirming, the source can be restored. | RF-244 |
+| RF-247 — Never print the resume title as the person's name | Remove the title fallback from PDF and .tex output (F03). Plan: AUDIT_FIX_PLAN.md, RF-247 | A blank name yields output without the title. | RF-244 |
+| RF-248 — Fix phone overflow and the floating Preview button | Wrap long titles; give the Preview button reserved space (F05, F06). Plan: AUDIT_FIX_PLAN.md, RF-248 | No horizontal scroll or covered control at 360 and 768 px, at any scroll position. | RF-244 |
+| RF-249 — Remove the false ATS reading-order failure | Sequential anchor matching on whole lines (F07). Plan: AUDIT_FIX_PLAN.md, RF-249 | The sample resume passes; a truly reordered PDF still fails. | RF-244 |
+| RF-250 — Bring user documentation up to date | Rewrite stale parts of README, USER_GUIDE and THIRD_PARTY (F08). Plan: AUDIT_FIX_PLAN.md, RF-250 | Each capability statement matches observed behaviour. | RF-245, RF-246, RF-247, RF-248, RF-249 |
+| RF-251 — Disclose the compiler download | State the size and let the user choose when to download (F04). Plan: AUDIT_FIX_PLAN.md, RF-251 | No large download starts before it is disclosed. | RF-244 |
+| RF-252 — Use plain language for errors and empty states | Rewrite character and LaTeX errors and remove internal terms (F09, F14). Plan: AUDIT_FIX_PLAN.md, RF-252 | No ADR IDs, version strings or internal nouns in the UI. | RF-244 |
+| RF-253 — Improve import pairing and keep review state | Better company and role assignment, swap control, unsaved guard (F10, F11). Plan: AUDIT_FIX_PLAN.md, RF-253 | Tab-separated sample maps correctly; leaving warns. | RF-244 |
+| RF-254 — Make restore, focus and undo consistent | Overwrite handles overrides and drafts; manage focus; keep undo across routes (F12, F13). Plan: AUDIT_FIX_PLAN.md, RF-254 | Restored resume matches the backup; focus never falls to body after delete. | RF-246 |
+| RF-255 — Use multi-line bullet fields | Auto-growing text areas for bullets and descriptions (F15). Plan: AUDIT_FIX_PLAN.md, RF-255 | Full text is visible at 360 px. | RF-244 |
+| RF-256 — Fix minor navigation and accessibility issues | Template target, not-found state, forced colours, error focus, chunk errors (F16, F19 to F22). Plan: AUDIT_FIX_PLAN.md, RF-256 | A test covers each item. | RF-244 |
+| RF-257 — Close CI and branch protection gaps | Protect main, install poppler-utils, smoke-test the production build (F18). Plan: AUDIT_FIX_PLAN.md, RF-257 | Checks are required and the Poppler test runs. | RF-244 |
+| RF-258 — Harden assets, PDF metadata, headers and budget | Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25). Plan: AUDIT_FIX_PLAN.md, RF-258 | A tampered asset blocks compile; budget waiver is decided. | RF-244 |
+| RF-259 — Run the release gate on the deployed site | Complete the RF-214 checklist against the live URL and record owner decisions on waivers. Plan: AUDIT_FIX_PLAN.md, RF-259 | No PENDING or REQUESTED row remains. | RF-250, RF-257 |
+
 ## Execution rules
 
 Use `docs/TASKS.json` as the machine-readable backlog. Use TODO, IN_PROGRESS, BLOCKED or DONE. Every started task must have `docs/evidence/RF-NNN.md` using the mandatory learning-record template. DONE on a task branch requires local acceptance PASS; next-task eligibility requires accepted integration on main. Blocked gates must include honest evidence and next actions. Follow [AGENTS.md](../AGENTS.md), [SKILL.md](../SKILL.md), [development workflow](DEVELOPMENT_WORKFLOW.md), [Git workflow](GIT_WORKFLOW.md) and [task documentation](TASK_DOCUMENTATION.md).
