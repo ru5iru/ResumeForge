@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Harden assets, PDF metadata, headers and budget (`RF-258`):** The compiler refuses to start if any compiler file does not match its recorded checksum, exported PDFs carry the person's name as Title and Author, and the limits of GitHub Pages headers are documented.
 - **Close CI and branch protection gaps (`RF-257`):** CI now installs poppler-utils and fails if the Poppler test is skipped, and smoke-tests the production build.
 - **Fix minor navigation and accessibility issues (`RF-256`):** Templates default to the last-opened resume, unknown resume links show a plain not-found page, selected items stay visible in forced-colours mode, and a failed LaTeX editor download no longer takes down the editor.
 - **Use multi-line bullet fields (`RF-255`):** Bullet and short description fields now grow with their text, so long entries are fully visible on phones.

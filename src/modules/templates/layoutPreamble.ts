@@ -68,6 +68,22 @@ export function getBoundedEntrySpacing(spacing: SpacingMode): string {
 
 export interface BoundedPreambleOptions {
   readonly sansDefault?: boolean;
+  /** The person's name, used for the PDF Title and Author properties (never the private resume title). */
+  readonly pdfAuthorName?: string;
+}
+
+/** Keeps only characters that are safe inside a hyperref PDF string, so metadata never breaks a compile. */
+export function sanitizePdfMetadataText(raw: string): string {
+  return raw
+    .replace(/[^\p{L}\p{N} .,'’-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+function buildPdfMetadataLines(authorName: string | undefined): readonly string[] {
+  const name = sanitizePdfMetadataText(authorName ?? '');
+  return name ? [`\\hypersetup{pdftitle={${name} - Resume},pdfauthor={${name}}}`] : [];
 }
 
 /**
@@ -95,6 +111,7 @@ export function buildBoundedLatexPreamble(
       : []),
     `\\usepackage[margin=${validated.marginMm}mm]{geometry}`,
     '\\usepackage[hidelinks]{hyperref}',
+    ...buildPdfMetadataLines(options.pdfAuthorName),
     '\\input{glyphtounicode}',
     '\\pdfgentounicode=1',
     '\\pagestyle{empty}',

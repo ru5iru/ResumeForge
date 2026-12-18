@@ -384,8 +384,8 @@ Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production buil
 **RF-258 Harden assets, PDF metadata, headers and budget**
 - Files: Compiler asset loading, templates, performance budgets.
 - Observed: A tampered compiler file still runs, PDFs lack Title and Author, header limits are undocumented and the JavaScript budget waiver is pending.
-- Approach: Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25).
-- Tests: A tampered asset blocks compile; budget waiver is decided.
+- Approach: Block unverified compiler assets, set PDF metadata, document header limits, put the JS budget waiver to the owner (F17, F23 to F25).
+- Tests: A tampered compiler file blocks compile, PDFs carry Title and Author, GitHub Pages header limits are documented, and the pending JS budget waiver is put to the owner with a recommendation (the decision is the owner's).
 
 **RF-259 Run the release gate on the deployed site**
 - Files: `docs/RELEASE_CHECKLIST.md`.

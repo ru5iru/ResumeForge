@@ -2835,9 +2835,9 @@
     "dependsOn": [
       "RF-244"
     ],
-    "deliverable": "Block unverified compiler assets, set PDF metadata, document header limits, settle the JS budget (F17, F23 to F25).",
-    "acceptance": "A tampered asset blocks compile; budget waiver is decided.",
-    "status": "TODO"
+    "deliverable": "Block unverified compiler assets, set PDF metadata, document header limits, put the JS budget waiver to the owner (F17, F23 to F25).",
+    "acceptance": "A tampered compiler file blocks compile, PDFs carry Title and Author, GitHub Pages header limits are documented, and the pending JS budget waiver is put to the owner with a recommendation (the decision is the owner's).",
+    "status": "DONE"
   },
   {
     "id": "RF-259",

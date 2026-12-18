@@ -109,3 +109,32 @@ describe('layoutPreamble & bounded layout preferences (RF-095)', () => {
     expect(classic.source).not.toBe(academic.source);
   });
 });
+
+describe('PDF Title and Author metadata (RF-258)', () => {
+  it('sets Title and Author from the person name in every template, never from the private resume title', () => {
+    const fixture = createSyntheticFullResumeFixture();
+    const named = {
+      ...fixture,
+      title: 'Private working title',
+      contact: { ...fixture.contact, fullName: 'Jordan Taylor' },
+    };
+    for (const template of BUILTIN_TEMPLATES) {
+      const { source } = template.render(named);
+      expect(source).toContain(
+        '\\hypersetup{pdftitle={Jordan Taylor - Resume},pdfauthor={Jordan Taylor}}',
+      );
+      expect(source).not.toContain('Private working title');
+    }
+  });
+
+  it('adds no metadata for a blank name and strips characters that could break hyperref', () => {
+    expect(buildBoundedLatexPreamble(createDefaultLayoutSettings()).join('\n')).not.toContain(
+      'hypersetup',
+    );
+    const hostile = buildBoundedLatexPreamble(createDefaultLayoutSettings(), {
+      pdfAuthorName: 'A}\\input{x} $%#_ José',
+    }).join('\n');
+    expect(hostile).toContain('pdfauthor={Ainputx José}');
+    expect(hostile).not.toContain('\\input{x}');
+  });
+});
