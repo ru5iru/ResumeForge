@@ -152,3 +152,17 @@ dialog p {
     scroll-padding-bottom: 5rem;
   }
 }
+
+/* Windows High Contrast / forced colours drop background and border colours, which hides which
+   item is selected. Selected items use the system Highlight pair so the state stays visible. */
+@media (forced-colors: active) {
+  [aria-current='step'],
+  [aria-selected='true'],
+  [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+}

@@ -2815,7 +2815,7 @@
     ],
     "deliverable": "Template target, not-found state, forced colours, error focus, chunk errors (F16, F19 to F22).",
     "acceptance": "A test covers each item.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-257",

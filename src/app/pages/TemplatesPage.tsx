@@ -16,11 +16,13 @@ function pickInitialTargetResumeId(
   if (resumes.length === 0) {
     return null;
   }
-  if (activeDocumentId && resumes.some((r) => r.id === activeDocumentId)) {
-    return activeDocumentId;
-  }
+  // The last-opened resume is updated every time a resume opens, so it is never staler than the
+  // in-memory active document, which can still hold an earlier resume from a previous visit.
   if (lastOpenedId && resumes.some((r) => r.id === lastOpenedId)) {
     return lastOpenedId;
+  }
+  if (activeDocumentId && resumes.some((r) => r.id === activeDocumentId)) {
+    return activeDocumentId;
   }
   return resumes[0]?.id ?? null;
 }
@@ -32,9 +34,7 @@ export function TemplatesPage() {
   const sessionToken = useEditorStore((state) => state.sessionToken);
   const [resumes, setResumes] = useState<ResumeDocument[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
-  const [selectedResumeId, setSelectedResumeId] = useState<string | null>(
-    activeDocument?.id ?? null,
-  );
+  const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
   const [previewSelectedId, setPreviewSelectedId] = useState<TemplateId>('classic');
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);

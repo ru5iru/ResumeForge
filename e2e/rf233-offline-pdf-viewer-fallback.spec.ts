@@ -35,7 +35,7 @@ test.describe('RF-233: Handle PDF viewer load failure offline', () => {
     // Plain-language error with Retry button appears; raw browser dynamic-import error never leaks
     const viewerError = page.locator('[data-slot="pdf-viewer-error"]');
     await expect(viewerError).toBeVisible({ timeout: 55_000 });
-    await expect(viewerError).toContainText(/could not be loaded offline/i);
+    await expect(viewerError).toContainText(/did not download/i);
     await expect(viewerError).not.toContainText(/Failed to fetch dynamically imported module/i);
 
     // Export PDF remains enabled because the compiled PDF bytes are in memory

@@ -59,3 +59,45 @@ export function LazyPage({ children }: { readonly children: ReactNode }) {
     </LoadFailureBoundary>
   );
 }
+
+interface PanelBoundaryProps {
+  readonly children: ReactNode;
+  /** Names the part that failed, for example "The LaTeX editor". */
+  readonly label: string;
+}
+
+class PanelLoadFailureBoundary extends Component<PanelBoundaryProps, BoundaryState> {
+  override state: BoundaryState = { failed: false, error: null };
+
+  static getDerivedStateFromError(error: unknown): BoundaryState {
+    return { failed: true, error };
+  }
+
+  override render(): ReactNode {
+    if (!this.state.failed) return this.props.children;
+    if (!isChunkLoadFailure(this.state.error)) throw this.state.error;
+    return (
+      <div
+        role="alert"
+        data-slot="panel-load-failed"
+        className="flex flex-col gap-2 rounded-md border border-danger/40 bg-danger-bg p-4 text-sm text-danger"
+      >
+        <p className="m-0 font-medium">{this.props.label} could not load.</p>
+        <p className="m-0">
+          That part of the app did not download, so the rest of this page still works. Check your
+          connection and try again. Your resume is stored on this device and is not affected.
+        </p>
+        <div>
+          <Button variant="secondary" onClick={() => window.location.reload()}>
+            Reload the app
+          </Button>
+        </div>
+      </div>
+    );
+  }
+}
+
+/** Contains a failed code-split download to one panel instead of replacing the whole page. */
+export function PanelLoadBoundary({ children, label }: PanelBoundaryProps) {
+  return <PanelLoadFailureBoundary label={label}>{children}</PanelLoadFailureBoundary>;
+}

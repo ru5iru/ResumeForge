@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   createSampleResume,
   createSingleFlightResumeCreator,
@@ -129,6 +129,7 @@ export function EditorPage() {
   const [loadResult, setLoadResult] = useState<{
     readonly forId: string | null;
     readonly error: string | null;
+    readonly notFound?: boolean;
   }>({ forId: null, error: null });
   const [creating, setCreating] = useState(false);
   const [panelStatus, setPanelStatus] = useState<{
@@ -284,6 +285,7 @@ export function EditorPage() {
         setLoadResult({
           forId: resumeId,
           error: result.error.kind === 'not_found' ? null : result.error.message,
+          notFound: result.error.kind === 'not_found',
         });
       }
     });
@@ -292,6 +294,21 @@ export function EditorPage() {
       active = false;
     };
   }, [navigate, resumeId]);
+
+  // After a failed save, move keyboard and screen-reader focus to the first invalid field so the
+  // person lands on what needs fixing instead of staying on the Save button.
+  useEffect(() => {
+    function focusFirstInvalid() {
+      window.setTimeout(() => {
+        const first = window.document.querySelector<HTMLElement>(
+          '[data-slot="editor-form-area"] [aria-invalid="true"]',
+        );
+        if (first && window.document.activeElement !== first) first.focus();
+      }, 60);
+    }
+    window.document.addEventListener('submit', focusFirstInvalid);
+    return () => window.document.removeEventListener('submit', focusFirstInvalid);
+  }, []);
 
   const loading = Boolean(resumeId) && loadResult.forId !== resumeId;
   const document = resumeId && activeResumeId === resumeId ? storeDocument : null;
@@ -888,6 +905,38 @@ export function EditorPage() {
         summary: document.summary,
       },
       'Saved',
+    );
+  }
+
+  if (resumeId && !document && loadResult.forId === resumeId && loadResult.notFound) {
+    return (
+      <section
+        data-slot="resume-not-found"
+        aria-labelledby="resume-not-found-heading"
+        className="mx-auto flex w-full max-w-2xl flex-col gap-3 rounded-md border border-border bg-surface p-6 text-text shadow-sm"
+      >
+        <h1 id="resume-not-found-heading" className="m-0 text-2xl font-medium">
+          Resume not found
+        </h1>
+        <p className="m-0 text-sm text-text-secondary">
+          This resume doesn&apos;t exist or was deleted. It is not stored in this browser, so the
+          link may have been copied from another device or browser profile.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={APP_ROUTES.dashboard}
+            className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Back to dashboard
+          </Link>
+          <Link
+            to={APP_ROUTES.create}
+            className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            Create a new resume
+          </Link>
+        </div>
+      </section>
     );
   }
 

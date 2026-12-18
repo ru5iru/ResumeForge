@@ -1,3 +1,4 @@
+import { PanelLoadBoundary } from '../../app/LazyPage';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { computeSha256Hex } from '../../modules/compiler';
@@ -582,28 +583,30 @@ export function EditorSourceWorkspace({
         }}
       />
 
-      <Suspense
-        fallback={
-          <p role="status" className="m-0 text-sm text-text-secondary">
-            Loading the LaTeX editor…
-          </p>
-        }
-      >
-        <LatexCodeEditor
-          value={displayedSource}
-          readOnly={workspace.mode === 'generated'}
-          ariaLabel={
-            workspace.mode === 'custom'
-              ? 'Custom LaTeX source editor'
-              : 'Generated LaTeX source (read-only)'
+      <PanelLoadBoundary label="The LaTeX editor">
+        <Suspense
+          fallback={
+            <p role="status" className="m-0 text-sm text-text-secondary">
+              Loading the LaTeX editor…
+            </p>
           }
-          onChange={(nextValue) => {
-            if (workspace.mode === 'custom') {
-              setDraftCustomSource(nextValue);
+        >
+          <LatexCodeEditor
+            value={displayedSource}
+            readOnly={workspace.mode === 'generated'}
+            ariaLabel={
+              workspace.mode === 'custom'
+                ? 'Custom LaTeX source editor'
+                : 'Generated LaTeX source (read-only)'
             }
-          }}
-        />
-      </Suspense>
+            onChange={(nextValue) => {
+              if (workspace.mode === 'custom') {
+                setDraftCustomSource(nextValue);
+              }
+            }}
+          />
+        </Suspense>
+      </PanelLoadBoundary>
 
       {inBody(
         // In the body so it still shows when the LaTeX panel is closed or off screen.
