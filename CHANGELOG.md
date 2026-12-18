@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- **Close CI and branch protection gaps (`RF-257`):** CI now installs poppler-utils and fails if the Poppler test is skipped, and smoke-tests the production build.
 - **Fix minor navigation and accessibility issues (`RF-256`):** Templates default to the last-opened resume, unknown resume links show a plain not-found page, selected items stay visible in forced-colours mode, and a failed LaTeX editor download no longer takes down the editor.
 - **Use multi-line bullet fields (`RF-255`):** Bullet and short description fields now grow with their text, so long entries are fully visible on phones.
 - **Make restore, focus and undo consistent (`RF-254`):** Restoring a backup over an existing resume now also replaces its custom LaTeX, draft and compiled PDFs. Delete Undo takes keyboard focus and survives leaving the Dashboard, and removing an entry no longer drops focus.

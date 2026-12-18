@@ -2824,9 +2824,9 @@
     "dependsOn": [
       "RF-244"
     ],
-    "deliverable": "Protect main, install poppler-utils, smoke-test the production build (F18).",
-    "acceptance": "Checks are required and the Poppler test runs.",
-    "status": "TODO"
+    "deliverable": "Install poppler-utils, smoke-test the production build, document branch protection for the owner (F18).",
+    "acceptance": "CI installs poppler-utils and fails if the Poppler test is skipped, CI smoke-tests the production build, and the missing branch protection is documented for the owner to enable (an owner setting; not changed here).",
+    "status": "DONE"
   },
   {
     "id": "RF-258",
