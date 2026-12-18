@@ -2849,7 +2849,7 @@
     ],
     "deliverable": "Complete the RF-214 checklist against the live URL and record owner decisions on waivers.",
     "acceptance": "No PENDING or REQUESTED row remains.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-260",
