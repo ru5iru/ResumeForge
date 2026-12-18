@@ -59,6 +59,9 @@ function validateEnforcedCiWorkflow(workflowText) {
     /\bnpm run build\b/,
     /\bnpx playwright install --with-deps chromium\b/,
     /\bnpm run test:e2e\b/,
+    /\bnpm run test:smoke\b/,
+    /\bpoppler-utils\b/,
+    /REQUIRE_POPPLER:\s*'1'/,
   ];
 
   for (const cmd of requiredCommands) {
@@ -91,6 +94,12 @@ test('CI workflow validator rejects missing E2E/typecheck steps or elevated writ
 
   const missingE2e = valid.replace('npm run test:e2e', 'echo skipped');
   assert.throws(() => validateEnforcedCiWorkflow(missingE2e), /test:e2e/);
+
+  const missingPoppler = valid.replace('poppler-utils', 'nothing');
+  assert.throws(() => validateEnforcedCiWorkflow(missingPoppler), /poppler-utils/);
+
+  const missingSmoke = valid.replace('npm run test:smoke', 'echo skipped');
+  assert.throws(() => validateEnforcedCiWorkflow(missingSmoke), /test:smoke/);
 
   const missingTypecheck = valid.replace('npm run typecheck', 'echo skipped');
   assert.throws(() => validateEnforcedCiWorkflow(missingTypecheck), /typecheck/);

@@ -50,6 +50,12 @@ function buildMinimalPdf14(lines) {
 
 test('RF-151: native Poppler pdftotext extraction for all four templates (when installed)', (t) => {
   if (!isPopplerInstalled()) {
+    // CI sets REQUIRE_POPPLER so a missing install fails instead of silently skipping.
+    assert.notEqual(
+      process.env.REQUIRE_POPPLER,
+      '1',
+      'REQUIRE_POPPLER is set but pdftotext (poppler-utils) is not installed',
+    );
     t.skip('pdftotext (poppler-utils) is not installed on this host');
     return;
   }

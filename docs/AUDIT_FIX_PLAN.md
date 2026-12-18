@@ -378,8 +378,8 @@ Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production buil
 **RF-257 Close CI and branch protection gaps**
 - Files: `.github/workflows/ci.yml`, branch settings (owner).
 - Observed: `main` is unprotected, the Poppler test is skipped and browser tests only use the dev server.
-- Approach: Protect main, install poppler-utils, smoke-test the production build (F18).
-- Tests: Checks are required and the Poppler test runs.
+- Approach: Install poppler-utils, smoke-test the production build, document branch protection for the owner (F18).
+- Tests: CI installs poppler-utils and fails if the Poppler test is skipped, CI smoke-tests the production build, and the missing branch protection is documented for the owner to enable (an owner setting; not changed here).
 
 **RF-258 Harden assets, PDF metadata, headers and budget**
 - Files: Compiler asset loading, templates, performance budgets.

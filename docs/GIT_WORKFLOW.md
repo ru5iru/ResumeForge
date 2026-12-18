@@ -52,6 +52,20 @@ For **local-only** repository: do not invent a remote CI run. Run configured loc
 
 A tracked task record may show integration PENDING because it is committed before review. Treat the accepted main history + PR/CI record (or explicit local owner acceptance) as integration proof; never falsely edit a reviewed commit to claim it already passed CI. If desired, add a separate owner-authorized integration note later without changing task code. For failed candidate checks, fix on branch, update record/status honestly, re-run and obtain fresh review.
 
+## Branch protection (repository owner setting)
+
+`main` is not protected at the time of the re-audit (RF-257, finding F18): the GitHub API reports
+"Branch not protected". This is a repository setting that only the owner can change, so it is
+recorded here and not changed by a pull request. To close the gap, in Settings, Branches, add a
+rule for `main` that:
+
+- requires a pull request before merging;
+- requires the `check` status check to pass, and the branch to be up to date;
+- blocks force pushes and branch deletion.
+
+Until the rule exists, CI still runs on every push and pull request, but nothing stops a merge
+while it is red.
+
 ## Rollback
 
 Prefer `git revert` of accepted changes with a separate approved corrective task or incident record. Check dependent tasks and status consistency, migration reversibility, data backup and tests; never reset shared main. Record why reverted and what must be revalidated. Release tags/publishing require owner approval.
