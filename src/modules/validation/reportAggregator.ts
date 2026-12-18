@@ -170,6 +170,8 @@ const EXTRACTION_FAILURE_ACTIONS: Readonly<Record<string, string>> = {
     'The compiler returned an empty file. Recompile the PDF; if it stays empty, check the compile diagnostics for a TeX error.',
   MALFORMED_PDF:
     'The PDF could not be parsed. Recompile the PDF; the file may have been truncated by an interrupted compile.',
+  INSPECTOR_LOAD_FAILED:
+    'The PDF text inspector did not download, so the PDF was not checked. Check your connection and run the check again; the PDF itself was not found faulty.',
   NO_EXTRACTABLE_TEXT:
     'The PDF has pages but no selectable text. Check that the resume has visible content and that custom LaTeX does not convert text to images or outlines.',
 };

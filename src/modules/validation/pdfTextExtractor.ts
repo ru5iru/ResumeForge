@@ -26,7 +26,8 @@ export interface ExtractedPdfText {
   readonly totalNonWhitespaceChars: number;
 }
 
-export type PdfTextExtractionErrorCode = 'EMPTY_PDF' | 'MALFORMED_PDF' | 'NO_EXTRACTABLE_TEXT';
+export type PdfTextExtractionErrorCode =
+  'EMPTY_PDF' | 'MALFORMED_PDF' | 'NO_EXTRACTABLE_TEXT' | 'INSPECTOR_LOAD_FAILED';
 
 export type PdfTextExtractionResult =
   | { readonly ok: true; readonly extracted: ExtractedPdfText }
@@ -158,9 +159,9 @@ export async function extractPdfTextByPage(pdfBytes: Uint8Array): Promise<PdfTex
     if (isChunkLoadFailure(err)) {
       return {
         ok: false,
-        code: 'MALFORMED_PDF',
+        code: 'INSPECTOR_LOAD_FAILED',
         message:
-          'The PDF text inspector could not load while offline. Reconnect once to cache it and try again.',
+          'The PDF text inspector did not download, so this PDF was not checked. Your PDF is not the problem. Check your connection and try again.',
       };
     }
     return {

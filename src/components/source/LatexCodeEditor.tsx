@@ -91,6 +91,14 @@ export function LatexCodeEditor({
           {readOnly ? ' · read-only' : ''}
         </span>
       </div>
+      {readOnly ? null : (
+        <p
+          data-slot="latex-editor-keyboard-hint"
+          className="m-0 border-b border-border px-3 py-1.5 text-xs text-text-secondary"
+        >
+          Keyboard: Tab indents a line inside the editor. To leave it, press Esc, then Tab.
+        </p>
+      )}
       <div className="min-h-64 font-mono text-xs text-text" ref={hostRef} />
       {!editorMounted ? (
         <textarea

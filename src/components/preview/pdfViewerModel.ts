@@ -108,7 +108,7 @@ export async function loadPdfDocumentFromBytes(
         ok: false,
         code: 'VIEWER_LOAD_FAILED',
         message:
-          'The PDF viewer could not be loaded offline. Reconnect once so your browser can cache it, then click Retry. You can still export your compiled PDF.',
+          'The PDF viewer did not download. Check your connection, then click Retry. You can still export your compiled PDF.',
       };
     }
     return {

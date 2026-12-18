@@ -13,7 +13,7 @@ describe('loadPdfDocumentFromBytes offline chunk failure handling (RF-233)', () 
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.code).toBe('VIEWER_LOAD_FAILED');
-      expect(result.message).toMatch(/could not be loaded offline/i);
+      expect(result.message).toMatch(/did not download/i);
       expect(result.message).toMatch(/Retry/i);
       expect(result.message).not.toContain('Failed to fetch dynamically imported module');
     }
