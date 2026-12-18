@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-18",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
     "maxJsGzipBytes": 950000,
@@ -27,7 +27,8 @@
       "previousBudgetBytes": 560000,
       "revisedBudgetBytes": 950000,
       "reason": "QA Round 5 (RF-170) switched pdfjsLoader.ts to isolated Vite ?worker bundles (pdf.worker.min-*.js, ~396 kB gzip) so concurrent PdfViewer and ATS extraction work cleanly offline under strict CSP; total dist/*.js gzip is ~889 kB. Pending owner review on PR.",
-      "status": "pending_owner_review"
+      "status": "pending_owner_review",
+      "ownerDecisionNeeded": "Approve or reject: raise maxJsGzipBytes to 950000 (current), or ask for the PDF worker to be trimmed. Recommendation: approve. The worker is only downloaded when a PDF is first viewed, and the entry script that every visit downloads stays under maxEntryJsBytes (563200; about 561.6 kB now, so under 2 kB of room)."
     }
   ]
 }

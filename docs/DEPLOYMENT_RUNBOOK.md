@@ -49,6 +49,16 @@ Key invariants:
 - `'wasm-unsafe-eval'` permits local WebAssembly compilation without enabling general `eval`.
 - `frame-ancestors 'none'` prevents clickjacking (enforced via HTTP header).
 
+### 3.1 What GitHub Pages cannot do
+
+The live site is served by GitHub Pages, which does not read `_headers` and cannot send custom response headers. On that host:
+
+- The CSP in `index.html` is enforced for the page, but `frame-ancestors` is ignored in a meta tag, so nothing stops another site from framing the app (clickjacking). Resume data stays on the device, so the exposure is limited to tricking someone into clicking inside a framed copy.
+- `X-Content-Type-Options` and `Permissions-Policy` are not sent. `Referrer-Policy` is covered by the `referrer` meta tag in `index.html`.
+- Worker scripts do not receive the CSP. The compiler worker still refuses to start unless every compiler file matches the SHA-256 in `busytex/manifest.json` (RF-258). It loads the files by URL after checking them, so it relies on the browser serving the same bytes twice.
+
+To get the full header set, serve `dist/` from a host that applies `_headers` (Netlify or Cloudflare Pages) or put a CDN in front of Pages. That is a hosting decision for the owner.
+
 ---
 
 ## 4. Cache Headers Policy

@@ -15,7 +15,10 @@ export const MODERN_TEMPLATE_PACKAGES = [
 ] as const;
 
 export function renderModernTemplate(document: ResumeDocument): RenderedLatexTemplate {
-  const preamble = buildBoundedLatexPreamble(document.layout, { sansDefault: true });
+  const preamble = buildBoundedLatexPreamble(document.layout, {
+    sansDefault: true,
+    pdfAuthorName: document.contact.fullName,
+  });
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());

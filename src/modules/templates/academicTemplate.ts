@@ -29,7 +29,9 @@ function renderNumberedPublications(document: ResumeDocument): string {
 }
 
 export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexTemplate {
-  const preamble = buildBoundedLatexPreamble(document.layout);
+  const preamble = buildBoundedLatexPreamble(document.layout, {
+    pdfAuthorName: document.contact.fullName,
+  });
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
