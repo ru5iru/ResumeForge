@@ -70,6 +70,20 @@ export const modernTemplate: ResumeTemplateDefinition = {
     engine: 'pdflatex',
     requiredPackages: MODERN_TEMPLATE_PACKAGES,
     singleColumn: true,
+    recommendedMaxPages: 2,
+    syntheticPreview: {
+      id: 'modern',
+      sampleName: 'Alex Example',
+      sampleRole: 'Staff Systems Engineer • Seattle, WA',
+      typographyNote: 'Left-aligned sans-serif header with crisp full-width dividers',
+      sampleLines: ['Summary', 'Experience — Northstar Systems', 'Skills — TypeScript, C++, .NET'],
+    },
+    specimenClasses: {
+      sheet: 'font-sans text-left',
+      name: 'text-sm font-medium text-accent',
+      role: 'text-xs text-text-secondary border-b border-accent/35 pb-2 mb-2',
+      list: 'text-xs text-text-secondary space-y-1',
+    },
   },
   render: renderModernTemplate,
 };

@@ -28,7 +28,6 @@ import { chromium } from '@playwright/test';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'public', 'template-previews');
 const BASE_URL = (process.env.BASE_URL ?? 'http://127.0.0.1:4173').replace(/\/$/, '');
-const TEMPLATE_IDS = ['classic', 'modern', 'professional', 'academic'];
 const THUMB_WIDTH = 420;
 
 mkdirSync(OUT_DIR, { recursive: true });
@@ -40,7 +39,16 @@ const browser = await chromium.launch(launchOptions);
 const manifest = { generatedBy: 'tools/generate-template-previews.mjs', templates: {} };
 
 try {
-  for (const id of TEMPLATE_IDS) {
+  const discoveryContext = await browser.newContext();
+  const discoveryPage = await discoveryContext.newPage();
+  await discoveryPage.goto(`${BASE_URL}/#/`);
+  const templateIds = await discoveryPage.evaluate(async () => {
+    const { defaultTemplateRegistry } = await import('/src/modules/templates/index.ts');
+    return defaultTemplateRegistry.list().map((meta) => meta.id);
+  });
+  await discoveryContext.close();
+
+  for (const id of templateIds) {
     const context = await browser.newContext({ acceptDownloads: true });
     const page = await context.newPage();
     await page.goto(`${BASE_URL}/#/`);

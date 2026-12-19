@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { TEMPLATE_IDS } from '../src/modules/core/layout';
 
 const SAMPLE_TEXT = `Pat Example
 pat.example@example.invalid
@@ -55,10 +56,11 @@ test.describe('RF-211: import as its own step and real template previews', () =>
   test('template gallery shows thumbnails from real compiled PDFs, with a labelled fallback', async ({
     page,
   }) => {
+    const expectedCount = TEMPLATE_IDS.length;
     await page.goto('/#/templates');
     const images = page.locator('[data-slot="template-compiled-preview"]');
-    await expect(images).toHaveCount(4);
-    for (let index = 0; index < 4; index += 1) {
+    await expect(images).toHaveCount(expectedCount);
+    for (let index = 0; index < expectedCount; index += 1) {
       const image = images.nth(index);
       await image.scrollIntoViewIfNeeded();
       await expect
@@ -71,7 +73,9 @@ test.describe('RF-211: import as its own step and real template previews', () =>
     const failing = await page.context().newPage();
     await failing.route('**/template-previews/*.png', (route) => route.abort());
     await failing.goto('/#/templates');
-    await expect(failing.locator('[data-slot="template-synthetic-preview"]')).toHaveCount(4);
+    await expect(failing.locator('[data-slot="template-synthetic-preview"]')).toHaveCount(
+      expectedCount,
+    );
     await expect(failing.locator('[data-slot="template-compiled-preview"]')).toHaveCount(0);
   });
 });

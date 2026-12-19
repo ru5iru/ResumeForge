@@ -71,7 +71,7 @@ describe('overflowHandling (RF-096)', () => {
     });
   });
 
-  it('preserves all long bullets and 3-page resume entries across all 4 templates without silent clipping or shrinking', () => {
+  it('preserves all long bullets and 3-page resume entries across all registered templates without silent clipping or shrinking', () => {
     const longDoc = createLongThreePageResumeFixture();
 
     for (const template of BUILTIN_TEMPLATES) {

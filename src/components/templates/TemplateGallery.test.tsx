@@ -3,11 +3,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createEmptyResumeDocument } from '../../modules/core';
 import type { SourceOverride } from '../../modules/core';
+import {
+  BUILTIN_TEMPLATES,
+  createTemplateRegistry,
+  defaultTemplateRegistry,
+  type ResumeTemplateDefinition,
+} from '../../modules/templates';
 import { resumeRepository } from '../../modules/storage';
 import { TemplateGallery } from './TemplateGallery';
 import { evaluateTemplateSelection } from './templateGalleryModel';
 
-describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
+describe('TemplateGallery & evaluateTemplateSelection (RF-097, RF-266)', () => {
   it('updates template layout metadata in IndexedDB without mutating any resume content', async () => {
     const created = await resumeRepository.create({ title: 'Template Switch Test' });
     expect(created.ok).toBe(true);
@@ -58,7 +64,8 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
     }
   });
 
-  it('renders all four template cards with compiled previews and custom-source guard banner', () => {
+  it('renders every registered template card from the registry with compiled previews and custom-source guard banner', () => {
+    const registered = defaultTemplateRegistry.list();
     const html = renderToStaticMarkup(
       <TemplateGallery
         selectedTemplateId="modern"
@@ -69,14 +76,67 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097)', () => {
 
     expect(html).toContain('data-slot="template-gallery"');
     expect(html).toContain('data-slot="custom-source-guard-banner"');
-    expect(html).toContain('data-template-id="classic"');
-    expect(html).toContain('data-template-id="modern" data-selected="true"');
-    expect(html).toContain('data-template-id="professional"');
-    expect(html).toContain('data-template-id="academic"');
-    expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(4);
+    for (const meta of registered) {
+      const selectedAttr = meta.id === 'modern' ? 'true' : 'false';
+      expect(html).toContain(`data-template-id="${meta.id}" data-selected="${selectedAttr}"`);
+    }
+    expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(registered.length);
     expect(html).toContain('/template-previews/classic.png');
     expect(html).toContain('first page of a compiled sample resume');
     expect(html).not.toContain('v1.0.0');
     expect(html).not.toContain('pdflatex');
+  });
+
+  it('automatically renders a newly registered stub template card without touching TemplateGallery', () => {
+    const stubId = 'stub-extra' as unknown as import('../../modules/core').TemplateId;
+    const stubTemplate: ResumeTemplateDefinition = {
+      metadata: {
+        id: stubId,
+        version: '1.0.0',
+        name: 'Stub Extra',
+        description: 'Synthetic stub template registered in test only.',
+        engine: 'pdflatex',
+        requiredPackages: ['fontenc', 'inputenc', 'lmodern', 'geometry', 'hyperref'],
+        singleColumn: true,
+        recommendedMaxPages: 1,
+        syntheticPreview: {
+          id: stubId,
+          sampleName: 'Stub Person',
+          sampleRole: 'Stub Role',
+          typographyNote: 'Stub typography note',
+          sampleLines: ['STUB LINE'],
+        },
+        specimenClasses: {
+          sheet: 'font-sans text-left',
+          name: 'text-sm',
+          role: 'text-xs',
+          list: 'text-xs',
+        },
+      },
+      render(doc) {
+        return {
+          templateId: stubId,
+          templateVersion: '1.0.0',
+          engine: 'pdflatex',
+          source: `% ${doc.title}`,
+        };
+      },
+    };
+
+    const customRegistry = createTemplateRegistry([...BUILTIN_TEMPLATES, stubTemplate]);
+    const html = renderToStaticMarkup(
+      <TemplateGallery
+        selectedTemplateId="classic"
+        registry={customRegistry}
+        onSelectTemplate={() => {}}
+      />,
+    );
+
+    expect(html).toContain('data-template-id="stub-extra"');
+    expect(html).toContain('Use Stub Extra');
+    expect(html).toContain('/template-previews/stub-extra.png');
+    expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(
+      BUILTIN_TEMPLATES.length + 1,
+    );
   });
 });

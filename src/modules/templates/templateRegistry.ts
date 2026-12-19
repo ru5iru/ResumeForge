@@ -3,6 +3,21 @@ import type { ResumeDocument, TemplateId } from '../core';
 
 export type TemplateEngine = 'pdflatex';
 
+export interface TemplateSpecimenClasses {
+  readonly sheet: string;
+  readonly name: string;
+  readonly role: string;
+  readonly list: string;
+}
+
+export interface TemplateSyntheticPreview {
+  readonly id: TemplateId;
+  readonly sampleName: string;
+  readonly sampleRole: string;
+  readonly typographyNote: string;
+  readonly sampleLines: readonly string[];
+}
+
 export interface TemplateMetadata {
   readonly id: TemplateId;
   readonly version: string;
@@ -11,6 +26,9 @@ export interface TemplateMetadata {
   readonly engine: TemplateEngine;
   readonly requiredPackages: readonly string[];
   readonly singleColumn: true;
+  readonly recommendedMaxPages: number;
+  readonly syntheticPreview: TemplateSyntheticPreview;
+  readonly specimenClasses: TemplateSpecimenClasses;
 }
 
 export interface RenderedLatexTemplate {

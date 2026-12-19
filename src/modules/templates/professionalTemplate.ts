@@ -72,6 +72,20 @@ export const professionalTemplate: ResumeTemplateDefinition = {
     engine: 'pdflatex',
     requiredPackages: PROFESSIONAL_TEMPLATE_PACKAGES,
     singleColumn: true,
+    recommendedMaxPages: 2,
+    syntheticPreview: {
+      id: 'professional',
+      sampleName: 'ALEX EXAMPLE',
+      sampleRole: 'Staff Systems Engineer · Seattle, WA',
+      typographyNote: 'Executive small-caps headings with compact density',
+      sampleLines: ['EXPERIENCE — Staff Engineer', 'PROJECTS — ResumeForge', 'CERTIFICATIONS'],
+    },
+    specimenClasses: {
+      sheet: 'font-serif text-left',
+      name: 'text-sm font-medium tracking-wide text-text',
+      role: 'text-xs text-text-secondary border-b border-border-strong pb-2 mb-2',
+      list: 'text-xs text-text-secondary space-y-1 [font-variant-caps:small-caps]',
+    },
   },
   render: renderProfessionalTemplate,
 };

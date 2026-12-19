@@ -54,4 +54,6 @@ export type {
   TemplateMetadata,
   TemplateRegistry,
   TemplateRenderResult,
+  TemplateSpecimenClasses,
+  TemplateSyntheticPreview,
 } from './templateRegistry';

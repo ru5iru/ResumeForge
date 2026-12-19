@@ -1,9 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+
+function readRegisteredTemplateIds() {
+  const layoutSrc = readFileSync(
+    resolve(import.meta.dirname, '..', 'src/modules/core/layout.ts'),
+    'utf8',
+  );
+  const match = layoutSrc.match(/export const TEMPLATE_IDS\s*=\s*\[([^\]]+)\]/);
+  assert.ok(match, 'TEMPLATE_IDS must be defined in src/modules/core/layout.ts');
+  const ids = [...match[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 4, 'Expected at least 4 registered template IDs');
+  return ids;
+}
 
 function isPopplerInstalled() {
   try {
@@ -48,7 +60,7 @@ function buildMinimalPdf14(lines) {
   return Buffer.from(out, 'latin1');
 }
 
-test('RF-151: native Poppler pdftotext extraction for all four templates (when installed)', (t) => {
+test('RF-151: native Poppler pdftotext extraction for all registered templates (when installed)', (t) => {
   if (!isPopplerInstalled()) {
     // CI sets REQUIRE_POPPLER so a missing install fails instead of silently skipping.
     assert.notEqual(
@@ -60,7 +72,7 @@ test('RF-151: native Poppler pdftotext extraction for all four templates (when i
     return;
   }
 
-  for (const templateId of ['classic', 'modern', 'professional', 'academic']) {
+  for (const templateId of readRegisteredTemplateIds()) {
     const tempDir = mkdtempSync(join(tmpdir(), `rf-poppler-${templateId}-`));
     const pdfPath = join(tempDir, `${templateId}.pdf`);
     try {

@@ -4,46 +4,18 @@ import type {
   SourceOverride,
   TemplateId,
 } from '../../modules/core';
-import { defaultTemplateRegistry } from '../../modules/templates';
+import {
+  defaultTemplateRegistry,
+  type TemplateRegistry,
+  type TemplateSyntheticPreview,
+} from '../../modules/templates';
 
-export interface SyntheticTemplatePreview {
-  readonly id: TemplateId;
-  readonly sampleName: string;
-  readonly sampleRole: string;
-  readonly typographyNote: string;
-  readonly sampleLines: readonly string[];
-}
+export type SyntheticTemplatePreview = TemplateSyntheticPreview;
 
-export const SYNTHETIC_TEMPLATE_PREVIEWS: Readonly<Record<TemplateId, SyntheticTemplatePreview>> = {
-  classic: {
-    id: 'classic',
-    sampleName: 'Alex Example',
-    sampleRole: 'Staff Systems Engineer · Seattle, WA',
-    typographyNote: 'Centered serif header with clean horizontal rules',
-    sampleLines: ['SUMMARY', 'EXPERIENCE — Northstar Systems (2022–Present)', 'EDUCATION — B.Sc.'],
-  },
-  modern: {
-    id: 'modern',
-    sampleName: 'Alex Example',
-    sampleRole: 'Staff Systems Engineer • Seattle, WA',
-    typographyNote: 'Left-aligned sans-serif header with crisp full-width dividers',
-    sampleLines: ['Summary', 'Experience — Northstar Systems', 'Skills — TypeScript, C++, .NET'],
-  },
-  professional: {
-    id: 'professional',
-    sampleName: 'ALEX EXAMPLE',
-    sampleRole: 'Staff Systems Engineer · Seattle, WA',
-    typographyNote: 'Executive small-caps headings with compact density',
-    sampleLines: ['EXPERIENCE — Staff Engineer', 'PROJECTS — ResumeForge', 'CERTIFICATIONS'],
-  },
-  academic: {
-    id: 'academic',
-    sampleName: 'Alex Example',
-    sampleRole: 'Research Scientist · Seattle, WA',
-    typographyNote: 'Degree-first education and numbered publications list',
-    sampleLines: ['Education — Ph.D., Computer Science', 'Publications [1] Deterministic TeX'],
-  },
-};
+export const SYNTHETIC_TEMPLATE_PREVIEWS: Readonly<Record<TemplateId, SyntheticTemplatePreview>> =
+  Object.fromEntries(
+    defaultTemplateRegistry.list().map((meta) => [meta.id, meta.syntheticPreview]),
+  ) as Readonly<Record<TemplateId, SyntheticTemplatePreview>>;
 
 export type TemplateSelectionOutcome =
   | {
@@ -69,8 +41,9 @@ export function evaluateTemplateSelection(
   document: ResumeDocument,
   targetTemplateId: TemplateId,
   sourceOverride?: SourceOverride | null,
+  registry: TemplateRegistry = defaultTemplateRegistry,
 ): TemplateSelectionOutcome {
-  const lookup = defaultTemplateRegistry.get(targetTemplateId);
+  const lookup = registry.get(targetTemplateId);
   if (!lookup.ok) {
     return { kind: 'error', message: lookup.error.message };
   }

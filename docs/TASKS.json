@@ -2926,7 +2926,7 @@
     ],
     "deliverable": "Remove hard-coded template lists and counts so adding a template is one registration plus a thumbnail.",
     "acceptance": "Tests, the preview tool and the gallery iterate the registry; a stub template added in a test passes only after it is registered and has a thumbnail; golden hashes prove the four existing templates still render byte-identical LaTeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-267",
