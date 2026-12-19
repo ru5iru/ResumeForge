@@ -2959,7 +2959,7 @@
     ],
     "deliverable": "Add opt-in hooks to `sharedBodyRenderer.ts`: an inline-date entry header with a minimum gap, tight list spacing set with core `\\setlength` (no enumitem), and typewriter styling for technology lines.",
     "acceptance": "The four existing templates still render byte-identical LaTeX (golden hashes from RF-266), and the new hooks are covered by unit tests.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-270",

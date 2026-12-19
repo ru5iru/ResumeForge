@@ -2,8 +2,11 @@ import type { BulletItem } from '../core';
 import { escapeLatexText } from './escapeLatex';
 
 export interface LatexBulletListOptions {
-  /** Optional safe enumitem options such as `leftmargin=*,nosep`. Must come from template code, never user input. */
-  readonly listOptions?: string | undefined;
+  /**
+   * When true, applies compact list spacing (`1pt` topsep/itemsep, `0pt` parskip/parsep/partopsep)
+   * using core LaTeX `\setlength` commands inside a local group (verified in RF-268; no `enumitem` required).
+   */
+  readonly tight?: boolean | undefined;
 }
 
 /**
@@ -49,9 +52,9 @@ export function renderLatexBulletList(
     return '';
   }
 
-  const envHeader = options.listOptions
-    ? `\\begin{itemize}[${options.listOptions}]`
-    : '\\begin{itemize}';
+  if (options.tight) {
+    return `{\\setlength{\\topsep}{1pt}\\setlength{\\partopsep}{0pt}\\begin{itemize}\\setlength{\\itemsep}{1pt}\\setlength{\\parskip}{0pt}\\setlength{\\parsep}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
+  }
 
-  return `${envHeader}\n${formattedItems.join('\n')}\n\\end{itemize}`;
+  return `\\begin{itemize}\n${formattedItems.join('\n')}\n\\end{itemize}`;
 }

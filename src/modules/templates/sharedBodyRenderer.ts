@@ -10,6 +10,12 @@ export interface TemplateTypographyHooks {
   readonly experienceTitleFirst?: boolean;
   readonly educationDegreeFirst?: boolean;
   readonly entrySpacing?: string;
+  /** Places dates right-aligned on the heading line with a minimum `1em` gap (`\hspace{1em}\hfill`). */
+  readonly inlineDates?: boolean;
+  /** Tightens `itemize` list gaps via core `\setlength` without `enumitem` (RF-268, RF-269). */
+  readonly tightLists?: boolean;
+  /** Styles project `Technologies:` lines in Latin Modern typewriter (`{\small\texttt{...}}`). */
+  readonly typewriterTech?: boolean;
 }
 
 export function renderContactLineParts(document: ResumeDocument): string[] {
@@ -58,12 +64,23 @@ export function renderSummaryBody(document: ResumeDocument): string {
   return paragraphs.join('\n\n');
 }
 
+function formatInlineDatedHeading(leftHeading: string, dateRange: string): string {
+  if (leftHeading && dateRange) {
+    return `${leftHeading}\\hspace{1em}\\hfill {\\itshape ${dateRange}}`;
+  }
+  if (dateRange) {
+    return `{\\itshape ${dateRange}}`;
+  }
+  return leftHeading;
+}
+
 export function renderExperienceBody(
   document: ResumeDocument,
   hooks: TemplateTypographyHooks = {},
 ): string {
   const spacing = hooks.entrySpacing ?? '\\medskip';
   const roleFirst = hooks.experienceTitleFirst ?? true;
+  const listOpts = hooks.tightLists ? { tight: true } : undefined;
   const blocks: string[] = [];
 
   for (const entry of document.experience) {
@@ -75,33 +92,49 @@ export function renderExperienceBody(
       end: entry.end,
       current: entry.current,
     });
-    const bullets = renderLatexBulletList(entry.bullets);
+    const bullets = renderLatexBulletList(entry.bullets, listOpts);
 
     if (!role && !company && !bullets) {
       continue;
     }
 
-    const lines: string[] = [];
     const primary = roleFirst ? role : company;
     const secondary = roleFirst ? company : role;
 
+    let baseHeading = '';
     if (primary && secondary) {
-      lines.push(`\\textbf{${escapeLatexInline(primary)}} --- ${escapeLatexInline(secondary)}`);
+      baseHeading = `\\textbf{${escapeLatexInline(primary)}} --- ${escapeLatexInline(secondary)}`;
     } else if (primary) {
-      lines.push(`\\textbf{${escapeLatexInline(primary)}}`);
+      baseHeading = `\\textbf{${escapeLatexInline(primary)}}`;
     } else if (secondary) {
-      lines.push(`\\textbf{${escapeLatexInline(secondary)}}`);
+      baseHeading = `\\textbf{${escapeLatexInline(secondary)}}`;
     }
 
-    const metaParts: string[] = [];
-    if (dateRange) {
-      metaParts.push(dateRange);
-    }
-    if (location) {
-      metaParts.push(escapeLatexInline(location));
-    }
-    if (metaParts.length > 0) {
-      lines.push(`\\textit{${metaParts.join(' | ')}}`);
+    const lines: string[] = [];
+    if (hooks.inlineDates) {
+      const locationSuffix = location
+        ? baseHeading
+          ? ` (${escapeLatexInline(location)})`
+          : escapeLatexInline(location)
+        : '';
+      const inlineLine = formatInlineDatedHeading(`${baseHeading}${locationSuffix}`, dateRange);
+      if (inlineLine) {
+        lines.push(inlineLine);
+      }
+    } else {
+      if (baseHeading) {
+        lines.push(baseHeading);
+      }
+      const metaParts: string[] = [];
+      if (dateRange) {
+        metaParts.push(dateRange);
+      }
+      if (location) {
+        metaParts.push(escapeLatexInline(location));
+      }
+      if (metaParts.length > 0) {
+        lines.push(`\\textit{${metaParts.join(' | ')}}`);
+      }
     }
 
     const header = lines.join('\\\\\n');
@@ -134,30 +167,44 @@ export function renderEducationBody(
     const degreeLabel = degreeParts.join(', ');
     const instLabel = institution ? escapeLatexInline(institution) : '';
 
-    const lines: string[] = [];
+    let baseHeading = '';
     if (degreeFirst) {
       if (degreeLabel && instLabel) {
-        lines.push(`\\textbf{${degreeLabel}} --- ${instLabel}`);
+        baseHeading = `\\textbf{${degreeLabel}} --- ${instLabel}`;
       } else if (degreeLabel || instLabel) {
-        lines.push(`\\textbf{${degreeLabel || instLabel}}`);
+        baseHeading = `\\textbf{${degreeLabel || instLabel}}`;
       }
     } else {
       if (instLabel && degreeLabel) {
-        lines.push(`\\textbf{${instLabel}} --- ${degreeLabel}`);
+        baseHeading = `\\textbf{${instLabel}} --- ${degreeLabel}`;
       } else if (instLabel || degreeLabel) {
-        lines.push(`\\textbf{${instLabel || degreeLabel}}`);
+        baseHeading = `\\textbf{${instLabel || degreeLabel}}`;
       }
     }
 
-    const metaParts: string[] = [];
-    if (dateRange) {
-      metaParts.push(dateRange);
-    }
-    if (grade) {
-      metaParts.push(`Grade: ${escapeLatexInline(grade)}`);
-    }
-    if (metaParts.length > 0) {
-      lines.push(`\\textit{${metaParts.join(' | ')}}`);
+    const lines: string[] = [];
+    if (hooks.inlineDates) {
+      const inlineLine = formatInlineDatedHeading(baseHeading, dateRange);
+      if (inlineLine) {
+        lines.push(inlineLine);
+      }
+      if (grade) {
+        lines.push(`\\textit{Grade: ${escapeLatexInline(grade)}}`);
+      }
+    } else {
+      if (baseHeading) {
+        lines.push(baseHeading);
+      }
+      const metaParts: string[] = [];
+      if (dateRange) {
+        metaParts.push(dateRange);
+      }
+      if (grade) {
+        metaParts.push(`Grade: ${escapeLatexInline(grade)}`);
+      }
+      if (metaParts.length > 0) {
+        lines.push(`\\textit{${metaParts.join(' | ')}}`);
+      }
     }
 
     blocks.push(lines.join('\\\\\n'));
@@ -196,6 +243,7 @@ export function renderProjectsBody(
   hooks: TemplateTypographyHooks = {},
 ): string {
   const spacing = hooks.entrySpacing ?? '\\medskip';
+  const listOpts = hooks.tightLists ? { tight: true } : undefined;
   const blocks: string[] = [];
 
   for (const project of document.projects) {
@@ -211,7 +259,7 @@ export function renderProjectsBody(
         return res.ok ? res.latex : res.fallbackText;
       })
       .filter(Boolean);
-    const bullets = renderLatexBulletList(project.bullets);
+    const bullets = renderLatexBulletList(project.bullets, listOpts);
 
     if (!title && !description && !bullets) {
       continue;
@@ -232,7 +280,11 @@ export function renderProjectsBody(
       lines.push(escapeLatexText(description));
     }
     if (techs.length > 0) {
-      lines.push(`\\textit{Technologies: ${techs.join(', ')}}`);
+      lines.push(
+        hooks.typewriterTech
+          ? `{\\small\\texttt{Technologies: ${techs.join(', ')}}}`
+          : `\\textit{Technologies: ${techs.join(', ')}}`,
+      );
     }
 
     const header = lines.join('\\\\\n');
@@ -275,6 +327,7 @@ export function renderStandardSectionBody(
   document: ResumeDocument,
   hooks: TemplateTypographyHooks = {},
 ): string {
+  const listOpts = hooks.tightLists ? { tight: true } : undefined;
   switch (section.key) {
     case 'summary':
       return renderSummaryBody(document);
@@ -289,12 +342,14 @@ export function renderStandardSectionBody(
     case 'certifications':
       return renderCertificationsBody(document);
     case 'achievements':
-      return renderLatexBulletList(document.achievements);
+      return renderLatexBulletList(document.achievements, listOpts);
     case 'languages':
-      return renderLatexBulletList(document.languages);
+      return renderLatexBulletList(document.languages, listOpts);
     case 'publications':
-      return renderLatexBulletList(document.publications);
+      return renderLatexBulletList(document.publications, listOpts);
     default:
-      return section.customSection ? renderLatexBulletList(section.customSection.entries) : '';
+      return section.customSection
+        ? renderLatexBulletList(section.customSection.entries, listOpts)
+        : '';
   }
 }
