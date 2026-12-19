@@ -2915,7 +2915,7 @@
     ],
     "deliverable": "[Owner decision] Write ADR 0006: when `templateVersion` changes, how options are stored, that default options must produce byte-identical LaTeX, and how a new template id is added.",
     "acceptance": "The owner approves or amends the ADR; it states the rule for stored documents pinned to an older `templateVersion` and lists every file a new `templateId` touches.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-266",
