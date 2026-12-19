@@ -2904,7 +2904,7 @@
     ],
     "deliverable": "Add `tools/bundle-report.mjs` (no new dependency) that lists what is in the entry chunk by size, and write the findings and a headroom policy into docs/PERFORMANCE_BUDGETS.md.",
     "acceptance": "The report names the largest entry modules and at least three lazy-load candidates with estimated bytes, and CI prints the remaining entry headroom. [Owner decision] if the audit cannot recover enough room, the owner decides whether to raise the entry limit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-265",

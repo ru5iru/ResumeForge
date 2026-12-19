@@ -22,6 +22,7 @@
     "test:smoke": "playwright test -c playwright.smoke.config.ts",
     "check:plan": "node tools/check-plan.mjs",
     "stage:compiler": "node tools/stage-busytex-assets.mjs",
+    "bundle:report": "node tools/bundle-report.mjs",
     "check": "npm run check:plan && npm run format:check && npm run lint && npm test && npm run test:unit && npm run build"
   },
   "dependencies": {
