@@ -2948,7 +2948,7 @@
     ],
     "deliverable": "Compile probe documents in the real BusyTeX compiler and record which LaTeX constructs work: `color` palette, itemize length overrides without enumitem, a minimum gap before `\\hfill`, `\\texttt` technology lines, `\\scshape` with sans, a line of Latin Extended characters, and `\\DocumentMetadata{tagging=on}` for tagged PDF.",
     "acceptance": "`docs/evidence/RF-268.md` lists each construct as PASS or FAIL with the compile log, and the go or no-go for the accent colour option is written down.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-269",
