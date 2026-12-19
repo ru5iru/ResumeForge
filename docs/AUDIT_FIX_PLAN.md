@@ -1,4 +1,4 @@
-# Post-audit fix plan (RF-187 – RF-239)
+# Post-audit fix plan (RF-187 – RF-260)
 
 Source: three audits on 2026-12-11 of `main` at `0a7516c`, run against a local production build. Findings F1–F5 and U1–U13 are listed in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md). This file says how each task should be done. It is a plan, not evidence: nothing here is implemented, and each task still needs its own `docs/evidence/RF-NNN.md` when started.
 
@@ -403,7 +403,9 @@ Source: full re-audit on 2026-12-16 and 2026-12-17 of `223f816` (production buil
 
 ## Not scheduled
 
-Features suggested in the audit but not planned: job-description keyword matching, PDF and DOCX import, DOCX export, cover letters, page-fit assistant, bullet hints, JSON Resume, encrypted backups. Each needs an approved scope change and new task IDs.
+Features suggested in the audit but still not planned: job-description keyword matching, PDF and DOCX import, DOCX export, cover letters, a live page-fit estimate, encrypted backups. Each needs an approved scope change and new task IDs.
+
+Planned since 2026-12-19 in [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) (Phase 23, RF-261 to RF-302): JSON Resume import (RF-282), more deterministic bullet suggestions (RF-283), plain-text export (RF-286), three new templates (RF-270 to RF-272), light resume variants (RF-279) and a document-language setting (RF-289).
 
 ## Known gaps in the audits
 
