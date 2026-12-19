@@ -2871,7 +2871,7 @@
     ],
     "deliverable": "Update CONTRIBUTING.md, docs/RELEASE_CHECKLIST.md and docs/USER_GUIDE.md so they describe the repository as it is now.",
     "acceptance": "No document says to start at RF-001, says no remote or licence exists, or calls tagging pending while tag v0.1.0 exists; the plan checks pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-262",
@@ -2882,7 +2882,7 @@
     ],
     "deliverable": "Make a mouse click on Save work after a field error appears on blur, in every structured form.",
     "acceptance": "A Playwright test that focuses an invalid field and then presses and releases the mouse on Save (real coordinates, no Enter key) fails on current main and passes after the fix, for Contact, Summary and Experience.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-263",
@@ -2893,7 +2893,7 @@
     ],
     "deliverable": "Stop the fallback textarea and the CodeMirror content element from being exposed under the same role and name at the same time.",
     "acceptance": "`e2e/rf246-preserve-custom-latex.spec.ts` passes 100 consecutive runs under CPU throttling, and the editor panel never exposes two matching textboxes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-264",
@@ -2904,7 +2904,7 @@
     ],
     "deliverable": "Add `tools/bundle-report.mjs` (no new dependency) that lists what is in the entry chunk by size, and write the findings and a headroom policy into docs/PERFORMANCE_BUDGETS.md.",
     "acceptance": "The report names the largest entry modules and at least three lazy-load candidates with estimated bytes, and CI prints the remaining entry headroom. [Owner decision] if the audit cannot recover enough room, the owner decides whether to raise the entry limit.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-265",
@@ -2915,7 +2915,7 @@
     ],
     "deliverable": "[Owner decision] Write ADR 0006: when `templateVersion` changes, how options are stored, that default options must produce byte-identical LaTeX, and how a new template id is added.",
     "acceptance": "The owner approves or amends the ADR; it states the rule for stored documents pinned to an older `templateVersion` and lists every file a new `templateId` touches.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-266",

@@ -49,6 +49,8 @@ jobs:
         run: npm run stage:compiler
       - name: Build production bundle
         run: npm run build
+      - name: Report entry bundle headroom
+        run: npm run bundle:report -- --headroom-only
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Smoke-test the production build

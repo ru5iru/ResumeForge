@@ -57,6 +57,7 @@ function validateEnforcedCiWorkflow(workflowText) {
     /\bnpm test\b/,
     /\bnpm run test:unit\b/,
     /\bnpm run build\b/,
+    /\bnpm run bundle:report -- --headroom-only\b/,
     /\bnpx playwright install --with-deps chromium\b/,
     /\bnpm run test:e2e\b/,
     /\bnpm run test:smoke\b/,

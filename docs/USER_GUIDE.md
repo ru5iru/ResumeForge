@@ -97,6 +97,4 @@ All resumes live locally in your browser's IndexedDB storage — nothing is uplo
 - **PDF and Word resumes:** Only plain text (`.txt`) can be imported. Open a PDF or Word resume, copy its text and paste it into **Import**. You can also drop a `.txt` file onto the Import page.
 - **Pasted Word and PDF formatting:** Check company and role pairing in the review screen, especially for tab-separated lines (`RF-253`).
 - **Screen readers:** Automated accessibility checks (axe) pass in light and dark themes, but a manual screen-reader review has not been done.
-- **Bullets:** Each bullet field is a single line (`RF-255`).
-- **Templates page:** Check which resume is selected under **Apply template to** before applying (`RF-256`).
-- **PDF file details:** The exported PDF does not yet set its Title and Author properties (`RF-258`).
+- **Templates page:** Check which resume is selected under **Apply template to** before applying; it defaults to the resume you opened last.

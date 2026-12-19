@@ -1,5 +1,5 @@
 import { EditorView } from '@codemirror/view';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   buildLatexContentAttributes,
   computeExternalDocChangeSpec,
@@ -24,6 +24,7 @@ export function LatexCodeEditor({
 }: LatexCodeEditorProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
   const onChangeRef = useRef(onChange);
   const initialValueRef = useRef(value);
   const [editorMounted, setEditorMounted] = useState(false);
@@ -32,7 +33,9 @@ export function LatexCodeEditor({
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  useEffect(() => {
+  // A layout effect, so the plain-text fallback leaves in the same commit that CodeMirror
+  // appears in. Until then the panel would briefly hold two controls with the same name (RF-263).
+  useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) {
       return;
@@ -52,12 +55,15 @@ export function LatexCodeEditor({
     });
     viewRef.current = view;
 
-    const frameId = requestAnimationFrame(() => {
-      setEditorMounted(true);
-    });
+    // Someone who started typing in the fallback keeps their place in the real editor.
+    const fallbackHadFocus =
+      fallbackRef.current !== null && document.activeElement === fallbackRef.current;
+    setEditorMounted(true);
+    if (fallbackHadFocus) {
+      view.focus();
+    }
 
     return () => {
-      cancelAnimationFrame(frameId);
       view.destroy();
       viewRef.current = null;
     };
@@ -102,6 +108,7 @@ export function LatexCodeEditor({
       <div className="min-h-64 font-mono text-xs text-text" ref={hostRef} />
       {!editorMounted ? (
         <textarea
+          ref={fallbackRef}
           {...(id ? { id } : {})}
           value={value}
           readOnly={readOnly}
