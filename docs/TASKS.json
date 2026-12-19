@@ -2861,5 +2861,486 @@
     "deliverable": "Make direct saves and the autosave queue take turns on the resume revision.",
     "acceptance": "A draft autosave that comes due during a direct save waits and then succeeds; no conflict is raised.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-261",
+    "phase": "23 · Improvement round",
+    "title": "Bring contributor and release docs in line with the repository",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Update CONTRIBUTING.md, docs/RELEASE_CHECKLIST.md and docs/USER_GUIDE.md so they describe the repository as it is now.",
+    "acceptance": "No document says to start at RF-001, says no remote or licence exists, or calls tagging pending while tag v0.1.0 exists; the plan checks pass.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-262",
+    "phase": "23 · Improvement round",
+    "title": "Fix Save clicks lost when a blur error moves the button",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Make a mouse click on Save work after a field error appears on blur, in every structured form.",
+    "acceptance": "A Playwright test that focuses an invalid field and then presses and releases the mouse on Save (real coordinates, no Enter key) fails on current main and passes after the fix, for Contact, Summary and Experience.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-263",
+    "phase": "23 · Improvement round",
+    "title": "Remove the duplicate LaTeX editor control during editor load",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Stop the fallback textarea and the CodeMirror content element from being exposed under the same role and name at the same time.",
+    "acceptance": "`e2e/rf246-preserve-custom-latex.spec.ts` passes 100 consecutive runs under CPU throttling, and the editor panel never exposes two matching textboxes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-264",
+    "phase": "23 · Improvement round",
+    "title": "Audit the entry bundle and set a headroom policy",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Add `tools/bundle-report.mjs` (no new dependency) that lists what is in the entry chunk by size, and write the findings and a headroom policy into docs/PERFORMANCE_BUDGETS.md.",
+    "acceptance": "The report names the largest entry modules and at least three lazy-load candidates with estimated bytes, and CI prints the remaining entry headroom. [Owner decision] if the audit cannot recover enough room, the owner decides whether to raise the entry limit.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-265",
+    "phase": "23 · Improvement round",
+    "title": "Decide how templates and template options are versioned (ADR 0006)",
+    "dependsOn": [
+      "RF-264"
+    ],
+    "deliverable": "[Owner decision] Write ADR 0006: when `templateVersion` changes, how options are stored, that default options must produce byte-identical LaTeX, and how a new template id is added.",
+    "acceptance": "The owner approves or amends the ADR; it states the rule for stored documents pinned to an older `templateVersion` and lists every file a new `templateId` touches.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-266",
+    "phase": "23 · Improvement round",
+    "title": "Drive template lists from the registry instead of hard-coded counts",
+    "dependsOn": [
+      "RF-265"
+    ],
+    "deliverable": "Remove hard-coded template lists and counts so adding a template is one registration plus a thumbnail.",
+    "acceptance": "Tests, the preview tool and the gallery iterate the registry; a stub template added in a test passes only after it is registered and has a thumbnail; golden hashes prove the four existing templates still render byte-identical LaTeX.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-267",
+    "phase": "23 · Improvement round",
+    "title": "Make room in the template preview budget",
+    "dependsOn": [
+      "RF-266"
+    ],
+    "deliverable": "Re-encode the thumbnails (colour-quantised PNG, same 420 px width) so seven templates fit under `maxTemplatePreviewsTotalBytes`.",
+    "acceptance": "Each preview is no larger than 13,000 B, the generator output is deterministic, all manifest hashes are updated, and the total is within the 98,304 B budget. [Owner decision] only if the images cannot stay legible at that size.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-268",
+    "phase": "23 · Improvement round",
+    "title": "Spike: prove the packages and glyphs the new templates need compile",
+    "dependsOn": [
+      "RF-266"
+    ],
+    "deliverable": "Compile probe documents in the real BusyTeX compiler and record which LaTeX constructs work: `color` palette, itemize length overrides without enumitem, a minimum gap before `\\hfill`, `\\texttt` technology lines, `\\scshape` with sans, a line of Latin Extended characters, and `\\DocumentMetadata{tagging=on}` for tagged PDF.",
+    "acceptance": "`docs/evidence/RF-268.md` lists each construct as PASS or FAIL with the compile log, and the go or no-go for the accent colour option is written down.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-269",
+    "phase": "23 · Improvement round",
+    "title": "Add layout hooks to the shared renderer without changing existing output",
+    "dependsOn": [
+      "RF-268"
+    ],
+    "deliverable": "Add opt-in hooks to `sharedBodyRenderer.ts`: an inline-date entry header with a minimum gap, tight list spacing set with core `\\setlength` (no enumitem), and typewriter styling for technology lines.",
+    "acceptance": "The four existing templates still render byte-identical LaTeX (golden hashes from RF-266), and the new hooks are covered by unit tests.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-270",
+    "phase": "23 · Improvement round",
+    "title": "Add the Compact template (dense one-page layout)",
+    "dependsOn": [
+      "RF-267",
+      "RF-269"
+    ],
+    "deliverable": "Register `compact`: left-aligned header, dates on the same line as the role, tight lists, default 10 pt, 14 mm margins and compact spacing.",
+    "acceptance": "It passes the regression matrix, a real-compile ATS extraction test on the sample resume (reading order and no merged tokens), has a thumbnail inside the budget, and the Templates page lists it.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-271",
+    "phase": "23 · Improvement round",
+    "title": "Add the Technical template (skills-first for engineering roles)",
+    "dependsOn": [
+      "RF-270"
+    ],
+    "deliverable": "Register `technical`: grouped skills block, projects with technology lines and visible link text, typewriter styling for technology names.",
+    "acceptance": "Same gates as RF-270, plus a test that a 40-item skills category wraps without overflowing the margin and that an empty Projects section leaves no stray heading.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-272",
+    "phase": "23 · Improvement round",
+    "title": "Add the Entry-level template (education and projects first)",
+    "dependsOn": [
+      "RF-271"
+    ],
+    "deliverable": "Register `entry`: centred header, education with grade on the heading line, projects before experience in the recommended order, default 11 pt and normal spacing, `recommendedMaxPages` of 1.",
+    "acceptance": "Same gates as RF-270, plus the page-length advisory appears for two or more pages on this template only.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-273",
+    "phase": "23 · Improvement round",
+    "title": "Help people choose a template and apply its recommended order",
+    "dependsOn": [
+      "RF-272"
+    ],
+    "deliverable": "Add `bestFor`, `typicalLength`, `density` and `recommendedSectionOrder` to template metadata, show them on the Templates page, add a comparison table to docs/TEMPLATE_GUIDE.md, and add an 'Apply recommended section order' action that records a version snapshot first.",
+    "acceptance": "Every template shows its guidance in the gallery; applying the order is reversible through version history and never touches hidden sections.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-274",
+    "phase": "23 · Improvement round",
+    "title": "Stress every template against option extremes and long content",
+    "dependsOn": [
+      "RF-273"
+    ],
+    "deliverable": "Extend the regression matrix with option extremes (font 10 and 12 pt, margins 12 and 25 mm, all spacings, A4 and Letter) and long-content scenarios, plus a sampled real-compile ATS check for all seven templates.",
+    "acceptance": "No template produces clipped text, merged tokens or reordered sections at the extremes; results are recorded in docs/evidence/RF-274.md.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-275",
+    "phase": "23 · Improvement round",
+    "title": "Add an accent colour option with a contrast-checked palette",
+    "dependsOn": [
+      "RF-274"
+    ],
+    "deliverable": "Add an optional `accent` layout field (default none) with a small fixed palette applied only to the name and heading rules.",
+    "acceptance": "Default output is byte-identical to today; each palette colour has at least 7:1 contrast against white (computed in a test); the PDF text extraction is unchanged with any accent; [Owner decision] if RF-268 found `color` unusable the task is closed as dropped.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-276",
+    "phase": "23 · Improvement round",
+    "title": "Show only the options each template supports",
+    "dependsOn": [
+      "RF-275"
+    ],
+    "deliverable": "Add an options manifest to template metadata and make the Design panel show, clamp and explain only supported options; switching template keeps compatible options and says which were reset.",
+    "acceptance": "Switching between all seven templates never leaves an invalid combination; a notice names any option that was reset; stored documents from before this change load unchanged.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-277",
+    "phase": "23 · Improvement round",
+    "title": "Decide how the resume schema grows (ADR 0007)",
+    "dependsOn": [
+      "RF-265"
+    ],
+    "deliverable": "[Owner decision] Write ADR 0007 covering additive fields with defaults, adding a standard section key (the document requires every key in `sectionOrder`), backup compatibility, and what an older app does with a newer backup.",
+    "acceptance": "The owner approves the migration rule; the ADR lists the Dexie, Zod and backup-envelope changes for RF-278 and RF-279.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-278",
+    "phase": "23 · Improvement round",
+    "title": "Add a Volunteering and leadership section",
+    "dependsOn": [
+      "RF-277",
+      "RF-274"
+    ],
+    "deliverable": "Add a structured `volunteer` section (organisation, role, dates, bullets), its form, rendering in all seven templates, the heading alias in the parser, and backup support.",
+    "acceptance": "Documents saved before this change load with the new section appended to `sectionOrder` and hidden when empty; every template renders it; backup round-trips.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-279",
+    "phase": "23 · Improvement round",
+    "title": "Add light resume variants for per-job tailoring",
+    "dependsOn": [
+      "RF-277"
+    ],
+    "deliverable": "Add an optional `variantOf` link and `variantLabel`, a 'Duplicate as variant' action, and grouping on the Dashboard.",
+    "acceptance": "A variant is a full independent copy; deleting or restoring without the parent leaves a normal standalone resume; backup and restore keep the link when the parent exists and ignore it when it does not.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-280",
+    "phase": "23 · Improvement round",
+    "title": "Build an import test corpus and measure the baseline",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Add 12 synthetic resumes in common layouts and a harness that scores field-level import accuracy, including wrong-but-unflagged assignments.",
+    "acceptance": "The harness runs in `npm run test:unit`, the baseline is recorded, and any wrong value that is not marked ambiguous is counted separately and reported.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-281",
+    "phase": "23 · Improvement round",
+    "title": "Improve import for common unlabeled experience lines",
+    "dependsOn": [
+      "RF-280"
+    ],
+    "deliverable": "Recognise lines such as 'Role at Company', 'Role, Company' and 'Role | Company | Dates' as suggestions, keeping ambiguity flags so the review screen still asks.",
+    "acceptance": "On the corpus, correct fields increase over the RF-280 baseline and the count of wrong-but-unflagged values does not increase.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-282",
+    "phase": "23 · Improvement round",
+    "title": "Import JSON Resume files",
+    "dependsOn": [
+      "RF-278",
+      "RF-280"
+    ],
+    "deliverable": "Add a lazy-loaded JSON Resume (schema 1.0.0) importer that maps into the existing review screen.",
+    "acceptance": "A valid file with basics, work, education, skills, projects, volunteer, languages, certificates and publications imports into the review step; unknown fields are listed, not dropped silently; a malformed file shows a clear error; the entry bundle does not grow.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-283",
+    "phase": "23 · Improvement round",
+    "title": "Add deterministic writing suggestions beyond duplicates",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Add suggestions for mixed bullet endings (period or none), tense that disagrees with the role being past or current (English only, advisory), too many bullets in one role, and very short bullets; make dismissals persist per suggestion.",
+    "acceptance": "Each rule has a documented false-positive case and can be dismissed; no rule runs on non-Latin text; suggestions never block export.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-284",
+    "phase": "23 · Improvement round",
+    "title": "Make full backup honest about history it leaves out",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Check what the full backup does when versions exceed the 2,000 cap or the 10 MiB file cap, and make any omission visible before and after download.",
+    "acceptance": "A workspace with more history than the caps produces a backup that says exactly what it omitted, or the export tells the person to export per resume; a test covers each case.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-285",
+    "phase": "23 · Improvement round",
+    "title": "Add restore points before risky actions and a storage view",
+    "dependsOn": [
+      "RF-284"
+    ],
+    "deliverable": "List every action that can overwrite work (import commit, backup restore, regenerate custom LaTeX, template change), add an automatic restore point where one is missing, and add a Settings storage view with a user-initiated history clean-up.",
+    "acceptance": "Each risky action can be undone from version history; the storage view shows usage and per-resume version counts; nothing is deleted without confirmation.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-286",
+    "phase": "23 · Improvement round",
+    "title": "Export a plain-text version for application forms",
+    "dependsOn": [
+      "RF-278"
+    ],
+    "deliverable": "Add a lazy-loaded 'Download plain text' that renders visible sections in order from the document (no compiler needed).",
+    "acceptance": "The .txt follows section order and hidden sections, uses simple headings and `-` bullets, is UTF-8, and round-trips through the importer to the same key fields; the entry bundle does not grow.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-287",
+    "phase": "23 · Improvement round",
+    "title": "Default paper size by locale and add print guidance",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "For new resumes, default to Letter when the browser language region is US, CA or MX, otherwise A4, and add short print guidance next to Download PDF.",
+    "acceptance": "Existing resumes are never changed; the default is read from `navigator.language` locally and nothing is sent anywhere; the guidance explains printing from a PDF viewer and checking the page size.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-288",
+    "phase": "23 · Improvement round",
+    "title": "Spike: test real name and text coverage against the compiler",
+    "dependsOn": [
+      "RF-268"
+    ],
+    "deliverable": "Compile a table of real-world characters (Latin Extended-A and B, Vietnamese, pinyin, Romanian comma-below letters) and record which render, which fail and which could be fixed with other encodings.",
+    "acceptance": "`docs/evidence/RF-288.md` and an updated supported-characters list in docs/USER_GUIDE.md and the unsupported-script warning text; each character is PASS or FAIL on a compiled PDF.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-289",
+    "phase": "23 · Improvement round",
+    "title": "Add a document language setting for headings and labels",
+    "dependsOn": [
+      "RF-278",
+      "RF-288"
+    ],
+    "deliverable": "[Owner decision] Add a per-resume language (English, Spanish, French, German, Portuguese) that localises standard section headings, 'Present', month names and fixed labels such as Grade and Technologies.",
+    "acceptance": "Switching language changes the PDF text and nothing else; every localised string is compiled in a test with accents; a native speaker reviewed each language table.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-290",
+    "phase": "23 · Improvement round",
+    "title": "Add a date style option",
+    "dependsOn": [
+      "RF-289"
+    ],
+    "deliverable": "Add `dateStyle` with 'Mon YYYY' (default) and 'MM/YYYY'.",
+    "acceptance": "Default output is byte-identical; range ends and year-only dates format correctly in both styles and in every language.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-291",
+    "phase": "23 · Improvement round",
+    "title": "Spike: decide whether non-Latin and right-to-left scripts are feasible",
+    "dependsOn": [
+      "RF-288"
+    ],
+    "deliverable": "[Owner decision] Time-boxed investigation of XeTeX or LuaTeX with a font package in the browser compiler for Sinhala, Tamil, Devanagari, Arabic and Hebrew, ending in a go or no-go ADR addendum.",
+    "acceptance": "The record states what the current bundle lacks (`fontspec.sty`, `bidi.sty` and any non-Latin fonts are absent from the package index), the added download size, the font licences (for example SIL OFL) and the ATS extraction result of a sample; no application code changes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-292",
+    "phase": "23 · Improvement round",
+    "title": "Measure the compiler download, hash and first compile",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Record real timings for download, integrity hashing and first compile on desktop and on a CPU-throttled profile, and on a real phone if one is available.",
+    "acceptance": "`docs/evidence/RF-292.md` has numbers (not estimates) for each step, the method, and the device; today the only statement is 'a second or two, not measured on a slow phone' (RF-258).",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-293",
+    "phase": "23 · Improvement round",
+    "title": "Verify compiler files once per session instead of on every worker start",
+    "dependsOn": [
+      "RF-292"
+    ],
+    "deliverable": "Remember a successful verification (keyed to the manifest hash) so a cancelled or restarted compile does not hash 125 MB again, and move the hashing off the main thread.",
+    "acceptance": "A second compile in the same session performs no full re-hash; a tampered file still blocks compile, as RF-258 requires; the measured saving is recorded.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-294",
+    "phase": "23 · Improvement round",
+    "title": "Show byte progress and keep verified files when the download fails",
+    "dependsOn": [
+      "RF-293"
+    ],
+    "deliverable": "[Owner decision] Report downloaded bytes, store each verified file in a staging cache and promote it only when all are present, so a retry fetches only what is missing; also record the owner's confirmation of the RF-251 'download on first compile or on request' behaviour.",
+    "acceptance": "A simulated mid-download failure followed by a retry downloads only the missing files; the cache is never half-promoted; peak memory is at most the largest file plus overhead (the largest is `texlive-basic.data` at 88.5 MiB).",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-295",
+    "phase": "23 · Improvement round",
+    "title": "Spike: how small could the compiler data be?",
+    "dependsOn": [
+      "RF-292"
+    ],
+    "deliverable": "[Owner decision] Record the exact files read while compiling all seven templates (TeX `-recorder` output) and compute the size of a data package containing only those.",
+    "acceptance": "`docs/evidence/RF-295.md` gives the file list, the byte total against today's 88.5 MiB data file, the build steps a custom package would need, and the licence and provenance effects; the owner then decides go or no-go. No build pipeline is added in this task.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-296",
+    "phase": "23 · Improvement round",
+    "title": "Check storage durability on Safari and iOS and mitigate",
+    "dependsOn": [
+      "RF-260"
+    ],
+    "deliverable": "Test on a real iPhone and Mac whether browser storage survives a week without use, in a tab and as an installed web app; request persistent storage where supported and adjust the backup reminder.",
+    "acceptance": "`docs/evidence/RF-296.md` states observed behaviour per device and OS version; the app calls `navigator.storage.persist()` where available and the backup nudge says plainly what is at risk on that browser.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-297",
+    "phase": "23 · Improvement round",
+    "title": "Shorten CI by running checks and end-to-end tests in parallel",
+    "dependsOn": [
+      "RF-262",
+      "RF-263"
+    ],
+    "deliverable": "Split the single `check` job into parallel jobs, shard Playwright, cache the Playwright browsers, and set explicit worker counts.",
+    "acceptance": "Median wall-clock time drops against a baseline taken from the last 20 runs (the baseline is recorded in the task record); the worst recent run (about 14 minutes against a 15-minute cap) gets real margin; every job stays green three times in a row. [Owner decision] if a job is renamed, the owner must update the required status check.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-298",
+    "phase": "23 · Improvement round",
+    "title": "Run a Firefox and WebKit smoke subset in CI",
+    "dependsOn": [
+      "RF-297"
+    ],
+    "deliverable": "Add Firefox and WebKit projects that run only the smoke subset (open, create, edit, compile one PDF, download).",
+    "acceptance": "The smoke subset passes in both engines or each failure is recorded as a tracked issue; `docs/BROWSER_SUPPORT_MATRIX.md` is updated and says plainly that Playwright WebKit is not Safari.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-299",
+    "phase": "23 · Improvement round",
+    "title": "Prepare real-device and screen-reader evidence collection",
+    "dependsOn": [
+      "RF-263"
+    ],
+    "deliverable": "Write `docs/DEVICE_AND_AT_PASS.md` (scripts, versions, evidence format), a GitHub issue template for device reports using synthetic data, and a short spike on automating NVDA and VoiceOver with Guidepup.",
+    "acceptance": "A tester can follow the script without help; the spike records whether Guidepup can run in this project's CI and what it cannot cover; [Owner decision] on any paid cloud-device service or accounts.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-300",
+    "phase": "23 · Improvement round",
+    "title": "Run the manual device and screen-reader passes and record the evidence",
+    "dependsOn": [
+      "RF-298",
+      "RF-299"
+    ],
+    "deliverable": "[Owner action] Run the script from RF-299 on real devices and record the results in docs/evidence and docs/BROWSER_SUPPORT_MATRIX.md.",
+    "acceptance": "Each item on the RF-214 and RF-259 'not tested' list (screen reader, real phone, Safari, Firefox, forced colours) is PASS, FAIL with an issue, or explicitly waived by the owner.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-301",
+    "phase": "23 · Improvement round",
+    "title": "Define the release policy and show the app version",
+    "dependsOn": [
+      "RF-261"
+    ],
+    "deliverable": "[Owner decision] Write the versioning policy (app SemVer, separate `templateVersion` and backup `schemaVersion`), add a tag-triggered release workflow that runs the existing release-archive check, and show version and short commit in Settings (lazy chunk).",
+    "acceptance": "The policy lives in docs/RELEASE.md; a dry-run release on a branch builds the archive and fails if verification fails; the version appears in Settings and not in the entry bundle.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-302",
+    "phase": "23 · Improvement round",
+    "title": "Run the Phase 23 release gate on the deployed site",
+    "dependsOn": [
+      "RF-276",
+      "RF-279",
+      "RF-282",
+      "RF-283",
+      "RF-285",
+      "RF-286",
+      "RF-287",
+      "RF-290",
+      "RF-291",
+      "RF-294",
+      "RF-295",
+      "RF-296",
+      "RF-300",
+      "RF-301"
+    ],
+    "deliverable": "[Owner decision] Re-run the RF-214 checklist on the live URL, update docs and known issues, and propose the next version for the owner to tag.",
+    "acceptance": "No PENDING or REQUESTED row remains, waivers are recorded by the owner, and the changelog has a release section ready to tag.",
+    "status": "TODO"
   }
 ]
