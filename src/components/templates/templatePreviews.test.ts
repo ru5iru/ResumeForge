@@ -11,6 +11,7 @@ import {
 import { createSampleResume } from '../dashboard/createSampleResume';
 import { createDatabase } from '../../modules/storage/db';
 import { createResumeRepository } from '../../modules/storage/resumeRepository';
+import { evaluateTemplateSelection } from './templateGalleryModel';
 
 const MAX_PREVIEW_BYTES_EACH = 13_000;
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
@@ -95,9 +96,19 @@ async function validateRegistryAndPreviews(input: {
     }
     const found = input.registry.get(id);
     if (found.ok) {
+      const selection = evaluateTemplateSelection(
+        input.sampleDocument,
+        id as TemplateId,
+        null,
+        input.registry,
+      );
+      const nextLayout =
+        selection.kind === 'applied'
+          ? selection.nextLayout
+          : { ...input.sampleDocument.layout, templateId: id as TemplateId };
       const source = found.template.render({
         ...input.sampleDocument,
-        layout: { ...input.sampleDocument.layout, templateId: id as TemplateId },
+        layout: nextLayout,
       }).source;
       const sha = await sha256Hex(source);
       if (entry.latexSha256 !== sha) {

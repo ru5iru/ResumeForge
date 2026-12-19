@@ -10,6 +10,11 @@ export {
   classicTemplate,
   renderClassicTemplate,
 } from './classicTemplate';
+export {
+  COMPACT_TEMPLATE_PACKAGES,
+  compactTemplate,
+  renderCompactTemplate,
+} from './compactTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
@@ -47,6 +52,7 @@ export { createTemplateRegistry } from './templateRegistry';
 export type {
   RenderedLatexTemplate,
   ResumeTemplateDefinition,
+  TemplateDefaultLayout,
   TemplateEngine,
   TemplateLookupError,
   TemplateLookupErrorCode,

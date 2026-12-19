@@ -2971,7 +2971,7 @@
     ],
     "deliverable": "Register `compact`: left-aligned header, dates on the same line as the role, tight lists, default 10 pt, 14 mm margins and compact spacing.",
     "acceptance": "It passes the regression matrix, a real-compile ATS extraction test on the sample resume (reading order and no merged tokens), has a thumbnail inside the budget, and the Templates page lists it.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-271",

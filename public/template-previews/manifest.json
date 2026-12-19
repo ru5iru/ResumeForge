@@ -24,6 +24,12 @@
       "latexSha256": "ea109a015e073e5213c0c33285dfb2622520cd2e2ea86deb88e6b14034f4dc2d",
       "pdfSha256": "cbcfd13545b8e8e6a7baefa0cc052c23dfef3e6f1fb1ef675d0e6177f2410f21",
       "width": 420
+    },
+    "compact": {
+      "file": "compact.png",
+      "latexSha256": "c0c4fe1a905251a313984b630418878abc2394faca821a9cba2a04de331733fb",
+      "pdfSha256": "d64704559a455c727b0912657c0492c8b586eeb6e3e9d238759ff5c2263ee0a1",
+      "width": 420
     }
   }
 }
