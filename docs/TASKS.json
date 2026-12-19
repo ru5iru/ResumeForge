@@ -2871,7 +2871,7 @@
     ],
     "deliverable": "Update CONTRIBUTING.md, docs/RELEASE_CHECKLIST.md and docs/USER_GUIDE.md so they describe the repository as it is now.",
     "acceptance": "No document says to start at RF-001, says no remote or licence exists, or calls tagging pending while tag v0.1.0 exists; the plan checks pass.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-262",

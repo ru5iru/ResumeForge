@@ -3,11 +3,11 @@
 **Release Target:** MVP (`v0.1.0` candidate, Phase 0–9)
 **Checklist Task:** `RF-154`
 **Date:** `2026-12-10` (Post-audit note added `2026-12-12` in `RF-190`)
-**Overall MVP Readiness Status:** **HISTORICAL MVP BASELINE — SUPERSEDED BY POST-AUDIT FIX PLAN (`RF-187`–`RF-239`)** before public release tagging (`RF-155`).
+**Overall MVP Readiness Status:** **HISTORICAL MVP BASELINE — SUPERSEDED BY THE POST-AUDIT FIX PLAN (`RF-187`–`RF-239`).** Release tagging (`RF-155`) is done: the annotated tag `v0.1.0` exists on the remote.
 
 > **Current status:** Sections below are dated records. Phase 22 (`RF-245`–`RF-260`) is complete and the `RF-259` deployed-site release gate passed against `https://ru5iru.github.io/ResumeForge/` (`0071242`) on `2026-12-18` with all owner waiver decisions recorded (see Section 11).
 
-> **Post-Audit Status Update (`RF-190`):** Three production-build audits on `2026-12-11` found that while module-level tests passed, several capabilities were not yet wired into the live browser UI (BusyTeX WASM compilation, Service Worker registration/precaching, update banner, single-resume backup UI, and automatic editor autosave). See [docs/AUDIT_FIX_PLAN.md](AUDIT_FIX_PLAN.md) (`RF-187`–`RF-239`) for the active fix plan. Do not tag a public release until the post-audit sign-off tasks (`RF-214`, `RF-228`, `RF-239`) are complete.
+> **Post-Audit Status Update (`RF-190`):** Three production-build audits on `2026-12-11` found that while module-level tests passed, several capabilities were not yet wired into the live browser UI (BusyTeX WASM compilation, Service Worker registration/precaching, update banner, single-resume backup UI, and automatic editor autosave). See [docs/AUDIT_FIX_PLAN.md](AUDIT_FIX_PLAN.md) (`RF-187`–`RF-239`) for the active fix plan. Those sign-off tasks (`RF-214`, `RF-228`, `RF-239`) were completed before `v0.1.0` was tagged.
 
 ---
 
@@ -22,7 +22,7 @@
 - **Phase 6 · Browser Compiler & Source Workspace (`RF-099`–`RF-115`):** `DONE`
 - **Phase 7 · ATS Readability Validation (`RF-116`–`RF-129`):** `DONE`
 - **Phase 8 · Backup, Privacy & PWA Offline (`RF-130`–`RF-144`):** `DONE`
-- **Phase 9 · Release Hardening (`RF-145`–`RF-154`):** `DONE` (`RF-155` Tag release is the sole remaining release-execution step)
+- **Phase 9 · Release Hardening (`RF-145`–`RF-154`):** `DONE` (`RF-155` Tag release is done; tag `v0.1.0` exists)
 - **Phase 10 · Optional Native Packaging (`RF-156`–`RF-159`):** Post-MVP optional (not blocking MVP release)
 - **Phase 11 · Live Feature Wiring & Full-Feature QA (`RF-161`–`RF-170`):** `DONE`
 - **Phase 12 · Exhaustive Interaction, Negative-Path, and Defect-Fix Verification (`RF-171`–`RF-185`):** `DONE` (theme switcher wired, `PdfViewer` canvas render-loop fixed & pixel-verified, `ContactForm`/`SummaryForm` conflict-reload staleness fixed, 38+ Chromium E2E tests green)
@@ -71,7 +71,7 @@
 - [x] Zero pending blocking MVP tasks (`RF-001`–`RF-154` and `RF-160` complete).
 - [x] License owner sign-off recorded in `docs/adr/0004-compiler-licensing.md` and `THIRD_PARTY_NOTICES.md`.
 - [x] Local verification (`npm run check` + task-record validator) green on release candidate branch.
-- [ ] PR merged with green GitHub Actions CI on `main` (required before executing `RF-155 — Tag release`).
+- [x] PR merged with green GitHub Actions CI on `main` (required before `RF-155 — Tag release`); tag `v0.1.0` was then created (`RF-155`).
 
 ---
 
@@ -88,7 +88,7 @@
 
 ## 7. Post-Audit Sign-Off (`RF-214`, 2026-12-14)
 
-Covers `RF-187`–`RF-213`. Release tagging stays blocked until `RF-228` and `RF-239` are also complete.
+Covers `RF-187`–`RF-213`. (Historical: tagging waited for `RF-228` and `RF-239`, both now done.)
 
 | Check | Status | Evidence |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Covers `RF-187`–`RF-213`. Release tagging stays blocked until `RF-228` and `RF
 
 ## 8. Human Worst-Case Sign-Off (`RF-228`, 2026-12-15)
 
-Covers Phase 19 (`RF-215`–`RF-227`). Release tagging stays blocked until `RF-239` (Phase 20 sign-off) is also complete.
+Covers Phase 19 (`RF-215`–`RF-227`). (Historical: tagging waited for `RF-239`, now done.)
 
 | Scenario | Automated CI Spec | Manual Repetition Checklist |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Covers Phase 19 (`RF-215`–`RF-227`). Release tagging stays blocked until `RF-2
 
 ## 9. Third-Audit Sign-Off (`RF-239`, 2026-12-16)
 
-Covers Phase 20 (`RF-229`–`RF-238`). All post-audit fix-plan sign-off tasks (`RF-214`, `RF-228`, `RF-239`) are now complete on the candidate branch; public release tagging (`RF-155`) awaits PR review, green CI on `main`, and final deployment verification.
+Covers Phase 20 (`RF-229`–`RF-238`). All post-audit fix-plan sign-off tasks (`RF-214`, `RF-228`, `RF-239`) are now complete on the candidate branch; public release tagging (`RF-155`) followed once the PRs were reviewed and green CI on `main` and deployment verification were in place; the tag `v0.1.0` now exists.
 
 | Scenario | Automated CI Spec | Manual Repetition Checklist |
 | --- | --- | --- |
