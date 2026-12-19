@@ -2893,7 +2893,7 @@
     ],
     "deliverable": "Stop the fallback textarea and the CodeMirror content element from being exposed under the same role and name at the same time.",
     "acceptance": "`e2e/rf246-preserve-custom-latex.spec.ts` passes 100 consecutive runs under CPU throttling, and the editor panel never exposes two matching textboxes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-264",

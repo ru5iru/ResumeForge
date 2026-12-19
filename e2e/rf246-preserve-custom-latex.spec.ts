@@ -17,6 +17,12 @@ async function editCustomSource(page: Page) {
 const confirm = (page: Page) => page.getByRole('dialog', { name: 'Replace your custom LaTeX?' });
 
 test.describe('RF-246: custom LaTeX is confirmed and preserved', () => {
+  // RF-263: slow the CPU down so a duplicate editor control during loading would show up reliably.
+  test.beforeEach(async ({ page, context }) => {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  });
+
   test('Cancel keeps the source', async ({ page }) => {
     const { workspace, editor } = await editCustomSource(page);
     await workspace.getByRole('button', { name: 'Return to generated mode' }).first().click();
