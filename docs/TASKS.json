@@ -2882,7 +2882,7 @@
     ],
     "deliverable": "Make a mouse click on Save work after a field error appears on blur, in every structured form.",
     "acceptance": "A Playwright test that focuses an invalid field and then presses and releases the mouse on Save (real coordinates, no Enter key) fails on current main and passes after the fix, for Contact, Summary and Experience.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-263",

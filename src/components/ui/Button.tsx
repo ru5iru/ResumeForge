@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, Ref } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
 import { cn } from './cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -36,9 +36,21 @@ export function Button({
   className,
   children,
   ref,
+  onMouseDown,
   ...rest
 }: ButtonProps) {
   const isDisabled = Boolean(disabled || loading);
+
+  // RF-262: pressing a submit button normally blurs the focused field first. A blur error that
+  // appears at that moment pushes the button down before the mouse is released, and the browser
+  // then drops the click. Keeping focus in the field until the click completes avoids the layout
+  // shift; submitting still validates the whole form and focuses the first invalid field.
+  const handleMouseDown = (event: MouseEvent<HTMLButtonElement>) => {
+    onMouseDown?.(event);
+    if (type === 'submit' && !event.defaultPrevented) {
+      event.preventDefault();
+    }
+  };
 
   return (
     <button
@@ -46,6 +58,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      onMouseDown={handleMouseDown}
       className={cn(
         'rf-interactive inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
