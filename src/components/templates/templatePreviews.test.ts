@@ -12,7 +12,7 @@ import { createSampleResume } from '../dashboard/createSampleResume';
 import { createDatabase } from '../../modules/storage/db';
 import { createResumeRepository } from '../../modules/storage/resumeRepository';
 
-const MAX_PREVIEW_BYTES_EACH = 40_000;
+const MAX_PREVIEW_BYTES_EACH = 13_000;
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
 
 const pngs = import.meta.glob<string>('../../../public/template-previews/*.png', {

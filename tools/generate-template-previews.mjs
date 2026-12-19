@@ -1,37 +1,71 @@
 #!/usr/bin/env node
 /**
- * Generates the template gallery thumbnails from REAL compiled output (RF-211).
+ * Generates the template gallery thumbnails from REAL compiled output (RF-211, RF-266, RF-267).
  *
- * For every template it opens the built-in sample resume in the running app, selects the
- * template, compiles it with the offline BusyTeX engine, exports the PDF exactly as a person
- * would, rasterises page 1 with `pdftoppm`, and writes `public/template-previews/<id>.png`
- * plus `manifest.json`. The manifest records a SHA-256 of the LaTeX source each thumbnail came
- * from; `src/components/templates/templatePreviews.test.ts` fails when a template changes and
- * its thumbnail was not regenerated.
+ * For every registered template in `defaultTemplateRegistry`, it opens the built-in sample
+ * resume in Chromium, selects the template, compiles it with the local BusyTeX WebAssembly
+ * engine, exports the PDF, rasterises page 1 via `pdfjs-dist` at 3× supersampled width
+ * (1260 px) box-filtered down to 420 px, and encodes a deterministic 4-bit (16-colour)
+ * indexed PNG (`<= 13,000 B`) plus `public/template-previews/manifest.json`.
  *
- * Prerequisites: `npm run stage:compiler`, `npm run dev` (or any server) and poppler's
- * `pdftoppm` plus ImageMagick `convert` on PATH.
+ * Zero external CLI dependencies (`pdftoppm` and ImageMagick are not required).
+ * If `BASE_URL` is not already reachable, a temporary local Vite dev server is started
+ * automatically and stopped on exit.
  *
- *   BASE_URL=http://127.0.0.1:4173 node tools/generate-template-previews.mjs
- *
- * Set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to use an already installed Chromium.
+ *   node tools/generate-template-previews.mjs
  */
 /* global document, indexedDB -- used inside page.evaluate callbacks, which run in the browser */
-import { execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { encodeQuantized4BitPng } from './quantizedPngEncoder.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'public', 'template-previews');
-const BASE_URL = (process.env.BASE_URL ?? 'http://127.0.0.1:4173').replace(/\/$/, '');
+const DEFAULT_PORT = 4178;
+const BASE_URL = (process.env.BASE_URL ?? `http://127.0.0.1:${DEFAULT_PORT}`).replace(/\/$/, '');
 const THUMB_WIDTH = 420;
+const SUPERSAMPLE = 3;
+const MAX_PREVIEW_BYTES = 13_000;
+
+async function isReachable(url) {
+  try {
+    const res = await fetch(url);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function ensureDevServer(baseUrl) {
+  if (await isReachable(baseUrl)) {
+    return null;
+  }
+  const parsed = new URL(baseUrl);
+  const port = parsed.port || String(DEFAULT_PORT);
+  const child = spawn(
+    process.execPath,
+    ['./node_modules/vite/bin/vite.js', '--host', parsed.hostname, '--port', port, '--strictPort'],
+    { cwd: ROOT, stdio: 'pipe' },
+  );
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    if (await isReachable(baseUrl)) {
+      return child;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  child.kill();
+  throw new Error(`Timed out waiting for Vite server at ${baseUrl}`);
+}
 
 mkdirSync(OUT_DIR, { recursive: true });
 const work = mkdtempSync(path.join(tmpdir(), 'rf-previews-'));
+const spawnedServer = await ensureDevServer(BASE_URL);
 const launchOptions = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
   ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
   : {};
@@ -48,7 +82,26 @@ try {
   });
   await discoveryContext.close();
 
+  const onlyFilter = process.env.ONLY_TEMPLATES
+    ? new Set(
+        process.env.ONLY_TEMPLATES.split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+    : null;
+  let existingManifest = null;
+  try {
+    existingManifest = JSON.parse(readFileSync(path.join(OUT_DIR, 'manifest.json'), 'utf8'));
+  } catch {
+    existingManifest = null;
+  }
+
   for (const id of templateIds) {
+    if (onlyFilter && !onlyFilter.has(id) && existingManifest?.templates?.[id]) {
+      manifest.templates[id] = existingManifest.templates[id];
+      continue;
+    }
+
     const context = await browser.newContext({ acceptDownloads: true });
     const page = await context.newPage();
     await page.goto(`${BASE_URL}/#/`);
@@ -75,58 +128,126 @@ try {
     const download = await downloadPromise;
     const pdfPath = path.join(work, `${id}.pdf`);
     await download.saveAs(pdfPath);
+    const pdfBytes = readFileSync(pdfPath);
 
-    // Hash of the exact LaTeX source this PDF was compiled from.
-    const latexSha256 = await page.evaluate(async (templateId) => {
-      const { defaultTemplateRegistry } = await import('/src/modules/templates/index.ts');
-      const db = await new Promise((resolve, reject) => {
-        const open = indexedDB.open('resumeforge');
-        open.onsuccess = () => resolve(open.result);
-        open.onerror = () => reject(open.error);
-      });
-      const documents = await new Promise((resolve, reject) => {
-        const req = db.transaction('resumes').objectStore('resumes').getAll();
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      db.close();
-      const found = defaultTemplateRegistry.get(templateId);
-      if (!found.ok) throw new Error(found.error.message);
-      const source = found.template.render(documents[0]).source;
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
-      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    }, id);
+    // Compute exact LaTeX SHA-256 and rasterise page 1 at 3x supersampled resolution -> 420px
+    const { latexSha256, width, height, rgbaArray } = await page.evaluate(
+      async ({ templateId, pdfByteList, thumbWidth, supersample }) => {
+        const { defaultTemplateRegistry } = await import('/src/modules/templates/index.ts');
+        const { loadPdfJsWithWorker } = await import('/src/modules/validation/pdfjsLoader.ts');
+
+        const db = await new Promise((resolve, reject) => {
+          const open = indexedDB.open('resumeforge');
+          open.onsuccess = () => resolve(open.result);
+          open.onerror = () => reject(open.error);
+        });
+        const documents = await new Promise((resolve, reject) => {
+          const req = db.transaction('resumes').objectStore('resumes').getAll();
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+
+        const found = defaultTemplateRegistry.get(templateId);
+        if (!found.ok) throw new Error(found.error.message);
+        const source = found.template.render({
+          ...documents[0],
+          layout: { ...documents[0].layout, templateId },
+        }).source;
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+        const shaHex = [...new Uint8Array(digest)]
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+
+        const { pdfjs, worker } = await loadPdfJsWithWorker();
+        const loadingTask = pdfjs.getDocument({
+          data: new Uint8Array(pdfByteList),
+          ...(worker ? { worker } : {}),
+        });
+        try {
+          const pdfDoc = await loadingTask.promise;
+          const page1 = await pdfDoc.getPage(1);
+          const baseViewport = page1.getViewport({ scale: 1 });
+          const targetHeight = Math.round((baseViewport.height * thumbWidth) / baseViewport.width);
+          const hiWidth = thumbWidth * supersample;
+          const hiHeight = targetHeight * supersample;
+          const renderScale = hiWidth / baseViewport.width;
+          const hiViewport = page1.getViewport({ scale: renderScale });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = hiWidth;
+          canvas.height = hiHeight;
+          const ctx = canvas.getContext('2d', { alpha: false });
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, hiWidth, hiHeight);
+          await page1.render({ canvasContext: ctx, viewport: hiViewport, canvas }).promise;
+
+          const hiData = ctx.getImageData(0, 0, hiWidth, hiHeight).data;
+          const out = new Uint8Array(thumbWidth * targetHeight * 4);
+          const area = supersample * supersample;
+          for (let y = 0; y < targetHeight; y += 1) {
+            for (let x = 0; x < thumbWidth; x += 1) {
+              let sumR = 0;
+              let sumG = 0;
+              let sumB = 0;
+              for (let sy = 0; sy < supersample; sy += 1) {
+                const rowBase = ((y * supersample + sy) * hiWidth + x * supersample) * 4;
+                for (let sx = 0; sx < supersample; sx += 1) {
+                  const p = rowBase + sx * 4;
+                  sumR += hiData[p];
+                  sumG += hiData[p + 1];
+                  sumB += hiData[p + 2];
+                }
+              }
+              const dst = (y * thumbWidth + x) * 4;
+              out[dst] = Math.round(sumR / area);
+              out[dst + 1] = Math.round(sumG / area);
+              out[dst + 2] = Math.round(sumB / area);
+              out[dst + 3] = 255;
+            }
+          }
+
+          return {
+            latexSha256: shaHex,
+            width: thumbWidth,
+            height: targetHeight,
+            rgbaArray: Array.from(out),
+          };
+        } finally {
+          await loadingTask.destroy();
+          worker?.destroy();
+        }
+      },
+      {
+        templateId: id,
+        pdfByteList: Array.from(pdfBytes),
+        thumbWidth: THUMB_WIDTH,
+        supersample: SUPERSAMPLE,
+      },
+    );
     await context.close();
 
-    const prefix = path.join(work, id);
-    execFileSync('pdftoppm', [
-      '-png',
-      '-r',
-      '110',
-      '-f',
-      '1',
-      '-l',
-      '1',
-      '-singlefile',
-      pdfPath,
-      prefix,
-    ]);
-    const png = path.join(OUT_DIR, `${id}.png`);
-    execFileSync('convert', [
-      `${prefix}.png`,
-      '-resize',
-      `${THUMB_WIDTH}x`,
-      '-colors',
-      '24',
-      '-strip',
-      png,
-    ]);
-    const pdfSha256 = createHash('sha256').update(readFileSync(pdfPath)).digest('hex');
+    const pngBytes = encodeQuantized4BitPng({
+      width,
+      height,
+      rgba: Uint8Array.from(rgbaArray),
+    });
+    if (pngBytes.length > MAX_PREVIEW_BYTES) {
+      throw new Error(
+        `Preview ${id}.png is ${pngBytes.length} B, exceeding MAX_PREVIEW_BYTES (${MAX_PREVIEW_BYTES} B)`,
+      );
+    }
+
+    const pngPath = path.join(OUT_DIR, `${id}.png`);
+    writeFileSync(pngPath, pngBytes);
+    const pdfSha256 = createHash('sha256').update(pdfBytes).digest('hex');
     manifest.templates[id] = { file: `${id}.png`, latexSha256, pdfSha256, width: THUMB_WIDTH };
-    console.log(`${id}: ${readFileSync(png).length} bytes`);
+    console.log(`${id}: ${pngBytes.length} bytes (${width}x${height})`);
   }
+
   writeFileSync(path.join(OUT_DIR, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 } finally {
   await browser.close();
+  spawnedServer?.kill();
   rmSync(work, { recursive: true, force: true });
 }

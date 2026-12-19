@@ -2937,7 +2937,7 @@
     ],
     "deliverable": "Re-encode the thumbnails (colour-quantised PNG, same 420 px width) so seven templates fit under `maxTemplatePreviewsTotalBytes`.",
     "acceptance": "Each preview is no larger than 13,000 B, the generator output is deterministic, all manifest hashes are updated, and the total is within the 98,304 B budget. [Owner decision] only if the images cannot stay legible at that size.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-268",
