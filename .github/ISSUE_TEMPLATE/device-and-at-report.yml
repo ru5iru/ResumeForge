@@ -1,0 +1,64 @@
+name: Device & Screen-Reader Pass Report
+description: Report real-device, browser, forced-colours, or screen-reader verification results using synthetic data only.
+title: '[Device/AT Pass] <Device / OS / Browser / AT>'
+labels: ['accessibility', 'qa']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow `docs/DEVICE_AND_AT_PASS.md` to run Scripts A–F.
+        **Important:** Use synthetic data only (e.g. `Jordan Taylor`, `jordan.taylor@example.invalid`). Do not include real personal resume details.
+
+  - type: checkboxes
+    id: synthetic-data-confirm
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I confirm this report and any attached screenshots/logs contain synthetic data only (no real personal information).
+          required: true
+
+  - type: input
+    id: device-os
+    attributes:
+      label: Device and OS version
+      placeholder: 'e.g. iPhone 14 / iOS 18.2, or Dell XPS / Windows 11 24H2'
+    validations:
+      required: true
+
+  - type: input
+    id: browser-at
+    attributes:
+      label: Browser and Assistive Technology version
+      placeholder: 'e.g. Safari 18.2 + VoiceOver, or Firefox 134 + NVDA 2024.4 + Forced Colours'
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: ResumeForge URL and commit / version
+      placeholder: 'e.g. https://ru5iru.github.io/ResumeForge/ @ d9373e7'
+    validations:
+      required: true
+
+  - type: textarea
+    id: script-results
+    attributes:
+      label: Script A–F results (PASS / FAIL / BLOCKED)
+      value: |
+        - Script A (Onboarding, landmarks, keyboard/AT nav): PASS / FAIL
+        - Script B (Editor, validation focus, undo, autosave): PASS / FAIL
+        - Script C (Templates, Design tab, Forced Colours): PASS / FAIL
+        - Script D (Compiler download, PDF compile, exports): PASS / FAIL
+        - Script E (Import review & Backup/Restore): PASS / FAIL
+        - Script F (Offline reload & PWA install): PASS / FAIL
+    validations:
+      required: true
+
+  - type: textarea
+    id: defects
+    attributes:
+      label: Defects, unexpected announcements, or reproduction steps
+      placeholder: 'Describe any failure with exact steps, expected vs actual output, and sanitized screen-reader announcements.'
+    validations:
+      required: false

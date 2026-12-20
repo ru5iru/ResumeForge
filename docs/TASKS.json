@@ -3294,7 +3294,7 @@
     ],
     "deliverable": "Write `docs/DEVICE_AND_AT_PASS.md` (scripts, versions, evidence format), a GitHub issue template for device reports using synthetic data, and a short spike on automating NVDA and VoiceOver with Guidepup.",
     "acceptance": "A tester can follow the script without help; the spike records whether Guidepup can run in this project's CI and what it cannot cover; [Owner decision] on any paid cloud-device service or accounts.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-300",
