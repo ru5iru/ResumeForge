@@ -496,9 +496,9 @@ export function SettingsWorkspace() {
                 data-slot="storage-resume-version-row"
                 className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted/40 px-3 py-2 text-xs"
               >
-                <div>
+                <div className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                   <strong className="font-medium text-text">{row.title}</strong>
-                  <span className="ml-2 text-text-secondary">
+                  <span className="ml-2 whitespace-nowrap text-text-secondary">
                     {row.versionCount} {row.versionCount === 1 ? 'version' : 'versions'}
                   </span>
                 </div>

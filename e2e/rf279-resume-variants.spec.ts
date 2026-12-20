@@ -12,7 +12,7 @@ test.describe('RF-279: Light resume variants on Dashboard', () => {
     ).toBeVisible();
 
     await page.goto('/#/');
-    await page.getByRole('button', { name: 'Duplicate Base Engineering CV as variant' }).click();
+    await page.getByRole('button', { name: 'Create variant of Base Engineering CV' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Created variant/i })).toBeVisible();
 
     // Variant card shows variant badge grouped under parent

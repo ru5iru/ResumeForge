@@ -12,10 +12,11 @@ test.describe('RF-247: a blank name never prints the resume title', () => {
       await page.getByRole('button', { name: 'Create blank resume' }).click();
       await expect(page).toHaveURL(/#\/editor\/.+$/);
       await page.getByRole('tab', { name: 'Design' }).click();
-      await page
+      const templateButton = page
         .getByRole('group', { name: 'Select resume template' })
-        .getByRole('button', { name: template })
-        .click();
+        .getByRole('button', { name: template });
+      await templateButton.click();
+      await expect(templateButton).toHaveAttribute('aria-pressed', 'true');
       await page.getByRole('button', { name: 'Compile PDF' }).click();
       await page.getByRole('button', { name: /anyway/i }).click();
       await expect(page.locator('[data-slot="pdf-preview-canvas"], canvas').first()).toBeVisible({

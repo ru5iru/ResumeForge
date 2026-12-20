@@ -415,11 +415,11 @@ function LoadedResumeList({
                     <Button
                       variant="secondary"
                       size="sm"
-                      aria-label={`Duplicate ${resume.title} as variant`}
+                      aria-label={`Create variant of ${resume.title}`}
                       disabled={duplicatingId !== null}
                       onClick={() => onDuplicateAsVariant(resume)}
                     >
-                      Duplicate as variant
+                      Create variant
                     </Button>
                   ) : null}
                   {onRequestRename ? (
