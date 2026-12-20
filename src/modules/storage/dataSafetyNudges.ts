@@ -1,4 +1,4 @@
-import { requestPersistentStorage, type StorageManagerLike } from './quotaRecovery';
+import type { StorageManagerLike } from './quotaRecovery';
 
 export const BACKUP_REMINDER_DAYS = 30;
 export const LAST_BACKUP_AT_KEY = 'resumeforge:lastBackupAt';
@@ -166,5 +166,17 @@ export async function ensurePersistentStorageRequestedOnce(
     }
   }
 
-  return requestPersistentStorage(storageManager);
+  const mgr =
+    storageManager ??
+    (typeof navigator !== 'undefined'
+      ? (navigator.storage as StorageManagerLike | undefined)
+      : undefined);
+  if (!mgr || typeof mgr.persist !== 'function') {
+    return null;
+  }
+  try {
+    return await mgr.persist();
+  } catch {
+    return null;
+  }
 }
