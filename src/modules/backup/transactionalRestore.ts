@@ -1,5 +1,10 @@
 import { hasValidPdfHeader } from '../compiler';
-import { resumeDocumentSchema, sourceOverrideSchema, versionSnapshotSchema } from '../core';
+import {
+  resumeDocumentSchema,
+  sourceOverrideSchema,
+  versionSnapshotSchema,
+  type ResumeDocument,
+} from '../core';
 import {
   DB_SCHEMA_VERSION,
   getDefaultDatabase,
@@ -95,6 +100,17 @@ function validateBackupRowsBeforeWrite(
   return null;
 }
 
+function sanitizeVariantLink(
+  resume: ResumeDocument,
+  validParentIds: ReadonlySet<string>,
+): ResumeDocument {
+  const copy = structuredClone(resume);
+  if (copy.variantOf && (!validParentIds.has(copy.variantOf) || copy.variantOf === copy.id)) {
+    delete (copy as { variantOf?: string }).variantOf;
+  }
+  return copy;
+}
+
 /**
  * Validates every incoming row up front, then executes an atomic single-transaction
  * restore across all ResumeForge IndexedDB stores. Any validation error or
@@ -159,8 +175,9 @@ export async function executeTransactionalRestore(
           await target.drafts.clear();
           await target.preferences.clear();
 
+          const replaceValidIds = new Set<string>(resumes.map((r) => r.id));
           for (const resume of resumes) {
-            await target.resumes.put(structuredClone(resume));
+            await target.resumes.put(sanitizeVariantLink(resume, replaceValidIds));
             resumesWritten += 1;
           }
           for (const override of sourceOverrides) {
@@ -183,6 +200,7 @@ export async function executeTransactionalRestore(
           const existingIds = new Set<string>(
             (await target.resumes.toArray()).map((existing) => existing.id),
           );
+          const resultingIds = new Set<string>([...existingIds, ...resumes.map((r) => r.id)]);
           const skippedResumeIds = new Set<string>();
 
           for (const resume of resumes) {
@@ -190,7 +208,7 @@ export async function executeTransactionalRestore(
               resumesSkipped += 1;
               skippedResumeIds.add(resume.id);
             } else {
-              await target.resumes.put(structuredClone(resume));
+              await target.resumes.put(sanitizeVariantLink(resume, resultingIds));
               resumesWritten += 1;
             }
           }
@@ -234,13 +252,17 @@ export async function executeTransactionalRestore(
           }
         } else {
           // merge-overwrite-conflicts
+          const existingIds = new Set<string>(
+            (await target.resumes.toArray()).map((existing) => existing.id),
+          );
+          const resultingIds = new Set<string>([...existingIds, ...resumes.map((r) => r.id)]);
           for (const resume of resumes) {
             // An overwritten resume must match the backup, so local custom LaTeX, drafts
             // and compiled PDFs of the replaced copy go with it (RF-254).
             await target.sourceOverrides.delete(resume.id);
             await target.drafts.delete(resume.id);
             await target.artifacts.where('resumeId').equals(resume.id).delete();
-            await target.resumes.put(structuredClone(resume));
+            await target.resumes.put(sanitizeVariantLink(resume, resultingIds));
             resumesWritten += 1;
           }
           for (const override of sourceOverrides) {

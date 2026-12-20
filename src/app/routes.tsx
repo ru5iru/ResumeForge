@@ -144,6 +144,23 @@ function DashboardPage() {
     }
   }
 
+  async function handleDuplicateAsVariant(resume: ResumeDocument) {
+    if (duplicatingId !== null) {
+      return;
+    }
+    setDuplicatingId(resume.id);
+    setActionError(null);
+    setActionStatus(null);
+    const result = await resumeRepository.duplicate(resume.id, { asVariant: true });
+    setDuplicatingId(null);
+    if (result.ok) {
+      setActionStatus(`Created variant: ${result.value.title}`);
+      await loadResumes();
+    } else {
+      setActionError(result.error.message);
+    }
+  }
+
   async function handleExportBackup(resume: ResumeDocument) {
     if (exportingId !== null) {
       return;
@@ -273,6 +290,7 @@ function DashboardPage() {
         onRetry={() => void loadResumes()}
         duplicatingId={duplicatingId}
         onDuplicate={(resume) => void handleDuplicate(resume)}
+        onDuplicateAsVariant={(resume) => void handleDuplicateAsVariant(resume)}
         onRequestDelete={(resume) => {
           setDeleteError(null);
           setDeleteTarget(resume);

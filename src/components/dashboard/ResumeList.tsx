@@ -21,6 +21,7 @@ export interface ResumeListProps {
   readonly onRetry?: (() => void) | undefined;
   readonly duplicatingId?: string | null | undefined;
   readonly onDuplicate?: ((resume: ResumeDocument) => void) | undefined;
+  readonly onDuplicateAsVariant?: ((resume: ResumeDocument) => void) | undefined;
   readonly onRequestDelete?: ((resume: ResumeDocument) => void) | undefined;
   readonly onRequestRename?: ((resume: ResumeDocument) => void) | undefined;
   readonly onExportBackup?: ((resume: ResumeDocument) => void) | undefined;
@@ -42,6 +43,7 @@ export function ResumeList({
   onRetry,
   duplicatingId = null,
   onDuplicate,
+  onDuplicateAsVariant,
   onRequestDelete,
   onRequestRename,
   onExportBackup,
@@ -97,6 +99,7 @@ export function ResumeList({
       resumes={resumes}
       duplicatingId={duplicatingId}
       onDuplicate={onDuplicate}
+      onDuplicateAsVariant={onDuplicateAsVariant}
       onRequestDelete={onRequestDelete}
       onRequestRename={onRequestRename}
       onExportBackup={onExportBackup}
@@ -118,6 +121,7 @@ type LoadedResumeListProps = Pick<
   | 'resumes'
   | 'duplicatingId'
   | 'onDuplicate'
+  | 'onDuplicateAsVariant'
   | 'onRequestDelete'
   | 'onRequestRename'
   | 'onExportBackup'
@@ -136,6 +140,7 @@ function LoadedResumeList({
   resumes,
   duplicatingId = null,
   onDuplicate,
+  onDuplicateAsVariant,
   onRequestDelete,
   onRequestRename,
   onExportBackup,
@@ -158,6 +163,27 @@ function LoadedResumeList({
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ResumeSortKey>('updated-desc');
   const sorted = filterAndSortResumes(resumes, query, sort);
+  const visibleIds = new Set(sorted.map((r) => r.id));
+  const titleById = new Map(sorted.map((r) => [r.id, r.title] as const));
+  const variantsByParent = new Map<string, ResumeDocument[]>();
+  const topLevel: ResumeDocument[] = [];
+  for (const r of sorted) {
+    if (r.variantOf && visibleIds.has(r.variantOf)) {
+      const list = variantsByParent.get(r.variantOf) ?? [];
+      list.push(r);
+      variantsByParent.set(r.variantOf, list);
+    } else {
+      topLevel.push(r);
+    }
+  }
+  const grouped: ResumeDocument[] = [];
+  for (const r of topLevel) {
+    grouped.push(r);
+    const children = variantsByParent.get(r.id);
+    if (children) {
+      grouped.push(...children);
+    }
+  }
   const showFilters = resumes.length >= MIN_RESUMES_FOR_FILTERING;
   const filtering = query.trim() !== '';
 
@@ -329,83 +355,111 @@ function LoadedResumeList({
           aria-label="Saved resumes"
           className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3"
         >
-          {sorted.map((resume) => (
-            <li
-              key={resume.id}
-              className="flex min-w-0 flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4"
-            >
-              <div>
-                <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
-                <p
-                  data-slot="resume-card-preview"
-                  className="mt-1.5 mb-0 line-clamp-2 text-xs text-text-secondary"
-                >
-                  {getResumeCardPreview(resume)}
-                </p>
-                <p className="rf-folio mt-2 mb-0">
-                  {resume.layout.templateId} template · {resume.layout.pageSize}
-                </p>
-                <p className="rf-folio mt-1 mb-0">
-                  Updated{' '}
-                  <time dateTime={resume.updatedAt}>{formatLocalTimestamp(resume.updatedAt)}</time>
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                <Link
-                  to={`${APP_ROUTES.editor}/${resume.id}`}
-                  className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                >
-                  Open editor
-                </Link>
-                {onDuplicate ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label={`Duplicate ${resume.title}`}
-                    loading={duplicatingId === resume.id}
-                    disabled={duplicatingId !== null && duplicatingId !== resume.id}
-                    onClick={() => onDuplicate(resume)}
+          {grouped.map((resume) => {
+            const isGroupedVariant = Boolean(resume.variantOf && visibleIds.has(resume.variantOf));
+            const parentTitle = resume.variantOf ? titleById.get(resume.variantOf) : undefined;
+            return (
+              <li
+                key={resume.id}
+                data-resume-id={resume.id}
+                {...(resume.variantOf ? { 'data-variant-of': resume.variantOf } : {})}
+                className={`flex min-w-0 flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4${isGroupedVariant ? ' border-l-4 border-l-accent/60' : ''}`}
+              >
+                <div>
+                  <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
+                  {isGroupedVariant ? (
+                    <p
+                      data-slot="resume-variant-badge"
+                      className="mt-1 mb-0 text-xs font-medium text-accent"
+                    >
+                      Variant{resume.variantLabel ? ` · ${resume.variantLabel}` : ''}
+                      {parentTitle ? ` of ${parentTitle}` : ''}
+                    </p>
+                  ) : null}
+                  <p
+                    data-slot="resume-card-preview"
+                    className="mt-1.5 mb-0 line-clamp-2 text-xs text-text-secondary"
                   >
-                    Duplicate
-                  </Button>
-                ) : null}
-                {onRequestRename ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label={`Rename ${resume.title}`}
-                    disabled={duplicatingId !== null}
-                    onClick={() => onRequestRename(resume)}
+                    {getResumeCardPreview(resume)}
+                  </p>
+                  <p className="rf-folio mt-2 mb-0">
+                    {resume.layout.templateId} template · {resume.layout.pageSize}
+                  </p>
+                  <p className="rf-folio mt-1 mb-0">
+                    Updated{' '}
+                    <time dateTime={resume.updatedAt}>
+                      {formatLocalTimestamp(resume.updatedAt)}
+                    </time>
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                  <Link
+                    to={`${APP_ROUTES.editor}/${resume.id}`}
+                    className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
-                    Rename
-                  </Button>
-                ) : null}
-                {onExportBackup ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label={`Export backup of ${resume.title}`}
-                    loading={exportingId === resume.id}
-                    disabled={exportingId !== null && exportingId !== resume.id}
-                    onClick={() => onExportBackup(resume)}
-                  >
-                    Export backup
-                  </Button>
-                ) : null}
-                {onRequestDelete ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`Delete ${resume.title}`}
-                    disabled={duplicatingId !== null}
-                    onClick={() => onRequestDelete(resume)}
-                  >
-                    Delete
-                  </Button>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                    Open editor
+                  </Link>
+                  {onDuplicate ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Duplicate ${resume.title}`}
+                      loading={duplicatingId === resume.id}
+                      disabled={duplicatingId !== null && duplicatingId !== resume.id}
+                      onClick={() => onDuplicate(resume)}
+                    >
+                      Duplicate
+                    </Button>
+                  ) : null}
+                  {onDuplicateAsVariant ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Duplicate ${resume.title} as variant`}
+                      disabled={duplicatingId !== null}
+                      onClick={() => onDuplicateAsVariant(resume)}
+                    >
+                      Duplicate as variant
+                    </Button>
+                  ) : null}
+                  {onRequestRename ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Rename ${resume.title}`}
+                      disabled={duplicatingId !== null}
+                      onClick={() => onRequestRename(resume)}
+                    >
+                      Rename
+                    </Button>
+                  ) : null}
+                  {onExportBackup ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Export backup of ${resume.title}`}
+                      loading={exportingId === resume.id}
+                      disabled={exportingId !== null && exportingId !== resume.id}
+                      onClick={() => onExportBackup(resume)}
+                    >
+                      Export backup
+                    </Button>
+                  ) : null}
+                  {onRequestDelete ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Delete ${resume.title}`}
+                      disabled={duplicatingId !== null}
+                      onClick={() => onRequestDelete(resume)}
+                    >
+                      Delete
+                    </Button>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

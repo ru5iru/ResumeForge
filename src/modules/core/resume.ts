@@ -87,6 +87,15 @@ export const resumeDocumentBaseSchema = z
     sectionOrder: z.array(sectionKeySchema),
     hiddenSections: z.array(sectionKeySchema).default([]),
     layout: layoutSettingsSchema,
+    variantOf: entityIdSchema.optional(),
+    variantLabel: z
+      .string()
+      .max(120, 'Variant label must be at most 120 characters')
+      .refine(
+        (v) => !CONTROL_CHAR_PATTERN.test(v),
+        'Variant label cannot contain control characters',
+      )
+      .optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {
