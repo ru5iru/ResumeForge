@@ -4,25 +4,31 @@
     "classic": {
       "file": "classic.png",
       "latexSha256": "b88898cb76ba56b3f677ca9d603e181125b04bad204630b29ec4eca8b4707abd",
-      "pdfSha256": "e5d77a663d59cf83a14cd3cbb3b1dff5d3addda0548bf6909a9a577fe48fbae1",
+      "pdfSha256": "18682d3d783c474010ef0ee74458903967ccd9993b882d37e81414783f3ea378",
       "width": 420
     },
     "modern": {
       "file": "modern.png",
       "latexSha256": "d5e3e1e3dd85e6186b1bc7cd380c8402783f8362ae4853e4489f94d3426ba03e",
-      "pdfSha256": "6e29782103e8213f21ba3c4aaced61aff8e78c9b664a9ef3c9a54df36bee62bb",
+      "pdfSha256": "e574385e09febe9bd1b1f92b937931e5e6acd4fa2ae1533fa35aa3335505f4cc",
       "width": 420
     },
     "professional": {
       "file": "professional.png",
       "latexSha256": "67ba88b9b37bc9e352367168aba327f552f392af03b7c3851558fb16f4df6b28",
-      "pdfSha256": "e71a53e42b95489fd61c4eb2fe7ea6292e00e31a94d69abd9a081abf6e18ac39",
+      "pdfSha256": "0673d8b6c5fccf26be502895c363b9335182fe5d92700ac4915f5eb56141e211",
       "width": 420
     },
     "academic": {
       "file": "academic.png",
       "latexSha256": "ea109a015e073e5213c0c33285dfb2622520cd2e2ea86deb88e6b14034f4dc2d",
-      "pdfSha256": "73f748bf8256e54b585450107cd9cdbd648579fec0d550629e3e05600d20f924",
+      "pdfSha256": "cbcfd13545b8e8e6a7baefa0cc052c23dfef3e6f1fb1ef675d0e6177f2410f21",
+      "width": 420
+    },
+    "compact": {
+      "file": "compact.png",
+      "latexSha256": "b703778baec511d51033ce079f8609e50ea802fd15eb6fc6ba5cb45961882012",
+      "pdfSha256": "5c211ce4117ded24ea8586e5f24193b887d0ec6a3b692a3c043103e2ecb32713",
       "width": 420
     }
   }

@@ -5,6 +5,7 @@ import {
   type TemplateId,
   type ValidationRuleResult,
 } from '../core';
+import { defaultTemplateRegistry, type TemplateRegistry } from '../templates';
 
 export const DATE_CONSISTENCY_RULE_ID = 'ats.date-consistency';
 export const PAGE_LENGTH_GUIDANCE_RULE_ID = 'ats.page-length';
@@ -92,6 +93,7 @@ export function evaluateDateConsistency(resume: ResumeDocument): DateConsistency
 export function evaluatePageLengthGuidance(
   pageCount: number,
   templateId: TemplateId = 'classic',
+  registry: TemplateRegistry = defaultTemplateRegistry,
 ): PageLengthEvaluation {
   if (!Number.isInteger(pageCount) || pageCount <= 0) {
     const ruleResult = validationRuleResultSchema.parse({
@@ -103,7 +105,9 @@ export function evaluatePageLengthGuidance(
     return { ruleResult, pageCount };
   }
 
-  const advisoryThreshold = templateId === 'academic' ? 5 : 3;
+  const found = registry.get(templateId);
+  const recommendedMaxPages = found.ok ? found.template.metadata.recommendedMaxPages : 2;
+  const advisoryThreshold = recommendedMaxPages + 1;
 
   if (pageCount < advisoryThreshold) {
     const ruleResult = validationRuleResultSchema.parse({

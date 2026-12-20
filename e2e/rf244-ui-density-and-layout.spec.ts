@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { TEMPLATE_IDS } from '../src/modules/core/layout';
 
 test.describe('RF-244: Phase 21 visual density, header hierarchy, and workspace layout', () => {
   test('desktop 1440x900: right-aligned theme toggle, proportional routes, above-the-fold editor & PDF preview, zero technical clutter', async ({
@@ -31,11 +32,11 @@ test.describe('RF-244: Phase 21 visual density, header hierarchy, and workspace 
     expect(createSectionBox).not.toBeNull();
     expect(createSectionBox!.width).toBeLessThanOrEqual(620);
 
-    // 3. Templates route: 4 cards side-by-side in one row on 1440px, zero v1.0.0/pdflatex clutter
+    // 3. Templates route: 4 cards side-by-side in first row on 1440px, zero v1.0.0/pdflatex clutter
     await page.goto('/#/templates');
     await expect(page.getByRole('heading', { level: 1, name: 'Templates' })).toBeVisible();
     const templateCards = page.locator('[data-slot="template-card"]');
-    await expect(templateCards).toHaveCount(4);
+    await expect(templateCards).toHaveCount(TEMPLATE_IDS.length);
     const firstCardBox = await templateCards.nth(0).boundingBox();
     const fourthCardBox = await templateCards.nth(3).boundingBox();
     expect(firstCardBox).not.toBeNull();

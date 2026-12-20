@@ -70,6 +70,24 @@ export const classicTemplate: ResumeTemplateDefinition = {
     engine: 'pdflatex',
     requiredPackages: CLASSIC_TEMPLATE_PACKAGES,
     singleColumn: true,
+    recommendedMaxPages: 2,
+    syntheticPreview: {
+      id: 'classic',
+      sampleName: 'Alex Example',
+      sampleRole: 'Staff Systems Engineer · Seattle, WA',
+      typographyNote: 'Centered serif header with clean horizontal rules',
+      sampleLines: [
+        'SUMMARY',
+        'EXPERIENCE — Northstar Systems (2022–Present)',
+        'EDUCATION — B.Sc.',
+      ],
+    },
+    specimenClasses: {
+      sheet: 'font-serif text-center',
+      name: 'text-sm font-medium text-text tracking-normal',
+      role: 'text-xs text-text-secondary border-b border-border-strong pb-2 mb-2',
+      list: 'text-left text-xs text-text-secondary space-y-1',
+    },
   },
   render: renderClassicTemplate,
 };

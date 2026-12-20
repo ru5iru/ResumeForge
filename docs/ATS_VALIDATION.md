@@ -13,6 +13,8 @@ Do not advertise a universal ATS score, guaranteed parsing or hiring rank. This 
 | ATS-07 | Duplicate text | unexpected repetitions warn; legitimate repetitions allowed |
 | ATS-08 | Layout | geometry hints for columns/overlap; uncertain result not assessed |
 | ATS-09 | Fonts | mapping/glyph evidence; embedding not assessed without reliable inspector |
-| ATS-10 | Dates/length | warn inconsistent dates/dense layout; page count descriptive, no mandatory one-page rule |
+| ATS-10 | Dates/length | warn inconsistent dates/dense layout; page count descriptive (`recommendedMaxPages` read from template metadata: 2 for Classic/Modern/Professional/Compact, 4 for Academic), no mandatory one-page rule |
+
+Built-in templates (`classic`, `modern`, `professional`, `academic`, `compact`) are all verified for single-column top-to-bottom reading order; inline-dated headings (`compact`) use a fixed `1em` gap (`\hspace{1em}`) rather than `\hfill` so company/location and date tokens neither merge nor trigger Poppler `pdftotext` multi-column reordering.
 
 PDF.js text items include positions and extraction order; compare expected anchors after Unicode NFC and whitespace normalization, preserving meaningful punctuation. Do not sort every page by position and then claim natural reading order; inspect native extraction sequence and geometry separately. Handle line wraps and hyphenation cautiously. Record missing/ambiguous matches. In custom mode, compare to canonical expected content with explicit divergence caveat; user may intentionally remove facts. Reports keyed to PDF hash, expected revision and rule version. Stale reports marked stale. Fixture tests include image-only, missing text, repeated legitimate content, shuffled order, Unicode and multi-page cases. Use Poppler extraction as independent cross-check, never as browser runtime dependency.

@@ -1,7 +1,6 @@
 import type { TemplateId } from '../../modules/core';
-import { defaultTemplateRegistry } from '../../modules/templates';
+import { defaultTemplateRegistry, type TemplateRegistry } from '../../modules/templates';
 import { Button, cn } from '../ui';
-import { SYNTHETIC_TEMPLATE_PREVIEWS } from './templateGalleryModel';
 import { TemplatePreview } from './TemplatePreview';
 
 export interface TemplateGalleryProps {
@@ -9,52 +8,19 @@ export interface TemplateGalleryProps {
   readonly hasCustomSourceOverride?: boolean;
   readonly busy?: boolean;
   readonly warningMessage?: string | null;
+  readonly registry?: TemplateRegistry;
   readonly onSelectTemplate: (templateId: TemplateId) => void | Promise<void>;
 }
-
-const SPECIMEN_STYLES: Record<
-  TemplateId,
-  {
-    readonly sheet: string;
-    readonly name: string;
-    readonly role: string;
-    readonly list: string;
-  }
-> = {
-  classic: {
-    sheet: 'font-serif text-center',
-    name: 'text-sm font-medium text-text tracking-normal',
-    role: 'text-xs text-text-secondary border-b border-border-strong pb-2 mb-2',
-    list: 'text-left text-xs text-text-secondary space-y-1',
-  },
-  modern: {
-    sheet: 'font-sans text-left',
-    name: 'text-sm font-medium text-accent',
-    role: 'text-xs text-text-secondary border-b border-accent/35 pb-2 mb-2',
-    list: 'text-xs text-text-secondary space-y-1',
-  },
-  professional: {
-    sheet: 'font-serif text-left',
-    name: 'text-sm font-medium tracking-wide text-text',
-    role: 'text-xs text-text-secondary border-b border-border-strong pb-2 mb-2',
-    list: 'text-xs text-text-secondary space-y-1 [font-variant-caps:small-caps]',
-  },
-  academic: {
-    sheet: 'font-serif text-left',
-    name: 'text-sm font-medium text-text',
-    role: 'text-xs text-text-secondary border-b border-border pb-2 mb-2',
-    list: 'text-xs text-text-secondary space-y-1 tabular-nums',
-  },
-};
 
 export function TemplateGallery({
   selectedTemplateId,
   hasCustomSourceOverride = false,
   busy = false,
   warningMessage = null,
+  registry = defaultTemplateRegistry,
   onSelectTemplate,
 }: TemplateGalleryProps) {
-  const templates = defaultTemplateRegistry.list();
+  const templates = registry.list();
 
   return (
     <div data-slot="template-gallery" className="flex flex-col gap-4">
@@ -81,8 +47,8 @@ export function TemplateGallery({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {templates.map((meta) => {
           const isSelected = meta.id === selectedTemplateId;
-          const preview = SYNTHETIC_TEMPLATE_PREVIEWS[meta.id];
-          const specimen = SPECIMEN_STYLES[meta.id];
+          const preview = meta.syntheticPreview;
+          const specimen = meta.specimenClasses;
 
           return (
             <article

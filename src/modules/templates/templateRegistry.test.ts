@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyResumeDocument } from '../core';
+import { createEmptyResumeDocument, TEMPLATE_IDS } from '../core';
+import { defaultTemplateRegistry } from './defaultRegistry';
 import { createTemplateRegistry, type ResumeTemplateDefinition } from './templateRegistry';
 
 const stubClassicTemplate: ResumeTemplateDefinition = {
@@ -11,6 +12,20 @@ const stubClassicTemplate: ResumeTemplateDefinition = {
     engine: 'pdflatex',
     requiredPackages: ['fontenc', 'inputenc', 'lmodern', 'geometry', 'hyperref'],
     singleColumn: true,
+    recommendedMaxPages: 2,
+    syntheticPreview: {
+      id: 'classic',
+      sampleName: 'Alex Example',
+      sampleRole: 'Engineer',
+      typographyNote: 'Serif header',
+      sampleLines: ['SUMMARY'],
+    },
+    specimenClasses: {
+      sheet: 'font-serif text-center',
+      name: 'text-sm',
+      role: 'text-xs',
+      list: 'text-xs',
+    },
   },
   render(doc) {
     return {
@@ -22,7 +37,10 @@ const stubClassicTemplate: ResumeTemplateDefinition = {
   },
 };
 
-describe('createTemplateRegistry (RF-090)', () => {
+describe('createTemplateRegistry (RF-090, RF-266)', () => {
+  it('registers every schema TEMPLATE_ID in defaultTemplateRegistry with no missing or extra ids', () => {
+    expect(defaultTemplateRegistry.list().map((meta) => meta.id)).toEqual([...TEMPLATE_IDS]);
+  });
   it('resolves registered templates with pinned semver version and engine requirements', () => {
     const registry = createTemplateRegistry([stubClassicTemplate]);
     expect(registry.list()).toEqual([stubClassicTemplate.metadata]);

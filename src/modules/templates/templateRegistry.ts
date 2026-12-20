@@ -1,7 +1,28 @@
 import { templateVersionSchema } from '../core';
-import type { ResumeDocument, TemplateId } from '../core';
+import type { ResumeDocument, SpacingMode, TemplateId } from '../core';
 
 export type TemplateEngine = 'pdflatex';
+
+export interface TemplateSpecimenClasses {
+  readonly sheet: string;
+  readonly name: string;
+  readonly role: string;
+  readonly list: string;
+}
+
+export interface TemplateSyntheticPreview {
+  readonly id: TemplateId;
+  readonly sampleName: string;
+  readonly sampleRole: string;
+  readonly typographyNote: string;
+  readonly sampleLines: readonly string[];
+}
+
+export interface TemplateDefaultLayout {
+  readonly fontSizePt: number;
+  readonly marginMm: number;
+  readonly spacing: SpacingMode;
+}
 
 export interface TemplateMetadata {
   readonly id: TemplateId;
@@ -11,6 +32,10 @@ export interface TemplateMetadata {
   readonly engine: TemplateEngine;
   readonly requiredPackages: readonly string[];
   readonly singleColumn: true;
+  readonly recommendedMaxPages: number;
+  readonly defaultLayout?: TemplateDefaultLayout | undefined;
+  readonly syntheticPreview: TemplateSyntheticPreview;
+  readonly specimenClasses: TemplateSpecimenClasses;
 }
 
 export interface RenderedLatexTemplate {

@@ -32,7 +32,27 @@ describe('bulletRenderer (RF-089)', () => {
 
   it('returns empty string when all bullets are empty or whitespace-only', () => {
     expect(renderLatexBulletList([])).toBe('');
+    expect(renderLatexBulletList([], { tight: true })).toBe('');
     expect(renderLatexBulletList([{ id: createId(), text: '   ' }, '\n\t'])).toBe('');
     expect(formatLatexBulletText('   \r\n  ')).toBe('');
+  });
+
+  it('emits core \\setlength list-spacing overrides (never enumitem) when tight=true', () => {
+    const tightLatex = renderLatexBulletList(
+      [
+        { id: createId(), text: 'Alpha bullet' },
+        { id: createId(), text: 'Beta bullet' },
+      ],
+      { tight: true },
+    );
+
+    expect(tightLatex).toContain('\\setlength{\\topsep}{1pt}\\setlength{\\partopsep}{0pt}');
+    expect(tightLatex).toContain(
+      '\\begin{itemize}\\setlength{\\itemsep}{1pt}\\setlength{\\parskip}{0pt}\\setlength{\\parsep}{0pt}',
+    );
+    expect(tightLatex).not.toContain('\\begin{itemize}[');
+    expect(tightLatex).toContain('  \\item Alpha bullet');
+    expect(tightLatex).toContain('  \\item Beta bullet');
+    expect(tightLatex.endsWith('\\end{itemize}}')).toBe(true);
   });
 });

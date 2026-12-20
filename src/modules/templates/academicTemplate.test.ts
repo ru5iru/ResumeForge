@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEMPLATE_IDS } from '../core';
 import { academicTemplate } from './academicTemplate';
 import { defaultTemplateRegistry } from './defaultRegistry';
 import { createSyntheticFullResumeFixture, EXPECTED_FIXTURE_ANCHORS } from './templateTestFixture';
@@ -26,14 +27,9 @@ describe('academicTemplate & defaultTemplateRegistry (RF-094)', () => {
     }
   });
 
-  it('registers all four built-in single-column templates in defaultTemplateRegistry', () => {
+  it('registers every built-in single-column template (schema TEMPLATE_IDS) in defaultTemplateRegistry', () => {
     const metadataList = defaultTemplateRegistry.list();
-    expect(metadataList.map((m) => m.id)).toEqual([
-      'classic',
-      'modern',
-      'professional',
-      'academic',
-    ]);
+    expect(metadataList.map((m) => m.id)).toEqual([...TEMPLATE_IDS]);
     for (const meta of metadataList) {
       expect(meta.singleColumn).toBe(true);
       expect(meta.engine).toBe('pdflatex');

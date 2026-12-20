@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { evaluateTemplateSelection, TemplateGallery } from '../../components/templates';
 import type { ResumeDocument, TemplateId } from '../../modules/core';
 import { useEditorStore } from '../../modules/editor';
+import { defaultTemplateRegistry } from '../../modules/templates';
 import { resumeRepository } from '../../modules/storage';
 import { loadLastOpenedResumeId, saveLastOpenedResumeId } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
@@ -126,9 +127,12 @@ export function TemplatesPage() {
         Templates
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Classic, Modern, Professional, and Academic single-column ATS-oriented LaTeX templates.
-        Selecting a template updates layout metadata only and never mutates resume facts or
-        overrides custom source silently.
+        {defaultTemplateRegistry
+          .list()
+          .map((meta) => meta.name)
+          .join(', ')}{' '}
+        — single-column ATS-oriented LaTeX templates. Selecting a template updates layout metadata
+        only and never mutates resume facts or overrides custom source silently.
       </p>
 
       <div

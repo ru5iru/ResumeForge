@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { BUILTIN_TEMPLATES } from '../src/modules/templates/defaultRegistry';
 
 test.describe('RF-247: a blank name never prints the resume title', () => {
-  for (const template of ['Classic', 'Modern', 'Professional', 'Academic']) {
+  for (const registered of BUILTIN_TEMPLATES) {
+    const template = registered.metadata.name;
     test(`${template}: an otherwise empty resume still compiles without the title`, async ({
       page,
     }) => {

@@ -2,21 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createMinimalSamplePdfBytes } from '../../components/preview';
 import { computeSha256Hex } from '../compiler';
 import { createEmptyResumeDocument, createId, type ResumeDocument } from '../core';
-import {
-  renderAcademicTemplate,
-  renderClassicTemplate,
-  renderModernTemplate,
-  renderProfessionalTemplate,
-} from '../templates';
+import { BUILTIN_TEMPLATES } from '../templates';
 import { extractPdfTextByPage } from './pdfTextExtractor';
 import { aggregateValidationReport } from './reportAggregator';
 
-const TEMPLATES = [
-  { id: 'classic' as const, render: renderClassicTemplate },
-  { id: 'modern' as const, render: renderModernTemplate },
-  { id: 'professional' as const, render: renderProfessionalTemplate },
-  { id: 'academic' as const, render: renderAcademicTemplate },
-];
+// Driven by BUILTIN_TEMPLATES (RF-266) so new templates enter PDF interop checks automatically.
 
 function makeInteropResume(): ResumeDocument {
   const base = createEmptyResumeDocument('PDF Interop Fixture');
@@ -99,13 +89,14 @@ function extractIndependentRawPdfText(pdfBytes: Uint8Array): {
   return { validStructure, extractedText: lines.join('\n') };
 }
 
-describe('PDF interoperability across all four templates (RF-151)', () => {
-  for (const template of TEMPLATES) {
-    it(`verifies ${template.id} template via browser PDF.js and independent raw PDF 1.4 parser`, async () => {
+describe('PDF interoperability across all registered templates (RF-151, RF-266)', () => {
+  for (const template of BUILTIN_TEMPLATES) {
+    const templateId = template.metadata.id;
+    it(`verifies ${templateId} template via browser PDF.js and independent raw PDF 1.4 parser`, async () => {
       const resume = makeInteropResume();
       const rendered = template.render({
         ...resume,
-        layout: { ...resume.layout, templateId: template.id },
+        layout: { ...resume.layout, templateId },
       });
       expect(rendered.source).toContain('Ada Lovelace');
       expect(rendered.source).toContain('ada@example.com');

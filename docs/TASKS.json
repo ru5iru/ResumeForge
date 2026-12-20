@@ -2926,7 +2926,7 @@
     ],
     "deliverable": "Remove hard-coded template lists and counts so adding a template is one registration plus a thumbnail.",
     "acceptance": "Tests, the preview tool and the gallery iterate the registry; a stub template added in a test passes only after it is registered and has a thumbnail; golden hashes prove the four existing templates still render byte-identical LaTeX.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-267",
@@ -2937,7 +2937,7 @@
     ],
     "deliverable": "Re-encode the thumbnails (colour-quantised PNG, same 420 px width) so seven templates fit under `maxTemplatePreviewsTotalBytes`.",
     "acceptance": "Each preview is no larger than 13,000 B, the generator output is deterministic, all manifest hashes are updated, and the total is within the 98,304 B budget. [Owner decision] only if the images cannot stay legible at that size.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-268",
@@ -2948,7 +2948,7 @@
     ],
     "deliverable": "Compile probe documents in the real BusyTeX compiler and record which LaTeX constructs work: `color` palette, itemize length overrides without enumitem, a minimum gap before `\\hfill`, `\\texttt` technology lines, `\\scshape` with sans, a line of Latin Extended characters, and `\\DocumentMetadata{tagging=on}` for tagged PDF.",
     "acceptance": "`docs/evidence/RF-268.md` lists each construct as PASS or FAIL with the compile log, and the go or no-go for the accent colour option is written down.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-269",
@@ -2959,7 +2959,7 @@
     ],
     "deliverable": "Add opt-in hooks to `sharedBodyRenderer.ts`: an inline-date entry header with a minimum gap, tight list spacing set with core `\\setlength` (no enumitem), and typewriter styling for technology lines.",
     "acceptance": "The four existing templates still render byte-identical LaTeX (golden hashes from RF-266), and the new hooks are covered by unit tests.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-270",
@@ -2971,7 +2971,7 @@
     ],
     "deliverable": "Register `compact`: left-aligned header, dates on the same line as the role, tight lists, default 10 pt, 14 mm margins and compact spacing.",
     "acceptance": "It passes the regression matrix, a real-compile ATS extraction test on the sample resume (reading order and no merged tokens), has a thumbnail inside the budget, and the Templates page lists it.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-271",

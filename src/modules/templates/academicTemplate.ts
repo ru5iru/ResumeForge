@@ -90,6 +90,20 @@ export const academicTemplate: ResumeTemplateDefinition = {
     engine: 'pdflatex',
     requiredPackages: ACADEMIC_TEMPLATE_PACKAGES,
     singleColumn: true,
+    recommendedMaxPages: 4,
+    syntheticPreview: {
+      id: 'academic',
+      sampleName: 'Alex Example',
+      sampleRole: 'Research Scientist · Seattle, WA',
+      typographyNote: 'Degree-first education and numbered publications list',
+      sampleLines: ['Education — Ph.D., Computer Science', 'Publications [1] Deterministic TeX'],
+    },
+    specimenClasses: {
+      sheet: 'font-serif text-left',
+      name: 'text-sm font-medium text-text',
+      role: 'text-xs text-text-secondary border-b border-border pb-2 mb-2',
+      list: 'text-xs text-text-secondary space-y-1 tabular-nums',
+    },
   },
   render: renderAcademicTemplate,
 };

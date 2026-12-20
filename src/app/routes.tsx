@@ -6,15 +6,11 @@ import {
 import { focusPageHeading } from '../components/ui/focusIfLost';
 import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router';
-import {
-  CreateResumeForm,
-  createSampleResume,
-  createSingleFlightResumeCreator,
-  DeleteResumeDialog,
-  exportSingleResumeBackup,
-  RenameResumeDialog,
-  ResumeList,
-} from '../components/dashboard';
+import { CreateResumeForm } from '../components/dashboard/CreateResumeForm';
+import { createSingleFlightResumeCreator } from '../components/dashboard/createResumeAction';
+import { DeleteResumeDialog } from '../components/dashboard/DeleteResumeDialog';
+import { RenameResumeDialog } from '../components/dashboard/RenameResumeDialog';
+import { ResumeList } from '../components/dashboard/ResumeList';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import { Button } from '../components/ui';
 import { formatLocalTimestamp, type PageSize, type ResumeDocument } from '../modules/core';
@@ -138,6 +134,7 @@ function DashboardPage() {
     setCreatingSample(true);
     setActionError(null);
     setActionStatus(null);
+    const { createSampleResume } = await import('../components/dashboard/createSampleResume');
     const result = await createSampleResume(resumeRepository);
     setCreatingSample(false);
     if (result.ok) {
@@ -154,6 +151,8 @@ function DashboardPage() {
     setExportingId(resume.id);
     setActionError(null);
     setActionStatus(null);
+    const { exportSingleResumeBackup } =
+      await import('../components/dashboard/singleResumeBackupAction');
     const outcome = await exportSingleResumeBackup(resume.id);
     setExportingId(null);
     if (outcome.ok) {
