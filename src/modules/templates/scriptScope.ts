@@ -42,6 +42,11 @@ const SCRIPT_RANGES: ReadonlyArray<{
   readonly start: number;
   readonly end: number;
 }> = [
+  { name: 'Vietnamese', start: 0x1e00, end: 0x1eff },
+  { name: 'Vietnamese', start: 0x01a0, end: 0x01a1 },
+  { name: 'Vietnamese', start: 0x01af, end: 0x01b0 },
+  { name: 'Pinyin (stacked tone marks)', start: 0x01d5, end: 0x01dc },
+  { name: 'Latin Extended-B', start: 0x0180, end: 0x024f },
   { name: 'Sinhala', start: 0x0d80, end: 0x0dff },
   { name: 'Tamil', start: 0x0b80, end: 0x0bff },
   { name: 'Devanagari', start: 0x0900, end: 0x097f },
@@ -125,6 +130,6 @@ export function detectUnsupportedLatexScripts(source: string): readonly Unsuppor
     count: entry.count,
     sampleChars: entry.sampleChars,
     sampleCodePoints: entry.sampleCodePoints,
-    message: `The PDF cannot show ${entry.script} text (line ${entry.firstLine}: ${entry.sampleChars.join(' ')}). It supports Latin letters, including accented ones, and common resume symbols. Your text is kept in the .tex export.`,
+    message: `The PDF compiler cannot reliably render ${entry.script} text (line ${entry.firstLine}: ${entry.sampleChars.join(' ')}). Built-in pdfLaTeX supports Basic Latin, Latin-1 (Western/Nordic), Latin Extended-A (Polish, Czech, Hungarian, Turkish, Baltic), and common resume symbols; Vietnamese, stacked Pinyin tone marks, and non-Latin scripts are not bundled. Your text is kept in the .tex export.`,
   }));
 }

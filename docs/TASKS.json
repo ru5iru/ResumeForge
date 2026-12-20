@@ -3171,7 +3171,7 @@
     ],
     "deliverable": "Compile a table of real-world characters (Latin Extended-A and B, Vietnamese, pinyin, Romanian comma-below letters) and record which render, which fail and which could be fixed with other encodings.",
     "acceptance": "`docs/evidence/RF-288.md` and an updated supported-characters list in docs/USER_GUIDE.md and the unsupported-script warning text; each character is PASS or FAIL on a compiled PDF.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-289",
