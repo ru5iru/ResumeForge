@@ -3205,7 +3205,7 @@
     ],
     "deliverable": "[Owner decision] Time-boxed investigation of XeTeX or LuaTeX with a font package in the browser compiler for Sinhala, Tamil, Devanagari, Arabic and Hebrew, ending in a go or no-go ADR addendum.",
     "acceptance": "The record states what the current bundle lacks (`fontspec.sty`, `bidi.sty` and any non-Latin fonts are absent from the package index), the added download size, the font licences (for example SIL OFL) and the ATS extraction result of a sample; no application code changes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-292",
