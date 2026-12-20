@@ -21,7 +21,7 @@ test.describe('RF-287: Locale default paper size and PDF print guidance', () => 
 
     await gbPage.getByRole('button', { name: 'Create blank resume' }).click();
     await expect(gbPage).toHaveURL(/#\/editor\/.+$/);
-    const guidance = gbPage.locator('[data-slot="pdf-print-guidance"]');
+    const guidance = gbPage.locator('[data-slot="pdf-print-guidance"]').first();
     await expect(guidance).toBeVisible();
     await expect(guidance).toContainText(/PDF viewer/i);
     await expect(guidance).toContainText(/paper size/i);
