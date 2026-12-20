@@ -3249,7 +3249,7 @@
     ],
     "deliverable": "[Owner decision] Record the exact files read while compiling all seven templates (TeX `-recorder` output) and compute the size of a data package containing only those.",
     "acceptance": "`docs/evidence/RF-295.md` gives the file list, the byte total against today's 88.5 MiB data file, the build steps a custom package would need, and the licence and provenance effects; the owner then decides go or no-go. No build pipeline is added in this task.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-296",
