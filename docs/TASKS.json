@@ -3283,7 +3283,7 @@
     ],
     "deliverable": "Add Firefox and WebKit projects that run only the smoke subset (open, create, edit, compile one PDF, download).",
     "acceptance": "The smoke subset passes in both engines or each failure is recorded as a tracked issue; `docs/BROWSER_SUPPORT_MATRIX.md` is updated and says plainly that Playwright WebKit is not Safari.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-299",

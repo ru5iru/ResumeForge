@@ -34,13 +34,19 @@ function validateEnforcedCiWorkflow(workflowText) {
     'Top-level permissions must remain read-only',
   );
 
-  // Parallel non-deploy jobs enforcement (RF-297: checks + sharded e2e + check aggregator)
+  // Parallel non-deploy jobs enforcement (RF-297 + RF-298: checks + sharded e2e + cross-browser-smoke + check aggregator)
   const checksJob = extractSection(normalized, /^ {2}checks:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
   const e2eJob = extractSection(normalized, /^ {2}e2e:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
+  const crossBrowserJob = extractSection(
+    normalized,
+    /^ {2}cross-browser-smoke:\n/m,
+    /^ {2}[a-zA-Z0-9_-]+:\n/m,
+  );
   const checkJob = extractSection(normalized, /^ {2}check:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
   const nonDeployJobs = [
     ['checks', checksJob],
     ['e2e', e2eJob],
+    ['cross-browser-smoke', crossBrowserJob],
     ['check', checkJob],
   ];
 
@@ -59,11 +65,16 @@ function validateEnforcedCiWorkflow(workflowText) {
     assert.doesNotMatch(body, /\bnpm install\b/, `${name} job must never use npm install`);
   }
 
-  // Aggregator `check` job must gate on both `checks` and `e2e` so required status check stays `check`
+  // Aggregator `check` job must gate on checks, e2e, and cross-browser-smoke so required status check stays `check`
   assert.match(
     checkJob,
-    /^\s+needs:\s*\[checks,\s*e2e\]/m,
-    'check aggregator job must depend on [checks, e2e]',
+    /^\s+needs:\s*\[checks,\s*e2e,\s*cross-browser-smoke\]/m,
+    'check aggregator job must depend on [checks, e2e, cross-browser-smoke]',
+  );
+  assert.match(
+    crossBrowserJob,
+    /browser:\s*\[firefox,\s*webkit\]/,
+    'cross-browser-smoke must test firefox and webkit',
   );
 
   // Sharding, Playwright browser cache, and explicit worker count in e2e job
