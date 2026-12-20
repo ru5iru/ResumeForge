@@ -34,6 +34,7 @@ import {
   SectionOrderControls,
   SectionVisibilityControls,
   SkillsEditor,
+  SuggestionsPanel,
   SummaryForm,
   toggleSectionVisibility,
   triggerJsonDraftDownload,
@@ -1211,6 +1212,9 @@ export function EditorPage() {
                   aggregated={validationReport}
                   defaultShowExtractedText={false}
                 />
+                <div className="px-4 pb-4">
+                  <SuggestionsPanel document={document} />
+                </div>
               </details>
               <details
                 open

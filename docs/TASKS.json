@@ -3116,7 +3116,7 @@
     ],
     "deliverable": "Add suggestions for mixed bullet endings (period or none), tense that disagrees with the role being past or current (English only, advisory), too many bullets in one role, and very short bullets; make dismissals persist per suggestion.",
     "acceptance": "Each rule has a documented false-positive case and can be dismissed; no rule runs on non-Latin text; suggestions never block export.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-284",
