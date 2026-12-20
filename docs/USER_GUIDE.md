@@ -48,8 +48,10 @@ If a section holds input that is not valid (for example an incomplete email addr
 
 ## 3. Compiling PDFs and Checking ATS Readability
 
-1. Click **Compile PDF** in the preview pane. The PDF is built on your device with BusyTeX (pdfLaTeX) and has selectable text.
-   - Latin, Latin-1, Latin Extended-A and common resume symbols are supported. Text in other scripts (for example Sinhala, Tamil, CJK or Arabic) is reported and is missing from the PDF. **Export .tex** keeps it, for compiling with XeLaTeX or LuaLaTeX.
+1. Click **Compile PDF** in the preview pane. The PDF is built on your device with BusyTeX (pdfLaTeX + `T1` font encoding + Latin Modern) and has selectable text.
+   - **Supported characters (compile and extract cleanly):** Basic Latin, Latin-1 Supplement (Western European and Nordic: `é ñ ü ß ç ø å`), precomposed Latin Extended-A letters (Polish `Ł ą ż`, Czech/Slovak `ř š`, Hungarian `ő ű`, Turkish `ğ İ ı ş`, Romanian cedilla `ţ`), and mapped resume symbols (`€ ± × ÷ – — • … ← → ≤ ≥ ≠ ≈ ∞ © ® ™`).
+   - **Composite-accent caveats (compile visually, but extract as split accent + base or fallback glyph in PDF text):** Baltic/Pinyin macrons (`ā ē ī ō ū`), Latvian cedillas (`ģ ķ ņ`), Romanian comma-below letters (`Ș ș Ț ț`, extract as `S, s, T, t,`), Pinyin carons (`ǎ ǐ ǒ ǔ`), and `Đ` (`U+0110`, extracts as `Ð`).
+   - **Not supported by the built-in compiler (compile fails or omitted):** Vietnamese horn/stacked-diacritic letters (`ơ ư ễ ạ ị ệ` — the `T5`/`vntex` encoding is not bundled), Pinyin stacked `ü` tones (`ǖ ǘ ǚ ǜ`), and non-Latin scripts (Sinhala, Tamil, Devanagari, Arabic, Hebrew, Cyrillic, Greek, CJK, Hangul). Unsupported characters are flagged before compile and preserved verbatim in **Export .tex** for compiling locally with XeLaTeX or LuaLaTeX.
 2. Use the preview controls to zoom and step through pages. Compile problems are listed as diagnostics.
 3. Open the **ATS Validation** panel to review technical readability checks:
    - Text extractability (no image-only PDFs)

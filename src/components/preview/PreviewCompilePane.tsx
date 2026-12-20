@@ -246,6 +246,16 @@ export function PreviewCompilePane({
         onDocumentLoaded={handleDocumentLoaded}
       />
 
+      <p data-slot="pdf-print-guidance" className="m-0 text-xs text-text-muted">
+        Printing tip: download the PDF and print from your PDF viewer — verify the printer paper
+        size matches your resume (A4 or Letter) and set scale to 100%.
+      </p>
+
+      <p data-slot="pdf-print-guidance" className="m-0 text-xs text-text-muted">
+        Printing tip: download the PDF and print from your PDF viewer — verify the printer paper
+        size matches your resume (A4 or Letter) and set scale to 100%.
+      </p>
+
       {isFullscreen && lastSuccessfulArtifact ? (
         <div
           role="dialog"

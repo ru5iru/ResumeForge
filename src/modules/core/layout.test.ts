@@ -3,6 +3,7 @@ import {
   APPROVED_FONT_IDS,
   createDefaultLayoutSettings,
   DEFAULT_LAYOUT_SETTINGS,
+  getLocaleDefaultPageSize,
   layoutSettingsSchema,
   PAGE_SIZES,
   SPACING_MODES,
@@ -78,5 +79,19 @@ describe('core template layout settings schema', () => {
         `expected ${JSON.stringify(invalid)} to be rejected`,
       ).toBe(false);
     }
+  });
+
+  it('defaults new resume paper size to Letter for US/CA/MX locales and A4 otherwise (RF-287)', () => {
+    expect(getLocaleDefaultPageSize('en-US')).toBe('Letter');
+    expect(getLocaleDefaultPageSize('en-CA')).toBe('Letter');
+    expect(getLocaleDefaultPageSize('fr-CA')).toBe('Letter');
+    expect(getLocaleDefaultPageSize('es-MX')).toBe('Letter');
+    expect(getLocaleDefaultPageSize('en_us')).toBe('Letter');
+    expect(getLocaleDefaultPageSize('en-GB')).toBe('A4');
+    expect(getLocaleDefaultPageSize('de-DE')).toBe('A4');
+    expect(getLocaleDefaultPageSize('fr-FR')).toBe('A4');
+    expect(getLocaleDefaultPageSize('si-LK')).toBe('A4');
+    expect(getLocaleDefaultPageSize('en')).toBe('A4');
+    expect(getLocaleDefaultPageSize('')).toBe('A4');
   });
 });

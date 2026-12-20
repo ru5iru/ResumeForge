@@ -3149,7 +3149,7 @@
     ],
     "deliverable": "Add a lazy-loaded 'Download plain text' that renders visible sections in order from the document (no compiler needed).",
     "acceptance": "The .txt follows section order and hidden sections, uses simple headings and `-` bullets, is UTF-8, and round-trips through the importer to the same key fields; the entry bundle does not grow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-287",
@@ -3160,7 +3160,7 @@
     ],
     "deliverable": "For new resumes, default to Letter when the browser language region is US, CA or MX, otherwise A4, and add short print guidance next to Download PDF.",
     "acceptance": "Existing resumes are never changed; the default is read from `navigator.language` locally and nothing is sent anywhere; the guidance explains printing from a PDF viewer and checking the page size.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-288",
@@ -3171,7 +3171,7 @@
     ],
     "deliverable": "Compile a table of real-world characters (Latin Extended-A and B, Vietnamese, pinyin, Romanian comma-below letters) and record which render, which fail and which could be fixed with other encodings.",
     "acceptance": "`docs/evidence/RF-288.md` and an updated supported-characters list in docs/USER_GUIDE.md and the unsupported-script warning text; each character is PASS or FAIL on a compiled PDF.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-289",
@@ -3205,7 +3205,7 @@
     ],
     "deliverable": "[Owner decision] Time-boxed investigation of XeTeX or LuaTeX with a font package in the browser compiler for Sinhala, Tamil, Devanagari, Arabic and Hebrew, ending in a go or no-go ADR addendum.",
     "acceptance": "The record states what the current bundle lacks (`fontspec.sty`, `bidi.sty` and any non-Latin fonts are absent from the package index), the added download size, the font licences (for example SIL OFL) and the ATS extraction result of a sample; no application code changes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-292",
@@ -3216,7 +3216,7 @@
     ],
     "deliverable": "Record real timings for download, integrity hashing and first compile on desktop and on a CPU-throttled profile, and on a real phone if one is available.",
     "acceptance": "`docs/evidence/RF-292.md` has numbers (not estimates) for each step, the method, and the device; today the only statement is 'a second or two, not measured on a slow phone' (RF-258).",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-293",

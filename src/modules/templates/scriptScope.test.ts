@@ -17,9 +17,19 @@ describe('RF-200: pdfLaTeX symbol mapping and unsupported script detection', () 
     expect(warnings).toEqual([]);
   });
 
-  it('flags Sinhala, Tamil, CJK, and Arabic with named script warnings and sample characters', () => {
-    const warnings = detectUnsupportedLatexScripts('Name: කසුන් පෙරේරා\nCity: 東京');
+  it('flags Sinhala, Tamil, CJK, Arabic, Vietnamese, and stacked Pinyin with named warnings', () => {
+    const warnings = detectUnsupportedLatexScripts(
+      'Name: කසුන් පෙරේරා\nCity: 東京\nLead: Nguyễn Thị ǖ',
+    );
     expect(warnings.some((w) => w.script === 'Sinhala' && w.sampleChars.includes('ක'))).toBe(true);
     expect(warnings.some((w) => w.script === 'CJK' && w.sampleChars.includes('東'))).toBe(true);
+    expect(warnings.some((w) => w.script === 'Vietnamese' && w.sampleChars.includes('ễ'))).toBe(
+      true,
+    );
+    expect(
+      warnings.some(
+        (w) => w.script === 'Pinyin (stacked tone marks)' && w.sampleChars.includes('ǖ'),
+      ),
+    ).toBe(true);
   });
 });
