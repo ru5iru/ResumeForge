@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { DOCUMENT_LANGUAGES, type LayoutSettings } from '../../modules/core';
+import { DATE_STYLES, DOCUMENT_LANGUAGES, type LayoutSettings } from '../../modules/core';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 import { Button, Field, Input } from '../ui';
 import {
   ACCENT_LABELS,
+  DATE_STYLE_LABELS,
   FONT_LABELS,
   LANGUAGE_LABELS,
   layoutSettingsToFormValues,
@@ -211,6 +212,28 @@ export function FormattingSettingsForm({
                 {DOCUMENT_LANGUAGES.map((code) => (
                   <option key={code} value={code}>
                     {LANGUAGE_LABELS[code]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field
+            label="Date style"
+            hint="Year-only dates always stay YYYY"
+            {...(errors.dateStyle ? { error: errors.dateStyle } : {})}
+          >
+            {(controlProps) => (
+              <select
+                value={values.dateStyle ?? layout.dateStyle}
+                disabled={saving}
+                onChange={(event) => updateField('dateStyle', event.target.value)}
+                className={SELECT_CLASSES}
+                {...controlProps}
+              >
+                {DATE_STYLES.map((style) => (
+                  <option key={style} value={style}>
+                    {DATE_STYLE_LABELS[style]}
                   </option>
                 ))}
               </select>

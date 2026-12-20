@@ -126,7 +126,7 @@ export function renderExperienceBody(
         end: entry.end,
         current: entry.current,
       },
-      { language: document.layout.language },
+      { language: document.layout.language, dateStyle: document.layout.dateStyle },
     );
     const bullets = renderLatexBulletList(entry.bullets, listOpts);
 
@@ -197,7 +197,7 @@ export function renderEducationBody(
     const grade = entry.grade?.trim() ?? '';
     const dateRange = formatLatexDateRange(
       { start: entry.start, end: entry.end },
-      { language: document.layout.language },
+      { language: document.layout.language, dateStyle: document.layout.dateStyle },
     );
 
     if (!institution && !qualification && !field) {
@@ -361,7 +361,7 @@ export function renderCertificationsBody(document: ResumeDocument): string {
     }
     const dateRange = formatLatexDateRange(
       { start: cert.issued, end: cert.expires },
-      { language: document.layout.language },
+      { language: document.layout.language, dateStyle: document.layout.dateStyle },
     );
     if (dateRange) {
       parts.push(`\\textit{${dateRange}}`);
@@ -395,7 +395,7 @@ export function renderVolunteerBody(
         end: entry.end,
         current: entry.current,
       },
-      { language: document.layout.language },
+      { language: document.layout.language, dateStyle: document.layout.dateStyle },
     );
     const bullets = renderLatexBulletList(entry.bullets, listOpts);
 

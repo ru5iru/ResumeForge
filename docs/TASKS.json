@@ -3194,7 +3194,7 @@
     ],
     "deliverable": "Add `dateStyle` with 'Mon YYYY' (default) and 'MM/YYYY'.",
     "acceptance": "Default output is byte-identical; range ends and year-only dates format correctly in both styles and in every language.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-291",

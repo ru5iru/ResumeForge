@@ -1,4 +1,4 @@
-import type { DocumentLanguage, PartialDate } from '../core';
+import type { DateStyle, DocumentLanguage, PartialDate } from '../core';
 import { getDocumentLanguageStrings } from './documentLanguage';
 
 export interface LatexDateRangeInput {
@@ -9,6 +9,7 @@ export interface LatexDateRangeInput {
 
 export interface LatexDateFormatOptions {
   readonly language?: DocumentLanguage | undefined;
+  readonly dateStyle?: DateStyle | undefined;
 }
 
 /**
@@ -26,6 +27,9 @@ export function formatLatexPartialDate(
   }
   if (!Number.isInteger(date.month) || date.month < 1 || date.month > 12) {
     throw new RangeError(`Invalid month: ${String(date.month)}`);
+  }
+  if (options.dateStyle === 'mm-yyyy') {
+    return `${String(date.month).padStart(2, '0')}/${year}`;
   }
   const strings = getDocumentLanguageStrings(options.language);
   return `${strings.months[date.month - 1]} ${year}`;

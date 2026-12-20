@@ -13,10 +13,16 @@ import {
 import type {
   AccentColorId,
   ApprovedFontId,
+  DateStyle,
   DocumentLanguage,
   LayoutSettings,
 } from '../../modules/core';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
+
+export const DATE_STYLE_LABELS: Readonly<Record<DateStyle, string>> = {
+  'mon-yyyy': 'Mon YYYY (e.g. Jan 2022)',
+  'mm-yyyy': 'MM/YYYY (e.g. 01/2022)',
+};
 
 export const LANGUAGE_LABELS: Readonly<Record<DocumentLanguage, string>> = {
   en: 'English',
@@ -49,6 +55,7 @@ export interface FormattingSettingsFormValues {
   readonly spacing: string;
   readonly accent: string;
   readonly language?: string;
+  readonly dateStyle?: string;
 }
 
 export interface FormattingSettingsFieldErrors {
@@ -59,6 +66,7 @@ export interface FormattingSettingsFieldErrors {
   readonly spacing?: string;
   readonly accent?: string;
   readonly language?: string;
+  readonly dateStyle?: string;
   readonly root?: string;
 }
 
@@ -75,6 +83,7 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
     spacing: layout.spacing,
     accent: layout.accent,
     language: layout.language,
+    dateStyle: layout.dateStyle,
   };
 }
 
@@ -104,6 +113,7 @@ export function validateFormattingSettings(
     spacing: values.spacing,
     accent: values.accent,
     language: values.language ?? currentLayout.language,
+    dateStyle: values.dateStyle ?? currentLayout.dateStyle,
   };
 
   const parsed = layoutSettingsSchema.safeParse(candidate);

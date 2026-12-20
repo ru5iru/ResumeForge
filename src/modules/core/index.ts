@@ -92,6 +92,8 @@ export {
   APPROVED_FONT_IDS,
   approvedFontIdSchema,
   createDefaultLayoutSettings,
+  DATE_STYLES,
+  dateStyleSchema,
   DEFAULT_LAYOUT_SETTINGS,
   DEFAULT_TEMPLATE_VERSION,
   DOCUMENT_LANGUAGES,
@@ -113,6 +115,7 @@ export {
 export type {
   AccentColorId,
   ApprovedFontId,
+  DateStyle,
   DocumentLanguage,
   LayoutSettings,
   PageSize,
