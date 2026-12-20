@@ -1,7 +1,9 @@
 export {
   COMPILER_CACHE_NAME_PREFIX,
+  COMPILER_STAGING_CACHE_PREFIX,
   contentTypeForAsset,
   getCompilerCacheName,
+  getCompilerStagingCacheName,
   precacheVerifiedCompilerAssets,
   verifyCompilerPrecacheReady,
 } from './compilerPrecache';

@@ -1,4 +1,9 @@
 import type { CompileRequest, CompileResult, CompilerPort } from './contract';
+import {
+  clearSessionVerifiedManifestHashes,
+  getSessionVerifiedManifestHash,
+  recordSessionVerifiedManifestHash,
+} from './sessionVerification';
 
 export interface CompilerWorkerMessageEvent {
   readonly data: unknown;
@@ -32,6 +37,8 @@ interface BusyTexWorkerCompilePayload {
 
 interface BusyTexWorkerMessage {
   readonly initialized?: unknown;
+  readonly verifiedManifestHash?: unknown;
+  readonly skippedRehash?: unknown;
   readonly print?: unknown;
   readonly compiled?: BusyTexWorkerCompilePayload;
   readonly exception?: unknown;
@@ -157,12 +164,20 @@ export function createBusyTexCompilerAdapter(options: BusyTexAdapterOptions = {}
         }
         if ('initialized' in msg && msg.initialized !== undefined) {
           clearTimeout(timer);
+          if (typeof msg.verifiedManifestHash === 'string') {
+            recordSessionVerifiedManifestHash(
+              workerUrl,
+              msg.verifiedManifestHash,
+              msg.skippedRehash === true,
+            );
+          }
           initialized = true;
           resolve();
           return;
         }
         if ('exception' in msg && msg.exception !== undefined) {
           clearTimeout(timer);
+          clearSessionVerifiedManifestHashes();
           terminateWorker();
           reject(new Error(String(msg.exception)));
         }
@@ -174,7 +189,10 @@ export function createBusyTexCompilerAdapter(options: BusyTexAdapterOptions = {}
         reject(new Error(err.message ?? 'BusyTeX worker failed during initialization.'));
       };
 
-      instance.postMessage({ cmd: 'init' });
+      const verifiedManifestHash = getSessionVerifiedManifestHash(workerUrl);
+      instance.postMessage(
+        verifiedManifestHash ? { cmd: 'init', verifiedManifestHash } : { cmd: 'init' },
+      );
     });
   }
 

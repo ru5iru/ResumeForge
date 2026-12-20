@@ -3227,7 +3227,7 @@
     ],
     "deliverable": "Remember a successful verification (keyed to the manifest hash) so a cancelled or restarted compile does not hash 125 MB again, and move the hashing off the main thread.",
     "acceptance": "A second compile in the same session performs no full re-hash; a tampered file still blocks compile, as RF-258 requires; the measured saving is recorded.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-294",
@@ -3238,7 +3238,7 @@
     ],
     "deliverable": "[Owner decision] Report downloaded bytes, store each verified file in a staging cache and promote it only when all are present, so a retry fetches only what is missing; also record the owner's confirmation of the RF-251 'download on first compile or on request' behaviour.",
     "acceptance": "A simulated mid-download failure followed by a retry downloads only the missing files; the cache is never half-promoted; peak memory is at most the largest file plus overhead (the largest is `texlive-basic.data` at 88.5 MiB).",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-295",
@@ -3249,7 +3249,7 @@
     ],
     "deliverable": "[Owner decision] Record the exact files read while compiling all seven templates (TeX `-recorder` output) and compute the size of a data package containing only those.",
     "acceptance": "`docs/evidence/RF-295.md` gives the file list, the byte total against today's 88.5 MiB data file, the build steps a custom package would need, and the licence and provenance effects; the owner then decides go or no-go. No build pipeline is added in this task.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-296",
@@ -3272,7 +3272,7 @@
     ],
     "deliverable": "Split the single `check` job into parallel jobs, shard Playwright, cache the Playwright browsers, and set explicit worker counts.",
     "acceptance": "Median wall-clock time drops against a baseline taken from the last 20 runs (the baseline is recorded in the task record); the worst recent run (about 14 minutes against a 15-minute cap) gets real margin; every job stays green three times in a row. [Owner decision] if a job is renamed, the owner must update the required status check.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-298",
@@ -3294,7 +3294,7 @@
     ],
     "deliverable": "Write `docs/DEVICE_AND_AT_PASS.md` (scripts, versions, evidence format), a GitHub issue template for device reports using synthetic data, and a short spike on automating NVDA and VoiceOver with Guidepup.",
     "acceptance": "A tester can follow the script without help; the spike records whether Guidepup can run in this project's CI and what it cannot cover; [Owner decision] on any paid cloud-device service or accounts.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-300",

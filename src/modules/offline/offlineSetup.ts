@@ -176,33 +176,26 @@ export async function runOfflineSetup(deps: OfflineSetupDeps): Promise<OfflineSe
     }
   }
 
-  // Progress never moves backwards: downloads finish before cache writes begin.
-  let highWater = 0;
+  // Progress never moves backwards across streamed chunks and staged writes (RF-294).
+  let highWaterAssets = 0;
+  let highWaterBytes = 0;
   const report = (progress: CompilerPrecacheProgress) => {
     if (progress.status === 'caching') {
-      highWater = Math.max(highWater, progress.completedAssets);
-      deps.onProgress({ ...progress, completedAssets: highWater });
+      highWaterAssets = Math.max(highWaterAssets, progress.completedAssets);
+      highWaterBytes = Math.max(highWaterBytes, progress.downloadedBytes ?? 0);
+      deps.onProgress({
+        ...progress,
+        completedAssets: highWaterAssets,
+        downloadedBytes:
+          progress.totalBytes !== undefined ? highWaterBytes : progress.downloadedBytes,
+      });
       return;
     }
     deps.onProgress(progress);
   };
 
-  const countedFetch: AssetFetchLike = async (url, init) => {
-    const response = await deps.fetchFn(url, init);
-    if (response.ok) {
-      highWater = Math.min(totalAssets - 1, highWater + 1);
-      deps.onProgress({
-        status: 'caching',
-        completedAssets: highWater,
-        totalAssets,
-        offlineReady: false,
-      });
-    }
-    return response;
-  };
-
   const result = await precacheVerifiedCompilerAssets(manifest, {
-    fetchFn: countedFetch,
+    fetchFn: deps.fetchFn,
     caches: deps.caches,
     onProgress: report,
   });
