@@ -119,6 +119,23 @@ export function evaluateBackupReminder(params: {
   return { show: true, reason: 'stale' };
 }
 
+export function describeBrowserStorageRisk(
+  userAgent: string = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  isStandalone: boolean = typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(display-mode: standalone)').matches,
+): string {
+  const isSafariOrIos =
+    /iPhone|iPad|iPod/i.test(userAgent) ||
+    (/Safari/i.test(userAgent) && !/Chrome|Chromium|Edg|Firefox|CriOS|FxiOS/i.test(userAgent));
+  if (isSafariOrIos) {
+    return isStandalone
+      ? 'Safari and iOS can still remove local app data when device storage is low.'
+      : 'Safari and iOS may clear browser storage after 7 days without use; install to Home Screen or export a backup.';
+  }
+  return 'Clearing browser site data or low disk space can remove local resumes.';
+}
+
 /**
  * Requests browser persistent storage once after a user's first successful save.
  * Returns `true`/`false` if persisted state was determined, or `null` if unsupported.

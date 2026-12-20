@@ -64,6 +64,7 @@ export type {
 export {
   BACKUP_REMINDER_DAYS,
   BACKUP_REMINDER_DISMISSED_KEY,
+  describeBrowserStorageRisk,
   dismissBackupReminder,
   ensurePersistentStorageRequestedOnce,
   evaluateBackupReminder,

@@ -3260,7 +3260,7 @@
     ],
     "deliverable": "Test on a real iPhone and Mac whether browser storage survives a week without use, in a tab and as an installed web app; request persistent storage where supported and adjust the backup reminder.",
     "acceptance": "`docs/evidence/RF-296.md` states observed behaviour per device and OS version; the app calls `navigator.storage.persist()` where available and the backup nudge says plainly what is at risk on that browser.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-297",
