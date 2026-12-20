@@ -18,7 +18,7 @@ describe('canonical ResumeDocument schema (v1)', () => {
       expect(fixtureResult.value.sectionOrder).toContain(
         'custom:99999999-9999-4999-8999-999999999991',
       );
-      expect(fixtureResult.value.hiddenSections).toEqual(['publications']);
+      expect(fixtureResult.value.hiddenSections).toEqual(['publications', 'volunteer']);
     }
 
     const emptyDoc = createEmptyResumeDocument('Draft CV');

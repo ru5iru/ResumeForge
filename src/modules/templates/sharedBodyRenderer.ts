@@ -363,6 +363,59 @@ export function renderCertificationsBody(document: ResumeDocument): string {
   return lines.join('\\\\\n');
 }
 
+export function renderVolunteerBody(
+  document: ResumeDocument,
+  hooks: TemplateTypographyHooks = {},
+): string {
+  const spacing = hooks.entrySpacing ?? '\\medskip';
+  const listOpts = hooks.tightLists ? { tight: true } : undefined;
+  const blocks: string[] = [];
+
+  for (const entry of document.volunteer) {
+    const role = entry.role.trim();
+    const org = entry.organization.trim();
+    const dateRange = formatLatexDateRange({
+      start: entry.start,
+      end: entry.end,
+      current: entry.current,
+    });
+    const bullets = renderLatexBulletList(entry.bullets, listOpts);
+
+    if (!role && !org && !bullets) {
+      continue;
+    }
+
+    let baseHeading = '';
+    if (role && org) {
+      baseHeading = `\\textbf{${escapeLatexInline(role)}} --- ${escapeLatexInline(org)}`;
+    } else if (role) {
+      baseHeading = `\\textbf{${escapeLatexInline(role)}}`;
+    } else if (org) {
+      baseHeading = `\\textbf{${escapeLatexInline(org)}}`;
+    }
+
+    const lines: string[] = [];
+    if (hooks.inlineDates) {
+      const inlineLine = formatInlineDatedHeading(baseHeading, dateRange);
+      if (inlineLine) {
+        lines.push(inlineLine);
+      }
+    } else {
+      if (baseHeading) {
+        lines.push(baseHeading);
+      }
+      if (dateRange) {
+        lines.push(`\\textit{${dateRange}}`);
+      }
+    }
+
+    const header = lines.join('\\\\\n');
+    blocks.push(bullets ? `${header}\n${bullets}` : header);
+  }
+
+  return blocks.join(`\n\n${spacing}\n\n`);
+}
+
 export function renderStandardSectionBody(
   section: ResolvedSection,
   document: ResumeDocument,
@@ -382,6 +435,8 @@ export function renderStandardSectionBody(
       return renderProjectsBody(document, hooks);
     case 'certifications':
       return renderCertificationsBody(document);
+    case 'volunteer':
+      return renderVolunteerBody(document, hooks);
     case 'achievements':
       return renderLatexBulletList(document.achievements, listOpts);
     case 'languages':

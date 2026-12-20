@@ -248,6 +248,37 @@ export function buildExpectedTextModel(
         });
         break;
 
+      case 'volunteer':
+        resume.volunteer.forEach((entry, entryIdx) => {
+          pushAnchor(
+            anchors,
+            `entry:volunteer:${entryIdx}:role`,
+            'entry',
+            'volunteer',
+            `Volunteer ${entryIdx + 1} role`,
+            entry.role,
+          );
+          pushAnchor(
+            anchors,
+            `entry:volunteer:${entryIdx}:organization`,
+            'entry',
+            'volunteer',
+            `Volunteer ${entryIdx + 1} organization`,
+            entry.organization,
+          );
+          entry.bullets.forEach((bullet, bulletIdx) => {
+            pushAnchor(
+              anchors,
+              `bullet:volunteer:${entryIdx}:${bulletIdx}`,
+              'bullet',
+              'volunteer',
+              `Volunteer ${entryIdx + 1} bullet ${bulletIdx + 1}`,
+              bullet.text,
+            );
+          });
+        });
+        break;
+
       case 'achievements':
         getNonEmptyItems(resume.achievements).forEach((item, idx) => {
           pushAnchor(

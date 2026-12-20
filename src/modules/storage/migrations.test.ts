@@ -4,6 +4,7 @@ import v1Fixture from '../../../fixtures/storage-migration-v1.json';
 import { createId, type ResumeDocument } from '../core';
 import { checkStorageHealth, createDatabase, type PreferenceRecord } from './db';
 import {
+  DB_SCHEMA_VERSION,
   DB_STORE_SCHEMAS,
   openAndMigrateDatabase,
   STORAGE_MIGRATIONS,
@@ -17,7 +18,12 @@ describe('storage migrations and future-version safety', () => {
     const dbName = `resumeforge-migrate-${createId()}`;
 
     // 1. Seed a v1 database from the synthetic v1 fixture
-    const v1Db = createDatabase({ name: dbName, indexedDB: idb, IDBKeyRange });
+    const v1Db = createDatabase({
+      name: dbName,
+      indexedDB: idb,
+      IDBKeyRange,
+      migrations: [STORAGE_MIGRATIONS[0]!],
+    });
     const v1Open = await openAndMigrateDatabase(v1Db, 1);
     expect(v1Open.ok).toBe(true);
 
@@ -27,11 +33,11 @@ describe('storage migrations and future-version safety', () => {
     await v1Db.preferences.bulkAdd(seededPrefs);
     v1Db.close();
 
-    // 2. Re-open with a v2 migration step that preserves all stores and backfills metadata
-    const v2Migrations: ReadonlyArray<StorageMigrationStep> = [
+    // 2. Re-open with a v3 migration step on top of built-in v1 -> v2 (ADR-0007 volunteer backfill)
+    const v3Migrations: ReadonlyArray<StorageMigrationStep> = [
       ...STORAGE_MIGRATIONS,
       {
-        version: 2,
+        version: 3,
         description: 'Add title index to resumes and record migration watermark in preferences.',
         stores: {
           ...DB_STORE_SCHEMAS,
@@ -41,36 +47,40 @@ describe('storage migrations and future-version safety', () => {
           await tx.table('preferences').put({
             key: 'lastMigratedDbVersion',
             schemaVersion: 1,
-            value: 2,
+            value: 3,
             updatedAt: '2026-12-05T12:00:00.000Z',
           });
         },
       },
     ];
 
-    const v2Db = createDatabase({
+    const v3Db = createDatabase({
       name: dbName,
       indexedDB: idb,
       IDBKeyRange,
-      migrations: v2Migrations,
+      migrations: v3Migrations,
     });
-    const v2Open = await openAndMigrateDatabase(v2Db, 2);
-    expect(v2Open.ok).toBe(true);
-    if (v2Open.ok) {
-      expect(v2Open.dbVersion).toBe(2);
+    const v3Open = await openAndMigrateDatabase(v3Db, 3);
+    expect(v3Open.ok).toBe(true);
+    if (v3Open.ok) {
+      expect(v3Open.dbVersion).toBe(3);
     }
 
-    // 3. Verify all original v1 fixture records survived intact + new v2 migration ran
-    const resumesAfter = await v2Db.resumes.toArray();
-    expect(resumesAfter).toEqual(seededResumes);
+    // 3. Verify all original v1 fixture records survived intact + v2 volunteer backfill + v3 watermark ran
+    const resumesAfter = await v3Db.resumes.toArray();
+    expect(resumesAfter).toHaveLength(seededResumes.length);
+    expect(resumesAfter[0]?.id).toBe(seededResumes[0]?.id);
+    expect(resumesAfter[0]?.volunteer).toEqual([]);
+    expect(resumesAfter[0]?.sectionOrder).toContain('volunteer');
+    expect(resumesAfter[0]?.hiddenSections).toContain('volunteer');
 
-    const themePref = await v2Db.preferences.get('theme');
+    const themePref = await v3Db.preferences.get('theme');
     expect(themePref).toEqual(seededPrefs[0]);
 
-    const watermark = await v2Db.preferences.get('lastMigratedDbVersion');
-    expect(watermark?.value).toBe(2);
+    const watermark = await v3Db.preferences.get('lastMigratedDbVersion');
+    expect(watermark?.value).toBe(3);
 
-    v2Db.close();
+    v3Db.close();
   });
 
   it('fails safely with incompatible_future_db when opening a database from a newer version without deleting data', async () => {
@@ -109,7 +119,7 @@ describe('storage migrations and future-version safety', () => {
     expect(health.ok).toBe(false);
     if (!health.ok) {
       expect(health.kind).toBe('incompatible_future_db');
-      expect(health.supportedVersion).toBe(1);
+      expect(health.supportedVersion).toBe(DB_SCHEMA_VERSION);
     }
 
     // Confirm the future database and its user data are still completely intact

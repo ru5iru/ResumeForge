@@ -39,6 +39,7 @@ import {
   toggleSectionVisibility,
   triggerJsonDraftDownload,
   UndoRemovalNotice,
+  VolunteerEditor,
   type FirstResumeStep,
   type OptionalListSectionKind,
 } from '../../components/editor';
@@ -66,6 +67,7 @@ import type {
   SectionKey,
   SkillCategory,
   TemplateId,
+  VolunteerEntry,
 } from '../../modules/core';
 import { toCustomSectionKey } from '../../modules/core';
 import type { EditorSectionId } from '../../modules/editor';
@@ -1420,6 +1422,20 @@ export function EditorPage() {
               errorMessage={errorMessage}
               onSaveCertifications={(nextEntries) => void handleSaveCertifications(nextEntries)}
               onDraftChange={(nextEntries) => scheduleAutosave({ certifications: nextEntries })}
+            />
+          ) : document && activeSection === 'volunteer' ? (
+            <VolunteerEditor
+              key={`${document.id}:${sessionToken}`}
+              entries={document.volunteer}
+              saving={saving}
+              statusMessage={getScopedStatus('volunteer')}
+              onSaveVolunteer={(nextEntries: VolunteerEntry[]) => {
+                void persistPatch(
+                  { volunteer: nextEntries },
+                  'Saved volunteering & leadership',
+                  'volunteer',
+                );
+              }}
             />
           ) : document &&
             (activeSection === 'achievements' ||

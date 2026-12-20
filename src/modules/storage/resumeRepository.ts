@@ -23,6 +23,7 @@ import {
   type SkillsSection,
   type SourceOverride,
   type VersionSnapshot,
+  type VolunteerSection,
 } from '../core';
 import {
   DB_SCHEMA_VERSION,
@@ -56,6 +57,7 @@ export interface CreateResumeInput {
   readonly skills?: SkillsSection;
   readonly projects?: ProjectsSection;
   readonly certifications?: CertificationsSection;
+  readonly volunteer?: VolunteerSection;
   readonly achievements?: AchievementsSection;
   readonly languages?: LanguagesSection;
   readonly publications?: PublicationsSection;
@@ -351,6 +353,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
         skills: input.skills ?? [],
         projects: input.projects ?? [],
         certifications: input.certifications ?? [],
+        volunteer: input.volunteer ?? [],
         achievements: input.achievements ?? [],
         languages: input.languages ?? [],
         publications: input.publications ?? [],
@@ -550,6 +553,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
             skills: patch.skills ?? current.skills,
             projects: patch.projects ?? current.projects,
             certifications: patch.certifications ?? current.certifications,
+            volunteer: patch.volunteer ?? current.volunteer,
             achievements: patch.achievements ?? current.achievements,
             languages: patch.languages ?? current.languages,
             publications: patch.publications ?? current.publications,

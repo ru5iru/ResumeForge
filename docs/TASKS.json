@@ -3060,7 +3060,7 @@
     ],
     "deliverable": "Add a structured `volunteer` section (organisation, role, dates, bullets), its form, rendering in all seven templates, the heading alias in the parser, and backup support.",
     "acceptance": "Documents saved before this change load with the new section appended to `sectionOrder` and hidden when empty; every template renders it; backup round-trips.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-279",

@@ -1,4 +1,4 @@
-import { resumeDocumentSchema } from '../../modules/core';
+import { resumeDocumentBaseSchema } from '../../modules/core';
 
 export const MAX_SUMMARY_LENGTH = 5000;
 
@@ -24,7 +24,7 @@ export function validateSummaryForm(values: SummaryFormValues): SummaryFormValid
     return { ok: true, summary: undefined };
   }
 
-  const parsed = resumeDocumentSchema.shape.summary.safeParse(normalized);
+  const parsed = resumeDocumentBaseSchema.shape.summary.safeParse(normalized);
   if (parsed.success) {
     return { ok: true, summary: parsed.data };
   }

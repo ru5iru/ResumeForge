@@ -1,7 +1,7 @@
 import type Dexie from 'dexie';
 import type { Transaction } from 'dexie';
 
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 export const DB_STORE_SCHEMAS = {
   resumes: 'id, updatedAt',
@@ -27,6 +27,43 @@ export const STORAGE_MIGRATIONS: ReadonlyArray<StorageMigrationStep> = [
     description:
       'Initial v1 schema with resumes, sourceOverrides, versions, artifacts, drafts, and preferences stores.',
     stores: { ...DB_STORE_SCHEMAS },
+  },
+  {
+    version: 2,
+    description:
+      'ADR-0007 / RF-278: backfill volunteer section on existing resumes and version snapshots, appending volunteer to sectionOrder and hiding it when empty.',
+    stores: { ...DB_STORE_SCHEMAS },
+    upgrade: async (tx) => {
+      const patchDoc = (doc: Record<string, unknown>): void => {
+        if (!Array.isArray(doc.volunteer)) {
+          doc.volunteer = [];
+        }
+        if (Array.isArray(doc.sectionOrder) && !doc.sectionOrder.includes('volunteer')) {
+          doc.sectionOrder = [...doc.sectionOrder, 'volunteer'];
+          if (Array.isArray(doc.volunteer) && doc.volunteer.length === 0) {
+            const hidden = Array.isArray(doc.hiddenSections) ? doc.hiddenSections : [];
+            if (!hidden.includes('volunteer')) {
+              doc.hiddenSections = [...hidden, 'volunteer'];
+            }
+          }
+        }
+      };
+
+      await tx
+        .table('resumes')
+        .toCollection()
+        .modify((resume: Record<string, unknown>) => {
+          patchDoc(resume);
+        });
+      await tx
+        .table('versions')
+        .toCollection()
+        .modify((snapshot: Record<string, unknown>) => {
+          if (snapshot.document && typeof snapshot.document === 'object') {
+            patchDoc(snapshot.document as Record<string, unknown>);
+          }
+        });
+    },
   },
 ];
 
