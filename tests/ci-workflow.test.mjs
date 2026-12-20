@@ -34,20 +34,44 @@ function validateEnforcedCiWorkflow(workflowText) {
     'Top-level permissions must remain read-only',
   );
 
-  // Check job enforcement and minimal permissions
+  // Parallel non-deploy jobs enforcement (RF-297: checks + sharded e2e + check aggregator)
+  const checksJob = extractSection(normalized, /^ {2}checks:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
+  const e2eJob = extractSection(normalized, /^ {2}e2e:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
   const checkJob = extractSection(normalized, /^ {2}check:\n/m, /^ {2}[a-zA-Z0-9_-]+:\n/m);
-  assert.match(checkJob, /^\s+timeout-minutes:\s*\d+/m, 'check job must set timeout-minutes');
+  const nonDeployJobs = [
+    ['checks', checksJob],
+    ['e2e', e2eJob],
+    ['check', checkJob],
+  ];
+
+  for (const [name, body] of nonDeployJobs) {
+    assert.match(body, /^\s+timeout-minutes:\s*\d+/m, `${name} job must set timeout-minutes`);
+    assert.match(
+      body,
+      /^ {4}permissions:\n {6}contents:\s*read\s*$/m,
+      `${name} job must explicitly scope permissions to contents: read`,
+    );
+    assert.doesNotMatch(
+      body,
+      /\b(pages:\s*write|id-token:\s*write|contents:\s*write|pull-requests:\s*write)\b/,
+      `${name} job must not request write permissions`,
+    );
+    assert.doesNotMatch(body, /\bnpm install\b/, `${name} job must never use npm install`);
+  }
+
+  // Aggregator `check` job must gate on both `checks` and `e2e` so required status check stays `check`
   assert.match(
     checkJob,
-    /^ {4}permissions:\n {6}contents:\s*read\s*$/m,
-    'check job must explicitly scope permissions to contents: read',
-  );
-  assert.doesNotMatch(
-    checkJob,
-    /\b(pages:\s*write|id-token:\s*write|contents:\s*write|pull-requests:\s*write)\b/,
-    'check job must not request write permissions',
+    /^\s+needs:\s*\[checks,\s*e2e\]/m,
+    'check aggregator job must depend on [checks, e2e]',
   );
 
+  // Sharding, Playwright browser cache, and explicit worker count in e2e job
+  assert.match(e2eJob, /--shard=\$\{\{\s*matrix\.shard\s*\}\}\/4/, 'e2e job must shard Playwright');
+  assert.match(e2eJob, /--workers=\d+/, 'e2e job must set explicit --workers count');
+  assert.match(e2eJob, /~\/\.cache\/ms-playwright/, 'e2e job must cache Playwright browsers');
+
+  const combinedChecks = `${checksJob}\n${e2eJob}`;
   const requiredCommands = [
     /\bnpm ci\b/,
     /\bnpm run check:plan\b/,
@@ -66,13 +90,12 @@ function validateEnforcedCiWorkflow(workflowText) {
   ];
 
   for (const cmd of requiredCommands) {
-    assert.match(checkJob, cmd, `check job must execute ${cmd}`);
+    assert.match(combinedChecks, cmd, `CI checks/e2e jobs must execute ${cmd}`);
   }
-  assert.doesNotMatch(checkJob, /\bnpm install\b/, 'check job must never use npm install');
   assert.match(
-    checkJob,
+    e2eJob,
     /if:\s*failure\(\)[\s\S]*?actions\/upload-artifact@/,
-    'check job must upload Playwright artifacts on failure',
+    'e2e job must upload Playwright artifacts on failure',
   );
 
   // Deploy job isolation
@@ -96,7 +119,7 @@ test('CI workflow validator rejects missing E2E/typecheck steps or elevated writ
   const missingE2e = valid.replace('npm run test:e2e', 'echo skipped');
   assert.throws(() => validateEnforcedCiWorkflow(missingE2e), /test:e2e/);
 
-  const missingPoppler = valid.replace('poppler-utils', 'nothing');
+  const missingPoppler = valid.replaceAll('poppler-utils', 'nothing');
   assert.throws(() => validateEnforcedCiWorkflow(missingPoppler), /poppler-utils/);
 
   const missingSmoke = valid.replace('npm run test:smoke', 'echo skipped');

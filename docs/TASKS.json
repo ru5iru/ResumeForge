@@ -3272,7 +3272,7 @@
     ],
     "deliverable": "Split the single `check` job into parallel jobs, shard Playwright, cache the Playwright browsers, and set explicit worker counts.",
     "acceptance": "Median wall-clock time drops against a baseline taken from the last 20 runs (the baseline is recorded in the task record); the worst recent run (about 14 minutes against a 15-minute cap) gets real margin; every job stays green three times in a row. [Owner decision] if a job is renamed, the owner must update the required status check.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-298",
