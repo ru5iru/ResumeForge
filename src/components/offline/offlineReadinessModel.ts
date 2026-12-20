@@ -5,6 +5,8 @@ export interface OfflineReadinessSnapshot {
   readonly precacheStatus: CompilerPrecacheStatus;
   readonly completedAssets: number;
   readonly totalAssets: number;
+  readonly downloadedBytes?: number | undefined;
+  readonly totalBytes?: number | undefined;
   readonly offlineReady: boolean;
   readonly errorMessage?: string | undefined;
 }
@@ -61,9 +63,16 @@ export function evaluateOfflineReadinessView(
   }
 
   if (snapshot.precacheStatus === 'caching') {
+    const hasBytes =
+      typeof snapshot.totalBytes === 'number' &&
+      snapshot.totalBytes > 0 &&
+      typeof snapshot.downloadedBytes === 'number';
+    const byteLabel = hasBytes
+      ? ` · ${(snapshot.downloadedBytes! / (1024 * 1024)).toFixed(1)} / ${(snapshot.totalBytes! / (1024 * 1024)).toFixed(1)} MB`
+      : '';
     return {
       networkLabel,
-      headline: `Preparing offline compiler (${snapshot.completedAssets}/${snapshot.totalAssets})`,
+      headline: `Preparing offline compiler (${snapshot.completedAssets}/${snapshot.totalAssets}${byteLabel})`,
       detail:
         'Downloading and verifying local compiler assets. You can continue editing your resume while setup finishes.',
       editingAvailable: true,

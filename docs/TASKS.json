@@ -3238,7 +3238,7 @@
     ],
     "deliverable": "[Owner decision] Report downloaded bytes, store each verified file in a staging cache and promote it only when all are present, so a retry fetches only what is missing; also record the owner's confirmation of the RF-251 'download on first compile or on request' behaviour.",
     "acceptance": "A simulated mid-download failure followed by a retry downloads only the missing files; the cache is never half-promoted; peak memory is at most the largest file plus overhead (the largest is `texlive-basic.data` at 88.5 MiB).",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-295",

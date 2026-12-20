@@ -32,6 +32,8 @@ function mergeSetupProgress(probed: ProbedOfflineReadiness): OfflineReadinessSna
       precacheStatus: progress.status,
       completedAssets: progress.completedAssets,
       totalAssets: progress.totalAssets,
+      downloadedBytes: progress.downloadedBytes,
+      totalBytes: progress.totalBytes,
       offlineReady: false,
       errorMessage: progress.errorMessage,
     };
