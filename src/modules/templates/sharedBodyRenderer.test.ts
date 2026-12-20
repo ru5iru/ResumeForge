@@ -53,18 +53,19 @@ describe('sharedBodyRenderer opt-in layout hooks (RF-269)', () => {
     expect(defaultExp).not.toContain('\\hfill');
     expect(defaultExp).toContain('\\textit{Jan 2022 -- Present | Seattle, WA}');
 
-    // Opt-in inlineDates=true uses \hspace{1em}\hfill {\itshape ...}
+    // Opt-in inlineDates=true uses \hspace{1em}{\itshape ...} (no \hfill column-split gap)
     const inlineExp = renderExperienceBody(doc, { inlineDates: true });
     expect(inlineExp).toContain(
-      '\\textbf{Staff Engineer} --- Northstar \\& Co (Seattle, WA)\\hspace{1em}\\hfill {\\itshape Jan 2022 -- Present}',
+      '\\textbf{Staff Engineer} --- Northstar \\& Co (Seattle, WA)\\hspace{1em}{\\itshape Jan 2022 -- Present}',
     );
-    // Entry without dates omits \hspace{1em}\hfill cleanly
+    // Entry without dates omits \hspace{1em} cleanly
     expect(inlineExp).toContain('\\textbf{No-Date Advisor} --- Advisory Group');
-    expect(inlineExp.match(/\\hfill/g)).toHaveLength(1);
+    expect(inlineExp).not.toContain('\\hfill');
+    expect(inlineExp.match(/\\hspace\{1em\}/g)).toHaveLength(1);
 
     const inlineEdu = renderEducationBody(doc, { inlineDates: true });
     expect(inlineEdu).toContain(
-      '\\textbf{State University} --- B.Sc., Computer Science\\hspace{1em}\\hfill {\\itshape 2016 -- 2020}',
+      '\\textbf{State University} --- B.Sc., Computer Science\\hspace{1em}{\\itshape 2016 -- 2020}',
     );
     expect(inlineEdu).toContain('\\textit{Grade: 3.9 / 4.0}');
   });

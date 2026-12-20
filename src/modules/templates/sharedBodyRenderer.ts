@@ -10,7 +10,7 @@ export interface TemplateTypographyHooks {
   readonly experienceTitleFirst?: boolean;
   readonly educationDegreeFirst?: boolean;
   readonly entrySpacing?: string;
-  /** Places dates right-aligned on the heading line with a minimum `1em` gap (`\hspace{1em}\hfill`). */
+  /** Places dates inline on the heading line with a `1em` gap (`\hspace{1em}`) that avoids Poppler column-splitting. */
   readonly inlineDates?: boolean;
   /** Tightens `itemize` list gaps via core `\setlength` without `enumitem` (RF-268, RF-269). */
   readonly tightLists?: boolean;
@@ -66,7 +66,7 @@ export function renderSummaryBody(document: ResumeDocument): string {
 
 function formatInlineDatedHeading(leftHeading: string, dateRange: string): string {
   if (leftHeading && dateRange) {
-    return `${leftHeading}\\hspace{1em}\\hfill {\\itshape ${dateRange}}`;
+    return `${leftHeading}\\hspace{1em}{\\itshape ${dateRange}}`;
   }
   if (dateRange) {
     return `{\\itshape ${dateRange}}`;

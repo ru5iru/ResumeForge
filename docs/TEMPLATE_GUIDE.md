@@ -5,7 +5,7 @@ Built-in designs, all single column and text-first:
 - **Modern** (`modern`): left-aligned sans-serif typography with crisp full-width rules (defaults: 11 pt, 18 mm margins, normal spacing).
 - **Professional** (`professional`): executive experience-forward hierarchy with double header rules and small-caps headings (defaults: 11 pt, 18 mm margins, normal spacing).
 - **Academic** (`academic`): degree-first education and numbered publications list, recommended up to 4 pages (defaults: 11 pt, 18 mm margins, normal spacing).
-- **Compact** (`compact`): dense one-page layout with left-aligned 16 pt bold header, right-aligned inline dates separated by a minimum `1em` gap (`\hspace{1em}\hfill`), tight lists via core `\setlength`, and `3pt` entry gaps (defaults: 10 pt, 14 mm margins, compact spacing).
+- **Compact** (`compact`): dense one-page layout with left-aligned 16 pt bold header, inline dates separated by a `1em` gap (`\hspace{1em}`, avoiding `\hfill` far-right gaps that Poppler `pdftotext` can misread as a second column), tight lists via core `\setlength`, and `3pt` entry gaps (defaults: 10 pt, 14 mm margins, compact spacing).
 
 These names describe presentation, not mandatory section ordering. All supported content renders in each; user may reorder sections. No photos, skill bars, icon-only contacts, complex tables or essential header/footer content. Use readable embedded fonts and visible text links. A4 default / Letter option; proposed font range 10–12 pt, margins 12–25 mm. Avoid forced shrinking and clipped content; support multiple pages.
 

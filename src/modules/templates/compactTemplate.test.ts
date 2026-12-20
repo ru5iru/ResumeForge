@@ -28,7 +28,7 @@ describe('compactTemplate (RF-270)', () => {
       '{\\fontsize{16pt}{19pt}\\selectfont\\bfseries Jordan Taylor}',
     );
     expect(rendered.source).toContain(
-      '\\textbf{Staff Software Engineer} --- Northstar Systems (Seattle, WA)\\hspace{1em}\\hfill {\\itshape Mar 2022 -- Present}',
+      '\\textbf{Staff Software Engineer} --- Northstar Systems (Seattle, WA)\\hspace{1em}{\\itshape Mar 2022 -- Present}',
     );
     expect(rendered.source).toContain('\\setlength{\\itemsep}{1pt}');
   });
