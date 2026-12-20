@@ -3048,7 +3048,7 @@
     ],
     "deliverable": "[Owner decision] Write ADR 0007 covering additive fields with defaults, adding a standard section key (the document requires every key in `sectionOrder`), backup compatibility, and what an older app does with a newer backup.",
     "acceptance": "The owner approves the migration rule; the ADR lists the Dexie, Zod and backup-envelope changes for RF-278 and RF-279.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-278",
