@@ -3216,7 +3216,7 @@
     ],
     "deliverable": "Record real timings for download, integrity hashing and first compile on desktop and on a CPU-throttled profile, and on a real phone if one is available.",
     "acceptance": "`docs/evidence/RF-292.md` has numbers (not estimates) for each step, the method, and the device; today the only statement is 'a second or two, not measured on a slow phone' (RF-258).",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-293",
