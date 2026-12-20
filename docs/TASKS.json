@@ -3127,7 +3127,7 @@
     ],
     "deliverable": "Check what the full backup does when versions exceed the 2,000 cap or the 10 MiB file cap, and make any omission visible before and after download.",
     "acceptance": "A workspace with more history than the caps produces a backup that says exactly what it omitted, or the export tells the person to export per resume; a test covers each case.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-285",

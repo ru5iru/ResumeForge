@@ -4,6 +4,7 @@ import {
   buildFullBackupExport,
   buildRestorePreview,
   executeTransactionalRestore,
+  MAX_FULL_BACKUP_VERSIONS,
   parseBackupJson,
   PLAINTEXT_BACKUP_WARNING,
   type BackupEnvelope,
@@ -42,11 +43,22 @@ export function SettingsWorkspace() {
   const [storageStatus, setStorageStatus] = useState<string | null>(null);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [backupOmissions, setBackupOmissions] = useState<readonly string[]>([]);
+  const [totalVersionCount, setTotalVersionCount] = useState<number>(0);
   const [pendingRestore, setPendingRestore] = useState<PendingRestorePayload | null>(null);
 
   const refreshStorageInfo = useCallback(async () => {
     const estimate = await getStorageQuotaEstimate();
     setQuotaEstimate(estimate);
+    try {
+      const db = getDefaultDatabase();
+      const openRes = await openAndMigrateDatabase(db, DB_SCHEMA_VERSION);
+      if (openRes.ok) {
+        setTotalVersionCount(await db.versions.count());
+      }
+    } catch {
+      // Non-fatal
+    }
 
     const storageApi = typeof navigator !== 'undefined' ? navigator.storage : undefined;
     const supported = Boolean(storageApi && typeof storageApi.persist === 'function');
@@ -71,6 +83,15 @@ export function SettingsWorkspace() {
     void getStorageQuotaEstimate().then(async (estimate) => {
       if (!active) return;
       setQuotaEstimate(estimate);
+      try {
+        const db = getDefaultDatabase();
+        const openRes = await openAndMigrateDatabase(db, DB_SCHEMA_VERSION);
+        if (openRes.ok && active) {
+          setTotalVersionCount(await db.versions.count());
+        }
+      } catch {
+        // Non-fatal
+      }
       setPersistApiSupported(supported);
       if (storageApi && typeof storageApi.persisted === 'function') {
         try {
@@ -94,6 +115,7 @@ export function SettingsWorkspace() {
     setBusy(true);
     setBackupError(null);
     setBackupStatus(null);
+    setBackupOmissions([]);
 
     try {
       const db = getDefaultDatabase();
@@ -127,9 +149,10 @@ export function SettingsWorkspace() {
 
       triggerBrowserFileDownload(outcome.artifact);
       setLastBackupAt(recordBackupTimestamp());
+      setBackupOmissions(outcome.omissionReasons);
       const omissionNote =
         outcome.omissionReasons.length > 0
-          ? ` (${outcome.omissionReasons.length} note(s) about saved PDFs)`
+          ? ` (${outcome.omissionReasons.length} omission note(s) below)`
           : '';
       setBackupStatus(
         `Exported full local backup: ${outcome.artifact.filename} (${resumes.length} resume(s))${omissionNote}.`,
@@ -149,6 +172,7 @@ export function SettingsWorkspace() {
     setBusy(true);
     setBackupError(null);
     setBackupStatus(null);
+    setBackupOmissions([]);
     setPendingRestore(null);
 
     try {
@@ -185,6 +209,7 @@ export function SettingsWorkspace() {
     setBusy(true);
     setBackupError(null);
     setBackupStatus(null);
+    setBackupOmissions([]);
 
     try {
       const result = await executeTransactionalRestore({
@@ -289,6 +314,19 @@ export function SettingsWorkspace() {
           {PLAINTEXT_BACKUP_WARNING}
         </p>
 
+        {totalVersionCount > MAX_FULL_BACKUP_VERSIONS ? (
+          <p
+            role="note"
+            data-slot="backup-cap-notice"
+            className="m-0 rounded-sm border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-text"
+          >
+            This workspace has {totalVersionCount.toLocaleString()} saved version snapshots. Full
+            backup includes up to {MAX_FULL_BACKUP_VERSIONS.toLocaleString()} newest versions (10
+            MiB cap) and will list any omitted history. Export individual resumes from the Dashboard
+            to keep full per-resume history.
+          </p>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="primary"
@@ -328,6 +366,17 @@ export function SettingsWorkspace() {
           >
             {backupStatus}
           </p>
+        ) : null}
+
+        {backupOmissions.length > 0 ? (
+          <ul
+            data-slot="backup-omissions-list"
+            className="m-0 list-disc rounded-sm border border-warning/40 bg-warning-bg py-2 pr-4 pl-6 text-xs text-text"
+          >
+            {backupOmissions.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
         ) : null}
 
         {pendingRestore ? (

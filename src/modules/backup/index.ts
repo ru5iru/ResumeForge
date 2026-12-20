@@ -31,7 +31,7 @@ export type {
   BackupParseResult,
   ParseBackupOptions,
 } from './backupParser';
-export { buildFullBackupExport } from './fullBackupExport';
+export { buildFullBackupExport, MAX_FULL_BACKUP_VERSIONS } from './fullBackupExport';
 export type { FullBackupExportInput, FullBackupExportOutcome } from './fullBackupExport';
 export { buildRestorePreview, canExecuteRestore } from './restorePreview';
 export type {
