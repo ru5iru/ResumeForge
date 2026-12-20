@@ -1,0 +1,54 @@
+name: Release Archive Verification
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (full history for git archive)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install dependencies (lockfile)
+        run: npm ci --no-audit --no-fund
+      - name: Validate roadmap and task plan
+        run: npm run check:plan
+      - name: Check formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run repository and unit tests
+        run: npm test && npm run test:unit
+      - name: Build production bundle
+        run: npm run build
+      - name: Verify release archive and CHANGELOG heading
+        run: |
+          node -e "import('./tools/verify-release-archive.mjs').then(({ verifyReleaseArchive }) => { const r = verifyReleaseArchive(); console.log(JSON.stringify(r, null, 2)); })"
+      - name: Build verified source tarball
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
+          git archive --format=tar.gz --prefix="resumeforge-${VERSION}/" -o "resumeforge-${VERSION}.tar.gz" HEAD
+          sha256sum "resumeforge-${VERSION}.tar.gz" > "resumeforge-${VERSION}.tar.gz.sha256"
+      - name: Upload verified release archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: resumeforge-release-archive
+          path: |
+            resumeforge-*.tar.gz
+            resumeforge-*.tar.gz.sha256
+          retention-days: 14

@@ -3317,7 +3317,7 @@
     ],
     "deliverable": "[Owner decision] Write the versioning policy (app SemVer, separate `templateVersion` and backup `schemaVersion`), add a tag-triggered release workflow that runs the existing release-archive check, and show version and short commit in Settings (lazy chunk).",
     "acceptance": "The policy lives in docs/RELEASE.md; a dry-run release on a branch builds the archive and fails if verification fails; the version appears in Settings and not in the entry bundle.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-302",
