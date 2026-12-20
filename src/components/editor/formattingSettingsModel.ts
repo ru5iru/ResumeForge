@@ -10,8 +10,21 @@ import {
   PAGE_SIZES,
   SPACING_MODES,
 } from '../../modules/core';
-import type { AccentColorId, ApprovedFontId, LayoutSettings } from '../../modules/core';
+import type {
+  AccentColorId,
+  ApprovedFontId,
+  DocumentLanguage,
+  LayoutSettings,
+} from '../../modules/core';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
+
+export const LANGUAGE_LABELS: Readonly<Record<DocumentLanguage, string>> = {
+  en: 'English',
+  es: 'Español (Spanish)',
+  fr: 'Français (French)',
+  de: 'Deutsch (German)',
+  pt: 'Português (Portuguese)',
+};
 
 export const ACCENT_LABELS: Readonly<Record<AccentColorId, string>> = {
   none: 'None (black)',
@@ -35,6 +48,7 @@ export interface FormattingSettingsFormValues {
   readonly marginMm: string;
   readonly spacing: string;
   readonly accent: string;
+  readonly language?: string;
 }
 
 export interface FormattingSettingsFieldErrors {
@@ -44,6 +58,7 @@ export interface FormattingSettingsFieldErrors {
   readonly marginMm?: string;
   readonly spacing?: string;
   readonly accent?: string;
+  readonly language?: string;
   readonly root?: string;
 }
 
@@ -59,6 +74,7 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
     marginMm: String(layout.marginMm),
     spacing: layout.spacing,
     accent: layout.accent,
+    language: layout.language,
   };
 }
 
@@ -87,6 +103,7 @@ export function validateFormattingSettings(
     marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
     spacing: values.spacing,
     accent: values.accent,
+    language: values.language ?? currentLayout.language,
   };
 
   const parsed = layoutSettingsSchema.safeParse(candidate);

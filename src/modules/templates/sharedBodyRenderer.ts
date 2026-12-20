@@ -1,6 +1,7 @@
 import type { ResumeDocument } from '../core';
 import { renderLatexBulletList } from './bulletRenderer';
 import { formatLatexDateRange } from './dateFormatter';
+import { getDocumentLanguageStrings } from './documentLanguage';
 import { escapeLatexInline, escapeLatexText } from './escapeLatex';
 import { renderSafeHyperlink } from './hyperlink';
 import type { ResolvedSection } from './sectionRenderer';
@@ -119,11 +120,14 @@ export function renderExperienceBody(
     const role = entry.role.trim();
     const company = entry.company.trim();
     const location = entry.location?.trim() ?? '';
-    const dateRange = formatLatexDateRange({
-      start: entry.start,
-      end: entry.end,
-      current: entry.current,
-    });
+    const dateRange = formatLatexDateRange(
+      {
+        start: entry.start,
+        end: entry.end,
+        current: entry.current,
+      },
+      { language: document.layout.language },
+    );
     const bullets = renderLatexBulletList(entry.bullets, listOpts);
 
     if (!role && !company && !bullets) {
@@ -182,6 +186,8 @@ export function renderEducationBody(
 ): string {
   const spacing = hooks.entrySpacing ?? '\\smallskip';
   const degreeFirst = hooks.educationDegreeFirst ?? false;
+  const strings = getDocumentLanguageStrings(document.layout.language);
+  const gradeLabel = escapeLatexInline(strings.gradeLabel);
   const blocks: string[] = [];
 
   for (const entry of document.education) {
@@ -189,7 +195,10 @@ export function renderEducationBody(
     const qualification = entry.qualification.trim();
     const field = entry.field?.trim() ?? '';
     const grade = entry.grade?.trim() ?? '';
-    const dateRange = formatLatexDateRange({ start: entry.start, end: entry.end });
+    const dateRange = formatLatexDateRange(
+      { start: entry.start, end: entry.end },
+      { language: document.layout.language },
+    );
 
     if (!institution && !qualification && !field) {
       continue;
@@ -216,7 +225,7 @@ export function renderEducationBody(
 
     const headingWithOptionalGrade =
       hooks.educationGradeOnHeading && grade && baseHeading
-        ? `${baseHeading} (Grade: ${escapeLatexInline(grade)})`
+        ? `${baseHeading} (${gradeLabel}: ${escapeLatexInline(grade)})`
         : baseHeading;
 
     const lines: string[] = [];
@@ -226,7 +235,7 @@ export function renderEducationBody(
         lines.push(inlineLine);
       }
       if (grade && !hooks.educationGradeOnHeading) {
-        lines.push(`\\textit{Grade: ${escapeLatexInline(grade)}}`);
+        lines.push(`\\textit{${gradeLabel}: ${escapeLatexInline(grade)}}`);
       }
     } else {
       if (headingWithOptionalGrade) {
@@ -237,7 +246,7 @@ export function renderEducationBody(
         metaParts.push(dateRange);
       }
       if (grade && !hooks.educationGradeOnHeading) {
-        metaParts.push(`Grade: ${escapeLatexInline(grade)}`);
+        metaParts.push(`${gradeLabel}: ${escapeLatexInline(grade)}`);
       }
       if (metaParts.length > 0) {
         lines.push(`\\textit{${metaParts.join(' | ')}}`);
@@ -321,10 +330,13 @@ export function renderProjectsBody(
       lines.push(escapeLatexText(description));
     }
     if (techs.length > 0) {
+      const techLabel = escapeLatexInline(
+        getDocumentLanguageStrings(document.layout.language).technologiesLabel,
+      );
       lines.push(
         hooks.typewriterTech
-          ? `{\\small\\texttt{Technologies: ${techs.join(', ')}}}`
-          : `\\textit{Technologies: ${techs.join(', ')}}`,
+          ? `{\\small\\texttt{${techLabel}: ${techs.join(', ')}}}`
+          : `\\textit{${techLabel}: ${techs.join(', ')}}`,
       );
     }
 
@@ -347,7 +359,10 @@ export function renderCertificationsBody(document: ResumeDocument): string {
     if (cert.issuer && cert.issuer.trim().length > 0) {
       parts.push(escapeLatexInline(cert.issuer.trim()));
     }
-    const dateRange = formatLatexDateRange({ start: cert.issued, end: cert.expires });
+    const dateRange = formatLatexDateRange(
+      { start: cert.issued, end: cert.expires },
+      { language: document.layout.language },
+    );
     if (dateRange) {
       parts.push(`\\textit{${dateRange}}`);
     }
@@ -374,11 +389,14 @@ export function renderVolunteerBody(
   for (const entry of document.volunteer) {
     const role = entry.role.trim();
     const org = entry.organization.trim();
-    const dateRange = formatLatexDateRange({
-      start: entry.start,
-      end: entry.end,
-      current: entry.current,
-    });
+    const dateRange = formatLatexDateRange(
+      {
+        start: entry.start,
+        end: entry.end,
+        current: entry.current,
+      },
+      { language: document.layout.language },
+    );
     const bullets = renderLatexBulletList(entry.bullets, listOpts);
 
     if (!role && !org && !bullets) {

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { LayoutSettings } from '../../modules/core';
+import { DOCUMENT_LANGUAGES, type LayoutSettings } from '../../modules/core';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 import { Button, Field, Input } from '../ui';
 import {
   ACCENT_LABELS,
   FONT_LABELS,
+  LANGUAGE_LABELS,
   layoutSettingsToFormValues,
   restoreDefaultFormattingSettings,
   validateFormattingSettings,
@@ -188,6 +189,28 @@ export function FormattingSettingsForm({
                 {spacingOptions.map((mode) => (
                   <option key={mode} value={mode}>
                     {mode}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field
+            label="Document language"
+            hint="Localises PDF section headings, months, Present, Grade, and Technologies"
+            {...(errors.language ? { error: errors.language } : {})}
+          >
+            {(controlProps) => (
+              <select
+                value={values.language}
+                disabled={saving}
+                onChange={(event) => updateField('language', event.target.value)}
+                className={SELECT_CLASSES}
+                {...controlProps}
+              >
+                {DOCUMENT_LANGUAGES.map((code) => (
+                  <option key={code} value={code}>
+                    {LANGUAGE_LABELS[code]}
                   </option>
                 ))}
               </select>

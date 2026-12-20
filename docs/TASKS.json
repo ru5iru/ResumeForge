@@ -3183,7 +3183,7 @@
     ],
     "deliverable": "[Owner decision] Add a per-resume language (English, Spanish, French, German, Portuguese) that localises standard section headings, 'Present', month names and fixed labels such as Grade and Technologies.",
     "acceptance": "Switching language changes the PDF text and nothing else; every localised string is compiled in a test with accents; a native speaker reviewed each language table.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-290",

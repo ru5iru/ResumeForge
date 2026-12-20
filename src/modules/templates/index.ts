@@ -26,7 +26,9 @@ export {
 } from './compactTemplate';
 export { ENTRY_TEMPLATE_PACKAGES, entryTemplate, renderEntryTemplate } from './entryTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
-export type { LatexDateRangeInput } from './dateFormatter';
+export type { LatexDateFormatOptions, LatexDateRangeInput } from './dateFormatter';
+export { DOCUMENT_LANGUAGE_TABLES, getDocumentLanguageStrings } from './documentLanguage';
+export type { DocumentLanguageStrings } from './documentLanguage';
 export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
 export { escapeLatexInline, escapeLatexText } from './escapeLatex';
 export { detectUnsupportedLatexScripts, isSupportedPdfLatexCodePoint } from './scriptScope';

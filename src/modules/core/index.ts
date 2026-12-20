@@ -94,6 +94,8 @@ export {
   createDefaultLayoutSettings,
   DEFAULT_LAYOUT_SETTINGS,
   DEFAULT_TEMPLATE_VERSION,
+  DOCUMENT_LANGUAGES,
+  documentLanguageSchema,
   getLocaleDefaultPageSize,
   layoutSettingsSchema,
   MAX_FONT_SIZE_PT,
@@ -111,6 +113,7 @@ export {
 export type {
   AccentColorId,
   ApprovedFontId,
+  DocumentLanguage,
   LayoutSettings,
   PageSize,
   SpacingMode,

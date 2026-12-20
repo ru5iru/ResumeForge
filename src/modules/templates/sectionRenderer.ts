@@ -1,5 +1,6 @@
 import { isSectionEmpty, toCustomSectionKey } from '../core';
 import type { CustomSection, ResumeDocument, SectionKey, StandardSectionKey } from '../core';
+import { getDocumentLanguageStrings } from './documentLanguage';
 import { escapeLatexInline } from './escapeLatex';
 
 export const STANDARD_SECTION_HEADINGS: Readonly<Record<StandardSectionKey, string>> = {
@@ -111,7 +112,8 @@ export function resolveRenderableSections(document: ResumeDocument): readonly Re
         customSection: custom,
       });
     } else {
-      const heading = STANDARD_SECTION_HEADINGS[key as StandardSectionKey];
+      const strings = getDocumentLanguageStrings(document.layout.language);
+      const heading = strings.headings[key as StandardSectionKey];
       resolved.push({
         key,
         heading,
