@@ -81,3 +81,22 @@ export const DEFAULT_LAYOUT_SETTINGS: Readonly<LayoutSettings> = Object.freeze({
 export function createDefaultLayoutSettings(): LayoutSettings {
   return { ...DEFAULT_LAYOUT_SETTINGS };
 }
+
+const LETTER_REGIONS = new Set(['US', 'CA', 'MX']);
+
+/**
+ * Picks a sensible default paper size for brand-new resumes based on the
+ * local browser language tag (US, CA, MX -> Letter; all others -> A4).
+ * Never alters existing resumes and never transmits locale data anywhere.
+ */
+export function getLocaleDefaultPageSize(language?: string): PageSize {
+  const raw =
+    language !== undefined
+      ? language
+      : typeof navigator !== 'undefined' && typeof navigator.language === 'string'
+        ? navigator.language
+        : '';
+  const parts = raw.trim().split(/[-_]/);
+  const region = parts.length >= 2 ? parts[parts.length - 1]?.toUpperCase() : undefined;
+  return region && LETTER_REGIONS.has(region) ? 'Letter' : 'A4';
+}

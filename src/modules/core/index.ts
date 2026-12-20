@@ -94,6 +94,7 @@ export {
   createDefaultLayoutSettings,
   DEFAULT_LAYOUT_SETTINGS,
   DEFAULT_TEMPLATE_VERSION,
+  getLocaleDefaultPageSize,
   layoutSettingsSchema,
   MAX_FONT_SIZE_PT,
   MAX_MARGIN_MM,

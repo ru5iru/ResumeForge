@@ -13,7 +13,12 @@ import { RenameResumeDialog } from '../components/dashboard/RenameResumeDialog';
 import { ResumeList } from '../components/dashboard/ResumeList';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import { Button } from '../components/ui';
-import { formatLocalTimestamp, type PageSize, type ResumeDocument } from '../modules/core';
+import {
+  formatLocalTimestamp,
+  getLocaleDefaultPageSize,
+  type PageSize,
+  type ResumeDocument,
+} from '../modules/core';
 import {
   captureResumeBundle,
   dismissBackupReminder,
@@ -397,7 +402,7 @@ function CreatePage() {
   const [searchParams] = useSearchParams();
   const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
   const [title, setTitle] = useState('');
-  const [pageSize, setPageSize] = useState<PageSize>('A4');
+  const [pageSize, setPageSize] = useState<PageSize>(() => getLocaleDefaultPageSize());
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const storageBlocked = !isBrowserStorageAvailable();

@@ -3160,7 +3160,7 @@
     ],
     "deliverable": "For new resumes, default to Letter when the browser language region is US, CA or MX, otherwise A4, and add short print guidance next to Download PDF.",
     "acceptance": "Existing resumes are never changed; the default is read from `navigator.language` locally and nothing is sent anywhere; the guidance explains printing from a PDF viewer and checking the page size.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-288",
