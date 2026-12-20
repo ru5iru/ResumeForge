@@ -3227,7 +3227,7 @@
     ],
     "deliverable": "Remember a successful verification (keyed to the manifest hash) so a cancelled or restarted compile does not hash 125 MB again, and move the hashing off the main thread.",
     "acceptance": "A second compile in the same session performs no full re-hash; a tampered file still blocks compile, as RF-258 requires; the measured saving is recorded.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-294",

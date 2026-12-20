@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { sha256HexSchema } from '../core';
 import { isApprovedLocalAssetUrl } from './busytexAdapter';
+import { hashBufferOffMainThread } from './sessionVerification';
 
 const SAFE_RELATIVE_ASSET_PATH = /^[a-z0-9][a-z0-9._/-]*$/i;
 
@@ -87,7 +88,12 @@ export type AssetLoadResult =
 export async function computeSha256Hex(bytes: Uint8Array): Promise<string> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
-  const digest = await crypto.subtle.digest('SHA-256', copy.buffer);
+  const offThreadHex = await hashBufferOffMainThread(copy.buffer);
+  if (offThreadHex !== null) {
+    return offThreadHex;
+  }
+  const fallbackCopy = copy.buffer.byteLength === bytes.byteLength ? copy : new Uint8Array(bytes);
+  const digest = await crypto.subtle.digest('SHA-256', fallbackCopy.buffer);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');

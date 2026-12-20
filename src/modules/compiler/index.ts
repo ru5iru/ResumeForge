@@ -40,6 +40,13 @@ export type {
   CompilerWorkerLike,
   CompilerWorkerMessageEvent,
 } from './busytexAdapter';
+export {
+  clearSessionVerifiedManifestHashes,
+  getSessionVerifiedManifestHash,
+  hashBufferOffMainThread,
+  recordSessionVerifiedManifestHash,
+  wasLastWorkerInitRehashSkipped,
+} from './sessionVerification';
 export { createCompilerWorkerLifecycle } from './workerLifecycle';
 export type {
   CompilerWorkerLifecycle,
