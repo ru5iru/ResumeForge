@@ -1,5 +1,7 @@
 export { CertificationsEditor } from './CertificationsEditor';
 export type { CertificationsEditorProps } from './CertificationsEditor';
+export { VolunteerEditor } from './VolunteerEditor';
+export type { VolunteerEditorProps } from './VolunteerEditor';
 export {
   certificationEntryToFormRow,
   createEmptyCertificationRow,

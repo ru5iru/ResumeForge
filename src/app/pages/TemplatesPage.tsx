@@ -4,7 +4,7 @@ import { evaluateTemplateSelection, TemplateGallery } from '../../components/tem
 import type { ResumeDocument, TemplateId } from '../../modules/core';
 import { useEditorStore } from '../../modules/editor';
 import { defaultTemplateRegistry } from '../../modules/templates';
-import { resumeRepository } from '../../modules/storage';
+import { resumeRepository, versionRepository } from '../../modules/storage';
 import { loadLastOpenedResumeId, saveLastOpenedResumeId } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
 import { usePageTitle } from '../usePageTitle';
@@ -94,6 +94,11 @@ export function TemplatesPage() {
     }
 
     setBusy(true);
+    await versionRepository.createSnapshot({
+      resumeId: targetResume.id,
+      sourceMode: 'generated',
+      label: `Before switching to ${templateId} template`,
+    });
     const expectedRevision =
       activeDocument?.id === targetResume.id && canonicalRevision !== null
         ? canonicalRevision

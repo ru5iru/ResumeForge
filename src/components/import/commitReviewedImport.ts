@@ -38,6 +38,7 @@ export function countAcceptedReviewFields(state: ImportReviewState): number {
   count += state.skills.filter((i) => i.decision === 'accepted').length;
   count += state.projects.filter((i) => i.decision === 'accepted').length;
   count += state.certifications.filter((i) => i.decision === 'accepted').length;
+  count += state.volunteer.filter((i) => i.decision === 'accepted').length;
   count += state.achievements.filter((i) => i.decision === 'accepted').length;
   count += state.languages.filter((i) => i.decision === 'accepted').length;
   count += state.publications.filter((i) => i.decision === 'accepted').length;
@@ -172,6 +173,21 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
       .map((item) => item.lineRange!.startLine),
   );
 
+  const volunteer = state.volunteer
+    .filter((item) => item.decision === 'accepted')
+    .map(({ value }) => ({
+      id: createId(),
+      organization: value.company,
+      role: value.role,
+      ...(value.start !== undefined ? { start: value.start } : {}),
+      ...(value.end !== undefined ? { end: value.end } : {}),
+      current: value.current,
+      bullets: value.bullets.map((bullet) => ({
+        id: createId(),
+        text: bullet.text,
+      })),
+    }));
+
   const carriedUnassigned = new Map<number, string>();
   for (const item of state.unassignedLines) {
     if (item.decision === 'accepted' && item.value.trim().length > 0) {
@@ -287,6 +303,7 @@ export function buildCreateInputFromReview(state: ImportReviewState): CreateResu
     skills,
     projects,
     certifications,
+    volunteer,
     achievements,
     languages,
     publications,

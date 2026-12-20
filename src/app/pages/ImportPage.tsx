@@ -28,6 +28,7 @@ export function ImportPage() {
   const [rawResumeText, setRawResumeText] = useState('');
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [reviewState, setReviewState] = useState<ImportReviewState | null>(null);
   const [committingReview, setCommittingReview] = useState(false);
@@ -61,7 +62,29 @@ export function ImportPage() {
     };
   }, [reviewing]);
 
+  async function handleJsonResumeFile(file: File) {
+    setJsonError(null);
+    setParseError(null);
+    setUploadError(null);
+    try {
+      const text = await file.text();
+      const { parseJsonResumeToReport } = await import('../../modules/parser/jsonResumeImporter');
+      const result = parseJsonResumeToReport(text);
+      if (!result.ok) {
+        setJsonError(result.error);
+        return;
+      }
+      setReviewState(createInitialReviewState(result.report));
+    } catch {
+      setJsonError('Could not read the selected JSON Resume file.');
+    }
+  }
+
   async function handleDroppedFile(file: File) {
+    if (file.name.toLowerCase().endsWith('.json')) {
+      await handleJsonResumeFile(file);
+      return;
+    }
     const result = await readLocalTxtFile(file);
     if (result.ok) {
       setRawResumeText(result.text);
@@ -211,12 +234,51 @@ export function ImportPage() {
                 setRawResumeText(text);
                 setUploadedFilename(filename);
                 setUploadError(null);
+                setJsonError(null);
                 setParseError(null);
               }}
               onError={(message) => {
                 setUploadError(message);
               }}
             />
+            <div
+              data-slot="json-resume-upload"
+              className="mb-4 rounded-sm border border-border bg-surface-muted/40 p-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label
+                    htmlFor="json-resume-file-input"
+                    className="block text-xs font-medium text-text"
+                  >
+                    Import JSON Resume (.json)
+                  </label>
+                  <p className="mt-0.5 mb-0 text-xs text-text-muted">
+                    Schema 1.0.0 — maps into the review screen below and lists any unrecognized
+                    fields.
+                  </p>
+                </div>
+                <input
+                  id="json-resume-file-input"
+                  type="file"
+                  accept=".json,application/json"
+                  disabled={committingReview}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      void handleJsonResumeFile(file);
+                    }
+                    event.target.value = '';
+                  }}
+                  className="text-xs text-text-secondary file:mr-2 file:cursor-pointer file:rounded-sm file:border file:border-border-strong file:bg-surface file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-text"
+                />
+              </div>
+              {jsonError ? (
+                <p role="alert" className="mt-2 mb-0 text-xs text-danger">
+                  {jsonError}
+                </p>
+              ) : null}
+            </div>
             <RawResumeInput
               value={rawResumeText}
               onChange={(nextText) => {

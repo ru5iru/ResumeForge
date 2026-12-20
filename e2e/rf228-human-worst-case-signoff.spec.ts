@@ -88,7 +88,7 @@ test.describe('RF-228: Human worst-case sign-off scenarios', () => {
     await page.goto('/#/import');
 
     // 1. Reject .docx upload with plain-language guidance
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.locator('#txt-resume-upload').setInputFiles({
       name: 'old-cv.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: Buffer.from('PK\x03\x04fake-docx'),

@@ -74,9 +74,9 @@ describe('parser regression fixtures (RF-065)', () => {
     expect(report.candidates.emails).toEqual([]);
   });
 
-  it('mixed fixture retains unknown VOLUNTEERING heading and unlabeled lines for review', () => {
+  it('mixed fixture parses VOLUNTEERING as standard volunteer section and retains unlabeled lines for review', () => {
     const report = parseResume(mixedFixture);
-    expect(report.candidates.customSections.map((c) => c.heading)).toEqual(['VOLUNTEERING']);
+    expect(report.candidates.volunteer.length).toBeGreaterThanOrEqual(1);
     expect(report.unparsedLines.map((l) => l.normalized)).toEqual([
       'Unlabeled Portfolio Tagline',
       'Unlabeled Consulting Engagement',

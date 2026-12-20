@@ -60,6 +60,7 @@ export interface ImportReviewState {
   readonly skills: ReadonlyArray<ReviewedItem<SkillGroupCandidate>>;
   readonly projects: ReadonlyArray<ReviewedItem<ProjectCandidate>>;
   readonly certifications: ReadonlyArray<ReviewedItem<CertificationCandidate>>;
+  readonly volunteer: ReadonlyArray<ReviewedItem<ExperienceCandidate>>;
   readonly achievements: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
   readonly languages: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
   readonly publications: ReadonlyArray<ReviewedItem<TextEntryCandidate>>;
@@ -272,6 +273,14 @@ export function createInitialReviewState(report: ParseResumeReport): ImportRevie
         lineRange: cert.lineRange,
       };
     }),
+    volunteer: candidates.volunteer.map((block, idx) => ({
+      id: `volunteer.${idx}`,
+      label: block.role || block.company || `Volunteer ${idx + 1}`,
+      value: block,
+      ambiguous: block.unparsedLines.length > 0 || (!block.company && !block.role),
+      decision: 'pending',
+      lineRange: block.lineRange,
+    })),
     achievements: candidates.achievements.map((entry, idx) => ({
       id: `achievements.${idx}`,
       label: summarizeTextEntry(entry.text, `Achievement ${idx + 1}`),
@@ -335,6 +344,7 @@ export function acceptAllUnambiguous(state: ImportReviewState): ImportReviewStat
     skills: state.skills.map((item) => autoAcceptItem(item, item.value.items.length > 0)),
     projects: state.projects.map((item) => autoAcceptItem(item, true)),
     certifications: state.certifications.map((item) => autoAcceptItem(item, true)),
+    volunteer: state.volunteer.map((item) => autoAcceptItem(item, true)),
     achievements: state.achievements.map((item) => autoAcceptItem(item, true)),
     languages: state.languages.map((item) => autoAcceptItem(item, true)),
     publications: state.publications.map((item) => autoAcceptItem(item, true)),

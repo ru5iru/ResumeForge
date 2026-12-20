@@ -14,6 +14,7 @@ import {
 } from './optionalSections';
 import { projectsSectionSchema } from './projects';
 import { skillsSectionSchema } from './skills';
+import { volunteerSectionSchema } from './volunteer';
 
 export const RESUME_SCHEMA_VERSION = 1 as const;
 
@@ -24,6 +25,7 @@ export const STANDARD_SECTION_KEYS = [
   'skills',
   'projects',
   'certifications',
+  'volunteer',
   'achievements',
   'languages',
   'publications',
@@ -49,7 +51,7 @@ export const sectionKeySchema = z
     'Must be a standard section key or custom:<uuid>',
   );
 
-export const resumeDocumentSchema = z
+export const resumeDocumentBaseSchema = z
   .object({
     schemaVersion: z.literal(RESUME_SCHEMA_VERSION),
     id: entityIdSchema,
@@ -77,6 +79,7 @@ export const resumeDocumentSchema = z
     skills: skillsSectionSchema.default([]),
     projects: projectsSectionSchema.default([]),
     certifications: certificationsSectionSchema.default([]),
+    volunteer: volunteerSectionSchema.default([]),
     achievements: achievementsSectionSchema.default([]),
     languages: languagesSectionSchema.default([]),
     publications: publicationsSectionSchema.default([]),
@@ -84,6 +87,15 @@ export const resumeDocumentSchema = z
     sectionOrder: z.array(sectionKeySchema),
     hiddenSections: z.array(sectionKeySchema).default([]),
     layout: layoutSettingsSchema,
+    variantOf: entityIdSchema.optional(),
+    variantLabel: z
+      .string()
+      .max(120, 'Variant label must be at most 120 characters')
+      .refine(
+        (v) => !CONTROL_CHAR_PATTERN.test(v),
+        'Variant label cannot contain control characters',
+      )
+      .optional(),
   })
   .strict()
   .superRefine((doc, ctx) => {
@@ -141,7 +153,45 @@ export const resumeDocumentSchema = z
     });
   });
 
-export type ResumeDocument = z.infer<typeof resumeDocumentSchema>;
+/**
+ * ADR-0007 legacy input normalizer: stored v1 resumes/backups saved before RF-278
+ * omit `'volunteer'` from `sectionOrder`. Appends `'volunteer'` to `sectionOrder`,
+ * defaults `volunteer: []`, and hides `'volunteer'` when empty so older documents
+ * load and render byte-identically.
+ */
+function normalizeLegacyResumeDocumentInput(input: unknown): unknown {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    return input;
+  }
+  const record = input as Record<string, unknown>;
+  if (!Array.isArray(record.sectionOrder)) {
+    return input;
+  }
+  const hasVolunteerInOrder = record.sectionOrder.includes('volunteer');
+  if (hasVolunteerInOrder) {
+    return input;
+  }
+  const existingVolunteer = Array.isArray(record.volunteer) ? record.volunteer : [];
+  const existingHidden = Array.isArray(record.hiddenSections) ? record.hiddenSections : [];
+  const nextHidden =
+    existingVolunteer.length === 0 && !existingHidden.includes('volunteer')
+      ? [...existingHidden, 'volunteer']
+      : existingHidden;
+
+  return {
+    ...record,
+    volunteer: existingVolunteer,
+    sectionOrder: [...record.sectionOrder, 'volunteer'],
+    hiddenSections: nextHidden,
+  };
+}
+
+export const resumeDocumentSchema = z.preprocess(
+  normalizeLegacyResumeDocumentInput,
+  resumeDocumentBaseSchema,
+);
+
+export type ResumeDocument = z.infer<typeof resumeDocumentBaseSchema>;
 
 export interface ResumeValidationIssue {
   readonly path: string;
@@ -216,6 +266,7 @@ export function createEmptyResumeDocument(title = 'Untitled Resume'): ResumeDocu
     skills: [],
     projects: [],
     certifications: [],
+    volunteer: [],
     achievements: [],
     languages: [],
     publications: [],

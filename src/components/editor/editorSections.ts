@@ -15,6 +15,7 @@ export const STANDARD_EDITOR_SECTIONS: readonly EditorSectionNavItem[] = [
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'certifications', label: 'Certifications' },
+  { id: 'volunteer', label: 'Volunteering' },
   { id: 'achievements', label: 'Achievements' },
   { id: 'languages', label: 'Languages' },
   { id: 'publications', label: 'Publications' },

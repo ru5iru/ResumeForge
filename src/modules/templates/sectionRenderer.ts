@@ -9,6 +9,7 @@ export const STANDARD_SECTION_HEADINGS: Readonly<Record<StandardSectionKey, stri
   skills: 'Skills',
   projects: 'Projects',
   certifications: 'Certifications',
+  volunteer: 'Volunteering & Leadership',
   achievements: 'Achievements',
   languages: 'Languages',
   publications: 'Publications',
@@ -58,6 +59,13 @@ export function hasRenderableSectionContent(document: ResumeDocument, key: Secti
       );
     case 'certifications':
       return document.certifications.some((cert) => cert.name.trim().length > 0);
+    case 'volunteer':
+      return document.volunteer.some(
+        (entry) =>
+          entry.organization.trim().length > 0 ||
+          entry.role.trim().length > 0 ||
+          entry.bullets.some((bullet) => bullet.text.trim().length > 0),
+      );
     case 'achievements':
       return !isSectionEmpty(document.achievements);
     case 'languages':

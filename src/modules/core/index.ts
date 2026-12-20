@@ -116,9 +116,16 @@ export type {
   TemplateId,
 } from './layout';
 export {
+  createEmptyVolunteerEntry,
+  volunteerEntrySchema,
+  volunteerSectionSchema,
+} from './volunteer';
+export type { VolunteerEntry, VolunteerSection } from './volunteer';
+export {
   createEmptyResumeDocument,
   parseResumeDocument,
   RESUME_SCHEMA_VERSION,
+  resumeDocumentBaseSchema,
   resumeDocumentSchema,
   sectionKeySchema,
   STANDARD_SECTION_KEYS,

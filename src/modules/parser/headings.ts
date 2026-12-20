@@ -81,6 +81,16 @@ const HEADING_ALIASES: Readonly<Record<string, StandardSectionKey>> = {
   certificates: 'certifications',
   credentials: 'certifications',
 
+  volunteer: 'volunteer',
+  volunteering: 'volunteer',
+  'volunteer experience': 'volunteer',
+  'volunteering & leadership': 'volunteer',
+  'volunteering and leadership': 'volunteer',
+  'volunteer & leadership': 'volunteer',
+  'community leadership': 'volunteer',
+  leadership: 'volunteer',
+  'community service': 'volunteer',
+
   achievements: 'achievements',
   awards: 'achievements',
   honors: 'achievements',

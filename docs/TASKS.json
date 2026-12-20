@@ -3060,7 +3060,7 @@
     ],
     "deliverable": "Add a structured `volunteer` section (organisation, role, dates, bullets), its form, rendering in all seven templates, the heading alias in the parser, and backup support.",
     "acceptance": "Documents saved before this change load with the new section appended to `sectionOrder` and hidden when empty; every template renders it; backup round-trips.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-279",
@@ -3071,7 +3071,7 @@
     ],
     "deliverable": "Add an optional `variantOf` link and `variantLabel`, a 'Duplicate as variant' action, and grouping on the Dashboard.",
     "acceptance": "A variant is a full independent copy; deleting or restoring without the parent leaves a normal standalone resume; backup and restore keep the link when the parent exists and ignore it when it does not.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-280",
@@ -3105,7 +3105,7 @@
     ],
     "deliverable": "Add a lazy-loaded JSON Resume (schema 1.0.0) importer that maps into the existing review screen.",
     "acceptance": "A valid file with basics, work, education, skills, projects, volunteer, languages, certificates and publications imports into the review step; unknown fields are listed, not dropped silently; a malformed file shows a clear error; the entry bundle does not grow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-283",
@@ -3127,7 +3127,7 @@
     ],
     "deliverable": "Check what the full backup does when versions exceed the 2,000 cap or the 10 MiB file cap, and make any omission visible before and after download.",
     "acceptance": "A workspace with more history than the caps produces a backup that says exactly what it omitted, or the export tells the person to export per resume; a test covers each case.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-285",
@@ -3138,7 +3138,7 @@
     ],
     "deliverable": "List every action that can overwrite work (import commit, backup restore, regenerate custom LaTeX, template change), add an automatic restore point where one is missing, and add a Settings storage view with a user-initiated history clean-up.",
     "acceptance": "Each risky action can be undone from version history; the storage view shows usage and per-resume version counts; nothing is deleted without confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-286",

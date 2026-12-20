@@ -12,6 +12,7 @@ import {
   type Contact,
   type CustomSectionsList,
   type EducationSection,
+  type EntityId,
   type ExperienceSection,
   type LanguagesSection,
   type LayoutSettings,
@@ -23,6 +24,7 @@ import {
   type SkillsSection,
   type SourceOverride,
   type VersionSnapshot,
+  type VolunteerSection,
 } from '../core';
 import {
   DB_SCHEMA_VERSION,
@@ -56,6 +58,7 @@ export interface CreateResumeInput {
   readonly skills?: SkillsSection;
   readonly projects?: ProjectsSection;
   readonly certifications?: CertificationsSection;
+  readonly volunteer?: VolunteerSection;
   readonly achievements?: AchievementsSection;
   readonly languages?: LanguagesSection;
   readonly publications?: PublicationsSection;
@@ -63,6 +66,8 @@ export interface CreateResumeInput {
   readonly sectionOrder?: SectionKey[];
   readonly hiddenSections?: SectionKey[];
   readonly layout?: Partial<LayoutSettings>;
+  readonly variantOf?: EntityId | undefined;
+  readonly variantLabel?: string | undefined;
 }
 
 export interface UpdateResumePatch extends Omit<CreateResumeInput, 'summary'> {
@@ -71,6 +76,8 @@ export interface UpdateResumePatch extends Omit<CreateResumeInput, 'summary'> {
 
 export interface DuplicateResumeOptions {
   readonly title?: string;
+  readonly asVariant?: boolean;
+  readonly variantLabel?: string;
 }
 
 export interface DeleteResumeResult {
@@ -351,6 +358,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
         skills: input.skills ?? [],
         projects: input.projects ?? [],
         certifications: input.certifications ?? [],
+        volunteer: input.volunteer ?? [],
         achievements: input.achievements ?? [],
         languages: input.languages ?? [],
         publications: input.publications ?? [],
@@ -361,6 +369,8 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           ...createDefaultLayoutSettings(),
           ...(input.layout ?? {}),
         },
+        ...(input.variantOf !== undefined ? { variantOf: input.variantOf } : {}),
+        ...(input.variantLabel !== undefined ? { variantLabel: input.variantLabel } : {}),
       };
 
       const parsed = parseResumeDocument(candidate);
@@ -535,6 +545,9 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           const now = nowUtcTimestamp();
           const nextUpdatedAt = now >= current.updatedAt ? now : current.updatedAt;
           const nextSummary = 'summary' in patch ? patch.summary : current.summary;
+          const nextVariantOf = 'variantOf' in patch ? patch.variantOf : current.variantOf;
+          const nextVariantLabel =
+            'variantLabel' in patch ? patch.variantLabel : current.variantLabel;
 
           const candidate = {
             schemaVersion: RESUME_SCHEMA_VERSION,
@@ -550,6 +563,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
             skills: patch.skills ?? current.skills,
             projects: patch.projects ?? current.projects,
             certifications: patch.certifications ?? current.certifications,
+            volunteer: patch.volunteer ?? current.volunteer,
             achievements: patch.achievements ?? current.achievements,
             languages: patch.languages ?? current.languages,
             publications: patch.publications ?? current.publications,
@@ -560,6 +574,8 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
               ...current.layout,
               ...(patch.layout ?? {}),
             },
+            ...(nextVariantOf !== undefined ? { variantOf: nextVariantOf } : {}),
+            ...(nextVariantLabel !== undefined ? { variantLabel: nextVariantLabel } : {}),
           };
 
           const parsed = parseResumeDocument(candidate);
@@ -630,9 +646,25 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           const allExistingTitles = options?.title
             ? []
             : (await target.resumes.toArray()).map((record) => record.title);
+          const variantLabel = options?.asVariant
+            ? options.variantLabel?.trim() || 'Tailored variant'
+            : undefined;
           const title =
-            options?.title ?? createDuplicateTitle(existingParsed.value.title, allExistingTitles);
-          const candidate = cloneResumeWithFreshIds(existingParsed.value, title, nowUtcTimestamp());
+            options?.title ??
+            (options?.asVariant
+              ? createDuplicateTitle(
+                  `${existingParsed.value.title} (${variantLabel})`,
+                  allExistingTitles,
+                ).replace(/ \(Copy\)$/, '')
+              : createDuplicateTitle(existingParsed.value.title, allExistingTitles));
+          const cloned = cloneResumeWithFreshIds(existingParsed.value, title, nowUtcTimestamp());
+          const candidate = options?.asVariant
+            ? {
+                ...cloned,
+                variantOf: existingParsed.value.variantOf ?? existingParsed.value.id,
+                variantLabel,
+              }
+            : cloned;
 
           const parsed = parseResumeDocument(candidate);
           if (!parsed.ok) {
@@ -703,6 +735,13 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
             }
 
             await target.resumes.delete(id);
+
+            // RF-279: deleting a parent resume turns its variants into normal standalone resumes
+            await target.resumes.toCollection().modify((record: Record<string, unknown>) => {
+              if (record.variantOf === id) {
+                delete record.variantOf;
+              }
+            });
 
             return {
               ok: true,

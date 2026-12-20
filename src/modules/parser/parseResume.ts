@@ -45,6 +45,7 @@ export interface ParsedResumeCandidates {
   readonly skills: ReadonlyArray<SkillGroupCandidate>;
   readonly projects: ReadonlyArray<ProjectCandidate>;
   readonly certifications: ReadonlyArray<CertificationCandidate>;
+  readonly volunteer: ReadonlyArray<ExperienceCandidate>;
   readonly achievements: ReadonlyArray<TextEntryCandidate>;
   readonly languages: ReadonlyArray<TextEntryCandidate>;
   readonly publications: ReadonlyArray<TextEntryCandidate>;
@@ -117,6 +118,7 @@ export function parseResume(rawText: string): ParseResumeReport {
   const skills: SkillGroupCandidate[] = [];
   const projects: ProjectCandidate[] = [];
   const certifications: CertificationCandidate[] = [];
+  const volunteer: ExperienceCandidate[] = [];
   const achievements: TextEntryCandidate[] = [];
   const languages: TextEntryCandidate[] = [];
   const publications: TextEntryCandidate[] = [];
@@ -227,6 +229,21 @@ export function parseResume(rawText: string): ParseResumeReport {
         }
         break;
       }
+      case 'volunteer': {
+        const extracted = extractExperienceBlocks(section.bodyLines);
+        warnings.push(...extracted.warnings);
+        for (const block of extracted.candidates) {
+          volunteer.push(block);
+          const unparsedNums = new Set(block.unparsedLines.map((l) => l.lineNumber));
+          markRange(
+            'volunteer',
+            block.lineRange,
+            block.company || block.role || 'Volunteer block',
+            unparsedNums,
+          );
+        }
+        break;
+      }
       case 'achievements': {
         const entries = extractOptionalListEntries(section.bodyLines);
         for (const entry of entries) {
@@ -284,6 +301,7 @@ export function parseResume(rawText: string): ParseResumeReport {
       skills,
       projects,
       certifications,
+      volunteer,
       achievements,
       languages,
       publications,
