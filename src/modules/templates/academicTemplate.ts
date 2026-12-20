@@ -101,8 +101,7 @@ export const academicTemplate: ResumeTemplateDefinition = {
     supportedOptions: {
       ...FULL_TEMPLATE_OPTIONS_MANIFEST,
       marginMm: { min: 15, max: 25 },
-      spacings: ['normal', 'relaxed'],
-      note: 'Academic keeps margins at least 15 mm and uses normal or relaxed spacing for readability.',
+      note: 'Academic keeps margins at least 15 mm for multi-page CV readability.',
     },
     recommendedSectionOrder: [
       'summary',
