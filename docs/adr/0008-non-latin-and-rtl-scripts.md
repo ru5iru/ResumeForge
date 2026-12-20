@@ -1,9 +1,9 @@
 # ADR-0008 — Non-Latin and right-to-left (RTL) script support in the browser compiler
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
-- Related task: RF-291 (record: `docs/evidence/RF-291.md`; builds on `ADR-0002`, `ADR-0004`, and `RF-288`)
-- Owner approval: pending. This is a proposal and go/no-go recommendation. `AGENTS.md` requires owner approval before changing compiler architecture, adding bundled fonts/licenses, or expanding script scope.
+- Related task: RF-291, RF-302 (records: `docs/evidence/RF-291.md`, `docs/evidence/RF-302.md`; builds on `ADR-0002`, `ADR-0004`, and `RF-288`)
+- Owner approval: Approved by owner on 2026-12-20 (`RF-302`) — NO-GO for MVP / `v1.0.0` core browser bundle; revisit post-MVP if optional script packs or native Tauri integration are prioritized.
 - Supersedes: None (addendum to `ADR-0002`)
 
 ## Context and constraints

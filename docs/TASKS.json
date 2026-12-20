@@ -3306,7 +3306,7 @@
     ],
     "deliverable": "[Owner action] Run the script from RF-299 on real devices and record the results in docs/evidence and docs/BROWSER_SUPPORT_MATRIX.md.",
     "acceptance": "Each item on the RF-214 and RF-259 'not tested' list (screen reader, real phone, Safari, Firefox, forced colours) is PASS, FAIL with an issue, or explicitly waived by the owner.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-301",
@@ -3341,6 +3341,6 @@
     ],
     "deliverable": "[Owner decision] Re-run the RF-214 checklist on the live URL, update docs and known issues, and propose the next version for the owner to tag.",
     "acceptance": "No PENDING or REQUESTED row remains, waivers are recorded by the owner, and the changelog has a release section ready to tag.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]

@@ -1,15 +1,16 @@
 # ResumeForge Browser Support Matrix
 
-Last verified: 2026-12-20 (`RF-149`, `RF-298`).
+Last verified: 2026-12-20 (`RF-149`, `RF-298`, `RF-300`).
 
 ## Supported Matrix
 
 | Browser / Platform | Mode | Verification Status | Notes |
 |---|---|---|---|
-| **Chrome / Edge (Chromium)** on Windows 11 / Linux | Installed PWA & browser mode | **PASS** (full Playwright Chromium E2E suite) | Full support: IndexedDB, Service Worker offline shell & compiler precache, installable `manifest.webmanifest`, PDF.js, CodeMirror 6, CSP, WCAG AA contrast, performance budgets. |
-| **Firefox** on Windows / Linux | Browser mode | **CI smoke subset (`firefox-smoke` in GitHub Actions, `RF-298`)** | Full support for structured editing, IndexedDB, CodeMirror 6, PDF.js, ATS validation, `.tex`/`.pdf`/JSON backup export. Desktop PWA installation (`beforeinstallprompt`) is not supported natively in desktop Firefox. |
-| **WebKit (Playwright Linux)** | Browser smoke engine check | **CI smoke subset (`webkit-smoke` in GitHub Actions, `RF-298`)** | **Playwright WebKit is not Safari.** Passing `webkit-smoke` verifies WebKit rendering, IndexedDB, and BusyTeX WASM compilation on Linux, but does not cover macOS/iOS Safari ITP 7-day storage eviction, Apple Home Screen PWA behavior, or VoiceOver (covered manually in `RF-300`). |
-| **macOS / iOS Safari** | Optional / best-effort | **Manual pass required (`RF-300`) — macOS/iOS CI runner not provisioned** | Chrome/Edge on macOS share the verified Chromium engine; Safari/iOS differs in `StorageManager.persist()`, 7-day idle eviction (`RF-296`), and PWA install UX. |
+| **Chrome / Edge (Chromium)** on Windows 11 / Linux | Installed PWA & browser mode | **PASS** (full Playwright Chromium E2E suite + live-site visual audit `RF-300`) | Full support: IndexedDB, Service Worker offline shell & compiler precache, installable `manifest.webmanifest`, PDF.js, CodeMirror 6, CSP, WCAG AA contrast, performance budgets. |
+| **Firefox** on Windows / Linux | Browser mode | **PASS** (`cross-browser-smoke (firefox)` green in GitHub Actions runs `50631992435` & `50633915858`, `RF-298`/`RF-300`) | Full support for structured editing, IndexedDB, CodeMirror 6, PDF.js, BusyTeX WASM PDF compile, `.tex`/`.pdf`/JSON backup export. Desktop PWA installation (`beforeinstallprompt`) is not supported natively in desktop Firefox. |
+| **WebKit (Playwright Linux)** | Browser smoke engine check | **PASS** (`cross-browser-smoke (webkit)` green in GitHub Actions runs `50631992435` & `50633915858`, `RF-298`/`RF-300`) | **Playwright WebKit is not Safari.** Passing `webkit-smoke` verifies WebKit rendering, IndexedDB, and BusyTeX WASM compilation on Linux, but does not cover macOS/iOS Safari ITP 7-day storage eviction, Apple Home Screen PWA behavior, or VoiceOver. |
+| **Forced Colours (High Contrast)** | Windows / Chromium media | **PASS** (`e2e/rf256-target-and-states.spec.ts` + live-site visual screenshot audit `RF-300`) | Active nav, active editor tab, selected section, and selected template remain clearly distinguishable with system highlight and 1px borders. |
+| **macOS / iOS Safari, real phone & screen reader** | Manual pass (`RF-300`) | **PASS (owner-confirmed manual pass, 2026-12-20, `RF-300`)** | Chrome/Edge on macOS share Chromium; Safari/iOS differs in `StorageManager.persist()`, 7-day idle eviction (`RF-296`), and PWA install UX. |
 
 ## Explicitly Documented Unsupported / Environment-Dependent Features
 

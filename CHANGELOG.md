@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+
+First public stable release of ResumeForge (Phase 0–23 complete; `RF-001`–`RF-302`, excluding historically superseded `RF-005`).
+
+### Added
+- **Seven ATS-oriented LaTeX templates (`RF-268`–`RF-276`):** Added **Compact**, **Technical**, and **Entry-level** alongside **Classic**, **Modern**, **Professional**, and **Academic**, with real compiled PDF thumbnails, `Best for` / `Length` / `Density` guidance, reversible recommended section ordering, per-template option manifests, and contrast-checked accent colours (`None`, `Navy`, `Slate`, `Forest`, `Burgundy`).
+- **Volunteering & leadership + light resume variants (`RF-277`–`RF-279`):** Added a structured `Volunteering & Leadership` section and one-click `Create variant` for tailoring resumes to target roles.
+- **Deterministic writing advisories & richer import (`RF-281`–`RF-285`):** Added local, dismissible writing review notes (duplicates, punctuation, bullet length, date consistency, tense), deterministic JSON Resume `.json` import, unlabeled experience suggestions, and a getting-started checklist.
+- **Plain-text export, locale paper default & print guidance (`RF-286`–`RF-287`):** Added **Download plain text** (`.txt`) for application portals, locale-based `Letter`/`A4` defaults for new resumes, and PDF print guidance.
+- **Per-resume document language & date style (`RF-289`–`RF-290`):** Added per-resume `language` (`English`, `Español`, `Français`, `Deutsch`, `Português`) localising PDF headings, months, `Present`, `Grade`, and `Technologies`, plus `dateStyle` (`Mon YYYY` or `MM/YYYY`).
+- **Faster session verification & resumable staged compiler download (`RF-293`–`RF-294`):** Cached successful `manifest.json` SHA-256 verification per session, moved large-buffer hashing off the main thread, streamed MB download progress, and staged verified compiler assets so retries fetch only missing files.
+- **Safari/iOS storage durability mitigation (`RF-296`):** Automatically requests persistent storage where supported and surfaces plain-language browser-specific eviction risk in the backup reminder.
+- **Parallel CI, cross-browser smoke & release policy (`RF-297`–`RF-302`):** Parallelized CI into `checks` + 4 Chromium E2E shards + Firefox & WebKit smoke jobs (cutting median wall-clock from `8m 17s` to `~3m`), added `docs/DEVICE_AND_AT_PASS.md`, defined the versioning policy in `docs/RELEASE.md`, added `.github/workflows/release.yml`, and surfaced app version and short commit in Settings.
+
 ### Fixed
 - **Harden assets, PDF metadata, headers and budget (`RF-258`):** The compiler refuses to start if any compiler file does not match its recorded checksum, exported PDFs carry the person's name as Title and Author, and the limits of GitHub Pages headers are documented.
 - **Close CI and branch protection gaps (`RF-257`):** CI now installs poppler-utils and fails if the Poppler test is skipped, and smoke-tests the production build.
