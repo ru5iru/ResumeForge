@@ -7,6 +7,7 @@ Built-in designs, all single column and text-first:
 - **Academic** (`academic`): degree-first education and numbered publications list, recommended up to 4 pages (defaults: 11 pt, 18 mm margins, normal spacing).
 - **Compact** (`compact`): dense one-page layout with left-aligned 16 pt bold header, inline dates separated by a `1em` gap (`\hspace{1em}`, avoiding `\hfill` far-right gaps that Poppler `pdftotext` can misread as a second column), tight lists via core `\setlength`, and `3pt` entry gaps (defaults: 10 pt, 14 mm margins, compact spacing).
 - **Technical** (`technical`): skills-first engineering layout with bold sans headings, visible profile and project link addresses, and typewriter technology lines (`\texttt`) (defaults: 10.5 pt, 16 mm margins, normal spacing).
+- **Entry-level** (`entry`): education- and projects-forward layout for students and new graduates with centred 18 pt small-caps header, grade on the education heading line, and `recommendedMaxPages: 1` (defaults: 11 pt, 18 mm margins, normal spacing).
 
 These names describe presentation, not mandatory section ordering. All supported content renders in each; user may reorder sections. No photos, skill bars, icon-only contacts, complex tables or essential header/footer content. Use readable embedded fonts and visible text links. A4 default / Letter option; proposed font range 10–12 pt, margins 12–25 mm. Avoid forced shrinking and clipped content; support multiple pages.
 

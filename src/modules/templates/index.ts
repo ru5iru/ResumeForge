@@ -15,6 +15,7 @@ export {
   compactTemplate,
   renderCompactTemplate,
 } from './compactTemplate';
+export { ENTRY_TEMPLATE_PACKAGES, entryTemplate, renderEntryTemplate } from './entryTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';

@@ -7,6 +7,7 @@ export const TEMPLATE_IDS = [
   'academic',
   'compact',
   'technical',
+  'entry',
 ] as const;
 export const PAGE_SIZES = ['A4', 'Letter'] as const;
 export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;

@@ -2993,7 +2993,7 @@
     ],
     "deliverable": "Register `entry`: centred header, education with grade on the heading line, projects before experience in the recommended order, default 11 pt and normal spacing, `recommendedMaxPages` of 1.",
     "acceptance": "Same gates as RF-270, plus the page-length advisory appears for two or more pages on this template only.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-273",

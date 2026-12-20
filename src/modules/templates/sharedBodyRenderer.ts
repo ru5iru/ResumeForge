@@ -18,6 +18,8 @@ export interface TemplateTypographyHooks {
   readonly typewriterTech?: boolean;
   /** Prints visible URL addresses alongside link labels on contact and project links (`technical`). */
   readonly visibleLinkUrls?: boolean;
+  /** Appends `(Grade: ...)` directly on the education heading line instead of the italic meta line (`entry`). */
+  readonly educationGradeOnHeading?: boolean;
 }
 
 function renderLinkWithOptionalVisibleUrl(
@@ -212,24 +214,29 @@ export function renderEducationBody(
       }
     }
 
+    const headingWithOptionalGrade =
+      hooks.educationGradeOnHeading && grade && baseHeading
+        ? `${baseHeading} (Grade: ${escapeLatexInline(grade)})`
+        : baseHeading;
+
     const lines: string[] = [];
     if (hooks.inlineDates) {
-      const inlineLine = formatInlineDatedHeading(baseHeading, dateRange);
+      const inlineLine = formatInlineDatedHeading(headingWithOptionalGrade, dateRange);
       if (inlineLine) {
         lines.push(inlineLine);
       }
-      if (grade) {
+      if (grade && !hooks.educationGradeOnHeading) {
         lines.push(`\\textit{Grade: ${escapeLatexInline(grade)}}`);
       }
     } else {
-      if (baseHeading) {
-        lines.push(baseHeading);
+      if (headingWithOptionalGrade) {
+        lines.push(headingWithOptionalGrade);
       }
       const metaParts: string[] = [];
       if (dateRange) {
         metaParts.push(dateRange);
       }
-      if (grade) {
+      if (grade && !hooks.educationGradeOnHeading) {
         metaParts.push(`Grade: ${escapeLatexInline(grade)}`);
       }
       if (metaParts.length > 0) {
