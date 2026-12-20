@@ -3105,7 +3105,7 @@
     ],
     "deliverable": "Add a lazy-loaded JSON Resume (schema 1.0.0) importer that maps into the existing review screen.",
     "acceptance": "A valid file with basics, work, education, skills, projects, volunteer, languages, certificates and publications imports into the review step; unknown fields are listed, not dropped silently; a malformed file shows a clear error; the entry bundle does not grow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-283",
