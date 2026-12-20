@@ -1,16 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  ACCENT_COLOR_IDS,
-  APPROVED_FONT_IDS,
-  MAX_FONT_SIZE_PT,
-  MAX_MARGIN_MM,
-  MIN_FONT_SIZE_PT,
-  MIN_MARGIN_MM,
-  PAGE_SIZES,
-  SPACING_MODES,
-} from '../../modules/core';
 import type { LayoutSettings } from '../../modules/core';
+import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 import { Button, Field, Input } from '../ui';
 import {
   ACCENT_LABELS,
@@ -41,6 +32,20 @@ export function FormattingSettingsForm({
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
 
   const values = draftValues ?? layoutSettingsToFormValues(layout);
+  const manifest = getTemplateOptionsManifest(layout.templateId);
+
+  const fontOptions = manifest.fontIds.includes(layout.fontId)
+    ? manifest.fontIds
+    : [layout.fontId, ...manifest.fontIds];
+  const pageSizeOptions = manifest.pageSizes.includes(layout.pageSize)
+    ? manifest.pageSizes
+    : [layout.pageSize, ...manifest.pageSizes];
+  const spacingOptions = manifest.spacings.includes(layout.spacing)
+    ? manifest.spacings
+    : [layout.spacing, ...manifest.spacings];
+  const accentOptions = manifest.accents.includes(layout.accent)
+    ? manifest.accents
+    : [layout.accent, ...manifest.accents];
 
   const pending =
     draftValues !== null &&
@@ -88,9 +93,15 @@ export function FormattingSettingsForm({
             Formatting settings
           </h2>
           <p className="mt-1 mb-0 text-xs text-text-muted tabular-nums">
-            Bounded page size, approved fonts, font size ({MIN_FONT_SIZE_PT}–{MAX_FONT_SIZE_PT} pt),
-            margins ({MIN_MARGIN_MM}–{MAX_MARGIN_MM} mm), and spacing.
+            Supported by this template: font size {manifest.fontSizePt.min}–
+            {manifest.fontSizePt.max} pt, margins {manifest.marginMm.min}–{manifest.marginMm.max}{' '}
+            mm, spacing {manifest.spacings.join(' / ')}.
           </p>
+          {manifest.note ? (
+            <p data-slot="template-options-note" className="mt-1 mb-0 text-xs text-text-secondary">
+              {manifest.note}
+            </p>
+          ) : null}
         </div>
         <Button
           type="button"
@@ -114,7 +125,7 @@ export function FormattingSettingsForm({
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
-                {APPROVED_FONT_IDS.map((fontId) => (
+                {fontOptions.map((fontId) => (
                   <option key={fontId} value={fontId}>
                     {FONT_LABELS[fontId]}
                   </option>
@@ -136,7 +147,7 @@ export function FormattingSettingsForm({
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
-                {ACCENT_COLOR_IDS.map((accentId) => (
+                {accentOptions.map((accentId) => (
                   <option key={accentId} value={accentId}>
                     {ACCENT_LABELS[accentId]}
                   </option>
@@ -156,7 +167,7 @@ export function FormattingSettingsForm({
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
-                {PAGE_SIZES.map((size) => (
+                {pageSizeOptions.map((size) => (
                   <option key={size} value={size}>
                     {size}
                   </option>
@@ -174,7 +185,7 @@ export function FormattingSettingsForm({
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
-                {SPACING_MODES.map((mode) => (
+                {spacingOptions.map((mode) => (
                   <option key={mode} value={mode}>
                     {mode}
                   </option>
@@ -187,15 +198,15 @@ export function FormattingSettingsForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Font size (pt)"
-            hint={`${MIN_FONT_SIZE_PT} to ${MAX_FONT_SIZE_PT} pt in 0.5 pt steps`}
+            hint={`${manifest.fontSizePt.min} to ${manifest.fontSizePt.max} pt in 0.5 pt steps`}
             {...(errors.fontSizePt ? { error: errors.fontSizePt } : {})}
           >
             {(controlProps) => (
               <Input
                 type="number"
                 step="0.5"
-                min={MIN_FONT_SIZE_PT}
-                max={MAX_FONT_SIZE_PT}
+                min={manifest.fontSizePt.min}
+                max={manifest.fontSizePt.max}
                 value={values.fontSizePt}
                 disabled={saving}
                 className="tabular-nums"
@@ -207,15 +218,15 @@ export function FormattingSettingsForm({
 
           <Field
             label="Margins (mm)"
-            hint={`${MIN_MARGIN_MM} to ${MAX_MARGIN_MM} mm`}
+            hint={`${manifest.marginMm.min} to ${manifest.marginMm.max} mm`}
             {...(errors.marginMm ? { error: errors.marginMm } : {})}
           >
             {(controlProps) => (
               <Input
                 type="number"
                 step="1"
-                min={MIN_MARGIN_MM}
-                max={MAX_MARGIN_MM}
+                min={manifest.marginMm.min}
+                max={manifest.marginMm.max}
                 value={values.marginMm}
                 disabled={saving}
                 className="tabular-nums"

@@ -3037,7 +3037,7 @@
     ],
     "deliverable": "Add an options manifest to template metadata and make the Design panel show, clamp and explain only supported options; switching template keeps compatible options and says which were reset.",
     "acceptance": "Switching between all seven templates never leaves an invalid combination; a notice names any option that was reset; stored documents from before this change load unchanged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-277",

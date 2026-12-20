@@ -5,6 +5,7 @@ import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
+import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
 
 export const ENTRY_TEMPLATE_PACKAGES = [
@@ -82,6 +83,12 @@ export const entryTemplate: ResumeTemplateDefinition = {
     bestFor: 'Students, new graduates, and career changers (under 2 years experience)',
     typicalLength: '1 page',
     density: 'balanced',
+    supportedOptions: {
+      ...FULL_TEMPLATE_OPTIONS_MANIFEST,
+      marginMm: { min: 14, max: 25 },
+      spacings: ['compact', 'normal'],
+      note: 'Entry-level targets one page with 14–25 mm margins and compact or normal spacing.',
+    },
     recommendedSectionOrder: [
       'education',
       'projects',

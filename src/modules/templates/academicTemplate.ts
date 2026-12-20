@@ -6,6 +6,7 @@ import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
+import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
 
 export const ACADEMIC_TEMPLATE_PACKAGES = [
@@ -97,6 +98,12 @@ export const academicTemplate: ResumeTemplateDefinition = {
     bestFor: 'Research, faculty, and graduate academic CVs',
     typicalLength: '2–4 pages',
     density: 'spacious',
+    supportedOptions: {
+      ...FULL_TEMPLATE_OPTIONS_MANIFEST,
+      marginMm: { min: 15, max: 25 },
+      spacings: ['normal', 'relaxed'],
+      note: 'Academic keeps margins at least 15 mm and uses normal or relaxed spacing for readability.',
+    },
     recommendedSectionOrder: [
       'summary',
       'education',
