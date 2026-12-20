@@ -74,6 +74,17 @@ export function TemplateGallery({
                   fallback={preview}
                 />
                 <p className="m-0 text-xs text-text-muted">{preview.typographyNote}</p>
+                <dl
+                  data-slot="template-guidance"
+                  className="mt-2.5 mb-0 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 border-t border-border/70 pt-2 text-xs"
+                >
+                  <dt className="font-medium text-text-secondary">Best for</dt>
+                  <dd className="m-0 text-text">{meta.bestFor}</dd>
+                  <dt className="font-medium text-text-secondary">Length</dt>
+                  <dd className="m-0 text-text">{meta.typicalLength}</dd>
+                  <dt className="font-medium text-text-secondary">Density</dt>
+                  <dd className="m-0 capitalize text-text">{meta.density}</dd>
+                </dl>
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-border pt-3">

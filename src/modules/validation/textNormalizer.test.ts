@@ -18,6 +18,9 @@ describe('textNormalizer (RF-117)', () => {
     expect(normalized).toContain('distributed systems with "smart" \'quotes\'');
     expect(normalized).not.toContain('\r');
     expect(normalized).not.toContain('\n\n\n');
+    expect(normalizeExtractedText('Type-\nScript and Tech-\nStack9')).toBe(
+      'TypeScript and TechStack9',
+    );
   });
 
   it('preserves special technical and contact characters (C++, C#, @, %, &, +, -, /, $, accents)', () => {

@@ -21,7 +21,7 @@ describe('storage migrations and future-version safety', () => {
     const v1Open = await openAndMigrateDatabase(v1Db, 1);
     expect(v1Open.ok).toBe(true);
 
-    const seededResumes = v1Fixture.resumes as ResumeDocument[];
+    const seededResumes = v1Fixture.resumes as unknown as ResumeDocument[];
     const seededPrefs = v1Fixture.preferences as PreferenceRecord[];
     await v1Db.resumes.bulkAdd(seededResumes);
     await v1Db.preferences.bulkAdd(seededPrefs);

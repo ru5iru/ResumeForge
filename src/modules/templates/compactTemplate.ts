@@ -1,5 +1,6 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
+import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
@@ -24,6 +25,8 @@ export function renderCompactTemplate(document: ResumeDocument): RenderedLatexTe
       : getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
+  const accent = document.layout.accent;
+  const styledName = applyAccentToLatexText(fullName, accent);
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -37,15 +40,17 @@ export function renderCompactTemplate(document: ResumeDocument): RenderedLatexTe
         entrySpacing,
       }),
     (escapedHeading) =>
-      `\\vspace{0.4em}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n\\rule{\\linewidth}{0.4pt}\\\\[0.2em]`,
+      `\\vspace{0.4em}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
   );
 
   const headerLines = [
     '\\begin{flushleft}',
     // The resume title is private; a blank name prints nothing (RF-247).
-    ...(fullName ? [`{\\fontsize{16pt}{19pt}\\selectfont\\bfseries ${fullName}}\\\\[0.2em]`] : []),
+    ...(styledName
+      ? [`{\\fontsize{16pt}{19pt}\\selectfont\\bfseries ${styledName}}\\\\[0.2em]`]
+      : []),
     ...(contactLine ? [`{\\small ${contactLine}}\\\\[0.25em]`] : []),
-    '\\rule{\\linewidth}{0.5pt}',
+    formatAccentRule('0.5pt', accent),
     '\\end{flushleft}',
   ].join('\n');
 
@@ -77,6 +82,20 @@ export const compactTemplate: ResumeTemplateDefinition = {
     requiredPackages: COMPACT_TEMPLATE_PACKAGES,
     singleColumn: true,
     recommendedMaxPages: 2,
+    bestFor: 'Experienced candidates fitting dense history onto one page',
+    typicalLength: '1 page',
+    density: 'compact',
+    recommendedSectionOrder: [
+      'summary',
+      'experience',
+      'skills',
+      'education',
+      'projects',
+      'certifications',
+      'achievements',
+      'languages',
+      'publications',
+    ],
     defaultLayout: {
       fontSizePt: 10,
       marginMm: 14,

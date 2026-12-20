@@ -225,6 +225,7 @@ describe('Structured editor full editing journey integration (RF-084)', () => {
       fontSizePt: '10.5',
       marginMm: '16',
       spacing: 'compact',
+      accent: 'none',
     });
     expect(layoutVal.ok).toBe(true);
     if (!layoutVal.ok) return;

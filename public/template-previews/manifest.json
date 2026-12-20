@@ -30,6 +30,18 @@
       "latexSha256": "b703778baec511d51033ce079f8609e50ea802fd15eb6fc6ba5cb45961882012",
       "pdfSha256": "5c211ce4117ded24ea8586e5f24193b887d0ec6a3b692a3c043103e2ecb32713",
       "width": 420
+    },
+    "technical": {
+      "file": "technical.png",
+      "latexSha256": "74e94aa43914cb09dd430fc7b5ad982207d51dca4143a58ffbe8a2a8875ec556",
+      "pdfSha256": "ae35d707c7823e7961cec3880625ddc06606f2aae4e9759fd1b80ee9e7bf2504",
+      "width": 420
+    },
+    "entry": {
+      "file": "entry.png",
+      "latexSha256": "a0e0a25607fc0da26097c7b13822dddcd0731062170a65a491f75c64b8b282d9",
+      "pdfSha256": "7f5cbe486939ec7bee48d4e613facc5bb5c6ca0969d832d39e6fe32665ab3981",
+      "width": 420
     }
   }
 }

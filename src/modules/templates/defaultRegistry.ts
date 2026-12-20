@@ -1,8 +1,10 @@
 import { academicTemplate } from './academicTemplate';
 import { classicTemplate } from './classicTemplate';
 import { compactTemplate } from './compactTemplate';
+import { entryTemplate } from './entryTemplate';
 import { modernTemplate } from './modernTemplate';
 import { professionalTemplate } from './professionalTemplate';
+import { technicalTemplate } from './technicalTemplate';
 import { createTemplateRegistry, type TemplateRegistry } from './templateRegistry';
 
 export const BUILTIN_TEMPLATES = [
@@ -11,6 +13,8 @@ export const BUILTIN_TEMPLATES = [
   professionalTemplate,
   academicTemplate,
   compactTemplate,
+  technicalTemplate,
+  entryTemplate,
 ] as const;
 
 export const defaultTemplateRegistry: TemplateRegistry = createTemplateRegistry(BUILTIN_TEMPLATES);

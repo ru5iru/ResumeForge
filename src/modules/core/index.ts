@@ -87,6 +87,8 @@ export type {
   RenderableOptionalSections,
 } from './optionalSections';
 export {
+  ACCENT_COLOR_IDS,
+  accentColorIdSchema,
   APPROVED_FONT_IDS,
   approvedFontIdSchema,
   createDefaultLayoutSettings,
@@ -105,7 +107,14 @@ export {
   templateIdSchema,
   templateVersionSchema,
 } from './layout';
-export type { ApprovedFontId, LayoutSettings, PageSize, SpacingMode, TemplateId } from './layout';
+export type {
+  AccentColorId,
+  ApprovedFontId,
+  LayoutSettings,
+  PageSize,
+  SpacingMode,
+  TemplateId,
+} from './layout';
 export {
   createEmptyResumeDocument,
   parseResumeDocument,

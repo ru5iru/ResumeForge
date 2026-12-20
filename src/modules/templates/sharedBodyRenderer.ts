@@ -16,11 +16,40 @@ export interface TemplateTypographyHooks {
   readonly tightLists?: boolean;
   /** Styles project `Technologies:` lines in Latin Modern typewriter (`{\small\texttt{...}}`). */
   readonly typewriterTech?: boolean;
+  /** Prints visible URL addresses alongside link labels on contact and project links (`technical`). */
+  readonly visibleLinkUrls?: boolean;
+  /** Appends `(Grade: ...)` directly on the education heading line instead of the italic meta line (`entry`). */
+  readonly educationGradeOnHeading?: boolean;
 }
 
-export function renderContactLineParts(document: ResumeDocument): string[] {
+function renderLinkWithOptionalVisibleUrl(
+  url: string,
+  label: string,
+  visibleLinkUrls: boolean,
+  allowMailto: boolean,
+): string {
+  const trimmedLabel = label.trim();
+  const trimmedUrl = url.trim();
+  if (visibleLinkUrls && trimmedLabel && trimmedUrl && trimmedLabel !== trimmedUrl) {
+    const renderedUrl = renderSafeHyperlink(trimmedUrl, trimmedUrl, { allowMailto });
+    if (renderedUrl.ok) {
+      return `${escapeLatexInline(trimmedLabel)}: ${renderedUrl.latex}`;
+    }
+    return renderedUrl.fallbackText
+      ? `${escapeLatexInline(trimmedLabel)}: ${renderedUrl.fallbackText}`
+      : '';
+  }
+  const rendered = renderSafeHyperlink(url, label || url, { allowMailto });
+  return rendered.ok ? rendered.latex : rendered.fallbackText;
+}
+
+export function renderContactLineParts(
+  document: ResumeDocument,
+  hooks: Pick<TemplateTypographyHooks, 'visibleLinkUrls'> = {},
+): string[] {
   const parts: string[] = [];
   const { email, phone, location, links } = document.contact;
+  const visibleLinkUrls = Boolean(hooks.visibleLinkUrls);
 
   if (email && email.trim().length > 0) {
     const mailLink = renderSafeHyperlink(`mailto:${email.trim()}`, email.trim());
@@ -33,11 +62,14 @@ export function renderContactLineParts(document: ResumeDocument): string[] {
     parts.push(escapeLatexInline(location.trim()));
   }
   for (const link of links) {
-    const rendered = renderSafeHyperlink(link.url, link.label || link.url);
-    if (rendered.ok) {
-      parts.push(rendered.latex);
-    } else if (rendered.fallbackText.length > 0) {
-      parts.push(rendered.fallbackText);
+    const rendered = renderLinkWithOptionalVisibleUrl(
+      link.url,
+      link.label || link.url,
+      visibleLinkUrls,
+      true,
+    );
+    if (rendered.length > 0) {
+      parts.push(rendered);
     }
   }
 
@@ -182,24 +214,29 @@ export function renderEducationBody(
       }
     }
 
+    const headingWithOptionalGrade =
+      hooks.educationGradeOnHeading && grade && baseHeading
+        ? `${baseHeading} (Grade: ${escapeLatexInline(grade)})`
+        : baseHeading;
+
     const lines: string[] = [];
     if (hooks.inlineDates) {
-      const inlineLine = formatInlineDatedHeading(baseHeading, dateRange);
+      const inlineLine = formatInlineDatedHeading(headingWithOptionalGrade, dateRange);
       if (inlineLine) {
         lines.push(inlineLine);
       }
-      if (grade) {
+      if (grade && !hooks.educationGradeOnHeading) {
         lines.push(`\\textit{Grade: ${escapeLatexInline(grade)}}`);
       }
     } else {
-      if (baseHeading) {
-        lines.push(baseHeading);
+      if (headingWithOptionalGrade) {
+        lines.push(headingWithOptionalGrade);
       }
       const metaParts: string[] = [];
       if (dateRange) {
         metaParts.push(dateRange);
       }
-      if (grade) {
+      if (grade && !hooks.educationGradeOnHeading) {
         metaParts.push(`Grade: ${escapeLatexInline(grade)}`);
       }
       if (metaParts.length > 0) {
@@ -254,10 +291,14 @@ export function renderProjectsBody(
       .filter(Boolean)
       .map(escapeLatexInline);
     const linkLatex = project.links
-      .map((link) => {
-        const res = renderSafeHyperlink(link.url, link.label || link.url, { allowMailto: false });
-        return res.ok ? res.latex : res.fallbackText;
-      })
+      .map((link) =>
+        renderLinkWithOptionalVisibleUrl(
+          link.url,
+          link.label || link.url,
+          Boolean(hooks.visibleLinkUrls),
+          false,
+        ),
+      )
       .filter(Boolean);
     const bullets = renderLatexBulletList(project.bullets, listOpts);
 

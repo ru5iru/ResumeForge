@@ -77,6 +77,7 @@ import {
   resolveConflictByDuplicate,
   resolveConflictByReload,
   resumeRepository,
+  versionRepository,
   type AutosaveController,
   type AutosaveStatus,
   type StorageQuotaEstimate,
@@ -787,6 +788,32 @@ export function EditorPage() {
     await persistPatch({ sectionOrder: nextSectionOrder }, 'Updated section order', 'design');
   }
 
+  async function handleApplyRecommendedSectionOrder(
+    nextSectionOrder: SectionKey[],
+    templateName: string,
+  ) {
+    if (!document || saving) {
+      return;
+    }
+    const snapshotResult = await versionRepository.createSnapshot({
+      resumeId: document.id,
+      sourceMode: activeSourceSnapshot?.mode ?? 'generated',
+      label: `Before ${templateName} recommended section order`,
+    });
+    if (!snapshotResult.ok) {
+      setActionError(
+        `Could not save a restore snapshot before reordering sections: ${snapshotResult.error.message}`,
+      );
+      return;
+    }
+    setVersionListToken((n) => n + 1);
+    await persistPatch(
+      { sectionOrder: nextSectionOrder },
+      `Applied ${templateName} recommended section order (previous order saved in version history)`,
+      'design',
+    );
+  }
+
   async function handleSaveLayout(nextLayout: LayoutSettings) {
     await persistPatch({ layout: nextLayout }, 'Saved formatting settings', 'design');
   }
@@ -1232,6 +1259,9 @@ export function EditorPage() {
                   document={document}
                   saving={saving}
                   onReorderSections={(nextOrder) => void handleReorderSections(nextOrder)}
+                  onApplyRecommendedOrder={(nextOrder, templateName) =>
+                    void handleApplyRecommendedSectionOrder(nextOrder, templateName)
+                  }
                 />
               </div>
             </div>

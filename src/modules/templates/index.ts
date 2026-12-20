@@ -1,4 +1,13 @@
 export {
+  ACCENT_PALETTE,
+  applyAccentToLatexText,
+  buildAccentPreambleLines,
+  computeContrastRatioAgainstWhite,
+  formatAccentRule,
+  formatClassicAccentHrule,
+} from './accentPalette';
+export type { AccentPaletteEntry } from './accentPalette';
+export {
   ACADEMIC_TEMPLATE_PACKAGES,
   academicTemplate,
   renderAcademicTemplate,
@@ -15,6 +24,7 @@ export {
   compactTemplate,
   renderCompactTemplate,
 } from './compactTemplate';
+export { ENTRY_TEMPLATE_PACKAGES, entryTemplate, renderEntryTemplate } from './entryTemplate';
 export { formatLatexDateRange, formatLatexPartialDate } from './dateFormatter';
 export type { LatexDateRangeInput } from './dateFormatter';
 export { BUILTIN_TEMPLATES, defaultTemplateRegistry } from './defaultRegistry';
@@ -38,6 +48,11 @@ export {
   renderProfessionalTemplate,
 } from './professionalTemplate';
 export {
+  TECHNICAL_TEMPLATE_PACKAGES,
+  technicalTemplate,
+  renderTechnicalTemplate,
+} from './technicalTemplate';
+export {
   hasRenderableSectionContent,
   renderLatexSections,
   resolveRenderableSections,
@@ -53,6 +68,7 @@ export type {
   RenderedLatexTemplate,
   ResumeTemplateDefinition,
   TemplateDefaultLayout,
+  TemplateDensity,
   TemplateEngine,
   TemplateLookupError,
   TemplateLookupErrorCode,

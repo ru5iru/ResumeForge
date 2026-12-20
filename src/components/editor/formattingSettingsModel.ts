@@ -1,4 +1,5 @@
 import {
+  ACCENT_COLOR_IDS,
   APPROVED_FONT_IDS,
   createDefaultLayoutSettings,
   layoutSettingsSchema,
@@ -9,7 +10,15 @@ import {
   PAGE_SIZES,
   SPACING_MODES,
 } from '../../modules/core';
-import type { ApprovedFontId, LayoutSettings } from '../../modules/core';
+import type { AccentColorId, ApprovedFontId, LayoutSettings } from '../../modules/core';
+
+export const ACCENT_LABELS: Readonly<Record<AccentColorId, string>> = {
+  none: 'None (black)',
+  navy: 'Navy',
+  slate: 'Slate',
+  forest: 'Forest',
+  burgundy: 'Burgundy',
+};
 
 export const FONT_LABELS: Readonly<Record<ApprovedFontId, string>> = {
   lmodern: 'Latin Modern Roman (Classic Serif)',
@@ -24,6 +33,7 @@ export interface FormattingSettingsFormValues {
   readonly fontSizePt: string;
   readonly marginMm: string;
   readonly spacing: string;
+  readonly accent: string;
 }
 
 export interface FormattingSettingsFieldErrors {
@@ -32,6 +42,7 @@ export interface FormattingSettingsFieldErrors {
   readonly fontSizePt?: string;
   readonly marginMm?: string;
   readonly spacing?: string;
+  readonly accent?: string;
   readonly root?: string;
 }
 
@@ -46,6 +57,7 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
     fontSizePt: String(layout.fontSizePt),
     marginMm: String(layout.marginMm),
     spacing: layout.spacing,
+    accent: layout.accent,
   };
 }
 
@@ -73,6 +85,7 @@ export function validateFormattingSettings(
     fontSizePt: values.fontSizePt.trim().length > 0 ? fontSizeNum : Number.NaN,
     marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
     spacing: values.spacing,
+    accent: values.accent,
   };
 
   const parsed = layoutSettingsSchema.safeParse(candidate);
@@ -85,6 +98,7 @@ export function validateFormattingSettings(
   let fontSizePtError: string | undefined;
   let marginMmError: string | undefined;
   let spacingError: string | undefined;
+  let accentError: string | undefined;
   let rootError: string | undefined;
 
   for (const issue of parsed.error.issues) {
@@ -103,6 +117,8 @@ export function validateFormattingSettings(
         : issue.message;
     } else if (head === 'spacing' && !spacingError) {
       spacingError = `Spacing must be one of: ${SPACING_MODES.join(', ')}`;
+    } else if (head === 'accent' && !accentError) {
+      accentError = `Accent colour must be one of: ${ACCENT_COLOR_IDS.join(', ')}`;
     } else if (!rootError) {
       rootError = issue.message;
     }
@@ -116,6 +132,7 @@ export function validateFormattingSettings(
       ...(fontSizePtError ? { fontSizePt: fontSizePtError } : {}),
       ...(marginMmError ? { marginMm: marginMmError } : {}),
       ...(spacingError ? { spacing: spacingError } : {}),
+      ...(accentError ? { accent: accentError } : {}),
       ...(rootError ? { root: rootError } : {}),
     },
   };

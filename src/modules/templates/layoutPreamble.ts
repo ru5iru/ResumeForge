@@ -1,5 +1,6 @@
 import { layoutSettingsSchema } from '../core';
 import type { ApprovedFontId, LayoutSettings, PageSize, SpacingMode } from '../core';
+import { buildAccentPreambleLines } from './accentPalette';
 
 const PAGE_SIZE_OPTIONS: Readonly<Record<PageSize, string>> = {
   A4: 'a4paper',
@@ -111,6 +112,7 @@ export function buildBoundedLatexPreamble(
       : []),
     `\\usepackage[margin=${validated.marginMm}mm]{geometry}`,
     '\\usepackage[hidelinks]{hyperref}',
+    ...buildAccentPreambleLines(validated.accent),
     ...buildPdfMetadataLines(options.pdfAuthorName),
     '\\input{glyphtounicode}',
     '\\pdfgentounicode=1',

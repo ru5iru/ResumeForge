@@ -1,5 +1,6 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
+import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { formatLatexBulletText } from './bulletRenderer';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
@@ -35,6 +36,8 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
+  const accent = document.layout.accent;
+  const styledName = applyAccentToLatexText(fullName, accent);
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -51,15 +54,15 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
       });
     },
     (escapedHeading) =>
-      `\\vspace{0.6em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n\\rule{\\linewidth}{0.5pt}\\\\[0.35em]`,
+      `\\vspace{0.6em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.35em]`,
   );
 
   const headerLines = [
     '\\begin{flushleft}',
     // The resume title is private; a blank name prints nothing (RF-247).
-    ...(fullName ? [`{\\LARGE\\scshape\\bfseries ${fullName}}\\\\[0.3em]`] : []),
+    ...(styledName ? [`{\\LARGE\\scshape\\bfseries ${styledName}}\\\\[0.3em]`] : []),
     ...(contactLine ? [`{\\small ${contactLine}}\\\\[0.35em]`] : []),
-    '\\rule{\\linewidth}{0.8pt}',
+    formatAccentRule('0.8pt', accent),
     '\\end{flushleft}',
   ].join('\n');
 
@@ -91,6 +94,20 @@ export const academicTemplate: ResumeTemplateDefinition = {
     requiredPackages: ACADEMIC_TEMPLATE_PACKAGES,
     singleColumn: true,
     recommendedMaxPages: 4,
+    bestFor: 'Research, faculty, and graduate academic CVs',
+    typicalLength: '2–4 pages',
+    density: 'spacious',
+    recommendedSectionOrder: [
+      'summary',
+      'education',
+      'publications',
+      'experience',
+      'projects',
+      'certifications',
+      'skills',
+      'achievements',
+      'languages',
+    ],
     syntheticPreview: {
       id: 'academic',
       sampleName: 'Alex Example',

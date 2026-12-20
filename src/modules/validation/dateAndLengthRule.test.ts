@@ -76,5 +76,11 @@ describe('dateAndLengthRule (RF-126)', () => {
     const threeClassic = evaluatePageLengthGuidance(3, 'classic');
     expect(threeClassic.ruleResult.status).toBe('warn');
     expect(threeClassic.ruleResult.severity).toBe('warning');
+
+    // RF-272: Entry-level template (recommendedMaxPages = 1) warns at 2+ pages, passes at 1 page
+    expect(evaluatePageLengthGuidance(1, 'entry').ruleResult.status).toBe('pass');
+    const twoEntry = evaluatePageLengthGuidance(2, 'entry');
+    expect(twoEntry.ruleResult.status).toBe('warn');
+    expect(twoEntry.ruleResult.severity).toBe('warning');
   });
 });

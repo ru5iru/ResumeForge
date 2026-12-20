@@ -2982,7 +2982,7 @@
     ],
     "deliverable": "Register `technical`: grouped skills block, projects with technology lines and visible link text, typewriter styling for technology names.",
     "acceptance": "Same gates as RF-270, plus a test that a 40-item skills category wraps without overflowing the margin and that an empty Projects section leaves no stray heading.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-272",
@@ -2993,7 +2993,7 @@
     ],
     "deliverable": "Register `entry`: centred header, education with grade on the heading line, projects before experience in the recommended order, default 11 pt and normal spacing, `recommendedMaxPages` of 1.",
     "acceptance": "Same gates as RF-270, plus the page-length advisory appears for two or more pages on this template only.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-273",
@@ -3004,7 +3004,7 @@
     ],
     "deliverable": "Add `bestFor`, `typicalLength`, `density` and `recommendedSectionOrder` to template metadata, show them on the Templates page, add a comparison table to docs/TEMPLATE_GUIDE.md, and add an 'Apply recommended section order' action that records a version snapshot first.",
     "acceptance": "Every template shows its guidance in the gallery; applying the order is reversible through version history and never touches hidden sections.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-274",
@@ -3015,7 +3015,7 @@
     ],
     "deliverable": "Extend the regression matrix with option extremes (font 10 and 12 pt, margins 12 and 25 mm, all spacings, A4 and Letter) and long-content scenarios, plus a sampled real-compile ATS check for all seven templates.",
     "acceptance": "No template produces clipped text, merged tokens or reordered sections at the extremes; results are recorded in docs/evidence/RF-274.md.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-275",
@@ -3026,7 +3026,7 @@
     ],
     "deliverable": "Add an optional `accent` layout field (default none) with a small fixed palette applied only to the name and heading rules.",
     "acceptance": "Default output is byte-identical to today; each palette colour has at least 7:1 contrast against white (computed in a test); the PDF text extraction is unchanged with any accent; [Owner decision] if RF-268 found `color` unusable the task is closed as dropped.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-276",

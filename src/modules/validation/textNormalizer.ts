@@ -36,8 +36,8 @@ export function normalizeExtractedText(raw: string): string {
     .replace(UNICODE_SPACES, ' ')
     .replace(TYPOGRAPHIC_QUOTES_SINGLE, "'")
     .replace(TYPOGRAPHIC_QUOTES_DOUBLE, '"')
-    // Rejoin words broken across PDF line-wrap hyphens (e.g., "dis-\ntributed" -> "distributed")
-    .replace(/([A-Za-z])-\n([a-z])/g, '$1$2');
+    // Rejoin words broken across PDF line-wrap hyphens (e.g., "dis-\ntributed" -> "distributed", "Type-\nScript" -> "TypeScript")
+    .replace(/([A-Za-z])-\n([A-Za-z])/g, '$1$2');
 
   const lines = normalized.split('\n').map((line) => line.replace(/[ \t\f\v]+/g, ' ').trim());
 

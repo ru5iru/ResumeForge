@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_TEMPLATES } from './defaultRegistry';
 import { findForbiddenClipOrShrinkMacros } from './overflowHandling';
-import { MATRIX_SCENARIOS } from './templateMatrixScenarios';
+import { MATRIX_SCENARIOS, OPTION_EXTREME_SCENARIOS } from './templateMatrixScenarios';
 
-describe(`Template regression matrix (RF-098, RF-266): ${BUILTIN_TEMPLATES.length} registered templates × ${MATRIX_SCENARIOS.length} scenarios`, () => {
+const ALL_SCENARIOS = [...MATRIX_SCENARIOS, ...OPTION_EXTREME_SCENARIOS] as const;
+
+describe(`Template regression matrix (RF-098, RF-266, RF-274): ${BUILTIN_TEMPLATES.length} registered templates × ${ALL_SCENARIOS.length} scenarios`, () => {
   for (const template of BUILTIN_TEMPLATES) {
     describe(`template: ${template.metadata.id}@${template.metadata.version}`, () => {
-      for (const scenario of MATRIX_SCENARIOS) {
+      for (const scenario of ALL_SCENARIOS) {
         it(`renders deterministically and preserves anchors for ${scenario.name}`, () => {
           const doc = scenario.buildDocument();
           const first = template.render(doc);

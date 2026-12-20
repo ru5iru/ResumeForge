@@ -79,7 +79,10 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097, RF-266)', () => {
     for (const meta of registered) {
       const selectedAttr = meta.id === 'modern' ? 'true' : 'false';
       expect(html).toContain(`data-template-id="${meta.id}" data-selected="${selectedAttr}"`);
+      expect(html).toContain(meta.bestFor);
+      expect(html).toContain(meta.typicalLength);
     }
+    expect(html.match(/data-slot="template-guidance"/g)).toHaveLength(registered.length);
     expect(html.match(/data-slot="template-compiled-preview"/g)).toHaveLength(registered.length);
     expect(html).toContain('/template-previews/classic.png');
     expect(html).toContain('first page of a compiled sample resume');
@@ -99,6 +102,10 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097, RF-266)', () => {
         requiredPackages: ['fontenc', 'inputenc', 'lmodern', 'geometry', 'hyperref'],
         singleColumn: true,
         recommendedMaxPages: 1,
+        bestFor: 'Stub test roles',
+        typicalLength: '1 page',
+        density: 'compact',
+        recommendedSectionOrder: ['summary', 'experience'],
         syntheticPreview: {
           id: stubId,
           sampleName: 'Stub Person',

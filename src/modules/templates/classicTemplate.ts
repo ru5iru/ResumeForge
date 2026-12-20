@@ -1,5 +1,6 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
+import { applyAccentToLatexText, formatClassicAccentHrule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
@@ -21,6 +22,8 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
+  const accent = document.layout.accent;
+  const styledName = applyAccentToLatexText(fullName, accent);
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -31,13 +34,14 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
         experienceTitleFirst: true,
         entrySpacing,
       }),
-    (escapedHeading) => `\\section*{${escapedHeading}}\n\\vspace{-0.4em}\\hrule\\vspace{0.5em}`,
+    (escapedHeading) =>
+      `\\section*{${escapedHeading}}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`,
   );
 
   const headerLines = [
     '\\begin{center}',
     // The resume title is private; a blank name prints nothing (RF-247).
-    ...(fullName ? [`{\\LARGE\\bfseries ${fullName}}\\\\[0.25em]`] : []),
+    ...(styledName ? [`{\\LARGE\\bfseries ${styledName}}\\\\[0.25em]`] : []),
     ...(contactLine ? [`{\\small ${contactLine}}`] : []),
     '\\end{center}',
   ].join('\n');
@@ -71,6 +75,20 @@ export const classicTemplate: ResumeTemplateDefinition = {
     requiredPackages: CLASSIC_TEMPLATE_PACKAGES,
     singleColumn: true,
     recommendedMaxPages: 2,
+    bestFor: 'General professional roles and traditional industries',
+    typicalLength: '1–2 pages',
+    density: 'balanced',
+    recommendedSectionOrder: [
+      'summary',
+      'experience',
+      'education',
+      'skills',
+      'projects',
+      'certifications',
+      'achievements',
+      'languages',
+      'publications',
+    ],
     syntheticPreview: {
       id: 'classic',
       sampleName: 'Alex Example',
