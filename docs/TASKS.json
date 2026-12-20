@@ -2982,7 +2982,7 @@
     ],
     "deliverable": "Register `technical`: grouped skills block, projects with technology lines and visible link text, typewriter styling for technology names.",
     "acceptance": "Same gates as RF-270, plus a test that a 40-item skills category wraps without overflowing the margin and that an empty Projects section leaves no stray heading.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-272",

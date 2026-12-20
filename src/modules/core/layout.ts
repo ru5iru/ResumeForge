@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-export const TEMPLATE_IDS = ['classic', 'modern', 'professional', 'academic', 'compact'] as const;
+export const TEMPLATE_IDS = [
+  'classic',
+  'modern',
+  'professional',
+  'academic',
+  'compact',
+  'technical',
+] as const;
 export const PAGE_SIZES = ['A4', 'Letter'] as const;
 export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;
 export const SPACING_MODES = ['compact', 'normal', 'relaxed'] as const;

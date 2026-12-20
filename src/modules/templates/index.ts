@@ -38,6 +38,11 @@ export {
   renderProfessionalTemplate,
 } from './professionalTemplate';
 export {
+  TECHNICAL_TEMPLATE_PACKAGES,
+  technicalTemplate,
+  renderTechnicalTemplate,
+} from './technicalTemplate';
+export {
   hasRenderableSectionContent,
   renderLatexSections,
   resolveRenderableSections,
