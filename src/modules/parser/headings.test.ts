@@ -30,14 +30,19 @@ describe('classifyHeadingLine and detectSections', () => {
     expect(classifyHeadingLine('Name: Alex Example')).toBeNull();
     expect(classifyHeadingLine('- Built distributed queue')).toBeNull();
     expect(classifyHeadingLine('VOLUNTEERING')).toEqual({
-      kind: 'unknown',
-      sectionKey: null,
+      kind: 'known',
+      sectionKey: 'volunteer',
       headingText: 'VOLUNTEERING',
     });
-    expect(classifyHeadingLine('Community Leadership:')).toEqual({
+    expect(classifyHeadingLine('CONFERENCE TALKS')).toEqual({
       kind: 'unknown',
       sectionKey: null,
-      headingText: 'Community Leadership',
+      headingText: 'CONFERENCE TALKS',
+    });
+    expect(classifyHeadingLine('Speaking Engagements:')).toEqual({
+      kind: 'unknown',
+      sectionKey: null,
+      headingText: 'Speaking Engagements',
     });
   });
 
@@ -50,7 +55,7 @@ describe('classifyHeadingLine and detectSections', () => {
       'Acme Corp — Senior Engineer (2022 - Present)',
       '- Built deterministic parser',
       '',
-      'VOLUNTEERING',
+      'CONFERENCE TALKS',
       'Open-source maintainer',
     ].join('\n');
 
@@ -69,7 +74,7 @@ describe('classifyHeadingLine and detectSections', () => {
     expect(segmented.sections[1]).toMatchObject({
       kind: 'unknown',
       sectionKey: null,
-      headingText: 'VOLUNTEERING',
+      headingText: 'CONFERENCE TALKS',
       lineRange: { startLine: 8, endLine: 9 },
     });
   });

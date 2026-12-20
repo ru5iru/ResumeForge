@@ -3138,7 +3138,7 @@
     ],
     "deliverable": "List every action that can overwrite work (import commit, backup restore, regenerate custom LaTeX, template change), add an automatic restore point where one is missing, and add a Settings storage view with a user-initiated history clean-up.",
     "acceptance": "Each risky action can be undone from version history; the storage view shows usage and per-resume version counts; nothing is deleted without confirmation.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-286",

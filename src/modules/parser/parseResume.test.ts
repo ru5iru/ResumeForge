@@ -23,7 +23,7 @@ describe('parseResume provenance report', () => {
       'SKILLS',
       'Languages: C++, C#, .NET, TypeScript',
       '',
-      'VOLUNTEERING',
+      'CONFERENCE TALKS',
       '- Open-source mentor',
     ].join('\n');
 
@@ -57,7 +57,7 @@ describe('parseResume provenance report', () => {
 
     // Verify unknown heading was retained as a custom section candidate with warning
     expect(report.candidates.customSections).toHaveLength(1);
-    expect(report.candidates.customSections[0]?.heading).toBe('VOLUNTEERING');
-    expect(report.warnings.some((w) => w.includes('VOLUNTEERING'))).toBe(true);
+    expect(report.candidates.customSections[0]?.heading).toBe('CONFERENCE TALKS');
+    expect(report.warnings.some((w) => w.includes('CONFERENCE TALKS'))).toBe(true);
   });
 });

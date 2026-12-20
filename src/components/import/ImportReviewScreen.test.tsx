@@ -13,7 +13,7 @@ describe('ImportReviewScreen and reviewModel', () => {
       'SUMMARY',
       'Local-first systems engineer.',
       '',
-      'VOLUNTEERING',
+      'CONFERENCE TALKS',
       '- Community mentor',
     ].join('\n');
 

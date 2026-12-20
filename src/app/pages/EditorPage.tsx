@@ -850,6 +850,15 @@ export function EditorPage() {
       return;
     }
 
+    const snapshotResult = await versionRepository.createSnapshot({
+      resumeId: document.id,
+      sourceMode: activeSourceSnapshot?.mode ?? 'generated',
+      label: `Before switching to ${nextTemplateId} template`,
+    });
+    if (snapshotResult.ok) {
+      setVersionListToken((t) => t + 1);
+    }
+
     const statusLabel = evaluation.resetNotice
       ? `Applied ${nextTemplateId} template. ${evaluation.resetNotice}`
       : `Applied ${nextTemplateId} template`;
