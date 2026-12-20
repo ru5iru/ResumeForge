@@ -3015,7 +3015,7 @@
     ],
     "deliverable": "Extend the regression matrix with option extremes (font 10 and 12 pt, margins 12 and 25 mm, all spacings, A4 and Letter) and long-content scenarios, plus a sampled real-compile ATS check for all seven templates.",
     "acceptance": "No template produces clipped text, merged tokens or reordered sections at the extremes; results are recorded in docs/evidence/RF-274.md.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-275",

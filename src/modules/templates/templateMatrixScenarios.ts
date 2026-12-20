@@ -1,4 +1,5 @@
 import {
+  createEmptyEducationEntry,
   createEmptyExperienceEntry,
   createEmptyProjectEntry,
   createEmptyResumeDocument,
@@ -160,5 +161,190 @@ export const MATRIX_SCENARIOS: readonly MatrixScenario[] = [
       'Łukasz',
     ],
     forbiddenSubstrings: ['\\begin{tabular}', '\\begin{multicols}'],
+  },
+];
+
+/**
+ * Option-extreme and dense long-content stress scenarios added in RF-274
+ * (kept separate from `MATRIX_SCENARIOS` so RF-266 golden hashes stay unchanged).
+ */
+export const OPTION_EXTREME_SCENARIOS: readonly MatrixScenario[] = [
+  {
+    name: 'extreme-10pt-12mm-compact-a4-dense',
+    buildDocument: () => {
+      const base = createEmptyResumeDocument('Dense Extreme A4');
+      return {
+        ...base,
+        layout: {
+          ...base.layout,
+          pageSize: 'A4',
+          fontSizePt: 10,
+          marginMm: 12,
+          spacing: 'compact',
+        },
+        contact: {
+          fullName: 'Jordan Extreme Compact',
+          email: 'jordan.extreme@example.invalid',
+          phone: '+1 (555) 010-9999',
+          location: 'San Francisco, CA',
+          links: [{ id: createId(), label: 'GitHub', url: 'https://example.invalid/jextreme' }],
+        },
+        summary:
+          'Staff infrastructure architect specializing in deterministic local-first document pipelines, high-density typography, and zero-telemetry WebAssembly runtimes.',
+        experience: [
+          {
+            ...createEmptyExperienceEntry(),
+            role: 'Principal Distributed Systems & Compiler Infrastructure Architect',
+            company: 'International Synthetic Computing Systems Inc.',
+            location: 'San Francisco, CA',
+            start: { year: 2021, month: 4 },
+            current: true,
+            bullets: [
+              {
+                id: createId(),
+                text: 'Delivered deterministic offline PDF generation across seven single-column templates without shrinking or clipping text.',
+              },
+            ],
+          },
+        ],
+        skills: [
+          {
+            ...createEmptySkillCategory(),
+            label: 'Core Stack',
+            items: Array.from({ length: 24 }, (_, idx) => ({
+              id: createId(),
+              text: `TechStack${idx + 1}`,
+            })),
+          },
+        ],
+      };
+    },
+    expectedAnchorsInOrder: [
+      'Jordan Extreme Compact',
+      'Summary',
+      'Experience',
+      'Principal Distributed Systems',
+      'Apr 2021 -- Present',
+      'Skills',
+      'TechStack1',
+      'TechStack24',
+    ],
+    forbiddenSubstrings: ['\\scalebox', '\\resizebox', '\\begin{tabular}', '\\begin{multicols}'],
+  },
+  {
+    name: 'extreme-12pt-25mm-relaxed-letter',
+    buildDocument: () => {
+      const base = createEmptyResumeDocument('Relaxed Extreme Letter');
+      return {
+        ...base,
+        layout: {
+          ...base.layout,
+          pageSize: 'Letter',
+          fontSizePt: 12,
+          marginMm: 25,
+          spacing: 'relaxed',
+        },
+        contact: {
+          fullName: 'Taylor Relaxed Letter',
+          email: 'taylor.letter@example.invalid',
+          location: 'Boston, MA',
+          links: [],
+        },
+        summary:
+          'Research and systems leader focused on reliable typography at 12 pt and 25 mm margins.',
+        experience: [
+          {
+            ...createEmptyExperienceEntry(),
+            role: 'Director of Platform Engineering',
+            company: 'Meridian Analytics',
+            start: { year: 2019, month: 6 },
+            end: { year: 2025, month: 12 },
+            bullets: [
+              {
+                id: createId(),
+                text: 'Maintained strict top-to-bottom PDF reading order across wide margins and relaxed line spacing.',
+              },
+            ],
+          },
+        ],
+        education: [
+          {
+            ...createEmptyEducationEntry(),
+            institution: 'Massachusetts Institute of Synthetic Engineering',
+            qualification: 'M.Sc.',
+            field: 'Computer Science',
+            start: { year: 2015 },
+            end: { year: 2017 },
+            grade: '4.0 / 4.0',
+          },
+        ],
+        projects: [
+          {
+            ...createEmptyProjectEntry(),
+            title: 'Offline TeX Workbench',
+            description: 'Browser-local PDF compiler and ATS readability validator.',
+            technologies: [
+              { id: createId(), text: 'TypeScript' },
+              { id: createId(), text: 'WebAssembly' },
+            ],
+            links: [{ id: createId(), label: 'Repo', url: 'https://example.invalid/workbench' }],
+            bullets: [{ id: createId(), text: 'Zero network calls after initial cache.' }],
+          },
+        ],
+      };
+    },
+    expectedAnchorsInOrder: [
+      'Taylor Relaxed Letter',
+      'Summary',
+      'Experience',
+      'Director of Platform Engineering',
+      'Jun 2019 -- Dec 2025',
+      'Education',
+      '4.0 / 4.0',
+      'Projects',
+      'Offline TeX Workbench',
+    ],
+    forbiddenSubstrings: ['\\scalebox', '\\resizebox', '\\begin{tabular}', '\\begin{multicols}'],
+  },
+  {
+    name: 'extreme-10.5pt-18mm-normal-letter',
+    buildDocument: () => {
+      const base = createEmptyResumeDocument('Normal 10.5pt Letter');
+      return {
+        ...base,
+        layout: {
+          ...base.layout,
+          pageSize: 'Letter',
+          fontSizePt: 10.5,
+          marginMm: 18,
+          spacing: 'normal',
+        },
+        contact: {
+          fullName: 'Casey Fractional Size',
+          email: 'casey@example.invalid',
+          links: [],
+        },
+        summary:
+          'Verifies fractional 10.5 pt typography on US Letter across every registered template.',
+        experience: [
+          {
+            ...createEmptyExperienceEntry(),
+            role: 'Senior Engineer',
+            company: 'Cascade Tooling',
+            start: { year: 2022 },
+            current: true,
+            bullets: [{ id: createId(), text: 'Built automated cross-template stress suites.' }],
+          },
+        ],
+      };
+    },
+    expectedAnchorsInOrder: [
+      'Casey Fractional Size',
+      'Summary',
+      'Experience',
+      'Senior Engineer',
+      '2022 -- Present',
+    ],
+    forbiddenSubstrings: ['\\scalebox', '\\resizebox', '\\begin{tabular}', '\\begin{multicols}'],
   },
 ];
