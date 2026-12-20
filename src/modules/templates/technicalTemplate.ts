@@ -5,6 +5,7 @@ import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
+import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
 
 export const TECHNICAL_TEMPLATE_PACKAGES = [
@@ -81,6 +82,12 @@ export const technicalTemplate: ResumeTemplateDefinition = {
     bestFor: 'Software, data, and infrastructure engineering roles',
     typicalLength: '1–2 pages',
     density: 'balanced',
+    supportedOptions: {
+      ...FULL_TEMPLATE_OPTIONS_MANIFEST,
+      fontSizePt: { min: 10, max: 11.5 },
+      marginMm: { min: 12, max: 22 },
+      note: 'Technical supports 10–11.5 pt text and 12–22 mm margins to keep skill lines balanced.',
+    },
     recommendedSectionOrder: [
       'summary',
       'skills',

@@ -34,6 +34,7 @@ import {
   SectionOrderControls,
   SectionVisibilityControls,
   SkillsEditor,
+  SuggestionsPanel,
   SummaryForm,
   toggleSectionVisibility,
   triggerJsonDraftDownload,
@@ -847,11 +848,10 @@ export function EditorPage() {
       return;
     }
 
-    const saved = await persistPatch(
-      { layout: evaluation.nextLayout },
-      `Applied ${nextTemplateId} template`,
-      'design',
-    );
+    const statusLabel = evaluation.resetNotice
+      ? `Applied ${nextTemplateId} template. ${evaluation.resetNotice}`
+      : `Applied ${nextTemplateId} template`;
+    const saved = await persistPatch({ layout: evaluation.nextLayout }, statusLabel, 'design');
     if (saved) {
       setPendingAutoCompileTemplateId(nextTemplateId);
     } else {
@@ -1212,6 +1212,9 @@ export function EditorPage() {
                   aggregated={validationReport}
                   defaultShowExtractedText={false}
                 />
+                <div className="px-4 pb-4">
+                  <SuggestionsPanel document={document} />
+                </div>
               </details>
               <details
                 open

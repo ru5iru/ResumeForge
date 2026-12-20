@@ -16,6 +16,7 @@ test.describe('RF-232: Templates page target resume picker', () => {
       await page.getByLabel('Resume title').fill(title);
       await page.getByRole('button', { name: 'Create blank resume' }).click();
       await expect(page).toHaveURL(/#\/editor\/.+$/);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     }
 
     // 3. Visit Templates: picker shows all 3 resumes, defaulting to Gamma CV (last opened)

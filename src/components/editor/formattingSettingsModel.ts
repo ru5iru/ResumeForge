@@ -11,6 +11,7 @@ import {
   SPACING_MODES,
 } from '../../modules/core';
 import type { AccentColorId, ApprovedFontId, LayoutSettings } from '../../modules/core';
+import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 
 export const ACCENT_LABELS: Readonly<Record<AccentColorId, string>> = {
   none: 'None (black)',
@@ -89,7 +90,45 @@ export function validateFormattingSettings(
   };
 
   const parsed = layoutSettingsSchema.safeParse(candidate);
+  const manifest = getTemplateOptionsManifest(currentLayout.templateId);
   if (parsed.success) {
+    const manifestErrors: {
+      pageSize?: string;
+      fontId?: string;
+      fontSizePt?: string;
+      marginMm?: string;
+      spacing?: string;
+      accent?: string;
+    } = {};
+
+    if (!manifest.pageSizes.includes(parsed.data.pageSize)) {
+      manifestErrors.pageSize = `This template supports page sizes: ${manifest.pageSizes.join(', ')}`;
+    }
+    if (!manifest.fontIds.includes(parsed.data.fontId)) {
+      manifestErrors.fontId = `This template supports fonts: ${manifest.fontIds.join(', ')}`;
+    }
+    if (
+      parsed.data.fontSizePt < manifest.fontSizePt.min ||
+      parsed.data.fontSizePt > manifest.fontSizePt.max
+    ) {
+      manifestErrors.fontSizePt = `This template supports font sizes between ${manifest.fontSizePt.min} and ${manifest.fontSizePt.max} pt`;
+    }
+    if (
+      parsed.data.marginMm < manifest.marginMm.min ||
+      parsed.data.marginMm > manifest.marginMm.max
+    ) {
+      manifestErrors.marginMm = `This template supports margins between ${manifest.marginMm.min} and ${manifest.marginMm.max} mm`;
+    }
+    if (!manifest.spacings.includes(parsed.data.spacing)) {
+      manifestErrors.spacing = `This template supports spacing: ${manifest.spacings.join(', ')}`;
+    }
+    if (!manifest.accents.includes(parsed.data.accent)) {
+      manifestErrors.accent = `This template supports accents: ${manifest.accents.join(', ')}`;
+    }
+
+    if (Object.keys(manifestErrors).length > 0) {
+      return { ok: false, fieldErrors: manifestErrors };
+    }
     return { ok: true, layout: parsed.data };
   }
 

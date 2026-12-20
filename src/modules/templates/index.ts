@@ -63,7 +63,7 @@ export type {
   SectionBodyRenderer,
   SectionHeadingRenderer,
 } from './sectionRenderer';
-export { createTemplateRegistry } from './templateRegistry';
+export { createTemplateRegistry, FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 export type {
   RenderedLatexTemplate,
   ResumeTemplateDefinition,
@@ -74,6 +74,7 @@ export type {
   TemplateLookupErrorCode,
   TemplateLookupResult,
   TemplateMetadata,
+  TemplateOptionsManifest,
   TemplateRegistry,
   TemplateRenderResult,
   TemplateSpecimenClasses,

@@ -3037,7 +3037,7 @@
     ],
     "deliverable": "Add an options manifest to template metadata and make the Design panel show, clamp and explain only supported options; switching template keeps compatible options and says which were reset.",
     "acceptance": "Switching between all seven templates never leaves an invalid combination; a notice names any option that was reset; stored documents from before this change load unchanged.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-277",
@@ -3048,7 +3048,7 @@
     ],
     "deliverable": "[Owner decision] Write ADR 0007 covering additive fields with defaults, adding a standard section key (the document requires every key in `sectionOrder`), backup compatibility, and what an older app does with a newer backup.",
     "acceptance": "The owner approves the migration rule; the ADR lists the Dexie, Zod and backup-envelope changes for RF-278 and RF-279.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-278",
@@ -3082,7 +3082,7 @@
     ],
     "deliverable": "Add 12 synthetic resumes in common layouts and a harness that scores field-level import accuracy, including wrong-but-unflagged assignments.",
     "acceptance": "The harness runs in `npm run test:unit`, the baseline is recorded, and any wrong value that is not marked ambiguous is counted separately and reported.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-281",
@@ -3093,7 +3093,7 @@
     ],
     "deliverable": "Recognise lines such as 'Role at Company', 'Role, Company' and 'Role | Company | Dates' as suggestions, keeping ambiguity flags so the review screen still asks.",
     "acceptance": "On the corpus, correct fields increase over the RF-280 baseline and the count of wrong-but-unflagged values does not increase.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-282",
@@ -3116,7 +3116,7 @@
     ],
     "deliverable": "Add suggestions for mixed bullet endings (period or none), tense that disagrees with the role being past or current (English only, advisory), too many bullets in one role, and very short bullets; make dismissals persist per suggestion.",
     "acceptance": "Each rule has a documented false-positive case and can be dismissed; no rule runs on non-Latin text; suggestions never block export.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-284",

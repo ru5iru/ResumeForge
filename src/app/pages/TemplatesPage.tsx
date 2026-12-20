@@ -110,8 +110,9 @@ export function TemplatesPage() {
         useEditorStore.getState().applySavedDocument(result.value, sessionToken);
       }
       setAppliedResumeId(result.value.id);
+      const suffix = evaluation.resetNotice ? ` ${evaluation.resetNotice}` : '';
       setStatusMessage(
-        `Applied ${templateId} template to "${result.value.title}" without altering resume content.`,
+        `Applied ${templateId} template to "${result.value.title}" without altering resume content.${suffix}`,
       );
     } else {
       setWarningMessage(result.error.message);

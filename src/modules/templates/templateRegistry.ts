@@ -1,5 +1,23 @@
-import { templateVersionSchema } from '../core';
-import type { ResumeDocument, SpacingMode, StandardSectionKey, TemplateId } from '../core';
+import {
+  ACCENT_COLOR_IDS,
+  APPROVED_FONT_IDS,
+  MAX_FONT_SIZE_PT,
+  MAX_MARGIN_MM,
+  MIN_FONT_SIZE_PT,
+  MIN_MARGIN_MM,
+  PAGE_SIZES,
+  SPACING_MODES,
+  templateVersionSchema,
+} from '../core';
+import type {
+  AccentColorId,
+  ApprovedFontId,
+  PageSize,
+  ResumeDocument,
+  SpacingMode,
+  StandardSectionKey,
+  TemplateId,
+} from '../core';
 
 export type TemplateEngine = 'pdflatex';
 
@@ -26,6 +44,25 @@ export interface TemplateDefaultLayout {
 
 export type TemplateDensity = 'compact' | 'balanced' | 'spacious';
 
+export interface TemplateOptionsManifest {
+  readonly pageSizes: readonly PageSize[];
+  readonly fontIds: readonly ApprovedFontId[];
+  readonly fontSizePt: { readonly min: number; readonly max: number };
+  readonly marginMm: { readonly min: number; readonly max: number };
+  readonly spacings: readonly SpacingMode[];
+  readonly accents: readonly AccentColorId[];
+  readonly note?: string | undefined;
+}
+
+export const FULL_TEMPLATE_OPTIONS_MANIFEST: Readonly<TemplateOptionsManifest> = Object.freeze({
+  pageSizes: PAGE_SIZES,
+  fontIds: APPROVED_FONT_IDS,
+  fontSizePt: Object.freeze({ min: MIN_FONT_SIZE_PT, max: MAX_FONT_SIZE_PT }),
+  marginMm: Object.freeze({ min: MIN_MARGIN_MM, max: MAX_MARGIN_MM }),
+  spacings: SPACING_MODES,
+  accents: ACCENT_COLOR_IDS,
+});
+
 export interface TemplateMetadata {
   readonly id: TemplateId;
   readonly version: string;
@@ -40,6 +77,7 @@ export interface TemplateMetadata {
   readonly density: TemplateDensity;
   readonly recommendedSectionOrder: readonly StandardSectionKey[];
   readonly defaultLayout?: TemplateDefaultLayout | undefined;
+  readonly supportedOptions?: TemplateOptionsManifest | undefined;
   readonly syntheticPreview: TemplateSyntheticPreview;
   readonly specimenClasses: TemplateSpecimenClasses;
 }

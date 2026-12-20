@@ -5,6 +5,7 @@ import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
+import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
 
 export const MODERN_TEMPLATE_PACKAGES = [
@@ -77,6 +78,7 @@ export const modernTemplate: ResumeTemplateDefinition = {
     bestFor: 'Product, design, and contemporary tech roles',
     typicalLength: '1–2 pages',
     density: 'balanced',
+    supportedOptions: FULL_TEMPLATE_OPTIONS_MANIFEST,
     recommendedSectionOrder: [
       'summary',
       'experience',

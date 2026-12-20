@@ -5,6 +5,7 @@ import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
+import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
 import type { RenderedLatexTemplate, ResumeTemplateDefinition } from './templateRegistry';
 
 export const COMPACT_TEMPLATE_PACKAGES = [
@@ -85,6 +86,13 @@ export const compactTemplate: ResumeTemplateDefinition = {
     bestFor: 'Experienced candidates fitting dense history onto one page',
     typicalLength: '1 page',
     density: 'compact',
+    supportedOptions: {
+      ...FULL_TEMPLATE_OPTIONS_MANIFEST,
+      fontSizePt: { min: 10, max: 11 },
+      marginMm: { min: 12, max: 20 },
+      spacings: ['compact', 'normal'],
+      note: 'Compact caps font size at 11 pt, margins at 20 mm, and uses compact or normal spacing.',
+    },
     recommendedSectionOrder: [
       'summary',
       'experience',
