@@ -91,12 +91,37 @@ function orderRoleAndCompany(first: string, second: string): { role: string; com
   return reversed ? { role: second, company: first } : { role: first, company: second };
 }
 
+function stripTrailingParenthesizedDate(
+  text: string,
+  lineNumber: number,
+): {
+  readonly baseText: string;
+  readonly start?: PartialDate;
+  readonly end?: PartialDate;
+  readonly current?: boolean;
+} {
+  const parenMatch = /^(.+?)\s*\(([^()]{4,40})\)\s*$/.exec(text);
+  if (parenMatch?.[1] && parenMatch[2]) {
+    const parsed = extractDateRangeFromText(parenMatch[2], lineNumber);
+    if (parsed) {
+      return {
+        baseText: parenMatch[1].trim(),
+        ...(parsed.start ? { start: parsed.start } : {}),
+        ...(parsed.end ? { end: parsed.end } : {}),
+        current: parsed.current,
+      };
+    }
+  }
+  return { baseText: text };
+}
+
 /**
  * Deterministically suggests Role, Company, and optional dates from common
  * unlabeled experience header lines:
- * - "Title | Company | dates" or "Title | Company"
- * - "Title, Company"
- * - "Title at Company" / "Title @ Company"
+ * - "Title | Company | dates", "Title | Company | Location | dates", or "Title | Company"
+ * - "Title at Company" / "Title @ Company" (with optional trailing parenthesized dates)
+ * - "Title, Company" or "Title, Company, dates"
+ * - "Title — Company" / "Company – Title" (with optional trailing parenthesized dates)
  * Separated columns may also be written company first.
  * Always marked `ambiguous: true`; never invents facts.
  */
@@ -111,45 +136,81 @@ export function suggestUnlabeledExperience(
     const text = line.normalized.trim();
     if (text.length === 0 || text.length > 160) continue;
 
-    // Pattern 1: "Title | Company" or "Title | Company | dates" or tab-separated columns
+    // Pattern 1: "Title | Company", "Title | Company | dates", "Title | Company | Location | dates", or tab-separated columns
     if (text.includes('|') || line.raw.includes('\t')) {
       const parts = (
         text.includes('|')
           ? text.split('|').map((p) => p.trim())
           : line.raw.split(/\t+/).map((p) => normalizeLineText(p))
       ).filter((p) => p.length > 0);
-      if (parts.length >= 2 && parts.length <= 3 && parts[0] && parts[1]) {
-        const third = parts[2];
-        const parsedDate = third ? extractDateRangeFromText(third, line.lineNumber) : null;
+      if (parts.length >= 2 && parts.length <= 4 && parts[0] && parts[1]) {
+        const lastPart = parts.length >= 3 ? parts[parts.length - 1] : undefined;
+        const parsedDate = lastPart ? extractDateRangeFromText(lastPart, line.lineNumber) : null;
+        if (parts.length <= 3 || parsedDate) {
+          return {
+            ...orderRoleAndCompany(parts[0], parts[1]),
+            ...(parsedDate?.start ? { start: parsedDate.start } : {}),
+            ...(parsedDate?.end ? { end: parsedDate.end } : {}),
+            ...(parsedDate ? { current: parsedDate.current } : {}),
+            ambiguous: true,
+          };
+        }
+      }
+    }
+
+    const stripped = stripTrailingParenthesizedDate(text, line.lineNumber);
+    const dateFields = {
+      ...(stripped.start ? { start: stripped.start } : {}),
+      ...(stripped.end ? { end: stripped.end } : {}),
+      ...(stripped.current !== undefined ? { current: stripped.current } : {}),
+    };
+
+    // Pattern 2: "Title at Company" or "Title @ Company" (with optional parenthesized dates)
+    const atMatch = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(stripped.baseText);
+    if (atMatch?.[1] && atMatch[2]) {
+      const role = atMatch[1].trim();
+      const company = atMatch[2].trim();
+      if (role.length > 0 && company.length > 0 && role.length <= 80 && company.length <= 80) {
+        return { role, company, ...dateFields, ambiguous: true };
+      }
+    }
+
+    // Pattern 3: "Title — Company" or "Company – Title" (em-dash / en-dash separator)
+    const dashParts = stripped.baseText
+      .split(/\s+[—–]\s+/)
+      .map((p) => p.trim())
+      .filter((p) => p.length > 0);
+    if (dashParts.length === 2 && dashParts[0] && dashParts[1]) {
+      if (dashParts[0].length <= 80 && dashParts[1].length <= 80) {
         return {
-          ...orderRoleAndCompany(parts[0], parts[1]),
-          ...(parsedDate?.start ? { start: parsedDate.start } : {}),
-          ...(parsedDate?.end ? { end: parsedDate.end } : {}),
-          ...(parsedDate ? { current: parsedDate.current } : {}),
+          ...orderRoleAndCompany(dashParts[0], dashParts[1]),
+          ...dateFields,
           ambiguous: true,
         };
       }
     }
 
-    // Pattern 2: "Title at Company" or "Title @ Company"
-    const atMatch = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(text);
-    if (atMatch?.[1] && atMatch[2]) {
-      const role = atMatch[1].trim();
-      const company = atMatch[2].trim();
-      if (role.length > 0 && company.length > 0 && role.length <= 80 && company.length <= 80) {
-        return { role, company, ambiguous: true };
-      }
-    }
-
-    // Pattern 3: "Title, Company" (exactly two non-empty comma-separated segments)
-    if (text.includes(',')) {
-      const parts = text
+    // Pattern 4: "Title, Company" or "Title, Company, dates"
+    if (stripped.baseText.includes(',')) {
+      const parts = stripped.baseText
         .split(',')
         .map((p) => p.trim())
         .filter((p) => p.length > 0);
       if (parts.length === 2 && parts[0] && parts[1]) {
         if (parts[0].length <= 80 && parts[1].length <= 80) {
-          return { ...orderRoleAndCompany(parts[0], parts[1]), ambiguous: true };
+          return { ...orderRoleAndCompany(parts[0], parts[1]), ...dateFields, ambiguous: true };
+        }
+      }
+      if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+        const parsedDate = extractDateRangeFromText(parts[2], line.lineNumber);
+        if (parsedDate && parts[0].length <= 80 && parts[1].length <= 80) {
+          return {
+            ...orderRoleAndCompany(parts[0], parts[1]),
+            ...(parsedDate.start ? { start: parsedDate.start } : {}),
+            ...(parsedDate.end ? { end: parsedDate.end } : {}),
+            current: parsedDate.current,
+            ambiguous: true,
+          };
         }
       }
     }

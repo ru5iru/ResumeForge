@@ -3093,7 +3093,7 @@
     ],
     "deliverable": "Recognise lines such as 'Role at Company', 'Role, Company' and 'Role | Company | Dates' as suggestions, keeping ambiguity flags so the review screen still asks.",
     "acceptance": "On the corpus, correct fields increase over the RF-280 baseline and the count of wrong-but-unflagged values does not increase.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-282",

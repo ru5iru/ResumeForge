@@ -26,8 +26,10 @@ describe('RF-280: 12-resume synthetic import corpus and baseline accuracy harnes
         first.wrongUnflaggedFields,
     ).toBe(first.totalFields);
 
-    // Record exact RF-280 baseline so RF-281 can prove measurable improvement
-    expect(first.correctFields).toBeGreaterThanOrEqual(35);
+    // RF-281 improves over the RF-280 baseline (50/63) without increasing wrongUnflaggedFields (0)
+    expect(first.correctFields).toBeGreaterThan(50);
+    expect(first.correctFields).toBe(63);
+    expect(first.wrongUnflaggedFields).toBe(0);
   });
 
   it('counts a wrong value not marked ambiguous as wrongUnflaggedFields', () => {
