@@ -27,6 +27,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
       fontSizePt: '10.5',
       marginMm: '15',
       spacing: 'compact',
+      accent: 'navy',
     });
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
@@ -48,6 +49,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
       fontSizePt: 10.5,
       marginMm: 15,
       spacing: 'compact',
+      accent: 'navy',
     });
 
     const restored = restoreDefaultFormattingSettings(reloaded.value.layout);
@@ -67,6 +69,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
       fontSizePt: '8.3',
       marginMm: '40',
       spacing: 'ultra-wide',
+      accent: 'neon-pink',
     });
     expect(invalid.ok).toBe(false);
     if (invalid.ok) return;
@@ -76,6 +79,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
     expect(invalid.fieldErrors.fontSizePt).toBeTruthy();
     expect(invalid.fieldErrors.marginMm).toBeTruthy();
     expect(invalid.fieldErrors.spacing).toBeTruthy();
+    expect(invalid.fieldErrors.accent).toBeTruthy();
 
     const badStep = validateFormattingSettings(base, {
       pageSize: 'A4',
@@ -83,6 +87,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
       fontSizePt: '10.3',
       marginMm: '18',
       spacing: 'normal',
+      accent: 'none',
     });
     expect(badStep.ok).toBe(false);
     if (!badStep.ok) {
@@ -102,6 +107,7 @@ describe('FormattingSettingsForm (RF-081)', () => {
     expect(html).toContain('data-slot="formatting-settings-form"');
     expect(html).toContain('Page size');
     expect(html).toContain('Approved font');
+    expect(html).toContain('Accent colour');
     expect(html).toContain('Font size (pt)');
     expect(html).toContain('Margins (mm)');
     expect(html).toContain('Spacing');

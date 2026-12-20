@@ -22,4 +22,8 @@ Each template version is immutable and contains metadata (id/version, engine, re
 
 Escape plain text exactly once using a single-pass mapping for backslash, braces, dollar, ampersand, hash, underscore, percent, tilde and caret. Handle line breaks through controlled renderers. Never run a chain of replacements that re-escapes inserted commands. Treat URLs separately: validate scheme, reject control chars and unsafe syntax, encode and render with a vetted TeX URL strategy, verify displayed text and click target. No unvalidated user string in filenames, macro names, optional arguments or preamble. Template output deterministic, no current date injection unless explicit input. Use engine-specific Unicode mapping and test text extraction, not just visual appearance.
 
+## Accent colour palette (RF-275)
+
+An optional `accent` layout setting (`None (black)`, `Navy`, `Slate`, `Forest`, `Burgundy`) tints only the candidate's name and section heading rules using bare `\usepackage{color}` (`rgb` 0..1 floats). Every non-black colour meets WCAG AAA (>= 7:1) contrast against white, default `None (black)` emits zero colour commands, and PDF text extraction is identical across all palette options.
+
 Regression: compile every template using approved engine and independent extractor; compare expected order, accented glyphs, C++/C#/R&D/%, multiple pages, long links, sparse content, hidden sections and A4/Letter. Check logs for missing glyphs/overfull boxes and visually inspect. Mark font or layout checks not assessed when evidence is unavailable.

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
+  ACCENT_COLOR_IDS,
   APPROVED_FONT_IDS,
   MAX_FONT_SIZE_PT,
   MAX_MARGIN_MM,
@@ -12,6 +13,7 @@ import {
 import type { LayoutSettings } from '../../modules/core';
 import { Button, Field, Input } from '../ui';
 import {
+  ACCENT_LABELS,
   FONT_LABELS,
   layoutSettingsToFormValues,
   restoreDefaultFormattingSettings,
@@ -102,23 +104,47 @@ export function FormattingSettingsForm({
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Field label="Approved font" {...(errors.fontId ? { error: errors.fontId } : {})}>
-          {(controlProps) => (
-            <select
-              value={values.fontId}
-              disabled={saving}
-              onChange={(event) => updateField('fontId', event.target.value)}
-              className={SELECT_CLASSES}
-              {...controlProps}
-            >
-              {APPROVED_FONT_IDS.map((fontId) => (
-                <option key={fontId} value={fontId}>
-                  {FONT_LABELS[fontId]}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Approved font" {...(errors.fontId ? { error: errors.fontId } : {})}>
+            {(controlProps) => (
+              <select
+                value={values.fontId}
+                disabled={saving}
+                onChange={(event) => updateField('fontId', event.target.value)}
+                className={SELECT_CLASSES}
+                {...controlProps}
+              >
+                {APPROVED_FONT_IDS.map((fontId) => (
+                  <option key={fontId} value={fontId}>
+                    {FONT_LABELS[fontId]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+
+          <Field
+            label="Accent colour"
+            hint="Applied only to your name and heading rules (7:1+ contrast)"
+            {...(errors.accent ? { error: errors.accent } : {})}
+          >
+            {(controlProps) => (
+              <select
+                value={values.accent}
+                disabled={saving}
+                onChange={(event) => updateField('accent', event.target.value)}
+                className={SELECT_CLASSES}
+                {...controlProps}
+              >
+                {ACCENT_COLOR_IDS.map((accentId) => (
+                  <option key={accentId} value={accentId}>
+                    {ACCENT_LABELS[accentId]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Page size" {...(errors.pageSize ? { error: errors.pageSize } : {})}>

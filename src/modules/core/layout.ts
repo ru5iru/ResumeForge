@@ -12,6 +12,7 @@ export const TEMPLATE_IDS = [
 export const PAGE_SIZES = ['A4', 'Letter'] as const;
 export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;
 export const SPACING_MODES = ['compact', 'normal', 'relaxed'] as const;
+export const ACCENT_COLOR_IDS = ['none', 'navy', 'slate', 'forest', 'burgundy'] as const;
 
 export const MIN_FONT_SIZE_PT = 10;
 export const MAX_FONT_SIZE_PT = 12;
@@ -33,6 +34,9 @@ export type ApprovedFontId = z.infer<typeof approvedFontIdSchema>;
 
 export const spacingModeSchema = z.enum(SPACING_MODES);
 export type SpacingMode = z.infer<typeof spacingModeSchema>;
+
+export const accentColorIdSchema = z.enum(ACCENT_COLOR_IDS);
+export type AccentColorId = z.infer<typeof accentColorIdSchema>;
 
 export const templateVersionSchema = z
   .string()
@@ -57,6 +61,7 @@ export const layoutSettingsSchema = z
       .max(MAX_MARGIN_MM, `Margin must be at most ${MAX_MARGIN_MM} mm`)
       .default(18),
     spacing: spacingModeSchema.default('normal'),
+    accent: accentColorIdSchema.default('none'),
   })
   .strict();
 
@@ -70,6 +75,7 @@ export const DEFAULT_LAYOUT_SETTINGS: Readonly<LayoutSettings> = Object.freeze({
   fontSizePt: 11,
   marginMm: 18,
   spacing: 'normal',
+  accent: 'none',
 });
 
 export function createDefaultLayoutSettings(): LayoutSettings {

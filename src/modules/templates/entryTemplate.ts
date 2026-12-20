@@ -1,5 +1,6 @@
 import { DEFAULT_TEMPLATE_VERSION } from '../core';
 import type { ResumeDocument } from '../core';
+import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
 import { renderLatexSections } from './sectionRenderer';
@@ -21,6 +22,8 @@ export function renderEntryTemplate(document: ResumeDocument): RenderedLatexTemp
   const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
+  const accent = document.layout.accent;
+  const styledName = applyAccentToLatexText(fullName, accent);
   const contactParts = renderContactLineParts(document);
   const contactLine = contactParts.join(' \\textbar\\ ');
 
@@ -34,15 +37,17 @@ export function renderEntryTemplate(document: ResumeDocument): RenderedLatexTemp
         entrySpacing,
       }),
     (escapedHeading) =>
-      `\\vspace{0.55em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n\\rule{\\linewidth}{0.5pt}\\\\[0.3em]`,
+      `\\vspace{0.55em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`,
   );
 
   const headerLines = [
     '\\begin{center}',
     // The resume title is private; a blank name prints nothing (RF-247).
-    ...(fullName ? [`{\\fontsize{18pt}{21pt}\\selectfont\\scshape ${fullName}}\\\\[0.3em]`] : []),
+    ...(styledName
+      ? [`{\\fontsize{18pt}{21pt}\\selectfont\\scshape ${styledName}}\\\\[0.3em]`]
+      : []),
     ...(contactLine ? [`{\\small ${contactLine}}\\\\[0.35em]`] : []),
-    '\\rule{\\linewidth}{0.6pt}',
+    formatAccentRule('0.6pt', accent),
     '\\end{center}',
   ].join('\n');
 

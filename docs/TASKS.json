@@ -3026,7 +3026,7 @@
     ],
     "deliverable": "Add an optional `accent` layout field (default none) with a small fixed palette applied only to the name and heading rules.",
     "acceptance": "Default output is byte-identical to today; each palette colour has at least 7:1 contrast against white (computed in a test); the PDF text extraction is unchanged with any accent; [Owner decision] if RF-268 found `color` unusable the task is closed as dropped.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-276",

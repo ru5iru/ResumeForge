@@ -1,4 +1,13 @@
 export {
+  ACCENT_PALETTE,
+  applyAccentToLatexText,
+  buildAccentPreambleLines,
+  computeContrastRatioAgainstWhite,
+  formatAccentRule,
+  formatClassicAccentHrule,
+} from './accentPalette';
+export type { AccentPaletteEntry } from './accentPalette';
+export {
   ACADEMIC_TEMPLATE_PACKAGES,
   academicTemplate,
   renderAcademicTemplate,
