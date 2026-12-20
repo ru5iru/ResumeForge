@@ -13,6 +13,10 @@ const stubClassicTemplate: ResumeTemplateDefinition = {
     requiredPackages: ['fontenc', 'inputenc', 'lmodern', 'geometry', 'hyperref'],
     singleColumn: true,
     recommendedMaxPages: 2,
+    bestFor: 'General roles',
+    typicalLength: '1–2 pages',
+    density: 'balanced',
+    recommendedSectionOrder: ['summary', 'experience', 'education'],
     syntheticPreview: {
       id: 'classic',
       sampleName: 'Alex Example',

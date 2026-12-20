@@ -1,5 +1,5 @@
 import { templateVersionSchema } from '../core';
-import type { ResumeDocument, SpacingMode, TemplateId } from '../core';
+import type { ResumeDocument, SpacingMode, StandardSectionKey, TemplateId } from '../core';
 
 export type TemplateEngine = 'pdflatex';
 
@@ -24,6 +24,8 @@ export interface TemplateDefaultLayout {
   readonly spacing: SpacingMode;
 }
 
+export type TemplateDensity = 'compact' | 'balanced' | 'spacious';
+
 export interface TemplateMetadata {
   readonly id: TemplateId;
   readonly version: string;
@@ -33,6 +35,10 @@ export interface TemplateMetadata {
   readonly requiredPackages: readonly string[];
   readonly singleColumn: true;
   readonly recommendedMaxPages: number;
+  readonly bestFor: string;
+  readonly typicalLength: string;
+  readonly density: TemplateDensity;
+  readonly recommendedSectionOrder: readonly StandardSectionKey[];
   readonly defaultLayout?: TemplateDefaultLayout | undefined;
   readonly syntheticPreview: TemplateSyntheticPreview;
   readonly specimenClasses: TemplateSpecimenClasses;

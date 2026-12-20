@@ -59,6 +59,7 @@ export type {
   RenderedLatexTemplate,
   ResumeTemplateDefinition,
   TemplateDefaultLayout,
+  TemplateDensity,
   TemplateEngine,
   TemplateLookupError,
   TemplateLookupErrorCode,

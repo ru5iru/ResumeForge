@@ -3004,7 +3004,7 @@
     ],
     "deliverable": "Add `bestFor`, `typicalLength`, `density` and `recommendedSectionOrder` to template metadata, show them on the Templates page, add a comparison table to docs/TEMPLATE_GUIDE.md, and add an 'Apply recommended section order' action that records a version snapshot first.",
     "acceptance": "Every template shows its guidance in the gallery; applying the order is reversible through version history and never touches hidden sections.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-274",

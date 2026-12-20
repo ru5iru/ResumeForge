@@ -1,27 +1,39 @@
 import { useState } from 'react';
 import type { DragEvent, KeyboardEvent } from 'react';
 import type { ResumeDocument, SectionKey } from '../../modules/core';
+import { defaultTemplateRegistry } from '../../modules/templates';
 import { ArrowDownIcon, ArrowUpIcon, Button } from '../ui';
 import { buildEditorSections } from './editorSections';
 import { getKeyboardReorderTargetIndex } from './experienceBulletModel';
-import { reorderSections } from './sectionOrderModel';
+import {
+  applyRecommendedSectionOrder,
+  isRecommendedSectionOrderApplied,
+  reorderSections,
+} from './sectionOrderModel';
 
 export interface SectionOrderControlsProps {
   document: ResumeDocument;
   saving: boolean;
   onReorderSections: (nextOrder: SectionKey[]) => void | Promise<void>;
+  onApplyRecommendedOrder?: (nextOrder: SectionKey[], templateName: string) => void | Promise<void>;
 }
 
 export function SectionOrderControls({
   document,
   saving,
   onReorderSections,
+  onApplyRecommendedOrder,
 }: SectionOrderControlsProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const sectionLabels = new Map(
     buildEditorSections(document).map((item) => [item.id, item.label] as const),
   );
   const order = document.sectionOrder;
+  const templateLookup = defaultTemplateRegistry.get(document.layout.templateId);
+  const activeTemplateMeta = templateLookup.ok ? templateLookup.template.metadata : null;
+  const alreadyRecommended = activeTemplateMeta
+    ? isRecommendedSectionOrderApplied(order, activeTemplateMeta.recommendedSectionOrder)
+    : true;
 
   function handleMove(fromIndex: number, toIndex: number) {
     if (saving || toIndex < 0 || toIndex >= order.length || fromIndex === toIndex) {
@@ -68,11 +80,37 @@ export function SectionOrderControls({
       <h2 id="section-order-heading" className="mt-0 mb-1 text-sm font-medium text-text">
         Section order
       </h2>
-      <p className="mt-0 mb-4 text-xs text-text-muted">
+      <p className="mt-0 mb-3 text-xs text-text-muted">
         Reorder with buttons, <kbd className="rf-kbd">Alt</kbd> + <kbd className="rf-kbd">↑</kbd> /{' '}
         <kbd className="rf-kbd">↓</kbd>, or drag-and-drop. The order persists and applies directly
         to generated source.
       </p>
+      {activeTemplateMeta && onApplyRecommendedOrder ? (
+        <div
+          data-slot="recommended-order-bar"
+          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border bg-surface-muted/60 px-3 py-2 text-xs"
+        >
+          <span className="text-text-secondary">
+            {alreadyRecommended
+              ? `Using the recommended order for ${activeTemplateMeta.name}.`
+              : `Saves a snapshot in version history first. Hidden sections stay unchanged.`}
+          </span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={saving || alreadyRecommended}
+            onClick={() =>
+              void onApplyRecommendedOrder(
+                applyRecommendedSectionOrder(order, activeTemplateMeta.recommendedSectionOrder),
+                activeTemplateMeta.name,
+              )
+            }
+          >
+            Apply recommended section order
+          </Button>
+        </div>
+      ) : null}
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {order.map((key, index) => {
           const label = sectionLabels.get(key) ?? key;
