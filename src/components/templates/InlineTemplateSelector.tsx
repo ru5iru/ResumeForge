@@ -43,6 +43,7 @@ export function InlineTemplateSelector({
                 disabled={busy}
                 aria-pressed={isSelected}
                 data-template-option={meta.id}
+                className="sm:h-7 sm:px-2"
                 onClick={() => onSelectTemplate(meta.id)}
               >
                 {meta.name}
