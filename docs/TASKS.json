@@ -3082,7 +3082,7 @@
     ],
     "deliverable": "Add 12 synthetic resumes in common layouts and a harness that scores field-level import accuracy, including wrong-but-unflagged assignments.",
     "acceptance": "The harness runs in `npm run test:unit`, the baseline is recorded, and any wrong value that is not marked ambiguous is counted separately and reported.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-281",
