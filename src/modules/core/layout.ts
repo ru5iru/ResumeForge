@@ -13,6 +13,8 @@ export const PAGE_SIZES = ['A4', 'Letter'] as const;
 export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;
 export const SPACING_MODES = ['compact', 'normal', 'relaxed'] as const;
 export const ACCENT_COLOR_IDS = ['none', 'navy', 'slate', 'forest', 'burgundy'] as const;
+export const DOCUMENT_LANGUAGES = ['en', 'es', 'fr', 'de', 'pt'] as const;
+export const DATE_STYLES = ['mon-yyyy', 'mm-yyyy'] as const;
 
 export const MIN_FONT_SIZE_PT = 10;
 export const MAX_FONT_SIZE_PT = 12;
@@ -38,6 +40,12 @@ export type SpacingMode = z.infer<typeof spacingModeSchema>;
 export const accentColorIdSchema = z.enum(ACCENT_COLOR_IDS);
 export type AccentColorId = z.infer<typeof accentColorIdSchema>;
 
+export const documentLanguageSchema = z.enum(DOCUMENT_LANGUAGES);
+export type DocumentLanguage = z.infer<typeof documentLanguageSchema>;
+
+export const dateStyleSchema = z.enum(DATE_STYLES);
+export type DateStyle = z.infer<typeof dateStyleSchema>;
+
 export const templateVersionSchema = z
   .string()
   .regex(SEMVER_PATTERN, 'Template version must follow semantic versioning (major.minor.patch)');
@@ -62,6 +70,8 @@ export const layoutSettingsSchema = z
       .default(18),
     spacing: spacingModeSchema.default('normal'),
     accent: accentColorIdSchema.default('none'),
+    language: documentLanguageSchema.default('en'),
+    dateStyle: dateStyleSchema.default('mon-yyyy'),
   })
   .strict();
 
@@ -76,6 +86,8 @@ export const DEFAULT_LAYOUT_SETTINGS: Readonly<LayoutSettings> = Object.freeze({
   marginMm: 18,
   spacing: 'normal',
   accent: 'none',
+  language: 'en',
+  dateStyle: 'mon-yyyy',
 });
 
 export function createDefaultLayoutSettings(): LayoutSettings {

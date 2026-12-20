@@ -3183,7 +3183,7 @@
     ],
     "deliverable": "[Owner decision] Add a per-resume language (English, Spanish, French, German, Portuguese) that localises standard section headings, 'Present', month names and fixed labels such as Grade and Technologies.",
     "acceptance": "Switching language changes the PDF text and nothing else; every localised string is compiled in a test with accents; a native speaker reviewed each language table.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-290",
@@ -3194,7 +3194,7 @@
     ],
     "deliverable": "Add `dateStyle` with 'Mon YYYY' (default) and 'MM/YYYY'.",
     "acceptance": "Default output is byte-identical; range ends and year-only dates format correctly in both styles and in every language.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-291",
@@ -3260,7 +3260,7 @@
     ],
     "deliverable": "Test on a real iPhone and Mac whether browser storage survives a week without use, in a tab and as an installed web app; request persistent storage where supported and adjust the backup reminder.",
     "acceptance": "`docs/evidence/RF-296.md` states observed behaviour per device and OS version; the app calls `navigator.storage.persist()` where available and the backup nudge says plainly what is at risk on that browser.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-297",
@@ -3283,7 +3283,7 @@
     ],
     "deliverable": "Add Firefox and WebKit projects that run only the smoke subset (open, create, edit, compile one PDF, download).",
     "acceptance": "The smoke subset passes in both engines or each failure is recorded as a tracked issue; `docs/BROWSER_SUPPORT_MATRIX.md` is updated and says plainly that Playwright WebKit is not Safari.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-299",
@@ -3317,7 +3317,7 @@
     ],
     "deliverable": "[Owner decision] Write the versioning policy (app SemVer, separate `templateVersion` and backup `schemaVersion`), add a tag-triggered release workflow that runs the existing release-archive check, and show version and short commit in Settings (lazy chunk).",
     "acceptance": "The policy lives in docs/RELEASE.md; a dry-run release on a branch builds the archive and fails if verification fails; the version appears in Settings and not in the entry bundle.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-302",

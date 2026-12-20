@@ -96,7 +96,7 @@ jobs:
         if: matrix.shard == 1
         run: npm run build && npm run test:smoke
       - name: Run browser E2E tests (shard ${{ matrix.shard }}/4)
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4 --workers=2
+        run: npm run test:e2e -- --project=chromium --shard=${{ matrix.shard }}/4 --workers=2
       - name: Upload Playwright failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -108,8 +108,54 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  cross-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install dependencies (lockfile)
+        run: npm ci --no-audit --no-fund
+      - name: Cache pinned BusyTeX assets
+        uses: actions/cache@v4
+        with:
+          path: experiments/compiler/busytex/vendor
+          key: busytex-${{ hashFiles('experiments/compiler/busytex/manifest.json') }}
+      - name: Stage and SHA-256-verify pinned BusyTeX assets
+        run: npm run stage:compiler
+      - name: Cache Playwright ${{ matrix.browser }} browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run ${{ matrix.browser }} smoke subset
+        run: npx playwright test --project=${{ matrix.browser }}-smoke --workers=1
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts-${{ matrix.browser }}-smoke
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
   check:
-    needs: [checks, e2e]
+    needs: [checks, e2e, cross-browser-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

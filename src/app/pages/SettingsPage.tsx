@@ -4,6 +4,12 @@ import { SettingsWorkspace } from '../../components/storage';
 import { checkStorageHealth, type StorageHealthResult } from '../../modules/storage';
 import { usePageTitle } from '../usePageTitle';
 
+declare const __RF_APP_VERSION__: string | undefined;
+declare const __RF_APP_COMMIT__: string | undefined;
+
+const APP_VERSION = typeof __RF_APP_VERSION__ === 'string' ? __RF_APP_VERSION__ : '0.1.0';
+const APP_COMMIT = typeof __RF_APP_COMMIT__ === 'string' ? __RF_APP_COMMIT__ : 'dev';
+
 export function SettingsPage() {
   usePageTitle('Settings');
   const location = useLocation();
@@ -55,6 +61,11 @@ export function SettingsPage() {
         </p>
       </div>
       <SettingsWorkspace />
+      <footer className="mt-6 border-t border-border pt-3 text-xs text-text-muted">
+        <p data-slot="app-version" className="m-0 tabular-nums">
+          ResumeForge v{APP_VERSION} ({APP_COMMIT})
+        </p>
+      </footer>
     </section>
   );
 }

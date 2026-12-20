@@ -1,5 +1,27 @@
 # Release and deployment
 
+## Versioning policy (`RF-301`)
+
+ResumeForge tracks three independent version streams so UI/bugfix releases never break saved resumes or template layouts:
+
+1. **Application version (`package.json`, Semantic Versioning `MAJOR.MINOR.PATCH`)**
+   - Tagged in Git as `vX.Y.Z` (for example `v0.1.0`, `v1.0.0`).
+   - `PATCH`: bug fixes, accessibility/copy fixes, security patches with no breaking UI or data changes.
+   - `MINOR`: backward-compatible features, new templates, or additive schema fields (`ADR-0007`).
+   - `MAJOR`: externally visible breaking changes or incompatible storage/backup format transitions.
+   - Displayed in **Settings** (`SettingsPage.tsx`, lazy-loaded chunk only — never included in the initial entry bundle) alongside the short Git commit SHA.
+2. **Template version (`layout.templateVersion`, SemVer per template — `ADR-0006`)**
+   - Independent of the application version; incremented only when a template's LaTeX preamble, spacing, or supported options change.
+3. **Resume & Backup schema versions (`RESUME_SCHEMA_VERSION`, `BACKUP_SCHEMA_VERSION`, `DB_SCHEMA_VERSION`)**
+   - Independent positive integers. Additive backward-compatible fields stay on `v1` with normalization (`ADR-0007`); breaking structural changes increment the integer version and require an explicit migration or fail-closed rejection with backup guidance.
+
+### Tag-triggered release workflow (`.github/workflows/release.yml`)
+
+- Runs automatically on `v*.*.*` tag pushes and on manual `workflow_dispatch` dry-runs on any branch.
+- Runs `npm ci --no-audit --no-fund`, full checks (`check:plan`, `format:check`, `lint`, `typecheck`, `npm test`, `npm run test:unit`, `npm run build`), and `tools/verify-release-archive.mjs`.
+- Fails closed if `CHANGELOG.md` is missing `## [<version>]` or if any forbidden file (`.env`, `.tmp/`, keys, `node_modules/`, `dist/`) is present in the release Git tree.
+- Uploads the verified release archive artifact with read-only permissions (`contents: read`); publishing a public GitHub Release remains an explicit owner action.
+
 ## Before MVP release
 
 - Compiler gate signed off; all required RF tasks DONE with evidence; optional native tasks excluded.

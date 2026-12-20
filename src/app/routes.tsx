@@ -21,7 +21,9 @@ import {
 } from '../modules/core';
 import {
   captureResumeBundle,
+  describeBrowserStorageRisk,
   dismissBackupReminder,
+  ensurePersistentStorageRequestedOnce,
   evaluateBackupReminder,
   isBrowserStorageAvailable,
   loadBackupReminderDismissedAt,
@@ -274,6 +276,12 @@ function DashboardPage() {
     dismissedAt: reminderDismissedAt,
   });
 
+  useEffect(() => {
+    if (!storageBlocked && resumes.length > 0) {
+      void ensurePersistentStorageRequestedOnce();
+    }
+  }, [storageBlocked, resumes.length]);
+
   function handleDismissBackupReminder() {
     const now = new Date().toISOString();
     dismissBackupReminder(now);
@@ -323,8 +331,9 @@ function DashboardPage() {
         >
           <p className="m-0">
             {backupReminder.reason === 'stale'
-              ? 'It has been over 30 days since your last backup. Export a fresh backup copy so your resumes stay safe if browser data is cleared.'
-              : 'Your resumes are saved only in this browser and have never been backed up. Export a backup copy so your work stays safe.'}
+              ? 'It has been over 30 days since your last backup.'
+              : 'Your resumes are saved only in this browser and have never been backed up.'}{' '}
+            {describeBrowserStorageRisk()}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Link

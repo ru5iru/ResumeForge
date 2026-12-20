@@ -28,6 +28,8 @@ describe('FormattingSettingsForm (RF-081)', () => {
       marginMm: '15',
       spacing: 'compact',
       accent: 'navy',
+      language: 'en',
+      dateStyle: 'mon-yyyy',
     });
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
@@ -50,6 +52,8 @@ describe('FormattingSettingsForm (RF-081)', () => {
       marginMm: 15,
       spacing: 'compact',
       accent: 'navy',
+      language: 'en',
+      dateStyle: 'mon-yyyy',
     });
 
     const restored = restoreDefaultFormattingSettings(reloaded.value.layout);

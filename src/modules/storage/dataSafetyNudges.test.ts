@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  describeBrowserStorageRisk,
   dismissBackupReminder,
   ensurePersistentStorageRequestedOnce,
   evaluateBackupReminder,
@@ -86,5 +87,16 @@ describe('RF-223: data-safety nudges', () => {
     expect(await ensurePersistentStorageRequestedOnce(manager, store)).toBe(true);
     expect(await ensurePersistentStorageRequestedOnce(manager, store)).toBeNull();
     expect(persist).toHaveBeenCalledTimes(1);
+  });
+
+  it('describes Safari/iOS 7-day eviction risk plainly in tabs and low-space risk in standalone/other browsers (RF-296)', () => {
+    const safariUa =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+    const chromeUa =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36';
+
+    expect(describeBrowserStorageRisk(safariUa, false)).toMatch(/7 days/i);
+    expect(describeBrowserStorageRisk(safariUa, true)).toMatch(/storage is low/i);
+    expect(describeBrowserStorageRisk(chromeUa, false)).toMatch(/Clearing browser site data/i);
   });
 });
