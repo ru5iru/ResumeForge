@@ -3149,7 +3149,7 @@
     ],
     "deliverable": "Add a lazy-loaded 'Download plain text' that renders visible sections in order from the document (no compiler needed).",
     "acceptance": "The .txt follows section order and hidden sections, uses simple headings and `-` bullets, is UTF-8, and round-trips through the importer to the same key fields; the entry bundle does not grow.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-287",

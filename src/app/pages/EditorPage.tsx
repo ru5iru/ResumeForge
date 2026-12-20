@@ -821,6 +821,17 @@ export function EditorPage() {
     await persistPatch({ layout: nextLayout }, 'Saved formatting settings', 'design');
   }
 
+  async function handleDownloadPlainText() {
+    if (!document) return;
+    const [{ buildPlainTextDownload }, { triggerBrowserFileDownload }] = await Promise.all([
+      import('../../modules/export/plainTextExport'),
+      import('../../modules/export/sourceDownload'),
+    ]);
+    const artifact = buildPlainTextDownload(document);
+    triggerBrowserFileDownload(artifact);
+    setHeaderNotice({ kind: 'status', text: `Downloaded plain text: ${artifact.filename}` });
+  }
+
   async function handleSelectInlineTemplate(nextTemplateId: TemplateId) {
     if (!document || saving) {
       return;
@@ -1058,6 +1069,9 @@ export function EditorPage() {
                 onClick={() => void handleExportBackup()}
               >
                 Export backup
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => void handleDownloadPlainText()}>
+                Download plain text
               </Button>
             </>
           }
