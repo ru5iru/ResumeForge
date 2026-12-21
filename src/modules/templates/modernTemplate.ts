@@ -3,6 +3,7 @@ import type { ResumeDocument } from '../core';
 import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+import { sectionGapLatex } from './spacingOverrides';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
@@ -21,7 +22,10 @@ export function renderModernTemplate(document: ResumeDocument): RenderedLatexTem
     sansDefault: true,
     pdfAuthorName: document.contact.fullName,
   });
-  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
+  const entrySpacing = getBoundedEntrySpacing(
+    document.layout.spacing,
+    document.layout.spacingOverrides,
+  );
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const accent = document.layout.accent;
@@ -37,7 +41,7 @@ export function renderModernTemplate(document: ResumeDocument): RenderedLatexTem
         entrySpacing,
       }),
     (escapedHeading) =>
-      `\\vspace{0.6em}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.6pt', accent)}\\\\[0.35em]`,
+      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.6em}')}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.6pt', accent)}\\\\[0.35em]`,
   );
 
   const headerLines = [

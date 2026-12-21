@@ -15,6 +15,7 @@ import type {
   PageSize,
   ResumeDocument,
   SpacingMode,
+  SpacingOverrideKey,
   StandardSectionKey,
   TemplateId,
 } from '../core';
@@ -51,6 +52,10 @@ export interface TemplateOptionsManifest {
   readonly marginMm: { readonly min: number; readonly max: number };
   readonly spacings: readonly SpacingMode[];
   readonly accents: readonly AccentColorId[];
+  /** Optional per-template narrowing of the `spacingOverrides` bounds (ADR-0009). */
+  readonly spacingLimits?: Readonly<
+    Partial<Record<SpacingOverrideKey, { readonly min: number; readonly max: number }>>
+  >;
   readonly note?: string | undefined;
 }
 

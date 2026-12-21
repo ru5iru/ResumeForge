@@ -23,6 +23,15 @@ export interface TemplateTypographyHooks {
   readonly educationGradeOnHeading?: boolean;
 }
 
+/** Combines the template's tight-list hook with the document's bullet-gap override (ADR-0009). */
+function buildListOptions(document: ResumeDocument, hooks: TemplateTypographyHooks) {
+  const itemGapPt = document.layout.spacingOverrides?.bulletGapPt;
+  if (!hooks.tightLists && itemGapPt === undefined) {
+    return undefined;
+  }
+  return { tight: hooks.tightLists === true, itemGapPt };
+}
+
 function renderLinkWithOptionalVisibleUrl(
   url: string,
   label: string,
@@ -113,7 +122,7 @@ export function renderExperienceBody(
 ): string {
   const spacing = hooks.entrySpacing ?? '\\medskip';
   const roleFirst = hooks.experienceTitleFirst ?? true;
-  const listOpts = hooks.tightLists ? { tight: true } : undefined;
+  const listOpts = buildListOptions(document, hooks);
   const blocks: string[] = [];
 
   for (const entry of document.experience) {
@@ -289,7 +298,7 @@ export function renderProjectsBody(
   hooks: TemplateTypographyHooks = {},
 ): string {
   const spacing = hooks.entrySpacing ?? '\\medskip';
-  const listOpts = hooks.tightLists ? { tight: true } : undefined;
+  const listOpts = buildListOptions(document, hooks);
   const blocks: string[] = [];
 
   for (const project of document.projects) {
@@ -383,7 +392,7 @@ export function renderVolunteerBody(
   hooks: TemplateTypographyHooks = {},
 ): string {
   const spacing = hooks.entrySpacing ?? '\\medskip';
-  const listOpts = hooks.tightLists ? { tight: true } : undefined;
+  const listOpts = buildListOptions(document, hooks);
   const blocks: string[] = [];
 
   for (const entry of document.volunteer) {
@@ -439,7 +448,7 @@ export function renderStandardSectionBody(
   document: ResumeDocument,
   hooks: TemplateTypographyHooks = {},
 ): string {
-  const listOpts = hooks.tightLists ? { tight: true } : undefined;
+  const listOpts = buildListOptions(document, hooks);
   switch (section.key) {
     case 'summary':
       return renderSummaryBody(document);

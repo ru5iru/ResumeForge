@@ -44,7 +44,7 @@ Rendering rule: a field that is absent leaves today's output untouched (the pres
 ## Consequences and mitigations
 
 - No migration and no template version bump: documents without the field render byte-identical LaTeX. A golden test per template guards this.
-- Selecting a preset clears the overrides (after a confirmation when any are set), so the stored state cannot disagree with the visible preset.
+- Selecting a preset clears the overrides in the form draft and says so in a status message. Nothing is stored until "Save formatting", so leaving the form keeps the stored values and the stored state cannot disagree with the preset that was saved.
 - Strict schema: an older app version rejects a backup or document containing `spacingOverrides`. The app only writes the field once a person customizes, so most backups stay compatible. Documented in the user guide and the task record.
 - Extreme values can hurt ATS readability or page fit. Ranges are conservative, compile and ATS checks still run, and the Compact manifest narrows its own ranges.
 - Entry bundle: the schema and the merge helper should cost a few hundred bytes; the UI lives in the lazy editor chunk. Verified with `node tools/bundle-report.mjs --headroom-only`.

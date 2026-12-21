@@ -1,6 +1,13 @@
 import { layoutSettingsSchema } from '../core';
-import type { ApprovedFontId, LayoutSettings, PageSize, SpacingMode } from '../core';
+import type {
+  ApprovedFontId,
+  LayoutSettings,
+  PageSize,
+  SpacingMode,
+  SpacingOverrides,
+} from '../core';
 import { buildAccentPreambleLines } from './accentPalette';
+import { formatSpacingNumber, formatSpacingPt } from './spacingOverrides';
 
 const PAGE_SIZE_OPTIONS: Readonly<Record<PageSize, string>> = {
   A4: 'a4paper',
@@ -59,12 +66,14 @@ function buildExactFontSizeOverride(fontSizePt: number): readonly string[] {
   return [`\\AtBeginDocument{\\fontsize{${fontSizePt}pt}{${leadingPt}pt}\\selectfont}`];
 }
 
-export function getBoundedEntrySpacing(spacing: SpacingMode): string {
+export function getBoundedEntrySpacing(spacing: SpacingMode, overrides?: SpacingOverrides): string {
   const config = SPACING_CONFIGS[spacing];
   if (!config) {
     throw new RangeError(`Unsupported spacing mode: ${String(spacing)}`);
   }
-  return config.entrySpacing;
+  return overrides?.entryGapPt === undefined
+    ? config.entrySpacing
+    : `\\vspace{${formatSpacingPt(overrides.entryGapPt)}}`;
 }
 
 export interface BoundedPreambleOptions {
@@ -101,6 +110,7 @@ export function buildBoundedLatexPreamble(
   const exactSizeLines = buildExactFontSizeOverride(validated.fontSizePt);
   const fontPackageLines = FONT_PACKAGE_LINES[validated.fontId];
   const spacingConfig = SPACING_CONFIGS[validated.spacing];
+  const overrides = validated.spacingOverrides;
 
   return [
     `\\documentclass[${fontSizeOption},${paperOption}]{article}`,
@@ -118,8 +128,8 @@ export function buildBoundedLatexPreamble(
     '\\pdfgentounicode=1',
     '\\pagestyle{empty}',
     '\\setlength{\\parindent}{0pt}',
-    `\\setlength{\\parskip}{${spacingConfig.parSkipPt}pt}`,
-    `\\linespread{${spacingConfig.lineSpread}}`,
+    `\\setlength{\\parskip}{${overrides?.paragraphGapPt === undefined ? `${spacingConfig.parSkipPt}pt` : formatSpacingPt(overrides.paragraphGapPt)}}`,
+    `\\linespread{${overrides?.lineSpread === undefined ? spacingConfig.lineSpread : formatSpacingNumber(overrides.lineSpread)}}`,
     ...exactSizeLines,
   ];
 }

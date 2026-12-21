@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { DATE_STYLES, DOCUMENT_LANGUAGES, type LayoutSettings } from '../../modules/core';
+import {
+  DATE_STYLES,
+  DOCUMENT_LANGUAGES,
+  type LayoutSettings,
+  type SpacingMode,
+  type SpacingOverrideKey,
+} from '../../modules/core';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 import { Button, Field, Input } from '../ui';
 import {
@@ -11,9 +17,12 @@ import {
   layoutSettingsToFormValues,
   restoreDefaultFormattingSettings,
   validateFormattingSettings,
+  withSpacingOverridesCleared,
   type FormattingSettingsFieldErrors,
+  countSpacingOverrides,
   type FormattingSettingsFormValues,
 } from './formattingSettingsModel';
+import { SpacingCustomizer } from './SpacingCustomizer';
 import { useUnsavedInput } from './unsavedInput';
 
 export interface FormattingSettingsFormProps {
@@ -32,6 +41,7 @@ export function FormattingSettingsForm({
 }: FormattingSettingsFormProps) {
   const [draftValues, setDraftValues] = useState<FormattingSettingsFormValues | null>(null);
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
+  const [presetNotice, setPresetNotice] = useState<string | null>(null);
 
   const values = draftValues ?? layoutSettingsToFormValues(layout);
   const manifest = getTemplateOptionsManifest(layout.templateId);
@@ -64,6 +74,21 @@ export function FormattingSettingsForm({
     setDraftValues({ ...values, [field]: value });
   }
 
+  function handleSpacingPresetChange(next: string) {
+    // A preset is a starting point: choosing one drops the custom values from this draft. Nothing is
+    // saved until "Save formatting", so leaving the form keeps the stored values (ADR-0009).
+    const hadCustom = countSpacingOverrides(values.spacingOverrides) > 0;
+    setDraftValues({ ...values, spacing: next, spacingOverrides: {} });
+    setPresetNotice(
+      hadCustom ? 'Custom spacing cleared for this draft. Save formatting to apply.' : null,
+    );
+  }
+
+  function handleOverrideChange(key: SpacingOverrideKey, value: string) {
+    setPresetNotice(null);
+    setDraftValues({ ...values, spacingOverrides: { ...values.spacingOverrides, [key]: value } });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const validation = validateFormattingSettings(layout, values);
@@ -72,8 +97,9 @@ export function FormattingSettingsForm({
       return;
     }
     setErrors({});
+    setPresetNotice(null);
     setDraftValues(null);
-    void onSaveLayout(validation.layout);
+    void onSaveLayout(withSpacingOverridesCleared(layout, validation.layout));
   }
 
   function handleRestoreDefaults() {
@@ -183,7 +209,7 @@ export function FormattingSettingsForm({
               <select
                 value={values.spacing}
                 disabled={saving}
-                onChange={(event) => updateField('spacing', event.target.value)}
+                onChange={(event) => handleSpacingPresetChange(event.target.value)}
                 className={SELECT_CLASSES}
                 {...controlProps}
               >
@@ -195,6 +221,25 @@ export function FormattingSettingsForm({
               </select>
             )}
           </Field>
+
+          <SpacingCustomizer
+            manifest={manifest}
+            preset={values.spacing as SpacingMode}
+            values={values.spacingOverrides ?? {}}
+            errors={errors.spacingOverrides ?? {}}
+            disabled={saving}
+            onChange={handleOverrideChange}
+            onResetAll={() => handleSpacingPresetChange(values.spacing)}
+          />
+          {presetNotice ? (
+            <p
+              role="status"
+              data-slot="spacing-preset-notice"
+              className="m-0 text-xs text-text-secondary sm:col-span-2"
+            >
+              {presetNotice}
+            </p>
+          ) : null}
 
           <Field
             label="Document language"

@@ -9,6 +9,8 @@ import {
   MIN_MARGIN_MM,
   PAGE_SIZES,
   SPACING_MODES,
+  SPACING_OVERRIDE_BOUNDS,
+  SPACING_OVERRIDE_KEYS,
 } from '../../modules/core';
 import type {
   AccentColorId,
@@ -16,8 +18,66 @@ import type {
   DateStyle,
   DocumentLanguage,
   LayoutSettings,
+  SpacingOverrideKey,
 } from '../../modules/core';
+import type { TemplateOptionsManifest } from '../../modules/templates';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
+
+export type SpacingOverrideValues = Partial<Record<SpacingOverrideKey, string>>;
+export type SpacingOverrideErrors = Partial<Record<SpacingOverrideKey, string>>;
+
+export const SPACING_OVERRIDE_LABELS: Readonly<Record<SpacingOverrideKey, string>> = {
+  lineSpread: 'Line height',
+  paragraphGapPt: 'Paragraph gap (pt)',
+  sectionGapPt: 'Space between sections (pt)',
+  entryGapPt: 'Space between entries (pt)',
+  bulletGapPt: 'Bullet gap (pt)',
+};
+
+/** What each preset already does, shown as the starting point of an untouched control. */
+export const SPACING_PRESET_DISPLAY: Readonly<
+  Record<'compact' | 'normal' | 'relaxed', Readonly<Record<SpacingOverrideKey, number | null>>>
+> = {
+  compact: {
+    lineSpread: 0.95,
+    paragraphGapPt: 2,
+    sectionGapPt: null,
+    entryGapPt: 3,
+    bulletGapPt: null,
+  },
+  normal: {
+    lineSpread: 1.05,
+    paragraphGapPt: 4,
+    sectionGapPt: null,
+    entryGapPt: 6,
+    bulletGapPt: null,
+  },
+  relaxed: {
+    lineSpread: 1.15,
+    paragraphGapPt: 6,
+    sectionGapPt: null,
+    entryGapPt: 12,
+    bulletGapPt: null,
+  },
+};
+
+/** Bounds for one control: the global bounds narrowed by the template manifest. */
+export function getSpacingOverrideRange(
+  manifest: TemplateOptionsManifest,
+  key: SpacingOverrideKey,
+): { min: number; max: number; step: number } {
+  const global = SPACING_OVERRIDE_BOUNDS[key];
+  const limit = manifest.spacingLimits?.[key];
+  return {
+    min: Math.max(global.min, limit?.min ?? global.min),
+    max: Math.min(global.max, limit?.max ?? global.max),
+    step: global.step,
+  };
+}
+
+export function countSpacingOverrides(values: SpacingOverrideValues | undefined): number {
+  return SPACING_OVERRIDE_KEYS.filter((key) => (values?.[key] ?? '').trim().length > 0).length;
+}
 
 export const DATE_STYLE_LABELS: Readonly<Record<DateStyle, string>> = {
   'mon-yyyy': 'Mon YYYY (e.g. Jan 2022)',
@@ -53,6 +113,8 @@ export interface FormattingSettingsFormValues {
   readonly fontSizePt: string;
   readonly marginMm: string;
   readonly spacing: string;
+  /** Text per control; a missing or blank entry means "use the preset" (ADR-0009). */
+  readonly spacingOverrides?: SpacingOverrideValues;
   readonly accent: string;
   readonly language?: string;
   readonly dateStyle?: string;
@@ -64,6 +126,7 @@ export interface FormattingSettingsFieldErrors {
   readonly fontSizePt?: string;
   readonly marginMm?: string;
   readonly spacing?: string;
+  readonly spacingOverrides?: SpacingOverrideErrors;
   readonly accent?: string;
   readonly language?: string;
   readonly dateStyle?: string;
@@ -81,19 +144,38 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
     fontSizePt: String(layout.fontSizePt),
     marginMm: String(layout.marginMm),
     spacing: layout.spacing,
+    spacingOverrides: Object.fromEntries(
+      SPACING_OVERRIDE_KEYS.flatMap((key) => {
+        const value = layout.spacingOverrides?.[key];
+        return value === undefined ? [] : [[key, String(value)]];
+      }),
+    ),
     accent: layout.accent,
     language: layout.language,
     dateStyle: layout.dateStyle,
   };
 }
 
+/**
+ * `resumeRepository.update` merges `layout` shallowly, so a key that is simply omitted survives.
+ * When custom spacing is removed, the patch must carry an explicit `undefined` for it (ADR-0009).
+ */
+export function withSpacingOverridesCleared(
+  stored: LayoutSettings,
+  next: LayoutSettings,
+): LayoutSettings {
+  return stored.spacingOverrides !== undefined && next.spacingOverrides === undefined
+    ? { ...next, spacingOverrides: undefined }
+    : next;
+}
+
 export function restoreDefaultFormattingSettings(currentLayout: LayoutSettings): LayoutSettings {
   const defaults = createDefaultLayoutSettings();
-  return {
+  return withSpacingOverridesCleared(currentLayout, {
     ...defaults,
     templateId: currentLayout.templateId,
     templateVersion: currentLayout.templateVersion,
-  };
+  });
 }
 
 export function validateFormattingSettings(
@@ -103,6 +185,16 @@ export function validateFormattingSettings(
   const fontSizeNum = Number(values.fontSizePt.trim());
   const marginNum = Number(values.marginMm.trim());
 
+  const overrideValues =
+    values.spacingOverrides ?? layoutSettingsToFormValues(currentLayout).spacingOverrides;
+  const overrideCandidate: Record<string, number> = {};
+  for (const key of SPACING_OVERRIDE_KEYS) {
+    const raw = (overrideValues?.[key] ?? '').trim();
+    if (raw.length > 0) {
+      overrideCandidate[key] = Number(raw);
+    }
+  }
+
   const candidate = {
     templateId: currentLayout.templateId,
     templateVersion: currentLayout.templateVersion,
@@ -111,6 +203,7 @@ export function validateFormattingSettings(
     fontSizePt: values.fontSizePt.trim().length > 0 ? fontSizeNum : Number.NaN,
     marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
     spacing: values.spacing,
+    ...(Object.keys(overrideCandidate).length > 0 ? { spacingOverrides: overrideCandidate } : {}),
     accent: values.accent,
     language: values.language ?? currentLayout.language,
     dateStyle: values.dateStyle ?? currentLayout.dateStyle,
@@ -125,6 +218,7 @@ export function validateFormattingSettings(
       fontSizePt?: string;
       marginMm?: string;
       spacing?: string;
+      spacingOverrides?: SpacingOverrideErrors;
       accent?: string;
     } = {};
 
@@ -149,6 +243,20 @@ export function validateFormattingSettings(
     if (!manifest.spacings.includes(parsed.data.spacing)) {
       manifestErrors.spacing = `This template supports spacing: ${manifest.spacings.join(', ')}`;
     }
+    const overrideRangeErrors: SpacingOverrideErrors = {};
+    for (const key of SPACING_OVERRIDE_KEYS) {
+      const value = parsed.data.spacingOverrides?.[key];
+      if (value === undefined) {
+        continue;
+      }
+      const range = getSpacingOverrideRange(manifest, key);
+      if (value < range.min || value > range.max) {
+        overrideRangeErrors[key] = `This template supports ${range.min}–${range.max}`;
+      }
+    }
+    if (Object.keys(overrideRangeErrors).length > 0) {
+      manifestErrors.spacingOverrides = overrideRangeErrors;
+    }
     if (!manifest.accents.includes(parsed.data.accent)) {
       manifestErrors.accent = `This template supports accents: ${manifest.accents.join(', ')}`;
     }
@@ -165,6 +273,7 @@ export function validateFormattingSettings(
   let marginMmError: string | undefined;
   let spacingError: string | undefined;
   let accentError: string | undefined;
+  const overrideErrors: SpacingOverrideErrors = {};
   let rootError: string | undefined;
 
   for (const issue of parsed.error.issues) {
@@ -183,6 +292,16 @@ export function validateFormattingSettings(
         : issue.message;
     } else if (head === 'spacing' && !spacingError) {
       spacingError = `Spacing must be one of: ${SPACING_MODES.join(', ')}`;
+    } else if (head === 'spacingOverrides') {
+      const key = issue.path[1] as SpacingOverrideKey | undefined;
+      if (key && SPACING_OVERRIDE_KEYS.includes(key) && !overrideErrors[key]) {
+        const range = SPACING_OVERRIDE_BOUNDS[key];
+        overrideErrors[key] = Number.isNaN(overrideCandidate[key])
+          ? `Enter a number between ${range.min} and ${range.max}`
+          : issue.message;
+      } else if (!rootError) {
+        rootError = issue.message;
+      }
     } else if (head === 'accent' && !accentError) {
       accentError = `Accent colour must be one of: ${ACCENT_COLOR_IDS.join(', ')}`;
     } else if (!rootError) {
@@ -198,6 +317,7 @@ export function validateFormattingSettings(
       ...(fontSizePtError ? { fontSizePt: fontSizePtError } : {}),
       ...(marginMmError ? { marginMm: marginMmError } : {}),
       ...(spacingError ? { spacing: spacingError } : {}),
+      ...(Object.keys(overrideErrors).length > 0 ? { spacingOverrides: overrideErrors } : {}),
       ...(accentError ? { accent: accentError } : {}),
       ...(rootError ? { root: rootError } : {}),
     },

@@ -3363,6 +3363,6 @@
     ],
     "deliverable": "Keep the compact, normal and relaxed presets and add optional bounded spacingOverrides (line spacing, paragraph gap, section gap, entry gap, bullet gap) applied globally across all seven templates, with a Customize disclosure in the Formatting form (slider plus number input, per-control and whole reset), per-template bounds in the manifest, and persistence through backup, restore, versions and variants. Design: docs/adr/0009-custom-spacing-overrides.md. Plan: user request 2026-12-21.",
     "acceptance": "Documents without overrides render byte-identical LaTeX on every template (golden tests); overrides are bounded numbers with deterministic fixed-decimal output and can never inject raw LaTeX; overrides survive backup, restore, version history and duplicate; the form shows validation, reset and keyboard operation, axe reports 0 violations in both themes, no horizontal overflow at 390 px; entry bundle <= 563,200 B; npm run check and npm run test:e2e pass.",
-    "status": "IN_PROGRESS"
+    "status": "DONE"
   }
 ]

@@ -32,7 +32,7 @@ ResumeForge supports two editing modes:
 
 1. **Structured Mode (Default):**
    - Edit Contact, Summary, Experience, Education, Skills, Projects, Certifications, and optional sections through guided forms. Changes are saved automatically a moment after you stop typing, and each section's **Save** button saves immediately. The editor has **Content** and **Design** tabs (and **Preview** on narrow screens).
-   - Choose one of the four built-in ATS-oriented templates (**Classic**, **Modern**, **Professional**, or **Academic**) and adjust typography, margins, section visibility, and section order.
+   - Choose one of the four built-in ATS-oriented templates (**Classic**, **Modern**, **Professional**, or **Academic**) and adjust typography, margins, section visibility, and section order. Under **Design**, pick a spacing preset and open **Customize spacing** to fine-tune line spacing and the gaps between paragraphs, sections, entries and bullets. A blank box uses the preset, and **Reset** puts a value back. Backups that use custom spacing need this version of ResumeForge or newer to restore.
    - ResumeForge automatically generates clean, escaped LaTeX source from your structured data.
 
 2. **Custom LaTeX Mode:**
