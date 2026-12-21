@@ -2,7 +2,6 @@ import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  createSampleResume,
   createSingleFlightResumeCreator,
   exportSingleResumeBackup,
   RenameResumeDialog,
@@ -16,6 +15,7 @@ import {
   createBeforeUnloadGuard,
   CustomSectionEditor,
   EditorAutosaveBar,
+  EditorExportMenu,
   EditorLayout,
   EducationEditor,
   ExperienceBulletEditor,
@@ -161,7 +161,6 @@ export function EditorPage() {
   const [exportedForId, setExportedForId] = useState<string | null>(null);
   const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
   const [versionListToken, setVersionListToken] = useState(0);
-  const [creatingSample, setCreatingSample] = useState(false);
   const [dismissedChecklistIds, setDismissedChecklistIds] = useState<
     Readonly<Record<string, boolean>>
   >(() => ({}));
@@ -199,21 +198,6 @@ export function EditorPage() {
       window.localStorage.setItem(`rf:checklist-dismissed:${id}`, '1');
     } catch {
       // Ignore storage quota or private-mode restrictions.
-    }
-  };
-
-  const handleTrySampleResume = async () => {
-    if (creatingSample) return;
-    setCreatingSample(true);
-    try {
-      const created = await createSampleResume(resumeRepository);
-      if (created.ok) {
-        void navigate(`${APP_ROUTES.editor}/${created.value.id}`);
-      } else {
-        setHeaderNotice({ kind: 'error', text: created.error.message });
-      }
-    } finally {
-      setCreatingSample(false);
     }
   };
 
@@ -316,6 +300,24 @@ export function EditorPage() {
 
   const loading = Boolean(resumeId) && loadResult.forId !== resumeId;
   const document = resumeId && activeResumeId === resumeId ? storeDocument : null;
+
+  const checklistProgress = document
+    ? buildFirstResumeChecklistProgress({
+        document,
+        hasCompiledPreview: compiledForId === document.id,
+        hasExported: exportedForId === document.id,
+      })
+    : null;
+  const checklistDocumentId = document?.id ?? null;
+  const checklistComplete = checklistProgress !== null && checklistProgress.nextStep === null;
+
+  // Finishing the last step shows "5 of 5 complete" briefly, then hides the strip for good.
+  useEffect(() => {
+    if (!checklistComplete || checklistDocumentId === null) return;
+    const timer = window.setTimeout(() => handleDismissChecklist(checklistDocumentId), 6000);
+    return () => window.clearTimeout(timer);
+  }, [checklistComplete, checklistDocumentId]);
+
   usePageTitle(document?.title, 'Editor');
   const saving = saveStatus === 'saving';
   const errorMessage =
@@ -974,13 +976,13 @@ export function EditorPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={APP_ROUTES.dashboard}
-            className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Back to dashboard
           </Link>
           <Link
             to={APP_ROUTES.create}
-            className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Create a new resume
           </Link>
@@ -1051,7 +1053,7 @@ export function EditorPage() {
           actionsSlot={
             <>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 aria-label={`Rename ${document.title}`}
                 onClick={() => {
@@ -1061,19 +1063,43 @@ export function EditorPage() {
               >
                 Rename
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={exportingBackup}
-                aria-label={`Export backup of ${document.title}`}
-                onClick={() => void handleExportBackup()}
-              >
-                Export backup
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => void handleDownloadPlainText()}>
-                Download plain text
-              </Button>
+              <EditorExportMenu
+                items={[
+                  {
+                    id: 'backup',
+                    label: 'Export backup',
+                    ariaLabel: `Export backup of ${document.title}`,
+                    loading: exportingBackup,
+                    onSelect: () => void handleExportBackup(),
+                  },
+                  {
+                    id: 'plain-text',
+                    label: 'Download plain text',
+                    onSelect: () => void handleDownloadPlainText(),
+                  },
+                  {
+                    id: 'draft-json',
+                    label: 'Export latest draft (JSON)',
+                    onSelect: () => {
+                      triggerJsonDraftDownload(document);
+                      setHeaderNotice({
+                        kind: 'status',
+                        text: 'Exported latest local draft (JSON)',
+                      });
+                    },
+                  },
+                ]}
+              />
             </>
+          }
+          checklistSlot={
+            checklistProgress && !isChecklistDismissed(document.id) ? (
+              <FirstResumeChecklist
+                progress={checklistProgress}
+                onSelectStep={handleSelectChecklistStep}
+                onDismiss={() => handleDismissChecklist(document.id)}
+              />
+            ) : null
           }
           saveStatus={
             autosaveStatus === 'dirty' || autosaveStatus === 'saving' || autosaveStatus === 'error'
@@ -1100,19 +1126,6 @@ export function EditorPage() {
           onSaveAsNewCopy={() => void handleSaveAsNewCopy()}
           onDismissConflict={() => setConflictErrorMessage(null)}
           unsavedInputMessage={unsavedInputMessage}
-        />
-      ) : null}
-      {document && !isChecklistDismissed(document.id) ? (
-        <FirstResumeChecklist
-          progress={buildFirstResumeChecklistProgress({
-            document,
-            hasCompiledPreview: compiledForId === document.id,
-            hasExported: exportedForId === document.id,
-          })}
-          creatingSample={creatingSample}
-          onSelectStep={handleSelectChecklistStep}
-          onTrySampleResume={() => void handleTrySampleResume()}
-          onDismiss={() => handleDismissChecklist(document.id)}
         />
       ) : null}
       <Dialog

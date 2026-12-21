@@ -13,6 +13,10 @@
   --rf-surface: #ffffff;
   --rf-surface-muted: #efede7;
   --rf-surface-active: #e6e3db;
+  --rf-hover: #eaf2f7; /* tinted hover wash for controls and rows */
+  --rf-bg-wash: #e9f0f4; /* top-of-page tint behind the app chrome */
+  --rf-danger-hover: #8f1c12;
+  --rf-danger-active: #6e150e;
 
   /* Typography roles (primary, secondary, muted — all >= 4.5:1) */
   --rf-text: #1c1917;
@@ -29,6 +33,9 @@
   --rf-accent-hover: #163d54;
   --rf-accent-subtle: #e8f0f5;
   --rf-accent-fg: #ffffff;
+  --rf-accent-active: #0f2f42;
+  --rf-accent-subtle-strong: #d6e6ef;
+  --rf-accent-border: #8fb4c9;
 
   /* Semantic status (toned to sit inside the neutral ramp) */
   --rf-success: #166534;
@@ -71,6 +78,10 @@
     --rf-surface: #1c1b19;
     --rf-surface-muted: #242320;
     --rf-surface-active: #2d2b28;
+    --rf-hover: #22313c;
+    --rf-bg-wash: #17222b;
+    --rf-danger-hover: #f6a8a1;
+    --rf-danger-active: #fac4bf;
 
     /* Typography roles */
     --rf-text: #efeae2;
@@ -87,6 +98,9 @@
     --rf-accent-hover: #9bc6e0;
     --rf-accent-subtle: #1d2b36;
     --rf-accent-fg: #121518;
+    --rf-accent-active: #b9d8ea;
+    --rf-accent-subtle-strong: #26394a;
+    --rf-accent-border: #3f6a85;
 
     /* Semantic status */
     --rf-success: #6ee7a8;
@@ -111,6 +125,10 @@
   --rf-surface: #1c1b19;
   --rf-surface-muted: #242320;
   --rf-surface-active: #2d2b28;
+  --rf-hover: #22313c;
+  --rf-bg-wash: #17222b;
+  --rf-danger-hover: #f6a8a1;
+  --rf-danger-active: #fac4bf;
 
   --rf-text: #efeae2;
   --rf-text-secondary: #b6afa5;
@@ -124,6 +142,9 @@
   --rf-accent-hover: #9bc6e0;
   --rf-accent-subtle: #1d2b36;
   --rf-accent-fg: #121518;
+  --rf-accent-active: #b9d8ea;
+  --rf-accent-subtle-strong: #26394a;
+  --rf-accent-border: #3f6a85;
 
   --rf-success: #6ee7a8;
   --rf-success-bg: #13261c;

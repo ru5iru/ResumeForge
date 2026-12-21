@@ -127,7 +127,7 @@ export function TemplatesPage() {
   return (
     <section
       aria-labelledby="templates-heading"
-      className="mx-auto w-full max-w-7xl rounded-md border border-border bg-surface p-5 shadow-sm"
+      className="mx-auto w-full max-w-none rounded-md border border-border bg-surface p-5 shadow-sm"
     >
       <h1 id="templates-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Templates
@@ -155,7 +155,7 @@ export function TemplatesPage() {
             </p>
             <Link
               to={APP_ROUTES.create}
-              className="rf-interactive inline-flex min-h-11 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover sm:min-h-0 sm:h-9"
+              className="rf-interactive inline-flex min-h-11 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover active:bg-accent-active sm:min-h-0 sm:h-9"
             >
               Create resume
             </Link>

@@ -22,7 +22,7 @@ export function AppUpdateBanner({ snapshot, onApply, onDismiss }: AppUpdateBanne
       data-slot="app-update-banner"
       className="border-b border-border bg-accent-subtle"
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-2 text-sm">
+      <div className="mx-auto flex w-full max-w-[1440px] min-[1800px]:max-w-[2240px] flex-wrap items-center justify-between gap-3 px-6 py-2 text-sm">
         <div role="status" aria-live="polite" className="min-w-0 flex-1">
           <p className="font-medium text-text">A new version of ResumeForge is ready.</p>
           <p className="text-text-secondary">

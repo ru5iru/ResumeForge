@@ -415,7 +415,7 @@ export function SettingsWorkspace() {
             Export full backup (JSON)
           </Button>
 
-          <label className="rf-interactive inline-flex h-8 cursor-pointer items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text shadow-sm hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
+          <label className="rf-interactive inline-flex h-8 cursor-pointer items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text shadow-sm hover:bg-hover-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
             <span>Import backup (.json)</span>
             <input
               type="file"

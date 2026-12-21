@@ -210,15 +210,15 @@ function LoadedResumeList({
             to={APP_ROUTES.create}
             className={
               resumes.length > 0
-                ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
-                : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+                ? 'rf-interactive inline-flex h-8 items-center rounded-sm bg-accent px-3 text-xs font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
+                : 'rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
             }
           >
             Create resume
           </Link>
           <Link
             to={APP_ROUTES.import}
-            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Import resume
           </Link>
@@ -321,13 +321,13 @@ function LoadedResumeList({
           <div className="mx-auto flex max-w-xl flex-wrap items-center justify-center gap-3">
             <Link
               to={APP_ROUTES.create}
-              className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Create your first resume
             </Link>
             <Link
               to={APP_ROUTES.import}
-              className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="rf-interactive inline-flex h-9 items-center rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Import an existing resume
             </Link>
@@ -353,7 +353,7 @@ function LoadedResumeList({
       ) : (
         <ul
           aria-label="Saved resumes"
-          className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3"
+          className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4 min-[2300px]:grid-cols-5"
         >
           {grouped.map((resume) => {
             const isGroupedVariant = Boolean(resume.variantOf && visibleIds.has(resume.variantOf));
@@ -363,7 +363,7 @@ function LoadedResumeList({
                 key={resume.id}
                 data-resume-id={resume.id}
                 {...(resume.variantOf ? { 'data-variant-of': resume.variantOf } : {})}
-                className={`flex min-w-0 flex-col justify-between gap-4 rounded-sm border border-border bg-surface-muted/50 p-4${isGroupedVariant ? ' border-l-4 border-l-accent/60' : ''}`}
+                className={`flex min-w-0 flex-col justify-between gap-4 rf-interactive rounded-sm border border-border bg-surface-muted/50 p-4 shadow-sm hover:border-accent-border hover:bg-hover-surface hover:shadow-md${isGroupedVariant ? ' border-l-4 border-l-accent/60' : ''}`}
               >
                 <div>
                   <h3 className="m-0 text-base font-medium text-text">{resume.title}</h3>
@@ -395,7 +395,7 @@ function LoadedResumeList({
                 <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
                   <Link
                     to={`${APP_ROUTES.editor}/${resume.id}`}
-                    className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                     Open editor
                   </Link>

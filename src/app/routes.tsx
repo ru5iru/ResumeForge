@@ -1,24 +1,16 @@
-import type { FormEvent } from 'react';
 import {
   setPendingDeleteUndo,
   usePendingDeleteUndo,
 } from '../components/dashboard/pendingDeleteUndo';
 import { focusPageHeading } from '../components/ui/focusIfLost';
-import { lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router';
-import { CreateResumeForm } from '../components/dashboard/CreateResumeForm';
-import { createSingleFlightResumeCreator } from '../components/dashboard/createResumeAction';
+import { lazy, useCallback, useEffect, useState } from 'react';
+import { Link, Route, Routes, useNavigate } from 'react-router';
 import { DeleteResumeDialog } from '../components/dashboard/DeleteResumeDialog';
 import { RenameResumeDialog } from '../components/dashboard/RenameResumeDialog';
 import { ResumeList } from '../components/dashboard/ResumeList';
 import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import { Button } from '../components/ui';
-import {
-  formatLocalTimestamp,
-  getLocaleDefaultPageSize,
-  type PageSize,
-  type ResumeDocument,
-} from '../modules/core';
+import { formatLocalTimestamp, type ResumeDocument } from '../modules/core';
 import {
   captureResumeBundle,
   describeBrowserStorageRisk,
@@ -39,6 +31,9 @@ import { usePageTitle } from './usePageTitle';
 
 // Heavy pages load on demand so the first screen stays small (RF-213). All chunks are
 // precached by the service worker, so they still open offline.
+const CreatePage = lazy(() =>
+  import('./pages/CreatePage').then((m) => ({ default: m.CreatePage })),
+);
 const ImportPage = lazy(() =>
   import('./pages/ImportPage').then((m) => ({ default: m.ImportPage })),
 );
@@ -289,7 +284,7 @@ function DashboardPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-none flex-col gap-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="m-0 text-xl font-medium tracking-[-0.015em] text-text">ResumeForge</h1>
         <p className="m-0 text-xs text-text-secondary">
@@ -338,7 +333,7 @@ function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={APP_ROUTES.settings}
-              className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="rf-interactive inline-flex h-8 items-center rounded-sm border border-border-strong bg-surface px-3 text-xs font-medium text-text no-underline shadow-sm hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Export backup in Settings
             </Link>
@@ -405,73 +400,6 @@ function DashboardPage() {
   );
 }
 
-function CreatePage() {
-  usePageTitle('Create resume');
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const creatorRef = useRef(createSingleFlightResumeCreator(resumeRepository));
-  const [title, setTitle] = useState('');
-  const [pageSize, setPageSize] = useState<PageSize>(() => getLocaleDefaultPageSize());
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const storageBlocked = !isBrowserStorageAvailable();
-
-  // Old "/create?import=1" links keep working and land on the Import page.
-  if (searchParams.get('import') === '1') {
-    return <Navigate to={APP_ROUTES.import} replace />;
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (creatorRef.current.isInFlight()) {
-      return;
-    }
-
-    setSubmitting(true);
-    setErrorMessage(null);
-    const result = await creatorRef.current.submit({ title, pageSize });
-    setSubmitting(false);
-
-    if (result.ok) {
-      void navigate(`${APP_ROUTES.editor}/${result.value.id}`);
-    } else {
-      setErrorMessage(result.error.message);
-    }
-  }
-
-  return (
-    <section
-      aria-labelledby="create-heading"
-      className="mx-auto w-full max-w-xl rounded-md border border-border bg-surface p-6 shadow-sm"
-    >
-      <h1 id="create-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
-        Create resume
-      </h1>
-      <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Start a blank resume. It is saved only in this browser.
-      </p>
-      <CreateResumeForm
-        title={title}
-        pageSize={pageSize}
-        submitting={submitting}
-        disabled={storageBlocked}
-        errorMessage={errorMessage}
-        onTitleChange={setTitle}
-        onPageSizeChange={setPageSize}
-        onSubmit={(event) => void handleSubmit(event)}
-        onCancel={() => void navigate(APP_ROUTES.dashboard)}
-      />
-      <p className="mt-6 mb-0 text-sm text-text-secondary" data-slot="create-import-hint">
-        Already have a resume?{' '}
-        <Link to={APP_ROUTES.import} className="text-accent underline">
-          Import it from text
-        </Link>
-        .
-      </p>
-    </section>
-  );
-}
-
 function NotFoundPage() {
   usePageTitle('Page not found');
   return (
@@ -488,7 +416,7 @@ function NotFoundPage() {
       </p>
       <Link
         to={APP_ROUTES.dashboard}
-        className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="rf-interactive inline-flex h-9 items-center rounded-sm bg-accent px-4 text-sm font-medium text-accent-fg no-underline shadow-sm hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         Back to Dashboard
       </Link>
@@ -501,7 +429,14 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
-        <Route path={APP_ROUTES.create} element={<CreatePage />} />
+        <Route
+          path={APP_ROUTES.create}
+          element={
+            <LazyPage>
+              <CreatePage />
+            </LazyPage>
+          }
+        />
         <Route
           path={APP_ROUTES.import}
           element={

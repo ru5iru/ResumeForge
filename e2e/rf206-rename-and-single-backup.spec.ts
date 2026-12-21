@@ -135,6 +135,10 @@ test.describe('RF-206: rename and single-resume backup', () => {
     const editorTitle = await page.locator('[data-slot="editor-resume-title"]').textContent();
     await page.getByLabel('Location', { exact: true }).fill('Pending Place');
     const editorDownload = page.waitForEvent('download');
+    await page
+      .locator('[data-slot="editor-export-menu"]')
+      .getByRole('button', { name: 'Export', exact: true })
+      .click();
     await page.getByRole('button', { name: `Export backup of ${editorTitle}` }).click();
     const editorJson = readFileSync((await (await editorDownload).path())!, 'utf8');
     expect(editorJson).toContain('Pending Place');
