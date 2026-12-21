@@ -13,13 +13,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-accent-fg border-transparent shadow-sm hover:bg-accent-hover active:scale-[0.98]',
+    'bg-accent text-accent-fg border-transparent shadow-sm hover:bg-accent-hover hover:shadow-md active:bg-accent-active active:shadow-none active:scale-[0.98]',
   secondary:
-    'bg-surface text-text border-border-strong shadow-sm hover:bg-surface-muted active:scale-[0.98]',
+    'bg-surface text-text border-border-strong shadow-sm hover:bg-hover-surface hover:border-accent hover:text-accent active:bg-accent-subtle-strong active:shadow-none active:scale-[0.98]',
   ghost:
-    'bg-transparent text-text-secondary border-transparent hover:bg-surface-muted hover:text-text',
+    'bg-transparent text-text-secondary border-transparent hover:bg-hover-surface hover:text-accent active:bg-accent-subtle-strong',
   danger:
-    'bg-danger text-accent-fg border-transparent shadow-sm hover:opacity-90 active:scale-[0.98]',
+    'bg-danger text-accent-fg border-transparent shadow-sm hover:bg-danger-hover hover:shadow-md active:bg-danger-active active:shadow-none active:scale-[0.98]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -62,7 +62,7 @@ export function Button({
       className={cn(
         'rf-interactive inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-        'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
+        'disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:active:scale-100',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

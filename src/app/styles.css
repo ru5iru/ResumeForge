@@ -16,6 +16,12 @@
   --color-accent-hover: var(--rf-accent-hover);
   --color-accent-subtle: var(--rf-accent-subtle);
   --color-accent-fg: var(--rf-accent-fg);
+  --color-accent-active: var(--rf-accent-active);
+  --color-accent-subtle-strong: var(--rf-accent-subtle-strong);
+  --color-accent-border: var(--rf-accent-border);
+  --color-hover-surface: var(--rf-hover);
+  --color-danger-hover: var(--rf-danger-hover);
+  --color-danger-active: var(--rf-danger-active);
   --color-success: var(--rf-success);
   --color-success-bg: var(--rf-success-bg);
   --color-warning: var(--rf-warning);
@@ -51,6 +57,8 @@
   body {
     margin: 0;
     background-color: var(--rf-bg);
+    background-image: linear-gradient(180deg, var(--rf-bg-wash) 0, var(--rf-bg) 22rem);
+    background-repeat: no-repeat;
     color: var(--rf-text);
   }
 

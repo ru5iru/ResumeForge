@@ -108,4 +108,47 @@ describe('createSingleFlightResumeCreator and CreateResumeForm', () => {
     expect(busyErrorHtml).toContain('aria-busy="true"');
     expect(busyErrorHtml).toContain('disabled=""');
   });
+
+  it('offers every template as a starter choice with a compact preview only when asked to', () => {
+    const plainHtml = renderToStaticMarkup(
+      <CreateResumeForm
+        title=""
+        pageSize="A4"
+        onTitleChange={vi.fn()}
+        onPageSizeChange={vi.fn()}
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(plainHtml).not.toContain('Starting template');
+
+    const html = renderToStaticMarkup(
+      <CreateResumeForm
+        title=""
+        pageSize="A4"
+        templateId="compact"
+        onTemplateChange={vi.fn()}
+        onTitleChange={vi.fn()}
+        onPageSizeChange={vi.fn()}
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(html).toContain('Starting template');
+    for (const name of [
+      'Classic',
+      'Modern',
+      'Professional',
+      'Academic',
+      'Compact',
+      'Technical',
+      'Entry-level',
+    ]) {
+      expect(html).toContain(`<span class="font-medium">${name}</span>`);
+    }
+    expect(html.match(/name="starterTemplate"/g)).toHaveLength(7);
+    expect(html).toMatch(/checked="" value="compact"/);
+    expect(html).toContain('data-slot="create-template-preview"');
+    expect(html).toContain('template-previews/compact.png');
+  });
 });

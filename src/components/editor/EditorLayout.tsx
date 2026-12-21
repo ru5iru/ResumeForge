@@ -98,7 +98,7 @@ export function EditorLayout({
   }
 
   const primaryContent = (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-[10rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[10rem_minmax(0,1fr)] min-[1800px]:grid-cols-[12rem_minmax(0,1fr)]">
       <nav
         aria-label="Resume sections"
         data-slot="editor-section-nav"
@@ -128,7 +128,7 @@ export function EditorLayout({
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                     isActive
                       ? 'border-border bg-accent-subtle text-accent'
-                      : 'border-transparent bg-transparent text-text-secondary hover:bg-surface-muted hover:text-text',
+                      : 'border-transparent bg-transparent text-text-secondary hover:bg-hover-surface hover:text-text',
                   )}
                 >
                   <span className="min-w-0 break-words">{section.label}</span>
@@ -276,7 +276,7 @@ export function EditorLayout({
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] min-[1800px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-label="Structured and LaTeX editor pane"
           data-slot="split-primary"
@@ -333,7 +333,7 @@ export function EditorLayout({
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="rf-interactive inline-flex min-h-11 cursor-pointer items-center rounded-md border border-transparent bg-accent px-4 text-sm font-medium text-accent-fg shadow-md hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="rf-interactive inline-flex min-h-11 cursor-pointer items-center rounded-md border border-transparent bg-accent px-4 text-sm font-medium text-accent-fg shadow-md hover:bg-accent-hover active:bg-accent-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Preview PDF
           </button>

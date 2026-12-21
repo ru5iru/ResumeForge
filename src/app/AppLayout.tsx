@@ -213,7 +213,7 @@ export function AppLayout() {
       />
 
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex min-h-13 w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5 sm:px-6">
+        <div className="mx-auto flex min-h-13 w-full max-w-[1440px] min-[1800px]:max-w-[2240px] min-[1800px]:px-10 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5 sm:px-6">
           <div className="flex shrink-0 items-center gap-3">
             <Link
               to={APP_ROUTES.dashboard}
@@ -273,8 +273,8 @@ export function AppLayout() {
                     'rf-interactive inline-flex h-8 items-center rounded-sm border px-2.5 text-sm font-medium no-underline',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
                     isActive
-                      ? 'border-border bg-accent-subtle text-accent'
-                      : 'border-transparent text-text-secondary hover:bg-surface-muted hover:text-text',
+                      ? 'border-accent-border bg-accent-subtle text-accent shadow-sm'
+                      : 'border-transparent text-text-secondary hover:bg-hover-surface hover:text-text',
                   )
                 }
               >
@@ -298,7 +298,7 @@ export function AppLayout() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-6 sm:py-5"
+        className="mx-auto w-full max-w-[1440px] min-[1800px]:max-w-[2240px] min-[1800px]:px-10 flex-1 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-6 sm:py-5"
       >
         {storageBlocked ? <BlockedStorageNotice /> : null}
         <Outlet />
@@ -363,7 +363,7 @@ export function AppLayout() {
       </Dialog>
 
       <footer className="border-t border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-text-muted">
+        <div className="mx-auto flex w-full max-w-[1440px] min-[1800px]:max-w-[2240px] min-[1800px]:px-10 flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-text-muted">
           <span>ResumeForge · Browser-local LaTeX resume workbench · AGPL-3.0-or-later</span>
           <div className="flex flex-wrap items-center gap-3">
             <a

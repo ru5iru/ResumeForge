@@ -25,6 +25,10 @@ test.describe('RF-237: Unified terminology and distinguishable duplicate names',
     await page.getByLabel('Resume title').fill('Alpha CV');
     await page.getByRole('button', { name: 'Create blank resume' }).click();
     await expect(page).toHaveURL(/#\/editor\/.+$/);
+    await page
+      .locator('[data-slot="editor-export-menu"]')
+      .getByRole('button', { name: 'Export', exact: true })
+      .click();
     await expect(page.getByRole('button', { name: 'Export backup of Alpha CV' })).toBeVisible();
 
     // 3. On Dashboard, duplicating Alpha CV twice produces "Copy of Alpha CV" and "Copy 2 of Alpha CV"

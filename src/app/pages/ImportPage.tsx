@@ -164,7 +164,7 @@ export function ImportPage() {
   return (
     <section
       aria-labelledby="import-heading"
-      className="mx-auto w-full max-w-7xl rounded-md border border-border bg-surface p-5 shadow-sm"
+      className="mx-auto w-full max-w-[1760px] rounded-md border border-border bg-surface p-5 shadow-sm"
     >
       <h1 id="import-heading" className="mt-0 mb-2 text-2xl font-medium text-text">
         Import a resume

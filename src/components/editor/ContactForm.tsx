@@ -191,8 +191,7 @@ export function ContactForm({
         Contact information
       </h2>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Fields are checked when you save. Links only become clickable when they are safe web (https
-        or http) or email (mailto) addresses.
+        Links are active only for https, http or mailto addresses.
       </p>
 
       <form
@@ -284,11 +283,6 @@ export function ContactForm({
 
         <fieldset className="m-0 rounded-sm border border-border p-4">
           <legend className="px-1 text-sm font-medium text-text">Links</legend>
-          <p className="mt-0 mb-3 text-xs text-text-muted">
-            Add portfolio, GitHub, LinkedIn, or mailto links. Invalid or unsafe protocols are never
-            activated.
-          </p>
-
           {fields.length === 0 ? (
             <p className="mt-0 mb-3 text-xs text-text-muted">No contact links added yet.</p>
           ) : (

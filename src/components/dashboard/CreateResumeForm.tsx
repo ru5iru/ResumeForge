@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
-import type { PageSize } from '../../modules/core';
+import type { PageSize, TemplateId } from '../../modules/core';
+import { defaultTemplateRegistry } from '../../modules/templates';
+import { templatePreviewUrl } from '../templates/templatePreviewUrl';
 import { Button, cn, Field, Input } from '../ui';
 
 const MAX_RESUME_TITLE_LENGTH = 200;
@@ -7,6 +9,9 @@ const MAX_RESUME_TITLE_LENGTH = 200;
 export interface CreateResumeFormProps {
   readonly title: string;
   readonly pageSize: PageSize;
+  /** When both template props are given, a starter template choice with a compact preview is shown. */
+  readonly templateId?: TemplateId | undefined;
+  readonly onTemplateChange?: ((templateId: TemplateId) => void) | undefined;
   readonly submitting?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly errorMessage?: string | null | undefined;
@@ -19,6 +24,8 @@ export interface CreateResumeFormProps {
 export function CreateResumeForm({
   title,
   pageSize,
+  templateId,
+  onTemplateChange,
   submitting = false,
   disabled = false,
   errorMessage = null,
@@ -38,6 +45,12 @@ export function CreateResumeForm({
       : undefined;
   const showTitleError = titleTouched && titleError !== undefined;
   const showCounter = title.length >= Math.floor(MAX_RESUME_TITLE_LENGTH * 0.8);
+  const templates = defaultTemplateRegistry.list();
+  const selectedTemplate =
+    templateId !== undefined && onTemplateChange !== undefined
+      ? templates.find((meta) => meta.id === templateId)
+      : undefined;
+  const [failedPreviewId, setFailedPreviewId] = useState<TemplateId | null>(null);
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     setTitleTouched(true);
@@ -50,14 +63,14 @@ export function CreateResumeForm({
   }
 
   return (
-    <form noValidate onSubmit={handleFormSubmit} className="mt-4 flex flex-col gap-4">
+    <form noValidate onSubmit={handleFormSubmit} className="flex flex-col gap-4">
       <Field
         id="create-resume-title"
         label="Resume title (optional)"
         hint={
           showCounter
-            ? `${title.length.toLocaleString('en-US')} / ${MAX_RESUME_TITLE_LENGTH} characters. Leave blank to start with 'Untitled Resume'.`
-            : "Leave blank to start with 'Untitled Resume'. Nothing is saved until you click Create blank resume."
+            ? `${title.length.toLocaleString('en-US')} / ${MAX_RESUME_TITLE_LENGTH} characters. Leave blank for 'Untitled Resume'.`
+            : "Leave blank for 'Untitled Resume'."
         }
         {...(showTitleError ? { error: titleError } : {})}
       >
@@ -90,7 +103,7 @@ export function CreateResumeForm({
                   'rf-interactive inline-flex h-9 cursor-pointer items-center gap-2 rounded-sm border px-3 text-sm',
                   checked
                     ? 'border-accent bg-accent-subtle text-accent'
-                    : 'border-border-strong bg-surface text-text hover:bg-surface-muted',
+                    : 'border-border-strong bg-surface text-text hover:bg-hover-surface',
                 )}
               >
                 <input
@@ -108,6 +121,67 @@ export function CreateResumeForm({
           })}
         </div>
       </fieldset>
+
+      {selectedTemplate ? (
+        <fieldset className="m-0 border-0 p-0" data-slot="create-template-choice">
+          <legend className="mb-2 text-sm font-medium text-text">Starting template</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {templates.map((meta) => {
+              const checked = meta.id === selectedTemplate.id;
+              return (
+                <label
+                  key={meta.id}
+                  className={cn(
+                    'rf-interactive inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 text-sm sm:min-h-8',
+                    checked
+                      ? 'border-accent bg-accent-subtle text-accent'
+                      : 'border-border-strong bg-surface text-text hover:bg-hover-surface',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="starterTemplate"
+                    value={meta.id}
+                    checked={checked}
+                    disabled={submitting}
+                    onChange={() => onTemplateChange?.(meta.id)}
+                    className="accent-accent"
+                  />
+                  <span className="font-medium">{meta.name}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div
+            data-slot="create-template-preview"
+            className="mt-2.5 flex items-start gap-3 rounded-md border border-border bg-surface-muted/60 p-2.5"
+          >
+            {failedPreviewId === selectedTemplate.id ? null : (
+              <img
+                key={selectedTemplate.id}
+                src={templatePreviewUrl(selectedTemplate.id)}
+                alt=""
+                width={84}
+                height={119}
+                loading="lazy"
+                decoding="async"
+                onError={() => setFailedPreviewId(selectedTemplate.id)}
+                className="block h-[119px] w-[84px] shrink-0 rounded-xs border border-border bg-white shadow-sm"
+              />
+            )}
+            <div className="min-w-0 text-xs">
+              <p className="m-0 text-sm font-medium text-text">{selectedTemplate.name}</p>
+              <p className="mt-1 mb-0 text-text-secondary">
+                <span className="font-medium text-text">Best for</span> {selectedTemplate.bestFor}
+              </p>
+              <p className="rf-folio mt-2 mb-0">
+                {selectedTemplate.typicalLength} ·{' '}
+                <span className="capitalize">{selectedTemplate.density}</span>
+              </p>
+            </div>
+          </div>
+        </fieldset>
+      ) : null}
 
       {errorMessage ? (
         <div

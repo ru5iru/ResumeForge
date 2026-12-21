@@ -45,6 +45,7 @@ export type {
   EducationRowValidationResult,
 } from './educationEditorModel';
 export { EditorAutosaveBar } from './EditorAutosaveBar';
+export { EditorExportMenu, type EditorExportMenuItem } from './EditorExportMenu';
 export type { EditorAutosaveBarProps } from './EditorAutosaveBar';
 export {
   buildLatestDraftDownload,

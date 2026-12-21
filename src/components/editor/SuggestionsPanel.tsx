@@ -55,7 +55,7 @@ export function SuggestionsPanel({ document }: SuggestionsPanelProps) {
             <button
               type="button"
               onClick={handleRestoreAll}
-              className="cursor-pointer rounded-xs border border-border bg-surface px-2 py-0.5 text-xs text-text-secondary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="cursor-pointer rounded-xs border border-border bg-surface px-2 py-0.5 text-xs text-text-secondary hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               Restore {hiddenCount} dismissed
             </button>
@@ -83,7 +83,7 @@ export function SuggestionsPanel({ document }: SuggestionsPanelProps) {
                 type="button"
                 aria-label={`Dismiss suggestion: ${item.targetLabel}`}
                 onClick={() => handleDismiss(item.id)}
-                className="shrink-0 cursor-pointer rounded-xs border border-border bg-surface px-2 py-0.5 text-xs text-text-secondary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="shrink-0 cursor-pointer rounded-xs border border-border bg-surface px-2 py-0.5 text-xs text-text-secondary hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 Dismiss
               </button>

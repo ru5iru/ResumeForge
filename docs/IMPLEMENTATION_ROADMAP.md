@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**302 atomic tasks · 24 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**303 atomic tasks · 25 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -34,6 +34,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 21 · Visual density, header hierarchy, and workspace space utilization | RF-240–RF-244 | 5 |
 | 22 · Re-audit fixes | RF-245–RF-260 | 16 |
 | 23 · Improvement round | RF-261–RF-302 | 42 |
+| 24 · Workbench space and Create page | RF-303–RF-303 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -562,6 +563,14 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-300 — Run the manual device and screen-reader passes and record the evidence | [Owner action] Run the script from RF-299 on real devices and record the results in docs/evidence and docs/BROWSER_SUPPORT_MATRIX.md. Plan: IMPROVEMENT_PLAN.md, RF-300 | Each item on the RF-214 and RF-259 'not tested' list (screen reader, real phone, Safari, Firefox, forced colours) is PASS, FAIL with an issue, or explicitly waived by the owner. | RF-298, RF-299 |
 | RF-301 — Define the release policy and show the app version | [Owner decision] Write the versioning policy (app SemVer, separate `templateVersion` and backup `schemaVersion`), add a tag-triggered release workflow that runs the existing release-archive check, and show version and short commit in Settings (lazy chunk). Plan: IMPROVEMENT_PLAN.md, RF-301 | The policy lives in docs/RELEASE.md; a dry-run release on a branch builds the archive and fails if verification fails; the version appears in Settings and not in the entry bundle. | RF-261 |
 | RF-302 — Run the Phase 23 release gate on the deployed site | [Owner decision] Re-run the RF-214 checklist on the live URL, update docs and known issues, and propose the next version for the owner to tag. Plan: IMPROVEMENT_PLAN.md, RF-302 | No PENDING or REQUESTED row remains, waivers are recorded by the owner, and the changelog has a release section ready to tag. | RF-276, RF-279, RF-282, RF-283, RF-285, RF-286, RF-287, RF-290, RF-291, RF-294, RF-295, RF-296, RF-300, RF-301 |
+
+## 24 · Workbench space and Create page
+
+**Exit gate:** The editor form and live PDF preview sit higher above the fold on 1440x900 and 390x844, the Create page uses its space purposefully, and low-value helper copy is gone, with privacy, accessibility and bundle constraints intact.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-303 — Reclaim workbench space, compact the editor toolbar and rebuild the Create page | Live-browser UI audit, then: merge the editor title bar and Getting started card into one compact toolbar with an Export menu and a slim auto-hiding checklist; rebuild Create as a two-column page (blank form with starter template, plus quick-start paths); trim verbose helper copy on Dashboard, Import, Editor, Templates and Settings. Plan: user request 2026-12-20. | Editor top chrome is measurably shorter at 1440x900 and 390x844 with the form and PDF preview higher above the fold; Create uses a two-column desktop layout that stacks on mobile; no horizontal overflow at 390 px; axe reports 0 violations; entry bundle stays <= 563,200 B; npm run check and npm run test:e2e pass. | RF-302 |
 
 ## Execution rules
 

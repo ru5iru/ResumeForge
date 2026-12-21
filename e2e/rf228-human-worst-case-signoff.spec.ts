@@ -33,6 +33,7 @@ test.describe('RF-228: Human worst-case sign-off scenarios', () => {
 
     const autosaveBar = page.locator('[data-slot="editor-autosave-bar"]');
     const draftDownloadPromise = page.waitForEvent('download');
+    await autosaveBar.getByRole('button', { name: 'Export', exact: true }).click();
     await autosaveBar.getByRole('button', { name: /Export latest draft \(JSON\)/i }).click();
     const draftDownload = await draftDownloadPromise;
     expect(draftDownload.suggestedFilename()).toMatch(/\.json$/i);

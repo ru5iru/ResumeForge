@@ -11,6 +11,10 @@ test.describe('RF-286: Lazy plain-text export for application forms', () => {
 
     // 1. Download plain text directly (no PDF compile needed)
     const dl1Promise = page.waitForEvent('download');
+    await page
+      .locator('[data-slot="editor-export-menu"]')
+      .getByRole('button', { name: 'Export', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Download plain text' }).click();
     const dl1 = await dl1Promise;
     expect(dl1.suggestedFilename()).toMatch(/\.txt$/);
@@ -36,6 +40,10 @@ test.describe('RF-286: Lazy plain-text export for application forms', () => {
     ).toBeVisible();
 
     const dl2Promise = page.waitForEvent('download');
+    await page
+      .locator('[data-slot="editor-export-menu"]')
+      .getByRole('button', { name: 'Export', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Download plain text' }).click();
     const dl2 = await dl2Promise;
     const path2 = await dl2.path();

@@ -29,6 +29,8 @@ export interface EditorAutosaveBarProps {
   readonly document: ResumeDocument;
   readonly headerSlot?: ReactNode;
   readonly actionsSlot?: ReactNode;
+  /** Slim Getting started strip shown inline in the same card (RF-303). */
+  readonly checklistSlot?: ReactNode;
   readonly saveStatus: EditorSaveStatus;
   readonly saveError: StorageError | null;
   readonly lastSavedAt: string | null;
@@ -50,6 +52,7 @@ export function EditorAutosaveBar({
   document,
   headerSlot,
   actionsSlot,
+  checklistSlot,
   saveStatus,
   saveError,
   lastSavedAt,
@@ -72,7 +75,7 @@ export function EditorAutosaveBar({
 
   return (
     <div data-slot="editor-autosave-bar" className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-border bg-surface px-3 py-2 text-xs shadow-sm sm:px-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs shadow-sm sm:px-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           {headerSlot}
           <span
@@ -108,16 +111,21 @@ export function EditorAutosaveBar({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {actionsSlot}
+        {checklistSlot}
+
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {saveStatus === 'error' ? (
-            <Button type="button" variant="secondary" size="sm" onClick={onRetrySave}>
-              Retry save
-            </Button>
+            <>
+              <Button type="button" variant="secondary" size="sm" onClick={onRetrySave}>
+                Retry save
+              </Button>
+              {/* Rescue path: stays one click away while saving fails. */}
+              <Button type="button" variant="secondary" size="sm" onClick={onExportDraft}>
+                Export latest draft (JSON)
+              </Button>
+            </>
           ) : null}
-          <Button type="button" variant="ghost" size="sm" onClick={onExportDraft}>
-            Export latest draft (JSON)
-          </Button>
+          {actionsSlot}
         </div>
       </div>
 

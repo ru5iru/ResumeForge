@@ -28,7 +28,7 @@ test.describe('RF-211: import as its own step and real template previews', () =>
     await expect(page).toHaveURL(/#\/create$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Create resume' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Parse and review text' })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Import it from text' }).click();
+    await page.getByRole('link', { name: 'Import a resume' }).click();
     await expect(page).toHaveURL(/#\/import$/);
 
     // Old bookmarked link keeps working

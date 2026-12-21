@@ -86,10 +86,14 @@ test.describe('RF-227: Guide the first resume', () => {
     await expect(page).toHaveURL(/#\/editor\/.+$/);
     const userResumeUrl = page.url();
 
-    await page
-      .locator('[data-slot="first-resume-checklist"]')
-      .getByRole('button', { name: 'Try a sample resume' })
-      .click();
+    // The checklist no longer repeats the sample shortcut; it lives on the Create page.
+    await expect(
+      page.locator('[data-slot="first-resume-checklist"]').getByRole('button', {
+        name: 'Try a sample resume',
+      }),
+    ).toHaveCount(0);
+    await page.goto('/#/create');
+    await page.getByRole('button', { name: 'Try a sample resume' }).click();
     await expect(page).not.toHaveURL(userResumeUrl);
     await expect(page.locator('[data-slot="editor-resume-title"]')).toContainText('Sample resume');
 

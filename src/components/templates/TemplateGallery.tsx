@@ -44,7 +44,7 @@ export function TemplateGallery({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 min-[1800px]:grid-cols-5 min-[2300px]:grid-cols-7">
         {templates.map((meta) => {
           const isSelected = meta.id === selectedTemplateId;
           const preview = meta.syntheticPreview;
@@ -57,8 +57,10 @@ export function TemplateGallery({
               data-template-id={meta.id}
               data-selected={isSelected ? 'true' : 'false'}
               className={cn(
-                'flex flex-col justify-between gap-4 rounded-md border bg-surface p-5 shadow-sm',
-                isSelected ? 'border-accent' : 'border-border',
+                'rf-interactive flex flex-col justify-between gap-4 rounded-md border p-5 shadow-sm hover:shadow-md',
+                isSelected
+                  ? 'border-accent bg-surface ring-2 ring-accent'
+                  : 'border-border bg-surface hover:border-accent-border',
               )}
             >
               <div>
