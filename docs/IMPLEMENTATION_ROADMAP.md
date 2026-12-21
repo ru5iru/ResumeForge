@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**303 atomic tasks · 25 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**304 atomic tasks · 26 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -35,6 +35,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 22 · Re-audit fixes | RF-245–RF-260 | 16 |
 | 23 · Improvement round | RF-261–RF-302 | 42 |
 | 24 · Workbench space and Create page | RF-303–RF-303 | 1 |
+| 25 · Custom section spacing | RF-304–RF-304 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -571,6 +572,14 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-303 — Reclaim workbench space, compact the editor toolbar and rebuild the Create page | Live-browser UI audit, then: merge the editor title bar and Getting started card into one compact toolbar with an Export menu and a slim auto-hiding checklist; rebuild Create as a two-column page (blank form with starter template, plus quick-start paths); trim verbose helper copy on Dashboard, Import, Editor, Templates and Settings. Plan: user request 2026-12-20. | Editor top chrome is measurably shorter at 1440x900 and 390x844 with the form and PDF preview higher above the fold; Create uses a two-column desktop layout that stacks on mobile; no horizontal overflow at 390 px; axe reports 0 violations; entry bundle stays <= 563,200 B; npm run check and npm run test:e2e pass. | RF-302 |
+
+## 25 · Custom section spacing
+
+**Exit gate:** Spacing can be tuned beyond the three presets, globally and within bounds, without changing the output of any existing resume, and the overrides survive every storage path.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-304 — Customizable spacing between sections, entries and lines | Keep the compact, normal and relaxed presets and add optional bounded spacingOverrides (line spacing, paragraph gap, section gap, entry gap, bullet gap) applied globally across all seven templates, with a Customize disclosure in the Formatting form (slider plus number input, per-control and whole reset), per-template bounds in the manifest, and persistence through backup, restore, versions and variants. Design: docs/adr/0009-custom-spacing-overrides.md. Plan: user request 2026-12-21. | Documents without overrides render byte-identical LaTeX on every template (golden tests); overrides are bounded numbers with deterministic fixed-decimal output and can never inject raw LaTeX; overrides survive backup, restore, version history and duplicate; the form shows validation, reset and keyboard operation, axe reports 0 violations in both themes, no horizontal overflow at 390 px; entry bundle <= 563,200 B; npm run check and npm run test:e2e pass. | RF-303 |
 
 ## Execution rules
 
