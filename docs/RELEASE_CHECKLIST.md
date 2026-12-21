@@ -176,6 +176,7 @@ Executed against the live GitHub Pages deployment at `https://ru5iru.github.io/R
 | Privacy & runtime errors on live site | **PASSING** | `externalRequests=0`, `pageErrors=0`, `consoleErrors=0` |
 | Owner decision: dev-only `@axe-core/playwright` + `axe-core` (`MPL-2.0`) | **APPROVED** | Owner approved 2026-12-18 (test-time only, never bundled or shipped); recorded in `docs/THIRD_PARTY.md` |
 | Owner decision: `RF-170-PDF-WORKER-JS-BUDGET` (`maxJsGzipBytes` 560 kB -> 950 kB) | **APPROVED** | Owner approved 2026-12-18 (lazy-loaded PDF.js worker; entry JS remains under 563.2 kB); recorded in `docs/PERFORMANCE_BUDGETS.json` |
+| Owner decision: `RF-303-JS-BUDGET` (`maxJsGzipBytes` 950 kB -> 975 kB) | **APPROVED** | Owner approved 2026-12-21; `main` was already 955 kB (vendored PDF.js, CodeMirror, PDF worker); recorded in `docs/PERFORMANCE_BUDGETS.json` |
 
 ---
 

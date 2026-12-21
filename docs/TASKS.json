@@ -3352,6 +3352,6 @@
     ],
     "deliverable": "Live-browser UI audit, then: merge the editor title bar and Getting started card into one compact toolbar with an Export menu and a slim auto-hiding checklist; rebuild Create as a two-column page (blank form with starter template, plus quick-start paths); trim verbose helper copy on Dashboard, Import, Editor, Templates and Settings. Plan: user request 2026-12-20.",
     "acceptance": "Editor top chrome is measurably shorter at 1440x900 and 390x844 with the form and PDF preview higher above the fold; Create uses a two-column desktop layout that stacks on mobile; no horizontal overflow at 390 px; axe reports 0 violations; entry bundle stays <= 563,200 B; npm run check and npm run test:e2e pass.",
-    "status": "IN_PROGRESS"
+    "status": "DONE"
   }
 ]

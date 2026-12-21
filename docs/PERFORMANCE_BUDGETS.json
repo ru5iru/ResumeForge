@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
-    "maxJsGzipBytes": 950000,
+    "maxJsGzipBytes": 975000,
     "maxEntryJsBytes": 563200,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
@@ -29,6 +29,15 @@
       "revisedBudgetBytes": 950000,
       "reason": "QA Round 5 (RF-170) switched pdfjsLoader.ts to isolated Vite ?worker bundles (pdf.worker.min-*.js, ~396 kB gzip) so concurrent PdfViewer and ATS extraction work cleanly offline under strict CSP; total dist/*.js gzip is ~889 kB. Entry JS remains under maxEntryJsBytes (563200).",
       "status": "approved_by_owner_rf259"
+    },
+    {
+      "id": "RF-303-JS-BUDGET",
+      "date": "2026-12-21",
+      "approvedDate": "2026-12-21",
+      "previousBudgetBytes": 950000,
+      "revisedBudgetBytes": 975000,
+      "reason": "Total dist JS gzip was already 955,173 B on main (vendored PDF.js, CodeMirror and the PDF worker dominate); RF-303 adds about 3.5 kB (lazy Create page, Export menu). Owner (Rusiru) approved the raise on 2026-12-21. Entry JS stays under maxEntryJsBytes (563200).",
+      "status": "approved_by_owner_rf303"
     }
   ]
 }
