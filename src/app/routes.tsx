@@ -287,9 +287,6 @@ function DashboardPage() {
     <div className="mx-auto flex w-full max-w-none flex-col gap-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="m-0 text-xl font-medium tracking-[-0.015em] text-text">ResumeForge</h1>
-        <p className="m-0 text-xs text-text-secondary">
-          Browser-local structured and LaTeX resume authoring
-        </p>
       </header>
       <ResumeList
         resumes={resumes}
@@ -411,8 +408,7 @@ function NotFoundPage() {
         Page not found
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        The requested route does not exist in ResumeForge. Return to the dashboard to continue
-        working locally.
+        That page does not exist. Return to the dashboard to continue.
       </p>
       <Link
         to={APP_ROUTES.dashboard}

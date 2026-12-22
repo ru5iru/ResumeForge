@@ -170,8 +170,8 @@ export function ImportPage() {
         Import a resume
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Paste or upload the plain text of an existing resume. You review what was found before
-        anything is saved. Starting fresh instead?{' '}
+        Paste or upload plain text. Nothing leaves this device, and you review what was found before
+        anything is saved. Starting fresh?{' '}
         <Link to={APP_ROUTES.create} className="text-accent underline">
           Create a blank resume
         </Link>
@@ -180,12 +180,9 @@ export function ImportPage() {
       <section aria-labelledby="raw-input-heading" data-slot="import-section">
         {!reviewState ? (
           <>
-            <h2 id="raw-input-heading" className="mt-0 mb-2 text-base font-medium text-text">
+            <h2 id="raw-input-heading" className="mt-0 mb-3 text-base font-medium text-text">
               Paste existing plain text
             </h2>
-            <p className="mt-0 mb-4 text-sm text-text-secondary">
-              Nothing leaves this device while the text is read and sorted into sections.
-            </p>
           </>
         ) : (
           <span id="raw-input-heading" className="sr-only">

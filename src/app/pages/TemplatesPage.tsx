@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { evaluateTemplateSelection, TemplateGallery } from '../../components/templates';
 import type { ResumeDocument, TemplateId } from '../../modules/core';
 import { useEditorStore } from '../../modules/editor';
-import { defaultTemplateRegistry } from '../../modules/templates';
 import { resumeRepository, versionRepository } from '../../modules/storage';
 import { loadLastOpenedResumeId, saveLastOpenedResumeId } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
@@ -133,12 +132,8 @@ export function TemplatesPage() {
         Templates
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        {defaultTemplateRegistry
-          .list()
-          .map((meta) => meta.name)
-          .join(', ')}{' '}
-        — single-column ATS-oriented LaTeX templates. Selecting a template updates layout metadata
-        only and never mutates resume facts or overrides custom source silently.
+        Single-column, ATS-oriented templates. Choosing one changes layout only, never your resume
+        content or custom source.
       </p>
 
       <div
@@ -150,8 +145,7 @@ export function TemplatesPage() {
         ) : resumes.length === 0 ? (
           <>
             <p className="m-0 text-sm text-text-secondary">
-              No saved resumes yet. Create a resume first to apply a template, or browse the
-              previews below.
+              No saved resumes yet. Create one to apply a template, or browse the previews.
             </p>
             <Link
               to={APP_ROUTES.create}
