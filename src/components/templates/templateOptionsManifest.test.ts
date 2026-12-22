@@ -113,3 +113,46 @@ describe('RF-276: template options manifest, clamping, and reset notices', () =>
     expect(parsed.value.layout.spacing).toBe('relaxed');
   });
 });
+
+describe('RF-304: custom spacing survives template switches within template limits', () => {
+  const extremeOverrides = {
+    lineSpread: 1.4,
+    paragraphGapPt: 12,
+    sectionGapPt: 28,
+    entryGapPt: 20,
+    bulletGapPt: 6,
+  };
+
+  it('keeps overrides unchanged on templates with the full range', () => {
+    const base = createEmptyResumeDocument('RF-304');
+    const doc = { ...base, layout: { ...base.layout, spacingOverrides: extremeOverrides } };
+    const outcome = evaluateTemplateSelection(doc, 'modern');
+    expect(outcome.kind).toBe('applied');
+    if (outcome.kind === 'applied') {
+      expect(outcome.nextLayout.spacingOverrides).toEqual(extremeOverrides);
+    }
+  });
+
+  it('clamps overrides to the Compact limits and says so in the notice', () => {
+    const base = createEmptyResumeDocument('RF-304');
+    const doc = { ...base, layout: { ...base.layout, spacingOverrides: extremeOverrides } };
+    const outcome = evaluateTemplateSelection(doc, 'compact');
+    expect(outcome.kind).toBe('applied');
+    if (outcome.kind !== 'applied') return;
+    expect(outcome.nextLayout.spacingOverrides).toEqual({
+      lineSpread: 1.15,
+      paragraphGapPt: 12,
+      sectionGapPt: 16,
+      entryGapPt: 12,
+      bulletGapPt: 3,
+    });
+    expect(outcome.resetNotice).toContain('Custom spacing sectionGapPt (28 → 16)');
+  });
+
+  it('does not add a spacingOverrides field to documents that never had one', () => {
+    const doc = createEmptyResumeDocument('RF-304');
+    const outcome = evaluateTemplateSelection(doc, 'compact');
+    expect(outcome.kind).toBe('applied');
+    if (outcome.kind === 'applied') expect('spacingOverrides' in outcome.nextLayout).toBe(false);
+  });
+});

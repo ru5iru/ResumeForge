@@ -16,6 +16,27 @@ export const ACCENT_COLOR_IDS = ['none', 'navy', 'slate', 'forest', 'burgundy'] 
 export const DOCUMENT_LANGUAGES = ['en', 'es', 'fr', 'de', 'pt'] as const;
 export const DATE_STYLES = ['mon-yyyy', 'mm-yyyy'] as const;
 
+/**
+ * Bounds for the optional per-document spacing overrides (ADR-0009). Every field is a bounded
+ * number, so no override can carry LaTeX text. Absent fields fall back to the `spacing` preset.
+ */
+export const SPACING_OVERRIDE_BOUNDS = Object.freeze({
+  lineSpread: { min: 0.9, max: 1.4, step: 0.05 },
+  paragraphGapPt: { min: 0, max: 12, step: 1 },
+  sectionGapPt: { min: 0, max: 28, step: 1 },
+  entryGapPt: { min: 0, max: 20, step: 1 },
+  bulletGapPt: { min: 0, max: 6, step: 0.5 },
+} as const);
+
+export const SPACING_OVERRIDE_KEYS = [
+  'lineSpread',
+  'paragraphGapPt',
+  'sectionGapPt',
+  'entryGapPt',
+  'bulletGapPt',
+] as const;
+export type SpacingOverrideKey = (typeof SPACING_OVERRIDE_KEYS)[number];
+
 export const MIN_FONT_SIZE_PT = 10;
 export const MAX_FONT_SIZE_PT = 12;
 export const MIN_MARGIN_MM = 12;
@@ -50,6 +71,29 @@ export const templateVersionSchema = z
   .string()
   .regex(SEMVER_PATTERN, 'Template version must follow semantic versioning (major.minor.patch)');
 
+function boundedStepNumber(key: SpacingOverrideKey, label: string) {
+  const { min, max, step } = SPACING_OVERRIDE_BOUNDS[key];
+  return z
+    .number()
+    .min(min, `${label} must be at least ${min}`)
+    .max(max, `${label} must be at most ${max}`)
+    .refine(
+      (v) => Math.abs(v / step - Math.round(v / step)) < 1e-9,
+      `${label} must be in steps of ${step}`,
+    );
+}
+
+export const spacingOverridesSchema = z
+  .object({
+    lineSpread: boundedStepNumber('lineSpread', 'Line height').optional(),
+    paragraphGapPt: boundedStepNumber('paragraphGapPt', 'Paragraph gap').optional(),
+    sectionGapPt: boundedStepNumber('sectionGapPt', 'Section gap').optional(),
+    entryGapPt: boundedStepNumber('entryGapPt', 'Entry gap').optional(),
+    bulletGapPt: boundedStepNumber('bulletGapPt', 'Bullet gap').optional(),
+  })
+  .strict();
+export type SpacingOverrides = z.infer<typeof spacingOverridesSchema>;
+
 export const layoutSettingsSchema = z
   .object({
     templateId: templateIdSchema.default('classic'),
@@ -69,6 +113,7 @@ export const layoutSettingsSchema = z
       .max(MAX_MARGIN_MM, `Margin must be at most ${MAX_MARGIN_MM} mm`)
       .default(18),
     spacing: spacingModeSchema.default('normal'),
+    spacingOverrides: spacingOverridesSchema.optional(),
     accent: accentColorIdSchema.default('none'),
     language: documentLanguageSchema.default('en'),
     dateStyle: dateStyleSchema.default('mon-yyyy'),

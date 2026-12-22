@@ -4,6 +4,7 @@ import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { formatLatexBulletText } from './bulletRenderer';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+import { sectionGapLatex } from './spacingOverrides';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
@@ -34,7 +35,10 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
   const preamble = buildBoundedLatexPreamble(document.layout, {
     pdfAuthorName: document.contact.fullName,
   });
-  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
+  const entrySpacing = getBoundedEntrySpacing(
+    document.layout.spacing,
+    document.layout.spacingOverrides,
+  );
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const accent = document.layout.accent;
@@ -55,7 +59,7 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
       });
     },
     (escapedHeading) =>
-      `\\vspace{0.6em}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.35em]`,
+      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.6em}')}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.35em]`,
   );
 
   const headerLines = [

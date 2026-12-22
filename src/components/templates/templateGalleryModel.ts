@@ -1,5 +1,6 @@
 import {
   DEFAULT_LAYOUT_SETTINGS,
+  SPACING_OVERRIDE_KEYS,
   type LayoutSettings,
   type ResumeDocument,
   type SourceOverride,
@@ -151,6 +152,21 @@ export function evaluateTemplateSelection(
     accent = next;
   }
 
+  let spacingOverrides = document.layout.spacingOverrides;
+  if (spacingOverrides && manifest.spacingLimits) {
+    const clamped: Record<string, number | undefined> = { ...spacingOverrides };
+    for (const key of SPACING_OVERRIDE_KEYS) {
+      const value = spacingOverrides[key];
+      const limit = manifest.spacingLimits[key];
+      if (value !== undefined && limit && (value < limit.min || value > limit.max)) {
+        const next = Math.min(limit.max, Math.max(limit.min, value));
+        resetOptions.push(`Custom spacing ${key} (${value} → ${next})`);
+        clamped[key] = next;
+      }
+    }
+    spacingOverrides = clamped as typeof spacingOverrides;
+  }
+
   const resetNotice =
     resetOptions.length > 0
       ? `Adjusted options not supported by ${lookup.template.metadata.name}: ${resetOptions.join(', ')}.`
@@ -167,6 +183,7 @@ export function evaluateTemplateSelection(
       fontSizePt,
       marginMm,
       spacing,
+      ...(spacingOverrides ? { spacingOverrides } : {}),
       accent,
     },
     resetOptions,

@@ -3,6 +3,7 @@ import type { ResumeDocument } from '../core';
 import { applyAccentToLatexText, formatAccentRule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+import { sectionGapLatex } from './spacingOverrides';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
@@ -21,9 +22,10 @@ export function renderCompactTemplate(document: ResumeDocument): RenderedLatexTe
     pdfAuthorName: document.contact.fullName,
   });
   const entrySpacing =
-    document.layout.spacing === 'compact'
+    document.layout.spacing === 'compact' &&
+    document.layout.spacingOverrides?.entryGapPt === undefined
       ? '\\vspace{3pt}'
-      : getBoundedEntrySpacing(document.layout.spacing);
+      : getBoundedEntrySpacing(document.layout.spacing, document.layout.spacingOverrides);
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const accent = document.layout.accent;
@@ -41,7 +43,7 @@ export function renderCompactTemplate(document: ResumeDocument): RenderedLatexTe
         entrySpacing,
       }),
     (escapedHeading) =>
-      `\\vspace{0.4em}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
+      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.4em}')}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
   );
 
   const headerLines = [
@@ -91,7 +93,13 @@ export const compactTemplate: ResumeTemplateDefinition = {
       fontSizePt: { min: 10, max: 11 },
       marginMm: { min: 12, max: 20 },
       spacings: ['compact', 'normal'],
-      note: 'Compact caps font size at 11 pt, margins at 20 mm, and uses compact or normal spacing.',
+      spacingLimits: {
+        lineSpread: { min: 0.9, max: 1.15 },
+        sectionGapPt: { min: 0, max: 16 },
+        entryGapPt: { min: 0, max: 12 },
+        bulletGapPt: { min: 0, max: 3 },
+      },
+      note: 'Compact caps font size at 11 pt, margins at 20 mm, uses compact or normal spacing and keeps custom spacing tight.',
     },
     recommendedSectionOrder: [
       'summary',

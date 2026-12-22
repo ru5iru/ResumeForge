@@ -3353,5 +3353,16 @@
     "deliverable": "Live-browser UI audit, then: merge the editor title bar and Getting started card into one compact toolbar with an Export menu and a slim auto-hiding checklist; rebuild Create as a two-column page (blank form with starter template, plus quick-start paths); trim verbose helper copy on Dashboard, Import, Editor, Templates and Settings. Plan: user request 2026-12-20.",
     "acceptance": "Editor top chrome is measurably shorter at 1440x900 and 390x844 with the form and PDF preview higher above the fold; Create uses a two-column desktop layout that stacks on mobile; no horizontal overflow at 390 px; axe reports 0 violations; entry bundle stays <= 563,200 B; npm run check and npm run test:e2e pass.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-304",
+    "phase": "25 · Custom section spacing",
+    "title": "Customizable spacing between sections, entries and lines",
+    "dependsOn": [
+      "RF-303"
+    ],
+    "deliverable": "Keep the compact, normal and relaxed presets and add optional bounded spacingOverrides (line spacing, paragraph gap, section gap, entry gap, bullet gap) applied globally across all seven templates, with a Customize disclosure in the Formatting form (slider plus number input, per-control and whole reset), per-template bounds in the manifest, and persistence through backup, restore, versions and variants. Design: docs/adr/0009-custom-spacing-overrides.md. Plan: user request 2026-12-21.",
+    "acceptance": "Documents without overrides render byte-identical LaTeX on every template (golden tests); overrides are bounded numbers with deterministic fixed-decimal output and can never inject raw LaTeX; overrides survive backup, restore, version history and duplicate; the form shows validation, reset and keyboard operation, axe reports 0 violations in both themes, no horizontal overflow at 390 px; entry bundle <= 563,200 B; npm run check and npm run test:e2e pass.",
+    "status": "DONE"
   }
 ]

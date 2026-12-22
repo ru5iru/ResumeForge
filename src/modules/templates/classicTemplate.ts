@@ -3,6 +3,7 @@ import type { ResumeDocument } from '../core';
 import { applyAccentToLatexText, formatClassicAccentHrule } from './accentPalette';
 import { escapeLatexInline } from './escapeLatex';
 import { buildBoundedLatexPreamble, getBoundedEntrySpacing } from './layoutPreamble';
+import { sectionGapLatex } from './spacingOverrides';
 import { renderLatexSections } from './sectionRenderer';
 import { renderContactLineParts, renderStandardSectionBody } from './sharedBodyRenderer';
 import { FULL_TEMPLATE_OPTIONS_MANIFEST } from './templateRegistry';
@@ -20,7 +21,10 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
   const preamble = buildBoundedLatexPreamble(document.layout, {
     pdfAuthorName: document.contact.fullName,
   });
-  const entrySpacing = getBoundedEntrySpacing(document.layout.spacing);
+  const entrySpacing = getBoundedEntrySpacing(
+    document.layout.spacing,
+    document.layout.spacingOverrides,
+  );
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const accent = document.layout.accent;
@@ -36,7 +40,11 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
         entrySpacing,
       }),
     (escapedHeading) =>
-      `\\section*{${escapedHeading}}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`,
+      document.layout.spacingOverrides?.sectionGapPt === undefined
+        ? `\\section*{${escapedHeading}}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`
+        : // LaTeX `\\section*` takes max(previous glue, its own skip), so a smaller override cannot shrink
+          // it. An explicit gap plus a heading set in the same face (`\\Large\\bfseries`) is used instead.
+          `${sectionGapLatex(document.layout.spacingOverrides, '')}\n{\\normalfont\\Large\\bfseries ${escapedHeading}\\par}\\nopagebreak\\vspace{2.3ex}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`,
   );
 
   const headerLines = [

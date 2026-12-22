@@ -1,5 +1,6 @@
 import type { BulletItem } from '../core';
 import { escapeLatexText } from './escapeLatex';
+import { formatSpacingPt } from './spacingOverrides';
 
 export interface LatexBulletListOptions {
   /**
@@ -7,6 +8,11 @@ export interface LatexBulletListOptions {
    * using core LaTeX `\setlength` commands inside a local group (verified in RF-268; no `enumitem` required).
    */
   readonly tight?: boolean | undefined;
+  /**
+   * Validated item gap in points (`spacingOverrides.bulletGapPt`, ADR-0009). Set after
+   * `\\begin{itemize}` because the list class resets `\\itemsep` when the environment opens.
+   */
+  readonly itemGapPt?: number | undefined;
 }
 
 /**
@@ -52,8 +58,14 @@ export function renderLatexBulletList(
     return '';
   }
 
+  const itemGap = options.itemGapPt === undefined ? '1pt' : formatSpacingPt(options.itemGapPt);
+
   if (options.tight) {
-    return `{\\setlength{\\topsep}{1pt}\\setlength{\\partopsep}{0pt}\\begin{itemize}\\setlength{\\itemsep}{1pt}\\setlength{\\parskip}{0pt}\\setlength{\\parsep}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
+    return `{\\setlength{\\topsep}{1pt}\\setlength{\\partopsep}{0pt}\\begin{itemize}\\setlength{\\itemsep}{${itemGap}}\\setlength{\\parskip}{0pt}\\setlength{\\parsep}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
+  }
+
+  if (options.itemGapPt !== undefined) {
+    return `{\\begin{itemize}\\setlength{\\itemsep}{${itemGap}}\\setlength{\\parsep}{0pt}\\setlength{\\parskip}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
   }
 
   return `\\begin{itemize}\n${formattedItems.join('\n')}\n\\end{itemize}`;

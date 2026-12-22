@@ -107,7 +107,10 @@ export {
   PAGE_SIZES,
   pageSizeSchema,
   SPACING_MODES,
+  SPACING_OVERRIDE_BOUNDS,
+  SPACING_OVERRIDE_KEYS,
   spacingModeSchema,
+  spacingOverridesSchema,
   TEMPLATE_IDS,
   templateIdSchema,
   templateVersionSchema,
@@ -120,6 +123,8 @@ export type {
   LayoutSettings,
   PageSize,
   SpacingMode,
+  SpacingOverrideKey,
+  SpacingOverrides,
   TemplateId,
 } from './layout';
 export {
