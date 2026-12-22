@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { evaluateColorContrast, resumeColorsSchema } from './colors';
 
 export const TEMPLATE_IDS = [
   'classic',
@@ -114,11 +115,22 @@ export const layoutSettingsSchema = z
       .default(18),
     spacing: spacingModeSchema.default('normal'),
     spacingOverrides: spacingOverridesSchema.optional(),
+    colors: resumeColorsSchema.optional(),
     accent: accentColorIdSchema.default('none'),
     language: documentLanguageSchema.default('en'),
     dateStyle: dateStyleSchema.default('mon-yyyy'),
   })
-  .strict();
+  .strict()
+  .superRefine((layout, ctx) => {
+    // Colour contrast (ADR-0010): enforced here so the form, restore and the renderer agree.
+    for (const issue of evaluateColorContrast(layout.colors, layout.accent)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: issue.field === 'accent' ? ['accent'] : ['colors', issue.field],
+        message: issue.message,
+      });
+    }
+  });
 
 export type LayoutSettings = z.infer<typeof layoutSettingsSchema>;
 
