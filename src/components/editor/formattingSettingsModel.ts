@@ -1,5 +1,9 @@
 import {
   ACCENT_COLOR_IDS,
+  COLOR_KEYS,
+  contrastRatio,
+  effectiveColors,
+  HEX_COLOR_PATTERN,
   APPROVED_FONT_IDS,
   createDefaultLayoutSettings,
   layoutSettingsSchema,
@@ -15,6 +19,8 @@ import {
 import type {
   AccentColorId,
   ApprovedFontId,
+  ColorKey,
+  ResumeColors,
   DateStyle,
   DocumentLanguage,
   LayoutSettings,
@@ -79,6 +85,93 @@ export function countSpacingOverrides(values: SpacingOverrideValues | undefined)
   return SPACING_OVERRIDE_KEYS.filter((key) => (values?.[key] ?? '').trim().length > 0).length;
 }
 
+export type ColorValues = Partial<Record<ColorKey, string>>;
+export type ColorErrors = Partial<Record<ColorKey, string>>;
+
+export const COLOR_LABELS: Readonly<Record<ColorKey, string>> = {
+  background: 'Background colour',
+  text: 'Text colour',
+  heading: 'Heading colour',
+};
+
+export interface ColorSwatch {
+  readonly name: string;
+  readonly hex: string;
+}
+
+const TEXT_SWATCHES: readonly ColorSwatch[] = [
+  { name: 'Black', hex: '#000000' },
+  { name: 'Charcoal', hex: '#222222' },
+  { name: 'Navy', hex: '#14365D' },
+  { name: 'Forest', hex: '#1B4332' },
+  { name: 'Burgundy', hex: '#5C1A2A' },
+  { name: 'White', hex: '#FFFFFF' },
+  { name: 'Off-white', hex: '#F5F5F5' },
+];
+
+/** Curated choices per field (ADR-0010); any six-digit hex can also be typed. */
+export const COLOR_SWATCHES: Readonly<Record<ColorKey, readonly ColorSwatch[]>> = {
+  background: [
+    { name: 'White', hex: '#FFFFFF' },
+    { name: 'Warm paper', hex: '#FAF7F0' },
+    { name: 'Light grey', hex: '#F2F2F2' },
+    { name: 'Soft blue', hex: '#EEF4F8' },
+    { name: 'Charcoal', hex: '#20242A' },
+    { name: 'Midnight', hex: '#14213D' },
+  ],
+  text: TEXT_SWATCHES,
+  heading: TEXT_SWATCHES,
+};
+
+/** Trims, upper-cases and adds a missing `#`; anything that is not six hex digits is left for validation. */
+export function normalizeHexInput(raw: string): string {
+  const trimmed = raw.trim().toUpperCase();
+  if (trimmed.length === 0) {
+    return '';
+  }
+  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  return HEX_COLOR_PATTERN.test(withHash) ? withHash : trimmed;
+}
+
+export function countColors(values: ColorValues | undefined): number {
+  return COLOR_KEYS.filter((key) => (values?.[key] ?? '').trim().length > 0).length;
+}
+
+export interface ColorContrastReadout {
+  readonly key: ColorKey;
+  readonly ratio: number;
+  readonly required: number;
+  readonly ok: boolean;
+}
+
+/** Live ratios for the draft; only fields whose hex is valid are reported. */
+export function describeColorContrast(values: ColorValues | undefined): ColorContrastReadout[] {
+  const candidate: ResumeColors = {};
+  for (const key of COLOR_KEYS) {
+    const hex = normalizeHexInput(values?.[key] ?? '');
+    if (HEX_COLOR_PATTERN.test(hex)) {
+      candidate[key] = hex;
+    }
+  }
+  const eff = effectiveColors(candidate);
+  const readouts: ColorContrastReadout[] = [];
+  if (candidate.text !== undefined || candidate.background !== undefined) {
+    const ratio = contrastRatio(eff.text, eff.background);
+    readouts.push({ key: 'text', ratio, required: 4.5, ok: ratio >= 4.5 });
+  }
+  if (candidate.heading !== undefined) {
+    const ratio = contrastRatio(eff.heading, eff.background);
+    readouts.push({ key: 'heading', ratio, required: 4.5, ok: ratio >= 4.5 });
+  }
+  return readouts;
+}
+
+/** True when the page background is dark enough that printing will use a lot of ink. */
+export function isDarkBackground(values: ColorValues | undefined): boolean {
+  const hex = normalizeHexInput(values?.background ?? '');
+  return HEX_COLOR_PATTERN.test(hex) && contrastRatio(hex, '#FFFFFF') >= 8;
+}
+
 export const DATE_STYLE_LABELS: Readonly<Record<DateStyle, string>> = {
   'mon-yyyy': 'Mon YYYY (e.g. Jan 2022)',
   'mm-yyyy': 'MM/YYYY (e.g. 01/2022)',
@@ -115,6 +208,8 @@ export interface FormattingSettingsFormValues {
   readonly spacing: string;
   /** Text per control; a missing or blank entry means "use the preset" (ADR-0009). */
   readonly spacingOverrides?: SpacingOverrideValues;
+  /** Text per colour; a blank entry means the default (white page, black text). */
+  readonly colors?: ColorValues;
   readonly accent: string;
   readonly language?: string;
   readonly dateStyle?: string;
@@ -127,6 +222,7 @@ export interface FormattingSettingsFieldErrors {
   readonly marginMm?: string;
   readonly spacing?: string;
   readonly spacingOverrides?: SpacingOverrideErrors;
+  readonly colors?: ColorErrors;
   readonly accent?: string;
   readonly language?: string;
   readonly dateStyle?: string;
@@ -150,6 +246,12 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
         return value === undefined ? [] : [[key, String(value)]];
       }),
     ),
+    colors: Object.fromEntries(
+      COLOR_KEYS.flatMap((key) => {
+        const value = layout.colors?.[key];
+        return value === undefined ? [] : [[key, value]];
+      }),
+    ),
     accent: layout.accent,
     language: layout.language,
     dateStyle: layout.dateStyle,
@@ -164,14 +266,27 @@ export function withSpacingOverridesCleared(
   stored: LayoutSettings,
   next: LayoutSettings,
 ): LayoutSettings {
-  return stored.spacingOverrides !== undefined && next.spacingOverrides === undefined
-    ? { ...next, spacingOverrides: undefined }
-    : next;
+  return withOptionalLayoutKeysCleared(stored, next);
+}
+
+/** Same rule for every optional layout key: spacing overrides (ADR-0009) and colours (ADR-0010). */
+export function withOptionalLayoutKeysCleared(
+  stored: LayoutSettings,
+  next: LayoutSettings,
+): LayoutSettings {
+  let result = next;
+  if (stored.spacingOverrides !== undefined && next.spacingOverrides === undefined) {
+    result = { ...result, spacingOverrides: undefined };
+  }
+  if (stored.colors !== undefined && next.colors === undefined) {
+    result = { ...result, colors: undefined };
+  }
+  return result;
 }
 
 export function restoreDefaultFormattingSettings(currentLayout: LayoutSettings): LayoutSettings {
   const defaults = createDefaultLayoutSettings();
-  return withSpacingOverridesCleared(currentLayout, {
+  return withOptionalLayoutKeysCleared(currentLayout, {
     ...defaults,
     templateId: currentLayout.templateId,
     templateVersion: currentLayout.templateVersion,
@@ -195,6 +310,15 @@ export function validateFormattingSettings(
     }
   }
 
+  const colorValues = values.colors ?? layoutSettingsToFormValues(currentLayout).colors;
+  const colorCandidate: Record<string, string> = {};
+  for (const key of COLOR_KEYS) {
+    const raw = normalizeHexInput(colorValues?.[key] ?? '');
+    if (raw.length > 0) {
+      colorCandidate[key] = raw;
+    }
+  }
+
   const candidate = {
     templateId: currentLayout.templateId,
     templateVersion: currentLayout.templateVersion,
@@ -204,6 +328,7 @@ export function validateFormattingSettings(
     marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
     spacing: values.spacing,
     ...(Object.keys(overrideCandidate).length > 0 ? { spacingOverrides: overrideCandidate } : {}),
+    ...(Object.keys(colorCandidate).length > 0 ? { colors: colorCandidate } : {}),
     accent: values.accent,
     language: values.language ?? currentLayout.language,
     dateStyle: values.dateStyle ?? currentLayout.dateStyle,
@@ -274,6 +399,7 @@ export function validateFormattingSettings(
   let spacingError: string | undefined;
   let accentError: string | undefined;
   const overrideErrors: SpacingOverrideErrors = {};
+  const colorErrors: ColorErrors = {};
   let rootError: string | undefined;
 
   for (const issue of parsed.error.issues) {
@@ -302,8 +428,17 @@ export function validateFormattingSettings(
       } else if (!rootError) {
         rootError = issue.message;
       }
+    } else if (head === 'colors') {
+      const key = issue.path[1] as ColorKey | undefined;
+      if (key && COLOR_KEYS.includes(key) && !colorErrors[key]) {
+        colorErrors[key] = issue.message;
+      } else if (!rootError) {
+        rootError = issue.message;
+      }
     } else if (head === 'accent' && !accentError) {
-      accentError = `Accent colour must be one of: ${ACCENT_COLOR_IDS.join(', ')}`;
+      accentError = ACCENT_COLOR_IDS.includes(candidate.accent as AccentColorId)
+        ? issue.message
+        : `Accent colour must be one of: ${ACCENT_COLOR_IDS.join(', ')}`;
     } else if (!rootError) {
       rootError = issue.message;
     }
@@ -318,6 +453,7 @@ export function validateFormattingSettings(
       ...(marginMmError ? { marginMm: marginMmError } : {}),
       ...(spacingError ? { spacing: spacingError } : {}),
       ...(Object.keys(overrideErrors).length > 0 ? { spacingOverrides: overrideErrors } : {}),
+      ...(Object.keys(colorErrors).length > 0 ? { colors: colorErrors } : {}),
       ...(accentError ? { accent: accentError } : {}),
       ...(rootError ? { root: rootError } : {}),
     },

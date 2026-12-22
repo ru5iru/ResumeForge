@@ -87,6 +87,23 @@ export type {
   RenderableOptionalSections,
 } from './optionalSections';
 export {
+  ACCENT_COLOR_HEX,
+  COLOR_KEYS,
+  contrastRatio,
+  DEFAULT_PAGE_BACKGROUND,
+  DEFAULT_TEXT_COLOR,
+  effectiveColors,
+  evaluateColorContrast,
+  HEX_COLOR_PATTERN,
+  hexColorSchema,
+  hexToRgb,
+  MIN_ACCENT_CONTRAST,
+  MIN_TEXT_CONTRAST,
+  relativeLuminance,
+  resumeColorsSchema,
+} from './colors';
+export type { ColorContrastIssue, ColorKey, ResumeColors } from './colors';
+export {
   ACCENT_COLOR_IDS,
   accentColorIdSchema,
   APPROVED_FONT_IDS,

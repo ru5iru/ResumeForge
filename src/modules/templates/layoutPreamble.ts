@@ -7,6 +7,7 @@ import type {
   SpacingOverrides,
 } from '../core';
 import { buildAccentPreambleLines } from './accentPalette';
+import { buildColorPreambleLines } from './colorPalette';
 import { formatSpacingNumber, formatSpacingPt } from './spacingOverrides';
 
 const PAGE_SIZE_OPTIONS: Readonly<Record<PageSize, string>> = {
@@ -111,6 +112,7 @@ export function buildBoundedLatexPreamble(
   const fontPackageLines = FONT_PACKAGE_LINES[validated.fontId];
   const spacingConfig = SPACING_CONFIGS[validated.spacing];
   const overrides = validated.spacingOverrides;
+  const accentLines = buildAccentPreambleLines(validated.accent);
 
   return [
     `\\documentclass[${fontSizeOption},${paperOption}]{article}`,
@@ -122,7 +124,8 @@ export function buildBoundedLatexPreamble(
       : []),
     `\\usepackage[margin=${validated.marginMm}mm]{geometry}`,
     '\\usepackage[hidelinks]{hyperref}',
-    ...buildAccentPreambleLines(validated.accent),
+    ...accentLines,
+    ...buildColorPreambleLines(validated.colors, { colorPackageLoaded: accentLines.length > 0 }),
     ...buildPdfMetadataLines(options.pdfAuthorName),
     '\\input{glyphtounicode}',
     '\\pdfgentounicode=1',

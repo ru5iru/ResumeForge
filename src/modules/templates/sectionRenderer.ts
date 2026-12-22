@@ -2,6 +2,7 @@ import { isSectionEmpty, toCustomSectionKey } from '../core';
 import type { CustomSection, ResumeDocument, SectionKey, StandardSectionKey } from '../core';
 import { getDocumentLanguageStrings } from './documentLanguage';
 import { escapeLatexInline } from './escapeLatex';
+import { applyHeadingColor } from './colorPalette';
 
 export const STANDARD_SECTION_HEADINGS: Readonly<Record<StandardSectionKey, string>> = {
   summary: 'Summary',
@@ -148,7 +149,8 @@ export function renderLatexSections(
     if (body.length === 0) {
       continue;
     }
-    blocks.push(`${renderHeading(section.escapedHeading, section)}\n${body}`);
+    const coloredHeading = applyHeadingColor(section.escapedHeading, document.layout.colors);
+    blocks.push(`${renderHeading(coloredHeading, section)}\n${body}`);
   }
 
   return blocks.join('\n\n');

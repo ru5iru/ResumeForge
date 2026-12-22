@@ -4,6 +4,7 @@ import {
   DATE_STYLES,
   DOCUMENT_LANGUAGES,
   type LayoutSettings,
+  type ColorKey,
   type SpacingMode,
   type SpacingOverrideKey,
 } from '../../modules/core';
@@ -17,13 +18,14 @@ import {
   layoutSettingsToFormValues,
   restoreDefaultFormattingSettings,
   validateFormattingSettings,
-  withSpacingOverridesCleared,
+  withOptionalLayoutKeysCleared,
   type FormattingSettingsFieldErrors,
   countSpacingOverrides,
   describePageFit,
   type PageFitInfo,
   type FormattingSettingsFormValues,
 } from './formattingSettingsModel';
+import { ColorCustomizer } from './ColorCustomizer';
 import { SpacingCustomizer } from './SpacingCustomizer';
 import { useUnsavedInput } from './unsavedInput';
 
@@ -95,6 +97,10 @@ export function FormattingSettingsForm({
     setDraftValues({ ...values, spacingOverrides: { ...values.spacingOverrides, [key]: value } });
   }
 
+  function handleColorChange(key: ColorKey, value: string) {
+    setDraftValues({ ...values, colors: { ...values.colors, [key]: value } });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const validation = validateFormattingSettings(layout, values);
@@ -105,7 +111,7 @@ export function FormattingSettingsForm({
     setErrors({});
     setPresetNotice(null);
     setDraftValues(null);
-    void onSaveLayout(withSpacingOverridesCleared(layout, validation.layout));
+    void onSaveLayout(withOptionalLayoutKeysCleared(layout, validation.layout));
   }
 
   function handleRestoreDefaults() {
@@ -261,6 +267,14 @@ export function FormattingSettingsForm({
               {presetNotice}
             </p>
           ) : null}
+
+          <ColorCustomizer
+            values={values.colors ?? {}}
+            errors={errors.colors ?? {}}
+            disabled={saving}
+            onChange={handleColorChange}
+            onClearAll={() => setDraftValues({ ...values, colors: {} })}
+          />
 
           <Field
             label="Document language"

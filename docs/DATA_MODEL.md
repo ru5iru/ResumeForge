@@ -21,11 +21,13 @@ interface ResumeDocument {
   publications: {id: string; text: string}[];
   customSections: {id: string; heading: string; entries: {id: string; text: string}[]}[];
   sectionOrder: SectionKey[]; hiddenSections: SectionKey[];
-  layout: { templateId: string; templateVersion: string; pageSize: 'A4' | 'Letter'; fontId: string; fontSizePt: number; marginMm: number; spacing: 'compact' | 'normal' | 'relaxed'; spacingOverrides?: { lineSpread?: number; paragraphGapPt?: number; sectionGapPt?: number; entryGapPt?: number; bulletGapPt?: number } };
+  layout: { templateId: string; templateVersion: string; pageSize: 'A4' | 'Letter'; fontId: string; fontSizePt: number; marginMm: number; spacing: 'compact' | 'normal' | 'relaxed'; spacingOverrides?: { lineSpread?: number; paragraphGapPt?: number; sectionGapPt?: number; entryGapPt?: number; bulletGapPt?: number }; colors?: { background?: string; text?: string; heading?: string } };
 }
 ```
 
 `layout.spacingOverrides` is optional (ADR-0009): each field is a bounded number (line spacing 0.90–1.40, paragraph gap 0–12 pt, section gap 0–28 pt, entry gap 0–20 pt, bullet gap 0–6 pt) that replaces the matching part of the `spacing` preset. An absent field means the preset value, and a document without the object renders exactly as before. An older app version rejects a document or backup that contains it.
+
+`layout.colors` is optional (ADR-0010): `background`, `text` and `heading` are each an uppercase six-digit hex such as `#1A2B3C`. An absent field means white page, black text, and a heading that follows the text colour. Saving is refused when text or heading contrast against the background is below 4.5:1, or when the accent colour has less than 3:1 on a chosen background. A document without the object renders exactly as before. An older app version rejects a document or backup that contains it.
 
 Allow draft blanks; validate readiness separately (nonempty name and at least one visible substantive section recommended; absent contact warning). Dates: month 1–12; reject current + end; flag reversed known dates, do not fill missing values. Section order unique and contains all registered visible/hidden sections. IDs stable across reorder. Links allow https/http and explicit mailto only where appropriate; no javascript/data/file. Trim only with explicit documented policy. Preserve Unicode.
 
