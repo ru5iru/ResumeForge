@@ -17,6 +17,8 @@ test.describe('RF-289: Per-resume document language setting', () => {
     await expect(langSelect).toHaveValue('en');
     await langSelect.selectOption('fr');
     await page.getByRole('button', { name: 'Save formatting' }).click();
+    // Wait for the save to finish; reloading earlier raced the IndexedDB write under load.
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
 
     await page.reload();
     await page.getByRole('tab', { name: 'Design' }).click();

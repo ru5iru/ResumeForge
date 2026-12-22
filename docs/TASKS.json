@@ -3385,7 +3385,7 @@
     ],
     "deliverable": "Show the compiled page count and a one-page fit hint in the Design form next to spacing and margin controls, using the existing compile result; no new compile pass.",
     "acceptance": "The Design form shows the current page count after a compile and says when no compile exists; tests cover one page, several pages and no compile; axe 0 violations; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-307",

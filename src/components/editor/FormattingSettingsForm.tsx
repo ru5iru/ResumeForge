@@ -20,6 +20,8 @@ import {
   withSpacingOverridesCleared,
   type FormattingSettingsFieldErrors,
   countSpacingOverrides,
+  describePageFit,
+  type PageFitInfo,
   type FormattingSettingsFormValues,
 } from './formattingSettingsModel';
 import { SpacingCustomizer } from './SpacingCustomizer';
@@ -29,16 +31,20 @@ export interface FormattingSettingsFormProps {
   layout: LayoutSettings;
   saving: boolean;
   onSaveLayout: (nextLayout: LayoutSettings) => void | Promise<void>;
+  /** Page count of the last compile for this resume; `null` when it has not been compiled. */
+  pageFit?: PageFitInfo | null;
 }
 
 const SELECT_CLASSES =
   'rf-interactive h-9 w-full rounded-sm border border-border-strong bg-surface px-3 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50';
 
 export function FormattingSettingsForm({
+  pageFit,
   layout,
   saving,
   onSaveLayout,
 }: FormattingSettingsFormProps) {
+  const pageFitMessage = describePageFit(pageFit);
   const [draftValues, setDraftValues] = useState<FormattingSettingsFormValues | null>(null);
   const [errors, setErrors] = useState<FormattingSettingsFieldErrors>({});
   const [presetNotice, setPresetNotice] = useState<string | null>(null);
@@ -141,6 +147,21 @@ export function FormattingSettingsForm({
           Restore defaults
         </Button>
       </div>
+
+      <p
+        role="status"
+        data-slot="page-fit"
+        data-tone={pageFitMessage.tone}
+        className={`mt-0 mb-4 rounded-sm border px-3 py-2 text-xs tabular-nums ${
+          pageFitMessage.tone === 'good'
+            ? 'border-success bg-surface-muted text-success'
+            : pageFitMessage.tone === 'warn'
+              ? 'border-warning bg-surface-muted text-text'
+              : 'border-border bg-surface-muted/60 text-text-secondary'
+        }`}
+      >
+        {pageFitMessage.text}
+      </p>
 
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
