@@ -158,6 +158,11 @@ export function EditorPage() {
   const [pendingAutoCompileTemplateId, setPendingAutoCompileTemplateId] =
     useState<TemplateId | null>(null);
   const [compiledForId, setCompiledForId] = useState<string | null>(null);
+  const [compiledFit, setCompiledFit] = useState<{
+    readonly documentId: string;
+    readonly pageCount: number | null;
+    readonly layoutKey: string;
+  } | null>(null);
   const [exportedForId, setExportedForId] = useState<string | null>(null);
   const [returnToGeneratedToken, setReturnToGeneratedToken] = useState(0);
   const [versionListToken, setVersionListToken] = useState(0);
@@ -1233,7 +1238,14 @@ export function EditorPage() {
                       resume: document,
                       artifact,
                       sourceMode: activeSourceSnapshot.mode,
-                    }).then((report) => setValidationReport(report));
+                    }).then((report) => {
+                      setValidationReport(report);
+                      setCompiledFit({
+                        documentId: document.id,
+                        pageCount: report.extractedText?.pageCount ?? null,
+                        layoutKey: JSON.stringify(document.layout),
+                      });
+                    });
                   }}
                   onExported={() => setExportedForId(document.id)}
                 />
@@ -1287,6 +1299,14 @@ export function EditorPage() {
                 layout={document.layout}
                 saving={saving}
                 onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
+                pageFit={
+                  compiledFit && compiledFit.documentId === document.id
+                    ? {
+                        pageCount: compiledFit.pageCount,
+                        stale: compiledFit.layoutKey !== JSON.stringify(document.layout),
+                      }
+                    : null
+                }
               />
               <div className="flex flex-col gap-4">
                 <SectionVisibilityControls

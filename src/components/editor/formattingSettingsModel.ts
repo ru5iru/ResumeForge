@@ -323,3 +323,38 @@ export function validateFormattingSettings(
     },
   };
 }
+
+/** Page count of the last compile plus whether the stored layout has changed since (RF-306). */
+export interface PageFitInfo {
+  readonly pageCount: number | null;
+  readonly stale: boolean;
+}
+
+export interface PageFitMessage {
+  readonly tone: 'neutral' | 'good' | 'warn';
+  readonly text: string;
+}
+
+/** Plain-language fit hint; the page count only comes from an existing compile (no extra pass). */
+export function describePageFit(info: PageFitInfo | null | undefined): PageFitMessage {
+  if (!info) {
+    return { tone: 'neutral', text: 'Compile a PDF to see the page count for these settings.' };
+  }
+  if (info.pageCount === null || !Number.isInteger(info.pageCount) || info.pageCount < 1) {
+    return {
+      tone: 'neutral',
+      text: 'The last compile gave no page count. Compile again to check the fit.',
+    };
+  }
+  const base =
+    info.pageCount === 1
+      ? 'Fits on 1 page.'
+      : `${info.pageCount} pages. Tighter spacing or margins may bring it to 1 page.`;
+  const tone = info.pageCount === 1 ? 'good' : 'warn';
+  return info.stale
+    ? {
+        tone: 'neutral',
+        text: `Last compile: ${base} Settings changed since, so compile again to update.`,
+      }
+    : { tone, text: `Last compile: ${base}` };
+}
