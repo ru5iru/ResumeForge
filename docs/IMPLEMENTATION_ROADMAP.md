@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**304 atomic tasks · 26 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**307 atomic tasks · 29 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -36,6 +36,9 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 23 · Improvement round | RF-261–RF-302 | 42 |
 | 24 · Workbench space and Create page | RF-303–RF-303 | 1 |
 | 25 · Custom section spacing | RF-304–RF-304 | 1 |
+| 26 · Copy declutter | RF-305–RF-305 | 1 |
+| 27 · Page-fit feedback | RF-306–RF-306 | 1 |
+| 28 · Resume colours | RF-307–RF-307 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -580,6 +583,30 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-304 — Customizable spacing between sections, entries and lines | Keep the compact, normal and relaxed presets and add optional bounded spacingOverrides (line spacing, paragraph gap, section gap, entry gap, bullet gap) applied globally across all seven templates, with a Customize disclosure in the Formatting form (slider plus number input, per-control and whole reset), per-template bounds in the manifest, and persistence through backup, restore, versions and variants. Design: docs/adr/0009-custom-spacing-overrides.md. Plan: user request 2026-12-21. | Documents without overrides render byte-identical LaTeX on every template (golden tests); overrides are bounded numbers with deterministic fixed-decimal output and can never inject raw LaTeX; overrides survive backup, restore, version history and duplicate; the form shows validation, reset and keyboard operation, axe reports 0 violations in both themes, no horizontal overflow at 390 px; entry bundle <= 563,200 B; npm run check and npm run test:e2e pass. | RF-303 |
+
+## 26 · Copy declutter
+
+**Exit gate:** Trim verbose helper copy on Dashboard, Import, Settings, Templates and not-found.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-305 — Trim verbose helper copy on Dashboard, Import, Settings, Templates and not-found | Shorten or merge helper paragraphs and remove low-value subtitles on the Dashboard, Import, Settings, Templates and not-found pages. Every privacy and safety disclosure, validation hint and accessible name is kept. | Privacy statements remain visible on Import and Settings; unit, e2e and axe suites pass without weakened assertions; npm run check passes; entry bundle <= 563,200 B. | RF-304 |
+
+## 27 · Page-fit feedback
+
+**Exit gate:** Show page count and fit hint in the Design form.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-306 — Show page count and fit hint in the Design form | Show the compiled page count and a one-page fit hint in the Design form next to spacing and margin controls, using the existing compile result; no new compile pass. | The Design form shows the current page count after a compile and says when no compile exists; tests cover one page, several pages and no compile; axe 0 violations; npm run check passes. | RF-305 |
+
+## 28 · Resume colours
+
+**Exit gate:** Background, body text and heading colour selectors with contrast enforcement.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-307 — Background, body text and heading colour selectors with contrast enforcement | Add optional layout.colors (page background, body text, heading) with curated ATS-safe palettes plus custom hex, applied to the generated LaTeX of all seven templates. Saving is blocked when text and background contrast is below WCAG AA 4.5:1. Design: ADR-0010. | Documents without colours render byte-identical LaTeX; invalid hex and low-contrast pairs are rejected at the schema and in the form; colours persist through backup, restore, versions and duplicate; real compile of every template with a dark background; axe 0 violations; npm run check passes. | RF-306 |
 
 ## Execution rules
 

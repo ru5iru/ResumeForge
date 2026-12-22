@@ -3364,5 +3364,38 @@
     "deliverable": "Keep the compact, normal and relaxed presets and add optional bounded spacingOverrides (line spacing, paragraph gap, section gap, entry gap, bullet gap) applied globally across all seven templates, with a Customize disclosure in the Formatting form (slider plus number input, per-control and whole reset), per-template bounds in the manifest, and persistence through backup, restore, versions and variants. Design: docs/adr/0009-custom-spacing-overrides.md. Plan: user request 2026-12-21.",
     "acceptance": "Documents without overrides render byte-identical LaTeX on every template (golden tests); overrides are bounded numbers with deterministic fixed-decimal output and can never inject raw LaTeX; overrides survive backup, restore, version history and duplicate; the form shows validation, reset and keyboard operation, axe reports 0 violations in both themes, no horizontal overflow at 390 px; entry bundle <= 563,200 B; npm run check and npm run test:e2e pass.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-305",
+    "phase": "26 · Copy declutter",
+    "title": "Trim verbose helper copy on Dashboard, Import, Settings, Templates and not-found",
+    "dependsOn": [
+      "RF-304"
+    ],
+    "deliverable": "Shorten or merge helper paragraphs and remove low-value subtitles on the Dashboard, Import, Settings, Templates and not-found pages. Every privacy and safety disclosure, validation hint and accessible name is kept.",
+    "acceptance": "Privacy statements remain visible on Import and Settings; unit, e2e and axe suites pass without weakened assertions; npm run check passes; entry bundle <= 563,200 B.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-306",
+    "phase": "27 · Page-fit feedback",
+    "title": "Show page count and fit hint in the Design form",
+    "dependsOn": [
+      "RF-305"
+    ],
+    "deliverable": "Show the compiled page count and a one-page fit hint in the Design form next to spacing and margin controls, using the existing compile result; no new compile pass.",
+    "acceptance": "The Design form shows the current page count after a compile and says when no compile exists; tests cover one page, several pages and no compile; axe 0 violations; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-307",
+    "phase": "28 · Resume colours",
+    "title": "Background, body text and heading colour selectors with contrast enforcement",
+    "dependsOn": [
+      "RF-306"
+    ],
+    "deliverable": "Add optional layout.colors (page background, body text, heading) with curated ATS-safe palettes plus custom hex, applied to the generated LaTeX of all seven templates. Saving is blocked when text and background contrast is below WCAG AA 4.5:1. Design: ADR-0010.",
+    "acceptance": "Documents without colours render byte-identical LaTeX; invalid hex and low-contrast pairs are rejected at the schema and in the form; colours persist through backup, restore, versions and duplicate; real compile of every template with a dark background; axe 0 violations; npm run check passes.",
+    "status": "TODO"
   }
 ]
