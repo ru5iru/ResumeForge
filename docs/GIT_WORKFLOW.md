@@ -46,6 +46,8 @@ git commit -m "chore(deps): lock starter dependencies" -m "Task: RF-001"
 
 ## Review, CI and integration
 
+CI runs on pull requests and on pushes to `main` (RF-309). A task branch pushed without a pull request gets no CI run, so open the PR to get the checks, and the checks then run once per change instead of once for the push and again for the PR.
+
 If authorized, push only task branch and open a PR with `.github/pull_request_template.md`; never push directly to main. Require owner review, green configured checks on exact final candidate SHA, no conflicts and all required acceptance evidence. Changes after approval invalidate stale checks/review; rerun. Prefer squash merge with conventional title and RF trailer or fast-forward for a single commit, as owner chooses. Verify accepted main and integration checks; delete branch only after confirmed merge and authorization. Do not auto-merge. No remote/protections are provisioned by this starter. Once a remote exists, owner should require PR review, status checks, no force pushes/deletions and branch up-to-date rules where supported. RF-016 implements later CI hardening.
 
 For **local-only** repository: do not invent a remote CI run. Run configured local gates on clean candidate checkout, owner reviews exact commit and explicitly accepts local integration instead of hosted CI; capture decision in handoff/owner review note. With permission, fast-forward main only if unchanged (`git switch main`, `git merge --ff-only task/rf-NNN-slug` using real branch). If fast-forward fails, stop and review divergence; do not force. Verify main after integration. No task is accepted on main merely because the agent created a commit. If hosted CI is mandated by owner, remain pending until hosted checks run.
