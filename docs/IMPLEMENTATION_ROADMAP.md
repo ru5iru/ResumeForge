@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**309 atomic tasks · 31 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**310 atomic tasks · 32 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -41,6 +41,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 28 · Resume colours | RF-307–RF-307 | 1 |
 | 29 · Entry bundle headroom | RF-308–RF-308 | 1 |
 | 30 · CI hygiene | RF-309–RF-309 | 1 |
+| 31 · Forced colours and hover | RF-310–RF-310 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -625,6 +626,14 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-309 — Run CI once per change instead of on both push and pull request | Limit the CI push trigger to main so a task branch with an open pull request runs the pipeline once (pull_request) instead of twice (push and pull_request). pull_request, workflow_dispatch and the main-only deploy are unchanged; document it in docs/GIT_WORKFLOW.md. | ci.yml parses; push runs only on main; pull_request still runs every job on the PR head; deploy conditions unchanged; the first PR after this merges shows one set of checks, not two; npm run check passes. | RF-308 |
+
+## 31 · Forced colours and hover
+
+**Exit gate:** Forced-colours and hover-state pass.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-310 — Forced-colours and hover-state pass | Make the current page visible in the top navigation under forced colours (aria-current page), give hovered controls a visible outline under forced colours, keep colour swatches showing their colours, and add automated checks for forced colours and hover states. | In forced-colours emulation the current navigation link differs from the others and has an outline, hovered unselected controls get a solid outline, selected and unselected swatches keep their own colour, axe 0 violations; light and dark hover changes a secondary button's background and restores it at rest; the new spec fails without the CSS change; npm run check and the full e2e pass. | RF-309 |
 
 ## Execution rules
 

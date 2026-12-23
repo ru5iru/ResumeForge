@@ -3419,5 +3419,16 @@
     "deliverable": "Limit the CI push trigger to main so a task branch with an open pull request runs the pipeline once (pull_request) instead of twice (push and pull_request). pull_request, workflow_dispatch and the main-only deploy are unchanged; document it in docs/GIT_WORKFLOW.md.",
     "acceptance": "ci.yml parses; push runs only on main; pull_request still runs every job on the PR head; deploy conditions unchanged; the first PR after this merges shows one set of checks, not two; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-310",
+    "phase": "31 · Forced colours and hover",
+    "title": "Forced-colours and hover-state pass",
+    "dependsOn": [
+      "RF-309"
+    ],
+    "deliverable": "Make the current page visible in the top navigation under forced colours (aria-current page), give hovered controls a visible outline under forced colours, keep colour swatches showing their colours, and add automated checks for forced colours and hover states.",
+    "acceptance": "In forced-colours emulation the current navigation link differs from the others and has an outline, hovered unselected controls get a solid outline, selected and unselected swatches keep their own colour, axe 0 violations; light and dark hover changes a secondary button's background and restores it at rest; the new spec fails without the CSS change; npm run check and the full e2e pass.",
+    "status": "DONE"
   }
 ]
