@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { AppUpdateBanner, useAppUpdate } from '../components/offline';
 import { BlockedStorageNotice } from '../components/storage';
 import { Button, cn, Dialog, FolioMarkIcon } from '../components/ui';
 import { isBrowserStorageAvailable } from '../modules/storage';
@@ -21,6 +20,12 @@ import {
   registerBlockedNavigationListener,
 } from './unsavedNavigationGuard';
 import { useUnsavedInputMessage } from '../components/editor/unsavedInput';
+import { OptionalRegion } from './OptionalRegion';
+
+// The update banner subscribes to the offline module, which loads after first paint (RF-308).
+const AppUpdateRegion = lazy(() =>
+  import('../components/offline/AppUpdateRegion').then((m) => ({ default: m.AppUpdateRegion })),
+);
 
 const NAV_ITEMS = [
   { to: APP_ROUTES.dashboard, label: 'Dashboard', end: true },
@@ -33,7 +38,6 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const appUpdate = useAppUpdate();
   const [theme, setTheme] = useState<ThemePreference>(() => loadStoredThemePreference());
   const storageBlocked = !isBrowserStorageAvailable();
   const location = useLocation();
@@ -206,11 +210,9 @@ export function AppLayout() {
         Skip to main content
       </a>
 
-      <AppUpdateBanner
-        snapshot={appUpdate.snapshot}
-        onApply={appUpdate.apply}
-        onDismiss={appUpdate.dismiss}
-      />
+      <OptionalRegion>
+        <AppUpdateRegion />
+      </OptionalRegion>
 
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex min-h-13 w-full max-w-[1440px] min-[1800px]:max-w-[2240px] min-[1800px]:px-10 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5 sm:px-6">

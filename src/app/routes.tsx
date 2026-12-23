@@ -8,7 +8,6 @@ import { Link, Route, Routes, useNavigate } from 'react-router';
 import { DeleteResumeDialog } from '../components/dashboard/DeleteResumeDialog';
 import { RenameResumeDialog } from '../components/dashboard/RenameResumeDialog';
 import { ResumeList } from '../components/dashboard/ResumeList';
-import { OfflineReadinessIndicator, useOfflineReadiness } from '../components/offline';
 import { Button } from '../components/ui';
 import { formatLocalTimestamp, type ResumeDocument } from '../modules/core';
 import {
@@ -28,9 +27,16 @@ import { LazyPage } from './LazyPage';
 import { clearLastOpenedResumeId } from './lastOpenedResume';
 import { APP_ROUTES } from './routePaths';
 import { usePageTitle } from './usePageTitle';
+import { OptionalRegion } from './OptionalRegion';
 
 // Heavy pages load on demand so the first screen stays small (RF-213). All chunks are
 // precached by the service worker, so they still open offline.
+// Offline status UI loads after first paint; service worker registration stays eager (RF-308).
+const OfflineReadinessRegion = lazy(() =>
+  import('../components/offline/OfflineReadinessRegion').then((m) => ({
+    default: m.OfflineReadinessRegion,
+  })),
+);
 const CreatePage = lazy(() =>
   import('./pages/CreatePage').then((m) => ({ default: m.CreatePage })),
 );
@@ -71,7 +77,6 @@ function DashboardPage() {
     loadBackupReminderDismissedAt(),
   );
   const [persistedStorage, setPersistedStorage] = useState<boolean | null>(null);
-  const { snapshot: offlineSnapshot, retrySetup } = useOfflineReadiness();
   const storageBlocked = !isBrowserStorageAvailable();
 
   const loadResumes = useCallback(async () => {
@@ -370,7 +375,9 @@ function DashboardPage() {
             </Link>
           </section>
 
-          <OfflineReadinessIndicator snapshot={offlineSnapshot} onRetrySetup={retrySetup} />
+          <OptionalRegion>
+            <OfflineReadinessRegion />
+          </OptionalRegion>
         </div>
       ) : null}
       <RenameResumeDialog

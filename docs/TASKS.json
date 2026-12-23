@@ -3397,5 +3397,16 @@
     "deliverable": "Add optional layout.colors (page background, body text, heading) with curated ATS-safe palettes plus custom hex, applied to the generated LaTeX of all seven templates. Saving is blocked when text and background contrast is below WCAG AA 4.5:1. Design: ADR-0010.",
     "acceptance": "Documents without colours render byte-identical LaTeX; invalid hex and low-contrast pairs are rejected at the schema and in the form; colours persist through backup, restore, versions and duplicate; real compile of every template with a dark background; axe 0 violations; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-308",
+    "phase": "29 · Entry bundle headroom",
+    "title": "Move offline readiness and update banner out of the entry chunk",
+    "dependsOn": [
+      "RF-307"
+    ],
+    "deliverable": "Load the offline module, update banner and dashboard offline indicator through dynamic imports after first paint, keeping service worker registration at window load, to recover entry-bundle headroom (budget 563,200 B). No behaviour change.",
+    "acceptance": "Entry headroom increases by at least 8,000 B (node tools/bundle-report.mjs --headroom-only); service worker registration, offline setup and the update banner behave as before (existing unit and e2e tests pass; the one offline QA spec gains an online warm-up of the lazily loaded indicator); axe 0 violations; npm run check passes.",
+    "status": "DONE"
   }
 ]

@@ -49,6 +49,9 @@ test('RF-170 QA Round 5: Full offline edit, local PDF compile, and .tex export w
   context,
 }) => {
   test.setTimeout(120_000);
+  // Load the dashboard's lazily loaded offline indicator while online, as the PWA shell cache would.
+  await page.goto('/#/');
+  await expect(page.locator('[data-slot="offline-readiness-indicator"]')).toBeVisible();
   await page.goto('/#/create');
   await page.locator('#create-resume-title').fill('Offline QA Resume');
   await page.getByRole('button', { name: 'Create blank resume' }).click();
