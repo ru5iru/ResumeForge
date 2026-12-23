@@ -28,7 +28,7 @@ Rules:
 
 ## Audit findings (2026-12-19, after RF-263)
 
-Entry script: 561,665 B of 563,200 B, headroom 1,535 B, so the status is `low`. (RF-262 and RF-263 together cost 96 B; the earlier figure was 561,569 B.) Of the 1,538,093 B of module source in the entry, almost all is libraries:
+Entry script (audit at RF-264; after RF-308 it is 543,027 B, headroom 20,173 B): 561,665 B of 563,200 B, headroom 1,535 B, so the status is `low`. (RF-262 and RF-263 together cost 96 B; the earlier figure was 561,569 B.) Of the 1,538,093 B of module source in the entry, almost all is libraries:
 
 | Group | Rendered | Notes |
 |---|---|---|
@@ -46,7 +46,7 @@ Estimates are rendered bytes multiplied by 0.365. They are estimates until a cha
 
 | # | Candidate | Rendered | Estimated entry saving | Effort and risk |
 |---|---|---|---|---|
-| 1 | Offline readiness, update banner and compiler asset loader (`src/modules/offline/`, `src/components/offline/`, `src/modules/compiler/assetLoader.ts`) | 34,056 B | about 12,400 B | Load after first paint from `AppLayout`. Keep service worker registration eager. Must keep the offline e2e specs green. |
+| 1 | Offline readiness, update banner and compiler asset loader (`src/modules/offline/`, `src/components/offline/`, `src/modules/compiler/assetLoader.ts`) | 34,056 B | about 12,400 B | **Done in RF-308** (about 19,000 B recovered; entry headroom 20,173 B). The offline module loads by dynamic import at window load, the update banner and dashboard indicator are lazy `OptionalRegion`s, and a failed chunk hides the widget instead of showing the error screen. About 577 B of residue remains. |
 | 2 | Dashboard dialogs, create form, single-resume backup action, backup envelope, quota recovery and blocked-storage notice | 18,367 B | about 6,700 B | They only run on a click. Wrap in `React.lazy`; check focus return and the `RF-254` Undo behaviour. |
 | 3 | Version and custom-source repositories (`versionRepository.ts`, `sourceOverrideRepository.ts`) | 12,939 B | about 4,700 B | Also reached by `singleResumeBackupAction.ts`, so only after candidate 2; then import them directly instead of through the `modules/storage` barrel. |
 | 4 | zod JSON-schema converter (`to-json-schema.js`, `json-schema-processors.js`, `json-schema-generator.js`) | 47,320 B | about 17,300 B | Not a lazy load: every zod 4 classic schema carries `toJSONSchema()`, so only a move to `zod/mini` removes it. Large change to 14 files; owner decision. |

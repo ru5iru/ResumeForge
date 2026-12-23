@@ -50,6 +50,7 @@ test.describe('RF-304: custom spacing', () => {
       .locator('[data-slot="formatting-settings-form"]')
       .getByRole('button', { name: 'Save formatting' })
       .click();
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
     await page.reload();
     await page.getByRole('tab', { name: 'Design' }).click();
     await expect(page.locator('[data-slot="spacing-customizer"]')).toContainText('preset: normal');
