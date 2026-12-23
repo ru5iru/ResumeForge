@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**308 atomic tasks · 30 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**309 atomic tasks · 31 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -40,6 +40,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 27 · Page-fit feedback | RF-306–RF-306 | 1 |
 | 28 · Resume colours | RF-307–RF-307 | 1 |
 | 29 · Entry bundle headroom | RF-308–RF-308 | 1 |
+| 30 · CI hygiene | RF-309–RF-309 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -616,6 +617,14 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-308 — Move offline readiness and update banner out of the entry chunk | Load the offline module, update banner and dashboard offline indicator through dynamic imports after first paint, keeping service worker registration at window load, to recover entry-bundle headroom (budget 563,200 B). No behaviour change. | Entry headroom increases by at least 8,000 B (node tools/bundle-report.mjs --headroom-only); service worker registration, offline setup and the update banner behave as before (existing unit and e2e tests pass; the one offline QA spec gains an online warm-up of the lazily loaded indicator); axe 0 violations; npm run check passes. | RF-307 |
+
+## 30 · CI hygiene
+
+**Exit gate:** Run CI once per change instead of on both push and pull request.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-309 — Run CI once per change instead of on both push and pull request | Limit the CI push trigger to main so a task branch with an open pull request runs the pipeline once (pull_request) instead of twice (push and pull_request). pull_request, workflow_dispatch and the main-only deploy are unchanged; document it in docs/GIT_WORKFLOW.md. | ci.yml parses; push runs only on main; pull_request still runs every job on the PR head; deploy conditions unchanged; the first PR after this merges shows one set of checks, not two; npm run check passes. | RF-308 |
 
 ## Execution rules
 

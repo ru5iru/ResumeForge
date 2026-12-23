@@ -3408,5 +3408,16 @@
     "deliverable": "Load the offline module, update banner and dashboard offline indicator through dynamic imports after first paint, keeping service worker registration at window load, to recover entry-bundle headroom (budget 563,200 B). No behaviour change.",
     "acceptance": "Entry headroom increases by at least 8,000 B (node tools/bundle-report.mjs --headroom-only); service worker registration, offline setup and the update banner behave as before (existing unit and e2e tests pass; the one offline QA spec gains an online warm-up of the lazily loaded indicator); axe 0 violations; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-309",
+    "phase": "30 · CI hygiene",
+    "title": "Run CI once per change instead of on both push and pull request",
+    "dependsOn": [
+      "RF-308"
+    ],
+    "deliverable": "Limit the CI push trigger to main so a task branch with an open pull request runs the pipeline once (pull_request) instead of twice (push and pull_request). pull_request, workflow_dispatch and the main-only deploy are unchanged; document it in docs/GIT_WORKFLOW.md.",
+    "acceptance": "ci.yml parses; push runs only on main; pull_request still runs every job on the PR head; deploy conditions unchanged; the first PR after this merges shows one set of checks, not two; npm run check passes.",
+    "status": "DONE"
   }
 ]
