@@ -83,6 +83,7 @@ export function EditorAutosaveBar({
             aria-live="polite"
             aria-atomic="true"
             data-save-status={shownStatus}
+            title={lastSavedAt ? `Updated ${formatTimestamp(lastSavedAt)}` : undefined}
             className="inline-flex shrink-0 items-center gap-1.5 font-medium text-text"
           >
             <span
@@ -105,7 +106,8 @@ export function EditorAutosaveBar({
                 : ''}
           </span>
           {lastSavedAt ? (
-            <span className="rf-folio hidden sm:inline">
+            // Below 1800 px the timestamp moves into the status tooltip so the header stays on one row.
+            <span data-slot="autosave-updated" className="rf-folio hidden min-[1800px]:inline">
               Updated {formatTimestamp(lastSavedAt)}
             </span>
           ) : null}

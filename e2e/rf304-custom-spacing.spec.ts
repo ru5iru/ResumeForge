@@ -25,6 +25,7 @@ test.describe('RF-304: custom spacing', () => {
     await customizer.getByRole('spinbutton', { name: 'Line height' }).fill('1.2');
     await expect(customizer).toContainText('2 custom');
     await formatting.getByRole('button', { name: 'Save formatting' }).click();
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
 
     await page.reload();
     await page.getByRole('tab', { name: 'Design' }).click();

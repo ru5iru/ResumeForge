@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**310 atomic tasks · 32 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**311 atomic tasks · 33 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -42,6 +42,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 29 · Entry bundle headroom | RF-308–RF-308 | 1 |
 | 30 · CI hygiene | RF-309–RF-309 | 1 |
 | 31 · Forced colours and hover | RF-310–RF-310 | 1 |
+| 32 · Editor header row | RF-311–RF-311 | 1 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -634,6 +635,14 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-310 — Forced-colours and hover-state pass | Make the current page visible in the top navigation under forced colours (aria-current page), give hovered controls a visible outline under forced colours, keep colour swatches showing their colours, and add automated checks for forced colours and hover states. | In forced-colours emulation the current navigation link differs from the others and has an outline, hovered unselected controls get a solid outline, selected and unselected swatches keep their own colour, axe 0 violations; light and dark hover changes a secondary button's background and restores it at rest; the new spec fails without the CSS change; npm run check and the full e2e pass. | RF-309 |
+
+## 32 · Editor header row
+
+**Exit gate:** Keep the editor header on one row on common desktop widths.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-311 — Keep the editor header on one row on common desktop widths | At 1366 to 1799 px and above 1800 px the editor header (title, save status, getting-started checklist, actions) fits on one row: below 1800 px the 'Updated <time>' text moves into the save status tooltip, at 1800 px and above it is shown inline. | Header bar height is under 60 px at 1366, 1440, 1600, 1799, 1920 and 2560 px with the sample resume; the timestamp is visible at 1800 px and above and in the status title below; the full e2e and npm run check pass. | RF-310 |
 
 ## Execution rules
 

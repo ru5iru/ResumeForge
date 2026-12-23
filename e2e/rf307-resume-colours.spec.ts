@@ -26,7 +26,7 @@ test.describe('RF-307: page colours', () => {
     await expect(customizer).toContainText('2 custom');
     await expect(customizer.locator('[data-slot="color-contrast"]')).toContainText('passes AA');
     await formatting.getByRole('button', { name: 'Save formatting' }).click();
-    await expect(formatting.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
 
     await page.reload();
     await page.getByRole('tab', { name: 'Design' }).click();
@@ -47,6 +47,7 @@ test.describe('RF-307: page colours', () => {
       .locator('[data-slot="formatting-settings-form"]')
       .getByRole('button', { name: 'Save formatting' })
       .click();
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
     await page.reload();
     await page.getByRole('tab', { name: 'Design' }).click();
     await expect(page.locator('[data-slot="color-customizer"]')).toContainText(
@@ -100,6 +101,8 @@ test.describe('RF-307: page colours', () => {
 
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
+      // Colour transitions (rf-interactive) must finish, or axe samples mid-fade colours.
+      await page.waitForTimeout(600);
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
     }
