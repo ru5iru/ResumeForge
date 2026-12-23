@@ -97,6 +97,7 @@ export async function resolveConflictByDuplicate(
     sectionOrder: cloned.sectionOrder.map(remapSectionKey),
     hiddenSections: cloned.hiddenSections.map(remapSectionKey),
     layout: { ...cloned.layout },
+    ...(cloned.photo ? { photo: { ...cloned.photo } } : {}),
   });
 
   if (created.ok) {

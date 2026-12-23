@@ -15,6 +15,7 @@ test.describe('RF-290: Date style option (Mon YYYY / MM/YYYY)', () => {
     await expect(dateStyleSelect).toHaveValue('mon-yyyy');
     await dateStyleSelect.selectOption('mm-yyyy');
     await page.getByRole('button', { name: 'Save formatting' }).click();
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
 
     // Reload and confirm persistence
     await page.reload();

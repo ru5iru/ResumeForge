@@ -12,6 +12,7 @@ import {
   publicationsSectionSchema,
   toCustomSectionKey,
 } from './optionalSections';
+import { resumePhotoSchema } from './photo';
 import { projectsSectionSchema } from './projects';
 import { skillsSectionSchema } from './skills';
 import { volunteerSectionSchema } from './volunteer';
@@ -87,6 +88,7 @@ export const resumeDocumentBaseSchema = z
     sectionOrder: z.array(sectionKeySchema),
     hiddenSections: z.array(sectionKeySchema).default([]),
     layout: layoutSettingsSchema,
+    photo: resumePhotoSchema.optional(),
     variantOf: entityIdSchema.optional(),
     variantLabel: z
       .string()
