@@ -3430,5 +3430,16 @@
     "deliverable": "Make the current page visible in the top navigation under forced colours (aria-current page), give hovered controls a visible outline under forced colours, keep colour swatches showing their colours, and add automated checks for forced colours and hover states.",
     "acceptance": "In forced-colours emulation the current navigation link differs from the others and has an outline, hovered unselected controls get a solid outline, selected and unselected swatches keep their own colour, axe 0 violations; light and dark hover changes a secondary button's background and restores it at rest; the new spec fails without the CSS change; npm run check and the full e2e pass.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-311",
+    "phase": "32 · Editor header row",
+    "title": "Keep the editor header on one row on common desktop widths",
+    "dependsOn": [
+      "RF-310"
+    ],
+    "deliverable": "At 1366 to 1799 px and above 1800 px the editor header (title, save status, getting-started checklist, actions) fits on one row: below 1800 px the 'Updated <time>' text moves into the save status tooltip, at 1800 px and above it is shown inline.",
+    "acceptance": "Header bar height is under 60 px at 1366, 1440, 1600, 1799, 1920 and 2560 px with the sample resume; the timestamp is visible at 1800 px and above and in the status title below; the full e2e and npm run check pass.",
+    "status": "DONE"
   }
 ]
