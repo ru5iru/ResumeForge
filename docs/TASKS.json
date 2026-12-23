@@ -3451,7 +3451,7 @@
     ],
     "deliverable": "Compile a JPEG headshot through the bundled BusyTeX with graphicx in a real browser, measure size and time, and write ADR-0011 (photo schema, processing, storage inside the resume, ATS note).",
     "acceptance": "A real-browser compile with an embedded JPEG produces a PDF that contains the image; spike results and limits (max pixels, bytes, time) are recorded; ADR-0011 is Accepted; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-313",
