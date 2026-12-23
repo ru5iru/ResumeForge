@@ -178,6 +178,7 @@ dialog p {
    item is selected. Selected items use the system Highlight pair so the state stays visible. */
 @media (forced-colors: active) {
   [aria-current='step'],
+  [aria-current='page'],
   [aria-selected='true'],
   [aria-pressed='true'] {
     forced-color-adjust: none;
@@ -185,5 +186,25 @@ dialog p {
     color: HighlightText;
     outline: 2px solid ButtonText;
     outline-offset: -2px;
+  }
+
+  /* Hover colours are dropped too, so hovered controls get a Highlight outline (RF-310). Selected
+     items keep their own outline, and keyboard focus keeps the focus ring. */
+  :where(a, button, summary, [role='tab'], select, label:has(input)):hover:not(
+      :disabled,
+      [aria-disabled='true'],
+      :focus-visible,
+      [aria-current='step'],
+      [aria-current='page'],
+      [aria-selected='true'],
+      [aria-pressed='true']
+    ) {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  /* Colour swatches are the one place where the colour itself is the content. */
+  [data-slot='color-customizer'] button[data-swatch] {
+    forced-color-adjust: none;
   }
 }

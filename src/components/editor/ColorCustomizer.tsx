@@ -95,6 +95,7 @@ export function ColorCustomizer({
                       <button
                         key={swatch.hex}
                         type="button"
+                        data-swatch=""
                         disabled={disabled}
                         aria-pressed={selected}
                         title={`${swatch.name} ${swatch.hex}`}
