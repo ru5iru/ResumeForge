@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**311 atomic tasks · 33 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
+**321 atomic tasks · 36 phases.** Each task is one PR-sized change or a focused spike. See `TASKS.json` for current status; the starter is not evidence of completion.
 
 Execute in order. Each task explicitly depends on the prior task to keep a single active change. A dependency may be relaxed only via documented ADR and updated plan. Phase gates require evidence; do not merge downstream work if a gate fails. Optional native packaging is excluded from MVP.
 
@@ -43,6 +43,9 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 30 · CI hygiene | RF-309–RF-309 | 1 |
 | 31 · Forced colours and hover | RF-310–RF-310 | 1 |
 | 32 · Editor header row | RF-311–RF-311 | 1 |
+| 33 · Photo foundation | RF-312–RF-315 | 4 |
+| 34 · New templates | RF-316–RF-319 | 4 |
+| 35 · Carry-over improvements | RF-320–RF-321 | 2 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -643,6 +646,37 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | ID / task | Deliverable | Acceptance / verification | Depends on |
 |---|---|---|---|
 | RF-311 — Keep the editor header on one row on common desktop widths | At 1366 to 1799 px and above 1800 px the editor header (title, save status, getting-started checklist, actions) fits on one row: below 1800 px the 'Updated <time>' text moves into the save status tooltip, at 1800 px and above it is shown inline. | Header bar height is under 60 px at 1366, 1440, 1600, 1799, 1920 and 2560 px with the sample resume; the timestamp is visible at 1800 px and above and in the status title below; the full e2e and npm run check pass. | RF-310 |
+
+## 33 · Photo foundation
+
+**Exit gate:** every task below is DONE with a passing evidence record.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-312 — Prove headshot images compile and record ADR-0011 | Compile a JPEG headshot through the bundled BusyTeX with graphicx in a real browser, measure size and time, and write ADR-0011 (photo schema, processing, storage inside the resume, ATS note). | A real-browser compile with an embedded JPEG produces a PDF that contains the image; spike results and limits (max pixels, bytes, time) are recorded; ADR-0011 is Accepted; npm run check passes. | RF-311 |
+| RF-313 — Photo data model and in-browser image processing | Add an optional photo to the resume document (JPEG bytes, dimensions, alt text) with strict schema limits, a pure crop, resize and metadata-stripping pipeline (about 400 px square JPEG), and persistence through backup, restore, duplicate, variants and version history. | Schema rejects wrong types and oversize photos; a processed output carries no EXIF; documents without a photo are byte-identical; backup round trip keeps the photo; unit tests cover each rule; npm run check passes. | RF-312 |
+| RF-314 — Photo upload, crop and remove UI with ATS note | Add a headshot control (choose file, square crop, preview, remove, alt text) to the editor, off by default, with a short ATS and bias note while a photo is set and a note on templates that ignore photos. | Keyboard and screen-reader operable; axe 0 violations light and dark; no overflow at 390 px; photo never leaves the device; wrong file types and huge files get clear errors; e2e covers add, crop, remove and persistence. | RF-313 |
+| RF-315 — Pass the photo to the compiler as a binary asset | Extend the render result and compile request so templates can declare binary assets (photo.jpg) written next to main.tex, with size limits and cancellation unchanged. | Compile request carries assets; source-size and asset-size limits enforced; documents without a photo render identical LaTeX and compile as before; adapter and protocol tests updated; npm run check passes. | RF-313 |
+
+## 34 · New templates
+
+**Exit gate:** every task below is DONE with a passing evidence record.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-316 — Photo header CV template | Add a single-column CV template with a round or square headshot beside the name, registered with a pinned template version, preview image and gallery entry. | Renders and compiles with and without a photo on real BusyTeX; golden hashes and the template matrix cover it; ATS text extraction order is correct; axe clean in the gallery; npm run check passes. | RF-314, RF-315 |
+| RF-317 — Photo sidebar CV template | Add a two-column CV template with a sidebar for the headshot, contact details and skills and a main column for experience and education. | Compiles on real BusyTeX with and without a photo; reading order in extracted text is sidebar after main or documented; page-break behaviour checked on a long resume; golden hashes and matrix updated; npm run check passes. | RF-316 |
+| RF-318 — Europass-style CV template | Add a structured CV template with a labelled left column and a photo, in the style common in the EU and Asia. | Compiles with and without a photo; all supported sections render; golden hashes and matrix updated; npm run check passes. | RF-317 |
+| RF-319 — Two photo-less templates (Executive and Creative) | Add an Executive layout (serif, restrained rules) and a Creative layout (strong accent band, no photo) for variety without ATS risk. | Both compile on real BusyTeX; accent and the RF-307 colours work on both; golden hashes and matrix updated; npm run check passes. | RF-318 |
+
+## 35 · Carry-over improvements
+
+**Exit gate:** every task below is DONE with a passing evidence record.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-320 — Templates page: explicit target resume | Remove the default of the last-opened resume under Apply template to, so a template cannot be applied to the wrong resume by accident. | The control starts with no resume selected when more than one exists and Apply stays disabled until one is chosen; single-resume users are unaffected; e2e covers both; npm run check passes. | RF-311 |
+| RF-321 — Section-level spacing and heading-to-content gap | Per-section spacing overrides and a heading gap setting, building on RF-304 global overrides, with its own ADR (schema change). | ADR accepted; strict schema extension with bounds; documents without the field render byte-identical LaTeX across all templates; form, persistence and compile tests; npm run check passes. | RF-311 |
 
 ## Execution rules
 
