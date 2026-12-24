@@ -3473,7 +3473,7 @@
     ],
     "deliverable": "Add a headshot control (choose file, square crop, preview, remove, alt text) to the editor, off by default, with a short ATS and bias note while a photo is set and a note on templates that ignore photos.",
     "acceptance": "Keyboard and screen-reader operable; axe 0 violations light and dark; no overflow at 390 px; photo never leaves the device; wrong file types and huge files get clear errors; e2e covers add, crop, remove and persistence.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-315",

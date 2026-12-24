@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
   createSingleFlightResumeCreator,
@@ -95,6 +95,11 @@ import {
 import { APP_ROUTES } from '../routePaths';
 import { registerUnsavedNavigationGuard } from '../unsavedNavigationGuard';
 import { usePageTitle } from '../usePageTitle';
+import { OptionalRegion } from '../OptionalRegion';
+
+const PhotoPanel = lazy(() =>
+  import('../../components/editor/PhotoPanel').then((module) => ({ default: module.PhotoPanel })),
+);
 
 type SavedRemoval = { readonly documentId: string; readonly label: string } & (
   | { readonly kind: 'role'; readonly entry: ExperienceEntry; readonly index: number }
@@ -1351,17 +1356,41 @@ export function EditorPage() {
         }
         formArea={
           document && activeSection === 'contact' ? (
-            <ContactForm
-              key={`${document.id}:${sessionToken}`}
-              initialContact={document.contact}
-              saving={saving}
-              statusMessage={getScopedStatus('contact')}
-              errorMessage={errorMessage}
-              onSaveContact={(contact) => void handleSaveContact(contact)}
-              onDraftChange={(contact) => scheduleAutosave({ contact })}
-              onClearStatus={clearPanelStatus}
-              onInvalidDraft={handleInvalidDraft}
-            />
+            <>
+              <OptionalRegion>
+                <PhotoPanel
+                  key={`${document.id}:${sessionToken}:photo`}
+                  photo={document.photo}
+                  shape={document.layout.photoShape ?? 'circle'}
+                  saving={saving}
+                  onSavePhoto={(photo) =>
+                    void persistPatch(
+                      { photo },
+                      photo ? 'Saved headshot' : 'Removed headshot',
+                      'contact',
+                    )
+                  }
+                  onShapeChange={(photoShape) =>
+                    void persistPatch(
+                      { layout: { ...document.layout, photoShape } },
+                      'Saved headshot shape',
+                      'contact',
+                    )
+                  }
+                />
+              </OptionalRegion>
+              <ContactForm
+                key={`${document.id}:${sessionToken}`}
+                initialContact={document.contact}
+                saving={saving}
+                statusMessage={getScopedStatus('contact')}
+                errorMessage={errorMessage}
+                onSaveContact={(contact) => void handleSaveContact(contact)}
+                onDraftChange={(contact) => scheduleAutosave({ contact })}
+                onClearStatus={clearPanelStatus}
+                onInvalidDraft={handleInvalidDraft}
+              />
+            </>
           ) : document && activeSection === 'summary' ? (
             <SummaryForm
               key={`${document.id}:${sessionToken}`}
