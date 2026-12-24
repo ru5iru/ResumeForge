@@ -1,3 +1,4 @@
+import type { CompileAsset } from './compileAssets';
 import { hasValidPdfHeader, isApprovedLocalAssetUrl } from './busytexAdapter';
 
 export const COMPILER_PROTOCOL_VERSION = 1 as const;
@@ -15,6 +16,7 @@ export interface WorkerCompileRequest {
   readonly protocolVersion: typeof COMPILER_PROTOCOL_VERSION;
   readonly jobId: string;
   readonly source: string;
+  readonly assets?: readonly CompileAsset[];
   readonly timeoutMs: number;
 }
 

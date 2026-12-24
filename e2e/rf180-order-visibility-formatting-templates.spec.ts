@@ -80,6 +80,7 @@ test.describe('RF-180: Section Order, Visibility, Formatting Settings, and Templ
     await formatting.getByLabel('Page size').selectOption('Letter');
     await formatting.getByRole('button', { name: 'Save formatting' }).click();
     await expect(formatting.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByText('Saved formatting settings')).toBeVisible();
 
     await page.reload();
     await expect(

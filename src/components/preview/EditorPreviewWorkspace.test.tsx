@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { hasValidPdfHeader } from '../../modules/compiler';
-import { createEmptyResumeDocument, type Sha256Hex } from '../../modules/core';
+import { bytesToBase64, createEmptyResumeDocument, type Sha256Hex } from '../../modules/core';
 import {
   compileResumeWithBusyTex,
   resetBusyTexWorker,
@@ -97,6 +97,48 @@ describe('busytexBrowserCompiler (RF-199)', () => {
     if (!outcome.ok) return;
     expect(hasValidPdfHeader(outcome.artifact.pdf)).toBe(true);
     expect(progressMessages.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('posts only main.tex without a photo, and photo.jpg beside it when the source includes it (RF-315)', async () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const base = createEmptyResumeDocument('Photo Compile');
+    const doc = {
+      ...base,
+      photo: { jpegBase64: bytesToBase64(jpeg), widthPx: 400, heightPx: 400 },
+    };
+    const target = {
+      resumeId: doc.id,
+      revision: doc.revision,
+      sourceHash: SAMPLE_HASH,
+      templateId: doc.layout.templateId,
+      templateVersion: '1.0.0',
+    };
+    const withImage =
+      '\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\n\\includegraphics{photo.jpg}\n\\end{document}';
+    const without = '\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}';
+
+    for (const [source, expected] of [
+      [withImage, ['main.tex', 'photo.jpg']],
+      [without, ['main.tex']],
+    ] as const) {
+      resetBusyTexWorker();
+      const posted: Array<Record<string, unknown>> = [];
+      const mock = createMockWorker({ pdfBytes: createMinimalSamplePdfBytes('x'), log: 'ok' });
+      const originalPost = mock.worker.postMessage.bind(mock.worker);
+      mock.worker.postMessage = (message: unknown) => {
+        posted.push(message as Record<string, unknown>);
+        originalPost(message);
+      };
+      const outcome = await compileResumeWithBusyTex(
+        { document: doc, target, source, mode: 'generated' },
+        undefined,
+        { workerFactory: () => mock.worker },
+      );
+      expect(outcome.ok).toBe(true);
+      const compile = posted.find((message) => message.cmd === 'compile');
+      const files = compile?.files as Array<{ path: string }>;
+      expect(files.map((file) => file.path)).toEqual(expected);
+    }
   });
 
   it('surfaces real pdflatex line diagnostics when compilation fails', async () => {

@@ -1,6 +1,7 @@
 import { nowUtcTimestamp } from '../core';
 import type { TemplateId } from '../core';
 import { computeSha256Hex } from './assetLoader';
+import type { CompileAsset } from './compileAssets';
 import type { CompileResult } from './contract';
 import type { CompilerWorkerLifecycle } from './workerLifecycle';
 
@@ -23,6 +24,7 @@ export interface CoordinatedCompileRequest {
   readonly resumeId: string;
   readonly revision: number;
   readonly source: string;
+  readonly assets?: readonly CompileAsset[];
   readonly templateId: TemplateId;
   readonly templateVersion: string;
   readonly timeoutMs?: number;
@@ -55,6 +57,26 @@ export interface LatestJobCoordinator {
 }
 
 const DEFAULT_COMPILE_TIMEOUT_MS = 15_000;
+
+/** Source bytes alone when there are no assets (unchanged keys); source plus asset bytes otherwise. */
+function hashInput(source: string, assets: readonly CompileAsset[] | undefined): Uint8Array {
+  const sourceBytes = new TextEncoder().encode(source);
+  if (!assets || assets.length === 0) {
+    return sourceBytes;
+  }
+  const parts: Uint8Array[] = [sourceBytes];
+  for (const asset of assets) {
+    parts.push(new TextEncoder().encode(`\n%asset:${asset.path}:${asset.contents.byteLength}\n`));
+    parts.push(asset.contents);
+  }
+  const out = new Uint8Array(parts.reduce((n, part) => n + part.byteLength, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.byteLength;
+  }
+  return out;
+}
 
 function keysMatch(a: CompileTargetKey | null, b: CompileTargetKey | null): boolean {
   if (!a || !b) {
@@ -98,7 +120,7 @@ export function createLatestJobCoordinator(
       lifecycle.cancelJob(previousJobId);
     }
 
-    const sourceHash = await computeSha256Hex(new TextEncoder().encode(request.source));
+    const sourceHash = await computeSha256Hex(hashInput(request.source, request.assets));
     const target: CompileTargetKey = {
       resumeId: request.resumeId,
       revision: request.revision,
@@ -127,6 +149,7 @@ export function createLatestJobCoordinator(
     const result = await lifecycle.scheduleCompile({
       jobId,
       source: request.source,
+      ...(request.assets && request.assets.length > 0 ? { assets: request.assets } : {}),
       timeoutMs: request.timeoutMs ?? DEFAULT_COMPILE_TIMEOUT_MS,
     });
 

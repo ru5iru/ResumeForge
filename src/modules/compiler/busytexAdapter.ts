@@ -1,3 +1,4 @@
+import { buildWorkerFiles, validateCompileAssets } from './compileAssets';
 import type { CompileRequest, CompileResult, CompilerPort } from './contract';
 import {
   clearSessionVerifiedManifestHashes,
@@ -243,6 +244,16 @@ export function createBusyTexCompilerAdapter(options: BusyTexAdapterOptions = {}
       };
     }
 
+    const assetError = validateCompileAssets(request.assets);
+    if (assetError) {
+      return {
+        jobId: request.jobId,
+        status: 'error',
+        code: assetError.code,
+        log: assetError.message,
+      };
+    }
+
     const timeoutMs = Math.max(100, request.timeoutMs);
     const currentWorker = worker;
 
@@ -333,7 +344,7 @@ export function createBusyTexCompilerAdapter(options: BusyTexAdapterOptions = {}
 
       currentWorker.postMessage({
         cmd: 'compile',
-        files: [{ path: 'main.tex', contents: request.source }],
+        files: buildWorkerFiles(request.source, request.assets),
         main_tex_path: 'main.tex',
       });
     });
