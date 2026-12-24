@@ -1,7 +1,11 @@
+import type { CompileAsset } from './compileAssets';
+
 /** Proposed provider boundary. No compiler implementation is bundled. */
 export interface CompileRequest {
   readonly jobId: string;
   readonly source: string;
+  /** Binary files written next to main.tex (only the headshot, see compileAssets.ts). */
+  readonly assets?: readonly CompileAsset[];
   readonly timeoutMs: number;
 }
 export type CompileResult =

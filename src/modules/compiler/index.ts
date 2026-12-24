@@ -13,6 +13,16 @@ export type {
   CompilerAssetEntry,
   CompilerAssetManifest,
 } from './assetLoader';
+export {
+  MAX_COMPILE_ASSETS,
+  MAX_COMPILE_ASSET_BYTES,
+  PHOTO_ASSET_PATH,
+  buildCompileAssets,
+  buildWorkerFiles,
+  sourceReferencesPhoto,
+  validateCompileAssets,
+} from './compileAssets';
+export type { CompileAsset, CompileAssetError, CompileAssetErrorCode } from './compileAssets';
 export type { CompileRequest, CompileResult, CompilerPort } from './contract';
 export { createLatestJobCoordinator } from './latestJobCoordinator';
 export type {

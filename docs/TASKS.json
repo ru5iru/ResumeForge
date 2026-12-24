@@ -3484,7 +3484,7 @@
     ],
     "deliverable": "Extend the render result and compile request so templates can declare binary assets (photo.jpg) written next to main.tex, with size limits and cancellation unchanged.",
     "acceptance": "Compile request carries assets; source-size and asset-size limits enforced; documents without a photo render identical LaTeX and compile as before; adapter and protocol tests updated; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-316",

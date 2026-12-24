@@ -1,5 +1,8 @@
 import {
+  buildCompileAssets,
+  buildWorkerFiles,
   hasValidPdfHeader,
+  validateCompileAssets,
   parseCompilerLog,
   type CompiledPreviewArtifact,
   type CompilerDiagnostic,
@@ -256,6 +259,24 @@ export async function compileResumeWithBusyTex(
     };
   }
 
+  const assets = buildCompileAssets(input.document.photo, input.source);
+  const assetError = validateCompileAssets(assets);
+  if (assetError) {
+    return {
+      ok: false,
+      errorMessage: assetError.message,
+      diagnostics: [
+        {
+          id: `busytex-${assetError.code.toLowerCase()}`,
+          severity: 'error',
+          line: null,
+          message: assetError.message,
+          rawExcerpt: assetError.code,
+        },
+      ],
+    };
+  }
+
   const workerFactory = options.workerFactory ?? createDefaultWorker;
   const initTimeoutMs = options.initTimeoutMs ?? DEFAULT_INIT_TIMEOUT_MS;
   const compileTimeoutMs = options.compileTimeoutMs ?? DEFAULT_COMPILE_TIMEOUT_MS;
@@ -431,7 +452,7 @@ export async function compileResumeWithBusyTex(
 
     worker.postMessage({
       cmd: 'compile',
-      files: [{ path: 'main.tex', contents: input.source }],
+      files: buildWorkerFiles(input.source, assets),
       main_tex_path: 'main.tex',
     });
   });
