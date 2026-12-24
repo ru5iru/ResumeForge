@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { evaluateColorContrast, resumeColorsSchema } from './colors';
+import { photoShapeSchema } from './photo';
 
 export const TEMPLATE_IDS = [
   'classic',
@@ -116,6 +117,7 @@ export const layoutSettingsSchema = z
     spacing: spacingModeSchema.default('normal'),
     spacingOverrides: spacingOverridesSchema.optional(),
     colors: resumeColorsSchema.optional(),
+    photoShape: photoShapeSchema.optional(),
     accent: accentColorIdSchema.default('none'),
     language: documentLanguageSchema.default('en'),
     dateStyle: dateStyleSchema.default('mon-yyyy'),

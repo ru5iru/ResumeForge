@@ -281,6 +281,9 @@ export function withOptionalLayoutKeysCleared(
   if (stored.colors !== undefined && next.colors === undefined) {
     result = { ...result, colors: undefined };
   }
+  if (stored.photoShape !== undefined && next.photoShape === undefined) {
+    result = { ...result, photoShape: undefined };
+  }
   return result;
 }
 
@@ -329,6 +332,8 @@ export function validateFormattingSettings(
     spacing: values.spacing,
     ...(Object.keys(overrideCandidate).length > 0 ? { spacingOverrides: overrideCandidate } : {}),
     ...(Object.keys(colorCandidate).length > 0 ? { colors: colorCandidate } : {}),
+    // The photo shape is chosen in the photo control (ADR-0011), so saving formatting keeps it.
+    ...(currentLayout.photoShape ? { photoShape: currentLayout.photoShape } : {}),
     accent: values.accent,
     language: values.language ?? currentLayout.language,
     dateStyle: values.dateStyle ?? currentLayout.dateStyle,

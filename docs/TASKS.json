@@ -3462,7 +3462,7 @@
     ],
     "deliverable": "Add an optional photo to the resume document (JPEG bytes, dimensions, alt text) with strict schema limits, a pure crop, resize and metadata-stripping pipeline (about 400 px square JPEG), and persistence through backup, restore, duplicate, variants and version history.",
     "acceptance": "Schema rejects wrong types and oversize photos; a processed output carries no EXIF; documents without a photo are byte-identical; backup round trip keeps the photo; unit tests cover each rule; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-314",

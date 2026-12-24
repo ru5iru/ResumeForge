@@ -104,6 +104,23 @@ export {
 } from './colors';
 export type { ColorContrastIssue, ColorKey, ResumeColors } from './colors';
 export {
+  PHOTO_JPEG_QUALITY,
+  PHOTO_MAX_ALT_LENGTH,
+  PHOTO_MAX_BYTES,
+  PHOTO_MAX_INPUT_BYTES,
+  PHOTO_MAX_PX,
+  PHOTO_MIN_PX,
+  PHOTO_SHAPES,
+  PHOTO_TARGET_PX,
+  bytesToBase64,
+  computeSquareCrop,
+  decodedBase64Length,
+  photoShapeSchema,
+  photoToBytes,
+  resumePhotoSchema,
+} from './photo';
+export type { PhotoShape, ResumePhoto, SquareCrop } from './photo';
+export {
   ACCENT_COLOR_IDS,
   accentColorIdSchema,
   APPROVED_FONT_IDS,

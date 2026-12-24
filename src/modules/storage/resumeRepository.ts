@@ -19,6 +19,7 @@ import {
   type ProjectsSection,
   type PublicationsSection,
   type ResumeDocument,
+  type ResumePhoto,
   type ResumeValidationIssue,
   type SectionKey,
   type SkillsSection,
@@ -66,6 +67,8 @@ export interface CreateResumeInput {
   readonly sectionOrder?: SectionKey[];
   readonly hiddenSections?: SectionKey[];
   readonly layout?: Partial<LayoutSettings>;
+  /** Optional headshot (ADR-0011). On update, pass `undefined` explicitly to remove it. */
+  readonly photo?: ResumePhoto | undefined;
   readonly variantOf?: EntityId | undefined;
   readonly variantLabel?: string | undefined;
 }
@@ -246,6 +249,7 @@ function cloneResumeWithFreshIds(
     sectionOrder: cloned.sectionOrder.map(remapSectionKey),
     hiddenSections: cloned.hiddenSections.map(remapSectionKey),
     layout: { ...cloned.layout },
+    ...(cloned.photo ? { photo: { ...cloned.photo } } : {}),
   };
 }
 
@@ -369,6 +373,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           ...createDefaultLayoutSettings(),
           ...(input.layout ?? {}),
         },
+        ...(input.photo !== undefined ? { photo: input.photo } : {}),
         ...(input.variantOf !== undefined ? { variantOf: input.variantOf } : {}),
         ...(input.variantLabel !== undefined ? { variantLabel: input.variantLabel } : {}),
       };
@@ -545,6 +550,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
           const now = nowUtcTimestamp();
           const nextUpdatedAt = now >= current.updatedAt ? now : current.updatedAt;
           const nextSummary = 'summary' in patch ? patch.summary : current.summary;
+          const nextPhoto = 'photo' in patch ? patch.photo : current.photo;
           const nextVariantOf = 'variantOf' in patch ? patch.variantOf : current.variantOf;
           const nextVariantLabel =
             'variantLabel' in patch ? patch.variantLabel : current.variantLabel;
@@ -574,6 +580,7 @@ export function createResumeRepository(db?: ResumeForgeDatabase): ResumeReposito
               ...current.layout,
               ...(patch.layout ?? {}),
             },
+            ...(nextPhoto !== undefined ? { photo: nextPhoto } : {}),
             ...(nextVariantOf !== undefined ? { variantOf: nextVariantOf } : {}),
             ...(nextVariantLabel !== undefined ? { variantLabel: nextVariantLabel } : {}),
           };
