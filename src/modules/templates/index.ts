@@ -82,3 +82,9 @@ export type {
   TemplateSpecimenClasses,
   TemplateSyntheticPreview,
 } from './templateRegistry';
+export {
+  PHOTO_HEADER_TEMPLATE_PACKAGES,
+  photoHeaderTemplate,
+  renderPhotoBox,
+  renderPhotoHeaderTemplate,
+} from './photoHeaderTemplate';

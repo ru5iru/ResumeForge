@@ -106,9 +106,15 @@ async function validateRegistryAndPreviews(input: {
         selection.kind === 'applied'
           ? selection.nextLayout
           : { ...input.sampleDocument.layout, templateId: id as TemplateId };
+      // Photo templates are previewed with a headshot (tools/generate-template-previews.mjs adds
+      // one). The LaTeX only refers to photo.jpg, so any photo gives the same source.
+      const previewPhoto = found.template.metadata.supportsPhoto
+        ? { jpegBase64: '/9j/AAAA', widthPx: 400, heightPx: 400 }
+        : undefined;
       const source = found.template.render({
         ...input.sampleDocument,
         layout: nextLayout,
+        ...(previewPhoto ? { photo: previewPhoto } : {}),
       }).source;
       const sha = await sha256Hex(source);
       if (entry.latexSha256 !== sha) {

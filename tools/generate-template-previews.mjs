@@ -78,7 +78,9 @@ try {
   await discoveryPage.goto(`${BASE_URL}/#/`);
   const templateIds = await discoveryPage.evaluate(async () => {
     const { defaultTemplateRegistry } = await import('/src/modules/templates/index.ts');
-    return defaultTemplateRegistry.list().map((meta) => meta.id);
+    return defaultTemplateRegistry
+      .list()
+      .map((meta) => ({ id: meta.id, supportsPhoto: Boolean(meta.supportsPhoto) }));
   });
   await discoveryContext.close();
 
@@ -96,7 +98,7 @@ try {
     existingManifest = null;
   }
 
-  for (const id of templateIds) {
+  for (const { id, supportsPhoto } of templateIds) {
     if (onlyFilter && !onlyFilter.has(id) && existingManifest?.templates?.[id]) {
       manifest.templates[id] = existingManifest.templates[id];
       continue;
@@ -111,6 +113,37 @@ try {
       .first()
       .click();
     await page.waitForURL(/#\/editor\//);
+    if (supportsPhoto) {
+      // Photo templates are previewed with a synthetic avatar added through the real Headshot box.
+      const avatar = await page.evaluate(async () => {
+        const c = document.createElement('canvas');
+        c.width = 500;
+        c.height = 500;
+        const g = c.getContext('2d');
+        g.fillStyle = '#9fb6cf';
+        g.fillRect(0, 0, 500, 500);
+        g.fillStyle = '#e8c9ac';
+        g.beginPath();
+        g.arc(250, 200, 90, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#5b6f86';
+        g.beginPath();
+        g.ellipse(250, 470, 170, 120, 0, 0, Math.PI * 2);
+        g.fill();
+        const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = '';
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        return btoa(binary);
+      });
+      await page.getByLabel('Choose headshot file').setInputFiles({
+        name: 'avatar.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(avatar, 'base64'),
+      });
+      await page.getByRole('button', { name: 'Use this photo' }).click();
+      await page.locator('[data-slot="photo-preview"]').waitFor();
+    }
     await page.locator(`[data-template-option="${id}"]`).click();
     await page.getByRole('button', { name: 'Compile PDF' }).click();
     await page.locator('[data-slot="pdf-viewer"]').waitFor({ timeout: 120_000 });

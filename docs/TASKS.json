@@ -3496,7 +3496,7 @@
     ],
     "deliverable": "Add a single-column CV template with a round or square headshot beside the name, registered with a pinned template version, preview image and gallery entry.",
     "acceptance": "Renders and compiles with and without a photo on real BusyTeX; golden hashes and the template matrix cover it; ATS text extraction order is correct; axe clean in the gallery; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-317",

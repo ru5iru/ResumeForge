@@ -3,6 +3,7 @@ import { classicTemplate } from './classicTemplate';
 import { compactTemplate } from './compactTemplate';
 import { entryTemplate } from './entryTemplate';
 import { modernTemplate } from './modernTemplate';
+import { photoHeaderTemplate } from './photoHeaderTemplate';
 import { professionalTemplate } from './professionalTemplate';
 import { technicalTemplate } from './technicalTemplate';
 import { createTemplateRegistry, type TemplateRegistry } from './templateRegistry';
@@ -15,6 +16,7 @@ export const BUILTIN_TEMPLATES = [
   compactTemplate,
   technicalTemplate,
   entryTemplate,
+  photoHeaderTemplate,
 ] as const;
 
 export const defaultTemplateRegistry: TemplateRegistry = createTemplateRegistry(BUILTIN_TEMPLATES);
