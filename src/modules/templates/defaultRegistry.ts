@@ -4,6 +4,7 @@ import { compactTemplate } from './compactTemplate';
 import { entryTemplate } from './entryTemplate';
 import { modernTemplate } from './modernTemplate';
 import { photoHeaderTemplate } from './photoHeaderTemplate';
+import { europassStyleTemplate } from './europassStyleTemplate';
 import { photoSidebarTemplate } from './photoSidebarTemplate';
 import { professionalTemplate } from './professionalTemplate';
 import { technicalTemplate } from './technicalTemplate';
@@ -19,6 +20,7 @@ export const BUILTIN_TEMPLATES = [
   entryTemplate,
   photoHeaderTemplate,
   photoSidebarTemplate,
+  europassStyleTemplate,
 ] as const;
 
 export const defaultTemplateRegistry: TemplateRegistry = createTemplateRegistry(BUILTIN_TEMPLATES);

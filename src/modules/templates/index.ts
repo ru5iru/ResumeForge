@@ -89,6 +89,11 @@ export {
   renderPhotoHeaderTemplate,
 } from './photoHeaderTemplate';
 export {
+  EUROPASS_STYLE_TEMPLATE_PACKAGES,
+  europassStyleTemplate,
+  renderEuropassStyleTemplate,
+} from './europassStyleTemplate';
+export {
   PHOTO_SIDEBAR_SECTION_KEYS,
   PHOTO_SIDEBAR_TEMPLATE_PACKAGES,
   photoSidebarTemplate,

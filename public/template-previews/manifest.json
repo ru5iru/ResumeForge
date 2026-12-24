@@ -54,6 +54,12 @@
       "latexSha256": "f531fcaa6b56621f8f9a915a13ab6cf1f925086ab1b20bdadc06e69e06492529",
       "pdfSha256": "a1f87153e11b34c54655609e33a20a4ed3749a1eb93e77376db033e5d4e9f1ce",
       "width": 420
+    },
+    "europassStyle": {
+      "file": "europassStyle.png",
+      "latexSha256": "d754cae16a9af710aafafaaf5514ad8a85d659be952325b96a446dedf317229a",
+      "pdfSha256": "1b535f788e55189be1de4adad60cbdd460eb1f199895111c6b02519f824e03f8",
+      "width": 420
     }
   }
 }

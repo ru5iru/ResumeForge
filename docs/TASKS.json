@@ -3518,7 +3518,7 @@
     ],
     "deliverable": "Add a structured CV template with a labelled left column and a photo, in the style common in the EU and Asia.",
     "acceptance": "Compiles with and without a photo; all supported sections render; golden hashes and matrix updated; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-319",

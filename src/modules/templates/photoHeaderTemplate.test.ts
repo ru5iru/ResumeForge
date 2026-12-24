@@ -38,6 +38,7 @@ describe('photoHeader template (RF-316)', () => {
     expect(list.filter((m) => m.supportsPhoto).map((m) => m.id)).toEqual([
       'photoHeader',
       'photoSidebar',
+      'europassStyle',
     ]);
   });
 
