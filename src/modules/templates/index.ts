@@ -88,3 +88,9 @@ export {
   renderPhotoBox,
   renderPhotoHeaderTemplate,
 } from './photoHeaderTemplate';
+export {
+  PHOTO_SIDEBAR_SECTION_KEYS,
+  PHOTO_SIDEBAR_TEMPLATE_PACKAGES,
+  photoSidebarTemplate,
+  renderPhotoSidebarTemplate,
+} from './photoSidebarTemplate';

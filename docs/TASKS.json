@@ -3507,7 +3507,7 @@
     ],
     "deliverable": "Add a two-column CV template with a sidebar for the headshot, contact details and skills and a main column for experience and education.",
     "acceptance": "Compiles on real BusyTeX with and without a photo; reading order in extracted text is sidebar after main or documented; page-break behaviour checked on a long resume; golden hashes and matrix updated; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-318",

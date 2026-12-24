@@ -75,7 +75,8 @@ export interface TemplateMetadata {
   readonly description: string;
   readonly engine: TemplateEngine;
   readonly requiredPackages: readonly string[];
-  readonly singleColumn: true;
+  /** False for layouts with a sidebar; ATS reading order is checked per template. */
+  readonly singleColumn: boolean;
   /** True when the template draws the optional resume headshot (ADR-0011). Others ignore it. */
   readonly supportsPhoto?: boolean | undefined;
   readonly recommendedMaxPages: number;

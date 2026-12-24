@@ -146,7 +146,7 @@ describe('createSingleFlightResumeCreator and CreateResumeForm', () => {
     ]) {
       expect(html).toContain(`<span class="font-medium">${name}</span>`);
     }
-    expect(html.match(/name="starterTemplate"/g)).toHaveLength(8);
+    expect(html.match(/name="starterTemplate"/g)).toHaveLength(9);
     expect(html).toMatch(/checked="" value="compact"/);
     expect(html).toContain('data-slot="create-template-preview"');
     expect(html).toContain('template-previews/compact.png');

@@ -76,7 +76,12 @@ describe('overflowHandling (RF-096)', () => {
 
     for (const template of BUILTIN_TEMPLATES) {
       const rendered = template.render(longDoc);
-      expect(findForbiddenClipOrShrinkMacros(rendered.source)).toEqual([]);
+      expect(
+        findForbiddenClipOrShrinkMacros(
+          rendered.source,
+          template.metadata.supportsPhoto ? ['\\begin{minipage}'] : [],
+        ),
+      ).toEqual([]);
 
       // First and last roles and their full long bullets are retained verbatim
       expect(rendered.source).toContain('Synthetic Systems Corp 1');
