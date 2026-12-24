@@ -42,6 +42,12 @@
       "latexSha256": "a0e0a25607fc0da26097c7b13822dddcd0731062170a65a491f75c64b8b282d9",
       "pdfSha256": "7f5cbe486939ec7bee48d4e613facc5bb5c6ca0969d832d39e6fe32665ab3981",
       "width": 420
+    },
+    "photoHeader": {
+      "file": "photoHeader.png",
+      "latexSha256": "8abf187659697a08eafb21b2f1524519ff438f96fd8c315103e5fee9cecfd307",
+      "pdfSha256": "443ab6f9ee095ea5404996cda68644e434f248e1391d6e1e96a6b5b64b9266df",
+      "width": 420
     }
   }
 }

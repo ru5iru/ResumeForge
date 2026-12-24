@@ -76,6 +76,8 @@ export interface TemplateMetadata {
   readonly engine: TemplateEngine;
   readonly requiredPackages: readonly string[];
   readonly singleColumn: true;
+  /** True when the template draws the optional resume headshot (ADR-0011). Others ignore it. */
+  readonly supportsPhoto?: boolean | undefined;
   readonly recommendedMaxPages: number;
   readonly bestFor: string;
   readonly typicalLength: string;

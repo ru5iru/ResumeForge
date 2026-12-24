@@ -13,7 +13,7 @@ function isPopplerInstalled(): boolean {
   }
 }
 
-test.describe('RF-274: Real-compile ATS stress check across all 7 templates at option extremes', () => {
+test.describe('RF-274: Real-compile ATS stress check across every registered template at option extremes', () => {
   test('compiles every registered template at extreme font/margin/spacing/paper settings with clean reading order and zero merged tokens', async ({
     page,
   }) => {
@@ -109,7 +109,7 @@ test.describe('RF-274: Real-compile ATS stress check across all 7 templates at o
       return outcomes;
     });
 
-    expect(results).toHaveLength(7);
+    expect(results).toHaveLength(8);
 
     const hasPoppler = isPopplerInstalled();
     const tempDir = hasPoppler ? mkdtempSync(join(tmpdir(), 'rf274-poppler-')) : null;
