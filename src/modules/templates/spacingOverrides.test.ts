@@ -117,10 +117,13 @@ describe('every template honours the overrides', () => {
           expect(custom).not.toContain(forbidden);
         }
         // The source is still the same document: anchors keep their order.
+        // (Two-column templates keep their order per column; here every anchor must be present.)
+        const singleColumn =
+          defaultTemplateRegistry.list().find((m) => m.id === templateId)?.singleColumn ?? true;
         let last = -1;
         for (const anchor of scenario.expectedAnchorsInOrder) {
-          const at = custom.indexOf(anchor, last + 1);
-          expect(at, `${anchor} missing or reordered`).toBeGreaterThan(last);
+          const at = custom.indexOf(anchor, singleColumn ? last + 1 : 0);
+          expect(at, `${anchor} missing or reordered`).toBeGreaterThan(singleColumn ? last : -1);
           last = at;
         }
       });

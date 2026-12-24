@@ -32,10 +32,13 @@ function withPhoto(
 describe('photoHeader template (RF-316)', () => {
   const base = createSyntheticFullResumeFixture();
 
-  it('is registered, supports photos, and is the only template that does', () => {
+  it('is registered and, with the sidebar template, the only one that supports photos', () => {
     const list = defaultTemplateRegistry.list();
     expect(list.find((m) => m.id === 'photoHeader')?.supportsPhoto).toBe(true);
-    expect(list.filter((m) => m.supportsPhoto).map((m) => m.id)).toEqual(['photoHeader']);
+    expect(list.filter((m) => m.supportsPhoto).map((m) => m.id)).toEqual([
+      'photoHeader',
+      'photoSidebar',
+    ]);
   });
 
   it('without a photo renders no image, no graphicx and no PDF literals', () => {

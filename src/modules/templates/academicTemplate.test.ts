@@ -31,7 +31,8 @@ describe('academicTemplate & defaultTemplateRegistry (RF-094)', () => {
     const metadataList = defaultTemplateRegistry.list();
     expect(metadataList.map((m) => m.id)).toEqual([...TEMPLATE_IDS]);
     for (const meta of metadataList) {
-      expect(meta.singleColumn).toBe(true);
+      // Only the sidebar template is two-column; all others read as one column.
+      expect(meta.singleColumn).toBe(meta.id !== 'photoSidebar');
       expect(meta.engine).toBe('pdflatex');
       expect(meta.version).toBe('1.0.0');
     }

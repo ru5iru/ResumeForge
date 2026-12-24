@@ -78,6 +78,12 @@ export function parseCompilerOverflowWarnings(log: string): readonly OverflowWar
 /**
  * Verifies generated LaTeX source contains zero silent clipping or auto-shrinking macros.
  */
-export function findForbiddenClipOrShrinkMacros(source: string): readonly string[] {
-  return FORBIDDEN_CLIP_OR_SHRINK_MACROS.filter((macro) => source.includes(macro));
+export function findForbiddenClipOrShrinkMacros(
+  source: string,
+  /** Macros a template may use on purpose (column and photo layouts may use `\\begin{minipage}`). */
+  allowed: readonly string[] = [],
+): readonly string[] {
+  return FORBIDDEN_CLIP_OR_SHRINK_MACROS.filter(
+    (macro) => !allowed.includes(macro) && source.includes(macro),
+  );
 }

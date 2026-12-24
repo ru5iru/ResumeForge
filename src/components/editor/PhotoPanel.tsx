@@ -154,7 +154,7 @@ export function PhotoPanel({ photo, shape, saving, onSavePhoto, onShapeChange }:
       >
         Many applicant tracking systems ignore photos, and some employers and countries (for example
         the US, UK and Canada) prefer applications without one. Only add a photo when the job or
-        region expects it. Only photo templates, such as Photo header, show it.
+        region expects it. Only photo templates (Photo header, Photo sidebar) show it.
       </p>
 
       <input

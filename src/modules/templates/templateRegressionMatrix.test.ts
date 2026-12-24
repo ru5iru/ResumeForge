@@ -23,16 +23,27 @@ describe(`Template regression matrix (RF-098, RF-266, RF-274): ${BUILTIN_TEMPLAT
           expect(first.source).toContain('\\pdfgentounicode=1');
           expect(first.source.match(/\\begin\{document\}/g)).toHaveLength(1);
           expect(first.source.match(/\\end\{document\}/g)).toHaveLength(1);
-          expect(findForbiddenClipOrShrinkMacros(first.source)).toEqual([]);
+          // Photo and column layouts place text in minipages, which wrap and never clip.
+          expect(
+            findForbiddenClipOrShrinkMacros(
+              first.source,
+              template.metadata.supportsPhoto ? ['\\begin{minipage}'] : [],
+            ),
+          ).toEqual([]);
 
-          // Expected anchors in exact sequential reading order
+          // Expected anchors in exact sequential reading order. Two-column templates keep the
+          // order inside each column instead (see photoSidebarTemplate.test.ts), so here they
+          // only need every anchor present.
           let lastIndex = -1;
           for (const anchor of scenario.expectedAnchorsInOrder) {
-            const idx = first.source.indexOf(anchor, lastIndex + 1);
+            const idx = first.source.indexOf(
+              anchor,
+              template.metadata.singleColumn ? lastIndex + 1 : 0,
+            );
             expect(
               idx,
               `Template ${template.metadata.id} missing ordered anchor "${anchor}" in ${scenario.name}`,
-            ).toBeGreaterThan(lastIndex);
+            ).toBeGreaterThan(template.metadata.singleColumn ? lastIndex : -1);
             lastIndex = idx;
           }
 
