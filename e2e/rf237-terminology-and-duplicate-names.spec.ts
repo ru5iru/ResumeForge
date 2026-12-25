@@ -51,6 +51,8 @@ test.describe('RF-237: Unified terminology and distinguishable duplicate names',
 
     // 4. Templates page also uses "Open editor"
     await page.goto('/#/templates');
+    const picker = page.getByLabel('Apply template to');
+    await picker.selectOption({ index: 1 });
     await expect(
       page.locator('[data-slot="templates-target-bar"]').getByRole('link', { name: 'Open editor' }),
     ).toBeVisible();

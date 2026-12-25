@@ -19,13 +19,12 @@ test.describe('RF-232: Templates page target resume picker', () => {
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     }
 
-    // 3. Visit Templates: picker shows all 3 resumes, defaulting to Gamma CV (last opened)
+    // 3. Visit Templates: picker lists all 3 resumes and none is pre-selected (RF-320)
     await page.goto('/#/templates');
     const picker = page.getByLabel('Apply template to');
     await expect(picker).toBeVisible();
-    await expect(targetBar.locator('[data-slot="templates-target-summary"]')).toContainText(
-      'Gamma CV',
-    );
+    await expect(picker).toHaveValue('');
+    await expect(targetBar.locator('[data-slot="templates-target-summary"]')).toHaveCount(0);
 
     // 4. Switch target to Alpha CV (non-default) and apply Academic template
     const alphaOptionValue = await picker

@@ -4,9 +4,11 @@ import { Button, cn } from '../ui';
 import { TemplatePreview } from './TemplatePreview';
 
 export interface TemplateGalleryProps {
-  readonly selectedTemplateId: TemplateId;
+  readonly selectedTemplateId: TemplateId | null;
   readonly hasCustomSourceOverride?: boolean;
   readonly busy?: boolean;
+  /** Disables every Use button, e.g. until a target resume is chosen (RF-320). */
+  readonly applyDisabled?: boolean;
   readonly warningMessage?: string | null;
   readonly registry?: TemplateRegistry;
   readonly onSelectTemplate: (templateId: TemplateId) => void | Promise<void>;
@@ -16,6 +18,7 @@ export function TemplateGallery({
   selectedTemplateId,
   hasCustomSourceOverride = false,
   busy = false,
+  applyDisabled = false,
   warningMessage = null,
   registry = defaultTemplateRegistry,
   onSelectTemplate,
@@ -90,12 +93,14 @@ export function TemplateGallery({
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
-                <span className="rf-folio">Single-column ATS</span>
+                <span className="rf-folio">
+                  {meta.singleColumn ? 'Single-column ATS' : 'Two-column layout'}
+                </span>
                 <Button
                   type="button"
                   variant={isSelected ? 'primary' : 'secondary'}
                   size="sm"
-                  disabled={busy}
+                  disabled={busy || applyDisabled}
                   aria-pressed={isSelected}
                   onClick={() => void onSelectTemplate(meta.id)}
                 >

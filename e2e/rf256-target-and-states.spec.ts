@@ -10,7 +10,7 @@ async function createResume(page: Page, title: string): Promise<string> {
 }
 
 test.describe('RF-256: target resume, not-found, forced colours, error focus, chunk failures', () => {
-  test('Templates targets the resume opened last, even when another was open before', async ({
+  test('Templates pre-selects no resume when several exist, however they were opened', async ({
     page,
   }) => {
     const alphaId = await createResume(page, 'Alpha CV');
@@ -18,7 +18,8 @@ test.describe('RF-256: target resume, not-found, forced colours, error focus, ch
     await page.goto(`/#/editor/${alphaId}`);
     await expect(page.getByRole('heading', { name: 'Alpha CV' }).first()).toBeVisible();
     await page.goto('/#/templates');
-    await expect(page.locator('[data-slot="templates-target-summary"]')).toContainText('Alpha CV');
+    await expect(page.getByLabel('Apply template to')).toHaveValue('');
+    await expect(page.locator('[data-slot="templates-target-summary"]')).toHaveCount(0);
   });
 
   test('an unknown resume link shows only a not-found message and a way back', async ({ page }) => {

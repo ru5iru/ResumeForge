@@ -3540,7 +3540,7 @@
     ],
     "deliverable": "Remove the default of the last-opened resume under Apply template to, so a template cannot be applied to the wrong resume by accident.",
     "acceptance": "The control starts with no resume selected when more than one exists and Apply stays disabled until one is chosen; single-resume users are unaffected; e2e covers both; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-321",
