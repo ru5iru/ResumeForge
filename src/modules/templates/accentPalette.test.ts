@@ -48,7 +48,11 @@ describe('RF-275: contrast-checked accent palette and template colour emission',
         ...base,
         layout: { ...base.layout, templateId: tpl.metadata.id, accent: 'none' },
       });
-      expect(rendered.source).not.toContain('\\usepackage{color}');
+      // Creative always draws a colour band (near-black when no accent), so it needs color.sty;
+      // its accent behaviour is covered in executiveCreativeTemplates.test.ts (RF-319).
+      if (tpl.metadata.id !== 'creative') {
+        expect(rendered.source).not.toContain('\\usepackage{color}');
+      }
       expect(rendered.source).not.toContain('\\definecolor{rfaccent}');
       expect(rendered.source).not.toContain('\\textcolor{rfaccent}');
       expect(rendered.source).not.toContain('\\color{rfaccent}');
@@ -68,8 +72,11 @@ describe('RF-275: contrast-checked accent palette and template colour emission',
         expect(rendered.source).not.toContain('\\usepackage[rgb]{color}');
         expect(rendered.source).not.toContain('xcolor');
         expect(rendered.source).toContain('\\definecolor{rfaccent}{rgb}{');
-        expect(rendered.source).toContain(`\\textcolor{rfaccent}{${base.contact.fullName}}`);
-        expect(rendered.source).toContain('\\color{rfaccent}');
+        // Creative puts the name in white on the accent band instead of colouring it.
+        if (tpl.metadata.id !== 'creative') {
+          expect(rendered.source).toContain(`\\textcolor{rfaccent}{${base.contact.fullName}}`);
+        }
+        expect(rendered.source).toMatch(/\\color\{rfaccent\}|\\definecolor\{rfband\}/);
         // Body summary text and bullets must never be wrapped in accent colour
         expect(rendered.source).not.toContain(`\\textcolor{rfaccent}{${base.summary}`);
       }

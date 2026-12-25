@@ -4,7 +4,7 @@ import { MATRIX_SCENARIOS } from './templateMatrixScenarios';
 import { createSyntheticFullResumeFixture } from './templateTestFixture';
 
 /**
- * Frozen SHA-256 digests of the generated LaTeX source for the four initial 1.0.0 templates
+ * Frozen SHA-256 digests of the generated LaTeX source for the original 1.0.0 templates and the Executive and Creative templates (RF-319)
  * across all four regression-matrix scenarios plus the full synthetic resume fixture (ADR-0006, RF-266).
  *
  * Any unintentional byte change at default options fails this test; an intentional default-output
@@ -46,6 +46,24 @@ export const GOLDEN_LATEX_SHA256 = {
     'supported-unicode-latin-extended':
       'bc1373fb2bc9e218dbfe96cf0492b5d4fef8d2570175fdca46ab3030e006f240',
     'synthetic-full-resume': 'b04a140d9948051b6ccb7272958a7c061a15211776a8b9a96b21e4f372cb95f6',
+  },
+  executive: {
+    'special-characters-and-injection':
+      '473d1b26545399a21bd0c6e314f1aa1b06796e4f4ee76b06e493fcb3d9bce7ab',
+    'empty-and-hidden-sections': '56135d1296058ab868d879dfea14d53a634c605d99258df6fb567cc52ff7a7a6',
+    'long-three-page-resume': 'e7e2308e87c389e34cce5185ce4d935a3d55babf453ee1b3072244f9857503b1',
+    'supported-unicode-latin-extended':
+      '8b2bffa03b24258519883e97391db97c9c288c3e428c7ecf281eca1d7976a02a',
+    'synthetic-full-resume': 'eeb7a55da403acee40d18f620101e9dcbb8eeb9c4ff2701706d4829d969a0c68',
+  },
+  creative: {
+    'special-characters-and-injection':
+      '29eee342b347fd99df9aafac9c4a91146a41c6b2d68a3ab2129ba83ec671b25a',
+    'empty-and-hidden-sections': '51e5b503d6bdacd619d4feb2d0569f368a02d3ddb32174ecbfd0627a002ced44',
+    'long-three-page-resume': '03528dfce990ea5d352534b7b05c6cde033f4bf1b86508c743e9c8e5de6af418',
+    'supported-unicode-latin-extended':
+      '9a716646937a3fbdf07f1a7256ab0d6014d8d6f3e9d3e02aabe571e725bff772',
+    'synthetic-full-resume': 'e0d7cac98437f3b9b91d5b1662923d2a13f64124994b3cdb32b86fd021b05258',
   },
 } as const;
 
