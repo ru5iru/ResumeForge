@@ -19,7 +19,7 @@ export const PHOTO_HEADER_TEMPLATE_PACKAGES = [
 ] as const;
 
 /** Photo box size in big points (about 28 mm). A fixed size keeps the clip path exact. */
-const PHOTO_BP = 80;
+export const PHOTO_BP = 80;
 const PHOTO_GAP_BP = 14;
 
 /** Bezier circle through the four edge midpoints of a PHOTO_BP square (kappa 0.5523). */

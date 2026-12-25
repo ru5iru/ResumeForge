@@ -184,7 +184,7 @@ export const photoSidebarTemplate: ResumeTemplateDefinition = {
     version: DEFAULT_TEMPLATE_VERSION,
     name: 'Photo sidebar',
     description:
-      'Two-column layout: a left sidebar with your headshot, contact details, skills and languages, and a wider main column for your experience. Two columns can read less reliably in some applicant tracking systems.',
+      'Two-column layout: a left sidebar with your headshot, skills, languages and certifications (name and contact run across the top), and a wider main column for your experience. Two columns can read less reliably in some applicant tracking systems.',
     engine: 'pdflatex',
     requiredPackages: PHOTO_SIDEBAR_TEMPLATE_PACKAGES,
     singleColumn: false,

@@ -109,7 +109,7 @@ test.describe('RF-274: Real-compile ATS stress check across every registered tem
       return outcomes;
     });
 
-    expect(results).toHaveLength(9);
+    expect(results).toHaveLength(10);
 
     const hasPoppler = isPopplerInstalled();
     const tempDir = hasPoppler ? mkdtempSync(join(tmpdir(), 'rf274-poppler-')) : null;
