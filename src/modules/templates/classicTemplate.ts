@@ -39,12 +39,12 @@ export function renderClassicTemplate(document: ResumeDocument): RenderedLatexTe
         experienceTitleFirst: true,
         entrySpacing,
       }),
-    (escapedHeading) =>
+    (escapedHeading, section) =>
       document.layout.spacingOverrides?.sectionGapPt === undefined
         ? `\\section*{${escapedHeading}}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`
         : // LaTeX `\\section*` takes max(previous glue, its own skip), so a smaller override cannot shrink
           // it. An explicit gap plus a heading set in the same face (`\\Large\\bfseries`) is used instead.
-          `${sectionGapLatex(document.layout.spacingOverrides, '')}\n{\\normalfont\\Large\\bfseries ${escapedHeading}\\par}\\nopagebreak\\vspace{2.3ex}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`,
+          `${sectionGapLatex(document.layout, '', section.key)}\n{\\normalfont\\Large\\bfseries ${escapedHeading}\\par}\\nopagebreak\\vspace{2.3ex}\n\\vspace{-0.4em}${formatClassicAccentHrule(accent)}\\vspace{0.5em}`,
   );
 
   const headerLines = [

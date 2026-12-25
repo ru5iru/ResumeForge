@@ -42,8 +42,8 @@ export function renderCompactTemplate(document: ResumeDocument): RenderedLatexTe
         tightLists: true,
         entrySpacing,
       }),
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.4em}')}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.4em}', section.key)}\n{\\fontsize{10.5pt}{12.5pt}\\selectfont\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
   );
 
   const headerLines = [

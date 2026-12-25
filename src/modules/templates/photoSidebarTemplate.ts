@@ -85,14 +85,13 @@ export function renderPhotoSidebarTemplate(document: ResumeDocument): RenderedLa
   );
   const photo = document.photo;
   const accent = document.layout.accent;
-  const gap = sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.55em}');
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const styledName = applyAccentToLatexText(fullName, accent);
   const contactParts = renderContactLineParts(document);
 
-  const heading = (escapedHeading: string) =>
-    `${gap}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`;
+  const heading = (escapedHeading: string, section: { readonly key: SectionKey }) =>
+    `${sectionGapLatex(document.layout, '\\vspace{0.55em}', section.key)}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`;
 
   const sidebarKeys = pickSidebarSections(document, (section) =>
     renderStandardSectionBody(section, document, { entrySpacing }),

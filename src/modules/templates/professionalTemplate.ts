@@ -39,8 +39,8 @@ export function renderProfessionalTemplate(document: ResumeDocument): RenderedLa
         experienceTitleFirst: true,
         entrySpacing,
       }),
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.55em}')}\n{\\large\\bfseries\\scshape ${escapedHeading}}\\\\[-0.3em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.3em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.55em}', section.key)}\n{\\large\\bfseries\\scshape ${escapedHeading}}\\\\[-0.3em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.3em]`,
   );
 
   const headerLines = [

@@ -58,8 +58,8 @@ export function renderAcademicTemplate(document: ResumeDocument): RenderedLatexT
         entrySpacing,
       });
     },
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.6em}')}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.35em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.6em}', section.key)}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.35em]`,
   );
 
   const headerLines = [

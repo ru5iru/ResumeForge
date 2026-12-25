@@ -76,8 +76,8 @@ export function renderPhotoHeaderTemplate(document: ResumeDocument): RenderedLat
   const sectionsLatex = renderLatexSections(
     document,
     (section, doc) => renderStandardSectionBody(section, doc, { entrySpacing }),
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.55em}')}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.55em}', section.key)}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`,
   );
 
   // The name and contact lines come first in the source so text extraction reads them before

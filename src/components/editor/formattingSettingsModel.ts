@@ -12,6 +12,8 @@ import {
   MIN_FONT_SIZE_PT,
   MIN_MARGIN_MM,
   PAGE_SIZES,
+  SECTION_SPACING_BOUNDS,
+  SECTION_SPACING_KEYS,
   SPACING_MODES,
   SPACING_OVERRIDE_BOUNDS,
   SPACING_OVERRIDE_KEYS,
@@ -24,8 +26,11 @@ import type {
   DateStyle,
   DocumentLanguage,
   LayoutSettings,
+  ResumeDocument,
+  SectionSpacingKey,
   SpacingOverrideKey,
 } from '../../modules/core';
+import { STANDARD_SECTION_HEADINGS } from '../../modules/templates';
 import type { TemplateOptionsManifest } from '../../modules/templates';
 import { getTemplateOptionsManifest } from '../templates/templateGalleryModel';
 
@@ -38,7 +43,63 @@ export const SPACING_OVERRIDE_LABELS: Readonly<Record<SpacingOverrideKey, string
   sectionGapPt: 'Space between sections (pt)',
   entryGapPt: 'Space between entries (pt)',
   bulletGapPt: 'Bullet gap (pt)',
+  headingGapPt: 'Extra space below headings (pt)',
 };
+
+/** Per-section controls (ADR-0012). */
+export type SectionSpacingFieldValues = Partial<Record<SectionSpacingKey, string>>;
+export type SectionSpacingValues = Readonly<Record<string, SectionSpacingFieldValues>>;
+export type SectionSpacingErrors = Readonly<Record<string, SectionSpacingFieldValues>>;
+
+export const SECTION_SPACING_LABELS: Readonly<Record<SectionSpacingKey, string>> = {
+  gapAbovePt: 'Space above (pt)',
+  entryGapPt: 'Space between entries (pt)',
+};
+
+export interface SpacingSectionOption {
+  readonly key: string;
+  readonly label: string;
+}
+
+/** Sections shown under "Spacing by section": the visible ones in order, plus any with stored values. */
+export function listSpacingSections(
+  document: Pick<ResumeDocument, 'sectionOrder' | 'hiddenSections' | 'customSections' | 'layout'>,
+): readonly SpacingSectionOption[] {
+  const labelFor = (key: string): string => {
+    if (key.startsWith('custom:')) {
+      const custom = document.customSections.find((section) => `custom:${section.id}` === key);
+      return custom?.heading.trim() || 'Custom section';
+    }
+    return STANDARD_SECTION_HEADINGS[key as keyof typeof STANDARD_SECTION_HEADINGS] ?? key;
+  };
+  const hidden = new Set<string>(document.hiddenSections);
+  const keys = document.sectionOrder.filter((key) => !hidden.has(key));
+  const known = new Set<string>(document.sectionOrder);
+  const stored = Object.keys(document.layout.sectionSpacing ?? {}).filter((key) => known.has(key));
+  return [...new Set([...keys, ...stored])].map((key) => ({ key, label: labelFor(key) }));
+}
+
+/** Bounds for one per-section control, narrowed by the template's matching global limit. */
+export function getSectionSpacingRange(
+  manifest: TemplateOptionsManifest,
+  key: SectionSpacingKey,
+): { min: number; max: number; step: number } {
+  const global = SECTION_SPACING_BOUNDS[key];
+  const limit = manifest.spacingLimits?.[key === 'gapAbovePt' ? 'sectionGapPt' : 'entryGapPt'];
+  return {
+    min: Math.max(global.min, limit?.min ?? global.min),
+    max: Math.min(global.max, limit?.max ?? global.max),
+    step: global.step,
+  };
+}
+
+export function countSectionSpacing(values: SectionSpacingValues | undefined): number {
+  return Object.values(values ?? {}).reduce(
+    (total, entry) =>
+      total + SECTION_SPACING_KEYS.filter((key) => (entry[key] ?? '').trim().length > 0).length,
+    0,
+  );
+}
 
 /** What each preset already does, shown as the starting point of an untouched control. */
 export const SPACING_PRESET_DISPLAY: Readonly<
@@ -50,6 +111,7 @@ export const SPACING_PRESET_DISPLAY: Readonly<
     sectionGapPt: null,
     entryGapPt: 3,
     bulletGapPt: null,
+    headingGapPt: null,
   },
   normal: {
     lineSpread: 1.05,
@@ -57,6 +119,7 @@ export const SPACING_PRESET_DISPLAY: Readonly<
     sectionGapPt: null,
     entryGapPt: 6,
     bulletGapPt: null,
+    headingGapPt: null,
   },
   relaxed: {
     lineSpread: 1.15,
@@ -64,6 +127,7 @@ export const SPACING_PRESET_DISPLAY: Readonly<
     sectionGapPt: null,
     entryGapPt: 12,
     bulletGapPt: null,
+    headingGapPt: null,
   },
 };
 
@@ -208,6 +272,8 @@ export interface FormattingSettingsFormValues {
   readonly spacing: string;
   /** Text per control; a missing or blank entry means "use the preset" (ADR-0009). */
   readonly spacingOverrides?: SpacingOverrideValues;
+  /** Text per section and control; a blank or missing entry means "no override" (ADR-0012). */
+  readonly sectionSpacing?: SectionSpacingValues;
   /** Text per colour; a blank entry means the default (white page, black text). */
   readonly colors?: ColorValues;
   readonly accent: string;
@@ -222,6 +288,7 @@ export interface FormattingSettingsFieldErrors {
   readonly marginMm?: string;
   readonly spacing?: string;
   readonly spacingOverrides?: SpacingOverrideErrors;
+  readonly sectionSpacing?: SectionSpacingErrors;
   readonly colors?: ColorErrors;
   readonly accent?: string;
   readonly language?: string;
@@ -245,6 +312,17 @@ export function layoutSettingsToFormValues(layout: LayoutSettings): FormattingSe
         const value = layout.spacingOverrides?.[key];
         return value === undefined ? [] : [[key, String(value)]];
       }),
+    ),
+    sectionSpacing: Object.fromEntries(
+      Object.entries(layout.sectionSpacing ?? {}).map(([section, entry]) => [
+        section,
+        Object.fromEntries(
+          SECTION_SPACING_KEYS.flatMap((key) => {
+            const value = entry[key];
+            return value === undefined ? [] : [[key, String(value)]];
+          }),
+        ),
+      ]),
     ),
     colors: Object.fromEntries(
       COLOR_KEYS.flatMap((key) => {
@@ -277,6 +355,9 @@ export function withOptionalLayoutKeysCleared(
   let result = next;
   if (stored.spacingOverrides !== undefined && next.spacingOverrides === undefined) {
     result = { ...result, spacingOverrides: undefined };
+  }
+  if (stored.sectionSpacing !== undefined && next.sectionSpacing === undefined) {
+    result = { ...result, sectionSpacing: undefined };
   }
   if (stored.colors !== undefined && next.colors === undefined) {
     result = { ...result, colors: undefined };
@@ -313,6 +394,18 @@ export function validateFormattingSettings(
     }
   }
 
+  const sectionValues =
+    values.sectionSpacing ?? layoutSettingsToFormValues(currentLayout).sectionSpacing;
+  const sectionCandidate: Record<string, Record<string, number>> = {};
+  for (const [section, entry] of Object.entries(sectionValues ?? {})) {
+    for (const key of SECTION_SPACING_KEYS) {
+      const raw = (entry[key] ?? '').trim();
+      if (raw.length > 0) {
+        (sectionCandidate[section] ??= {})[key] = Number(raw);
+      }
+    }
+  }
+
   const colorValues = values.colors ?? layoutSettingsToFormValues(currentLayout).colors;
   const colorCandidate: Record<string, string> = {};
   for (const key of COLOR_KEYS) {
@@ -331,6 +424,7 @@ export function validateFormattingSettings(
     marginMm: values.marginMm.trim().length > 0 ? marginNum : Number.NaN,
     spacing: values.spacing,
     ...(Object.keys(overrideCandidate).length > 0 ? { spacingOverrides: overrideCandidate } : {}),
+    ...(Object.keys(sectionCandidate).length > 0 ? { sectionSpacing: sectionCandidate } : {}),
     ...(Object.keys(colorCandidate).length > 0 ? { colors: colorCandidate } : {}),
     // The photo shape is chosen in the photo control (ADR-0011), so saving formatting keeps it.
     ...(currentLayout.photoShape ? { photoShape: currentLayout.photoShape } : {}),
@@ -349,6 +443,7 @@ export function validateFormattingSettings(
       marginMm?: string;
       spacing?: string;
       spacingOverrides?: SpacingOverrideErrors;
+      sectionSpacing?: Record<string, SectionSpacingFieldValues>;
       accent?: string;
     } = {};
 
@@ -387,6 +482,23 @@ export function validateFormattingSettings(
     if (Object.keys(overrideRangeErrors).length > 0) {
       manifestErrors.spacingOverrides = overrideRangeErrors;
     }
+    const sectionRangeErrors: Record<string, SectionSpacingFieldValues> = {};
+    for (const [section, entry] of Object.entries(parsed.data.sectionSpacing ?? {})) {
+      for (const key of SECTION_SPACING_KEYS) {
+        const value = entry[key];
+        if (value === undefined) {
+          continue;
+        }
+        const range = getSectionSpacingRange(manifest, key);
+        if (value < range.min || value > range.max) {
+          (sectionRangeErrors[section] ??= {})[key] =
+            `This template supports ${range.min}–${range.max}`;
+        }
+      }
+    }
+    if (Object.keys(sectionRangeErrors).length > 0) {
+      manifestErrors.sectionSpacing = sectionRangeErrors;
+    }
     if (!manifest.accents.includes(parsed.data.accent)) {
       manifestErrors.accent = `This template supports accents: ${manifest.accents.join(', ')}`;
     }
@@ -404,6 +516,7 @@ export function validateFormattingSettings(
   let spacingError: string | undefined;
   let accentError: string | undefined;
   const overrideErrors: SpacingOverrideErrors = {};
+  const sectionErrors: Record<string, SectionSpacingFieldValues> = {};
   const colorErrors: ColorErrors = {};
   let rootError: string | undefined;
 
@@ -433,6 +546,20 @@ export function validateFormattingSettings(
       } else if (!rootError) {
         rootError = issue.message;
       }
+    } else if (head === 'sectionSpacing') {
+      const section = issue.path[1];
+      const key = issue.path[2] as SectionSpacingKey | undefined;
+      if (typeof section === 'string' && key && SECTION_SPACING_KEYS.includes(key)) {
+        const entryErrors = (sectionErrors[section] ??= {});
+        if (!entryErrors[key]) {
+          const range = SECTION_SPACING_BOUNDS[key];
+          entryErrors[key] = Number.isNaN(sectionCandidate[section]?.[key])
+            ? `Enter a number between ${range.min} and ${range.max}`
+            : issue.message;
+        }
+      } else if (!rootError) {
+        rootError = issue.message;
+      }
     } else if (head === 'colors') {
       const key = issue.path[1] as ColorKey | undefined;
       if (key && COLOR_KEYS.includes(key) && !colorErrors[key]) {
@@ -458,6 +585,7 @@ export function validateFormattingSettings(
       ...(marginMmError ? { marginMm: marginMmError } : {}),
       ...(spacingError ? { spacing: spacingError } : {}),
       ...(Object.keys(overrideErrors).length > 0 ? { spacingOverrides: overrideErrors } : {}),
+      ...(Object.keys(sectionErrors).length > 0 ? { sectionSpacing: sectionErrors } : {}),
       ...(Object.keys(colorErrors).length > 0 ? { colors: colorErrors } : {}),
       ...(accentError ? { accent: accentError } : {}),
       ...(rootError ? { root: rootError } : {}),

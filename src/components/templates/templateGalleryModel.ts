@@ -167,6 +167,36 @@ export function evaluateTemplateSelection(
     spacingOverrides = clamped as typeof spacingOverrides;
   }
 
+  let sectionSpacing = document.layout.sectionSpacing;
+  if (sectionSpacing && manifest.spacingLimits) {
+    const clamped: Record<
+      string,
+      { gapAbovePt?: number | undefined; entryGapPt?: number | undefined }
+    > = {};
+    let changed = false;
+    for (const [sectionKey, entry] of Object.entries(sectionSpacing)) {
+      const next: { gapAbovePt?: number | undefined; entryGapPt?: number | undefined } = {
+        ...entry,
+      };
+      for (const [field, limitKey] of [
+        ['gapAbovePt', 'sectionGapPt'],
+        ['entryGapPt', 'entryGapPt'],
+      ] as const) {
+        const value = entry[field];
+        const limit = manifest.spacingLimits[limitKey];
+        if (value !== undefined && limit && (value < limit.min || value > limit.max)) {
+          next[field] = Math.min(limit.max, Math.max(limit.min, value));
+          changed = true;
+        }
+      }
+      clamped[sectionKey] = next;
+    }
+    if (changed) {
+      resetOptions.push('Custom spacing by section (adjusted to the template limits)');
+      sectionSpacing = clamped;
+    }
+  }
+
   const resetNotice =
     resetOptions.length > 0
       ? `Adjusted options not supported by ${lookup.template.metadata.name}: ${resetOptions.join(', ')}.`
@@ -184,6 +214,7 @@ export function evaluateTemplateSelection(
       marginMm,
       spacing,
       ...(spacingOverrides ? { spacingOverrides } : {}),
+      ...(sectionSpacing ? { sectionSpacing } : {}),
       accent,
     },
     resetOptions,

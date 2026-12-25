@@ -5,6 +5,7 @@ import {
   DOCUMENT_LANGUAGES,
   type LayoutSettings,
   type ColorKey,
+  type SectionSpacingKey,
   type SpacingMode,
   type SpacingOverrideKey,
 } from '../../modules/core';
@@ -24,8 +25,10 @@ import {
   describePageFit,
   type PageFitInfo,
   type FormattingSettingsFormValues,
+  type SpacingSectionOption,
 } from './formattingSettingsModel';
 import { ColorCustomizer } from './ColorCustomizer';
+import { SectionSpacingCustomizer } from './SectionSpacingCustomizer';
 import { SpacingCustomizer } from './SpacingCustomizer';
 import { useUnsavedInput } from './unsavedInput';
 
@@ -35,6 +38,8 @@ export interface FormattingSettingsFormProps {
   onSaveLayout: (nextLayout: LayoutSettings) => void | Promise<void>;
   /** Page count of the last compile for this resume; `null` when it has not been compiled. */
   pageFit?: PageFitInfo | null;
+  /** Sections offered under "Spacing by section" (ADR-0012); none hides the control. */
+  sections?: readonly SpacingSectionOption[];
 }
 
 const SELECT_CLASSES =
@@ -42,6 +47,7 @@ const SELECT_CLASSES =
 
 export function FormattingSettingsForm({
   pageFit,
+  sections = [],
   layout,
   saving,
   onSaveLayout,
@@ -95,6 +101,17 @@ export function FormattingSettingsForm({
   function handleOverrideChange(key: SpacingOverrideKey, value: string) {
     setPresetNotice(null);
     setDraftValues({ ...values, spacingOverrides: { ...values.spacingOverrides, [key]: value } });
+  }
+
+  function handleSectionSpacingChange(section: string, key: SectionSpacingKey, value: string) {
+    setPresetNotice(null);
+    setDraftValues({
+      ...values,
+      sectionSpacing: {
+        ...values.sectionSpacing,
+        [section]: { ...values.sectionSpacing?.[section], [key]: value },
+      },
+    });
   }
 
   function handleColorChange(key: ColorKey, value: string) {
@@ -256,8 +273,22 @@ export function FormattingSettingsForm({
             errors={errors.spacingOverrides ?? {}}
             disabled={saving}
             onChange={handleOverrideChange}
-            onResetAll={() => handleSpacingPresetChange(values.spacing)}
+            onResetAll={() => {
+              // Resets the document-wide values (ADR-0009); per-section values have their own reset.
+              handleSpacingPresetChange(values.spacing);
+            }}
           />
+          {sections.length > 0 ? (
+            <SectionSpacingCustomizer
+              manifest={manifest}
+              sections={sections}
+              values={values.sectionSpacing ?? {}}
+              errors={errors.sectionSpacing ?? {}}
+              disabled={saving}
+              onChange={handleSectionSpacingChange}
+              onResetAll={() => setDraftValues({ ...values, sectionSpacing: {} })}
+            />
+          ) : null}
           {presetNotice ? (
             <p
               role="status"

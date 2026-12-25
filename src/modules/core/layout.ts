@@ -33,6 +33,8 @@ export const SPACING_OVERRIDE_BOUNDS = Object.freeze({
   sectionGapPt: { min: 0, max: 28, step: 1 },
   entryGapPt: { min: 0, max: 20, step: 1 },
   bulletGapPt: { min: 0, max: 6, step: 0.5 },
+  /** Extra space between a heading and its content, on top of the template's own (ADR-0012). */
+  headingGapPt: { min: 0, max: 12, step: 1 },
 } as const);
 
 export const SPACING_OVERRIDE_KEYS = [
@@ -41,6 +43,7 @@ export const SPACING_OVERRIDE_KEYS = [
   'sectionGapPt',
   'entryGapPt',
   'bulletGapPt',
+  'headingGapPt',
 ] as const;
 export type SpacingOverrideKey = (typeof SPACING_OVERRIDE_KEYS)[number];
 
@@ -97,9 +100,57 @@ export const spacingOverridesSchema = z
     sectionGapPt: boundedStepNumber('sectionGapPt', 'Section gap').optional(),
     entryGapPt: boundedStepNumber('entryGapPt', 'Entry gap').optional(),
     bulletGapPt: boundedStepNumber('bulletGapPt', 'Bullet gap').optional(),
+    headingGapPt: boundedStepNumber('headingGapPt', 'Heading gap').optional(),
   })
   .strict();
 export type SpacingOverrides = z.infer<typeof spacingOverridesSchema>;
+
+/**
+ * Per-section spacing (ADR-0012): the gap above a section's heading and the gap between its entries.
+ * Both replace the document-wide value for that one section only.
+ */
+export const SECTION_SPACING_BOUNDS = Object.freeze({
+  gapAbovePt: { min: 0, max: 40, step: 1 },
+  entryGapPt: { min: 0, max: 20, step: 1 },
+} as const);
+export const SECTION_SPACING_KEYS = ['gapAbovePt', 'entryGapPt'] as const;
+export type SectionSpacingKey = (typeof SECTION_SPACING_KEYS)[number];
+export const MAX_SECTION_SPACING_ENTRIES = 20;
+
+function sectionBoundedNumber(key: SectionSpacingKey, label: string) {
+  const { min, max, step } = SECTION_SPACING_BOUNDS[key];
+  return z
+    .number()
+    .min(min, `${label} must be at least ${min}`)
+    .max(max, `${label} must be at most ${max}`)
+    .refine(
+      (v) => Math.abs(v / step - Math.round(v / step)) < 1e-9,
+      `${label} must be in steps of ${step}`,
+    );
+}
+
+// Mirrors `sectionKeySchema` in resume.ts (which imports this file); a unit test keeps them in step.
+const SPACING_SECTION_KEY_PATTERN =
+  /^(?:summary|experience|education|skills|projects|certifications|volunteer|achievements|languages|publications|custom:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+
+export const sectionSpacingEntrySchema = z
+  .object({
+    gapAbovePt: sectionBoundedNumber('gapAbovePt', 'Space above section').optional(),
+    entryGapPt: sectionBoundedNumber('entryGapPt', 'Space between entries').optional(),
+  })
+  .strict();
+export type SectionSpacingEntry = z.infer<typeof sectionSpacingEntrySchema>;
+
+export const sectionSpacingSchema = z
+  .record(
+    z.string().regex(SPACING_SECTION_KEY_PATTERN, 'Not a section key'),
+    sectionSpacingEntrySchema,
+  )
+  .refine(
+    (value) => Object.keys(value).length <= MAX_SECTION_SPACING_ENTRIES,
+    `At most ${MAX_SECTION_SPACING_ENTRIES} sections can have their own spacing`,
+  );
+export type SectionSpacing = z.infer<typeof sectionSpacingSchema>;
 
 export const layoutSettingsSchema = z
   .object({
@@ -121,6 +172,7 @@ export const layoutSettingsSchema = z
       .default(18),
     spacing: spacingModeSchema.default('normal'),
     spacingOverrides: spacingOverridesSchema.optional(),
+    sectionSpacing: sectionSpacingSchema.optional(),
     colors: resumeColorsSchema.optional(),
     photoShape: photoShapeSchema.optional(),
     accent: accentColorIdSchema.default('none'),

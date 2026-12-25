@@ -81,10 +81,13 @@ describe('preamble and entry spacing overrides', () => {
 
 describe('sectionGapLatex and bullet gap', () => {
   it('returns the template default without an override and a vspace with one', () => {
-    expect(sectionGapLatex(undefined, '\\vspace{0.6em}')).toBe('\\vspace{0.6em}');
-    expect(sectionGapLatex({}, '\\vspace{0.6em}')).toBe('\\vspace{0.6em}');
-    expect(sectionGapLatex({ sectionGapPt: 12 }, '\\vspace{0.6em}')).toBe('\\vspace{12pt}');
-    expect(sectionGapLatex({ sectionGapPt: 0 }, '\\vspace{0.6em}')).toBe('\\vspace{0pt}');
+    expect(sectionGapLatex({}, '\\vspace{0.6em}', 'skills')).toBe('\\vspace{0.6em}');
+    expect(
+      sectionGapLatex({ spacingOverrides: { sectionGapPt: 12 } }, '\\vspace{0.6em}', 'skills'),
+    ).toBe('\\vspace{12pt}');
+    expect(
+      sectionGapLatex({ spacingOverrides: { sectionGapPt: 0 } }, '\\vspace{0.6em}', 'skills'),
+    ).toBe('\\vspace{0pt}');
   });
 
   it('sets itemsep after \\begin{itemize} for plain and tight lists only when asked', () => {
