@@ -147,3 +147,28 @@ describe('TemplateGallery & evaluateTemplateSelection (RF-097, RF-266)', () => {
     );
   });
 });
+
+describe('TemplateGallery apply gating and layout label (RF-320)', () => {
+  const noop = () => undefined;
+
+  it('disables every Use button while applyDisabled and marks none as selected without a target', () => {
+    const html = renderToStaticMarkup(
+      <TemplateGallery selectedTemplateId={null} applyDisabled onSelectTemplate={noop} />,
+    );
+    const buttons = html.match(/<button[^>]*>Use [^<]+<\/button>/g) ?? [];
+    expect(buttons.length).toBe(defaultTemplateRegistry.list().length);
+    for (const button of buttons) expect(button).toContain('disabled=""');
+    expect(html).not.toContain('>Selected<');
+  });
+
+  it('enables Use buttons by default and labels two-column templates honestly', () => {
+    const html = renderToStaticMarkup(
+      <TemplateGallery selectedTemplateId="classic" onSelectTemplate={noop} />,
+    );
+    const buttons = html.match(/<button[^>]*>Use [^<]+<\/button>/g) ?? [];
+    for (const button of buttons) expect(button).not.toContain('disabled=""');
+    const twoColumn = defaultTemplateRegistry.list().filter((m) => !m.singleColumn).length;
+    expect(twoColumn).toBeGreaterThan(0);
+    expect(html.match(/rf-folio">Two-column layout/g)?.length).toBe(twoColumn);
+  });
+});

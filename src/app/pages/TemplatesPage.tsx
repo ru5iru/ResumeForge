@@ -4,27 +4,17 @@ import { evaluateTemplateSelection, TemplateGallery } from '../../components/tem
 import type { ResumeDocument, TemplateId } from '../../modules/core';
 import { useEditorStore } from '../../modules/editor';
 import { resumeRepository, versionRepository } from '../../modules/storage';
-import { loadLastOpenedResumeId, saveLastOpenedResumeId } from '../lastOpenedResume';
+import { saveLastOpenedResumeId } from '../lastOpenedResume';
 import { APP_ROUTES } from '../routePaths';
 import { usePageTitle } from '../usePageTitle';
 
-function pickInitialTargetResumeId(
-  resumes: readonly ResumeDocument[],
-  activeDocumentId: string | null,
-  lastOpenedId: string | null,
-): string | null {
-  if (resumes.length === 0) {
-    return null;
-  }
-  // The last-opened resume is updated every time a resume opens, so it is never staler than the
-  // in-memory active document, which can still hold an earlier resume from a previous visit.
-  if (lastOpenedId && resumes.some((r) => r.id === lastOpenedId)) {
-    return lastOpenedId;
-  }
-  if (activeDocumentId && resumes.some((r) => r.id === activeDocumentId)) {
-    return activeDocumentId;
-  }
-  return resumes[0]?.id ?? null;
+/**
+ * A template is applied to exactly one resume, so with several resumes nothing is pre-selected: a
+ * default of the last-opened resume let a template land on the wrong one by accident (RF-320). With
+ * a single resume there is nothing to confuse, so it is selected for you.
+ */
+function pickInitialTargetResumeId(resumes: readonly ResumeDocument[]): string | null {
+  return resumes.length === 1 ? (resumes[0]?.id ?? null) : null;
 }
 
 export function TemplatesPage() {
@@ -51,11 +41,7 @@ export function TemplatesPage() {
           if (current && result.value.some((r) => r.id === current)) {
             return current;
           }
-          return pickInitialTargetResumeId(
-            result.value,
-            activeDocument?.id ?? null,
-            loadLastOpenedResumeId(),
-          );
+          return pickInitialTargetResumeId(result.value);
         });
       }
       setLoadingResumes(false);
@@ -69,7 +55,11 @@ export function TemplatesPage() {
     resumes.find((resume) => resume.id === selectedResumeId) ??
     (activeDocument && resumes.length === 0 ? activeDocument : null);
 
-  const selectedTemplateId = targetResume?.layout.templateId ?? previewSelectedId;
+  // With several resumes and none chosen yet, applying is disabled and no template shows as selected.
+  const needsTarget = !loadingResumes && resumes.length > 1 && !targetResume;
+  const selectedTemplateId = needsTarget
+    ? null
+    : (targetResume?.layout.templateId ?? previewSelectedId);
 
   async function handleSelectTemplate(templateId: TemplateId) {
     setWarningMessage(null);
@@ -132,8 +122,9 @@ export function TemplatesPage() {
         Templates
       </h1>
       <p className="mt-0 mb-4 text-sm text-text-secondary">
-        Single-column, ATS-oriented templates. Choosing one changes layout only, never your resume
-        content or custom source.
+        Most templates are single column and ATS-oriented; those with a photo or side-by-side
+        columns say so on their card. Choosing one changes layout only, never your resume content or
+        custom source.
       </p>
 
       <div
@@ -165,13 +156,15 @@ export function TemplatesPage() {
                 value={targetResume?.id ?? ''}
                 disabled={busy}
                 onChange={(event) => {
-                  setSelectedResumeId(event.target.value);
+                  setSelectedResumeId(event.target.value || null);
                   setStatusMessage(null);
                   setWarningMessage(null);
                   setAppliedResumeId(null);
                 }}
+                aria-describedby={targetResume ? undefined : 'templates-target-hint'}
                 className="min-h-11 max-w-full min-w-0 rounded-sm border border-border-strong bg-surface px-3 py-1.5 text-base text-text sm:min-h-0 sm:h-9 sm:text-sm"
               >
+                {targetResume ? null : <option value="">Choose a resume…</option>}
                 {resumes.map((resume) => (
                   <option key={resume.id} value={resume.id}>
                     {resume.title} ({resume.layout.templateId})
@@ -182,7 +175,15 @@ export function TemplatesPage() {
                 <span data-slot="templates-target-summary" className="sr-only">
                   Target: {targetResume.title}
                 </span>
-              ) : null}
+              ) : (
+                <span
+                  id="templates-target-hint"
+                  data-slot="templates-target-hint"
+                  className="text-sm text-text-secondary"
+                >
+                  Choose a resume to apply a template to.
+                </span>
+              )}
             </div>
             {targetResume ? (
               <Link
@@ -215,6 +216,7 @@ export function TemplatesPage() {
       <TemplateGallery
         selectedTemplateId={selectedTemplateId}
         busy={busy}
+        applyDisabled={needsTarget}
         warningMessage={warningMessage}
         onSelectTemplate={(id) => void handleSelectTemplate(id)}
       />
