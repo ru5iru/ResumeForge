@@ -13,6 +13,8 @@ export const TEMPLATE_IDS = [
   'photoHeader',
   'photoSidebar',
   'europassStyle',
+  'executive',
+  'creative',
 ] as const;
 export const PAGE_SIZES = ['A4', 'Letter'] as const;
 export const APPROVED_FONT_IDS = ['lmodern', 'tgtermes', 'tgheros', 'charter'] as const;

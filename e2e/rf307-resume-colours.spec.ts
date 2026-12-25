@@ -124,6 +124,8 @@ test.describe('RF-307: compiled output', () => {
     'compact',
     'technical',
     'entry',
+    'executive',
+    'creative',
   ] as const) {
     test(`${template}: a dark page with light text compiles and renders dark`, async ({ page }) => {
       test.setTimeout(240_000);

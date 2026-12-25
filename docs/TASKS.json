@@ -3529,7 +3529,7 @@
     ],
     "deliverable": "Add an Executive layout (serif, restrained rules) and a Creative layout (strong accent band, no photo) for variety without ATS risk.",
     "acceptance": "Both compile on real BusyTeX; accent and the RF-307 colours work on both; golden hashes and matrix updated; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-320",

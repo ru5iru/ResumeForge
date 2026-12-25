@@ -89,6 +89,16 @@ export {
   renderPhotoHeaderTemplate,
 } from './photoHeaderTemplate';
 export {
+  CREATIVE_TEMPLATE_PACKAGES,
+  creativeTemplate,
+  renderCreativeTemplate,
+} from './creativeTemplate';
+export {
+  EXECUTIVE_TEMPLATE_PACKAGES,
+  executiveTemplate,
+  renderExecutiveTemplate,
+} from './executiveTemplate';
+export {
   EUROPASS_STYLE_TEMPLATE_PACKAGES,
   europassStyleTemplate,
   renderEuropassStyleTemplate,
