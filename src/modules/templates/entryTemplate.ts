@@ -41,8 +41,8 @@ export function renderEntryTemplate(document: ResumeDocument): RenderedLatexTemp
         educationGradeOnHeading: true,
         entrySpacing,
       }),
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.55em}')}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.55em}', section.key)}\n{\\large\\scshape\\bfseries ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.5pt', accent)}\\\\[0.3em]`,
   );
 
   const headerLines = [

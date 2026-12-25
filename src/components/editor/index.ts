@@ -133,6 +133,7 @@ export type { FormattingSettingsFormProps } from './FormattingSettingsForm';
 export {
   FONT_LABELS,
   layoutSettingsToFormValues,
+  listSpacingSections,
   restoreDefaultFormattingSettings,
   validateFormattingSettings,
 } from './formattingSettingsModel';

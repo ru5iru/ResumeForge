@@ -40,8 +40,8 @@ export function renderModernTemplate(document: ResumeDocument): RenderedLatexTem
         experienceTitleFirst: true,
         entrySpacing,
       }),
-    (escapedHeading) =>
-      `${sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.6em}')}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.6pt', accent)}\\\\[0.35em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.6em}', section.key)}\n{\\large\\bfseries\\sffamily ${escapedHeading}}\\\\[-0.35em]\n${formatAccentRule('0.6pt', accent)}\\\\[0.35em]`,
   );
 
   const headerLines = [

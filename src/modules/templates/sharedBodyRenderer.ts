@@ -1,3 +1,4 @@
+import { entrySpacingFor } from './spacingOverrides';
 import type { ResumeDocument } from '../core';
 import { renderLatexBulletList } from './bulletRenderer';
 import { formatLatexDateRange } from './dateFormatter';
@@ -446,8 +447,17 @@ export function renderVolunteerBody(
 export function renderStandardSectionBody(
   section: ResolvedSection,
   document: ResumeDocument,
-  hooks: TemplateTypographyHooks = {},
+  templateHooks: TemplateTypographyHooks = {},
 ): string {
+  // A section's own entry gap (ADR-0012) replaces the document-wide one for that section only.
+  const ownEntryGap = document.layout.sectionSpacing?.[section.key]?.entryGapPt;
+  const hooks: TemplateTypographyHooks =
+    ownEntryGap === undefined
+      ? templateHooks
+      : {
+          ...templateHooks,
+          entrySpacing: entrySpacingFor(document.layout, section.key, ''),
+        };
   const listOpts = buildListOptions(document, hooks);
   switch (section.key) {
     case 'summary':

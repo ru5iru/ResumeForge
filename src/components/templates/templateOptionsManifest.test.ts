@@ -155,4 +155,28 @@ describe('RF-304: custom spacing survives template switches within template limi
     expect(outcome.kind).toBe('applied');
     if (outcome.kind === 'applied') expect('spacingOverrides' in outcome.nextLayout).toBe(false);
   });
+
+  it('clamps per-section spacing to the Compact limits (ADR-0012)', () => {
+    const base = createEmptyResumeDocument('RF-321');
+    const doc = {
+      ...base,
+      layout: {
+        ...base.layout,
+        sectionSpacing: {
+          experience: { gapAbovePt: 40, entryGapPt: 2 },
+          skills: { entryGapPt: 20 },
+        },
+      },
+    };
+    const outcome = evaluateTemplateSelection(doc, 'compact');
+    expect(outcome.kind).toBe('applied');
+    if (outcome.kind !== 'applied') return;
+    expect(outcome.nextLayout.sectionSpacing).toEqual({
+      experience: { gapAbovePt: 16, entryGapPt: 2 },
+      skills: { entryGapPt: 12 },
+    });
+    expect(outcome.resetNotice).toContain('Custom spacing by section');
+    const plain = evaluateTemplateSelection(base, 'compact');
+    if (plain.kind === 'applied') expect('sectionSpacing' in plain.nextLayout).toBe(false);
+  });
 });

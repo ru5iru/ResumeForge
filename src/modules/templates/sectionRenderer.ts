@@ -3,6 +3,7 @@ import type { CustomSection, ResumeDocument, SectionKey, StandardSectionKey } fr
 import { getDocumentLanguageStrings } from './documentLanguage';
 import { escapeLatexInline } from './escapeLatex';
 import { applyHeadingColor } from './colorPalette';
+import { headingGapLatex } from './spacingOverrides';
 
 export const STANDARD_SECTION_HEADINGS: Readonly<Record<StandardSectionKey, string>> = {
   summary: 'Summary',
@@ -140,6 +141,7 @@ export function renderLatexSections(
   document: ResumeDocument,
   renderBody: SectionBodyRenderer,
   renderHeading: SectionHeadingRenderer = DEFAULT_HEADING_RENDERER,
+  options: { readonly headingGap?: boolean } = {},
 ): string {
   const sections = resolveRenderableSections(document);
   const blocks: string[] = [];
@@ -150,7 +152,10 @@ export function renderLatexSections(
       continue;
     }
     const coloredHeading = applyHeadingColor(section.escapedHeading, document.layout.colors);
-    blocks.push(`${renderHeading(coloredHeading, section)}\n${body}`);
+    const headingGap = options.headingGap === false ? '' : headingGapLatex(document.layout);
+    blocks.push(
+      `${renderHeading(coloredHeading, section)}\n${headingGap ? `${headingGap}\n` : ''}${body}`,
+    );
   }
 
   return blocks.join('\n\n');

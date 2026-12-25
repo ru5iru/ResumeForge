@@ -45,13 +45,12 @@ export function renderCreativeTemplate(document: ResumeDocument): RenderedLatexT
   const accent = document.layout.accent;
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const contactParts = renderContactLineParts(document);
-  const gap = sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.6em}');
 
   const sectionsLatex = renderLatexSections(
     document,
     (section, doc) => renderStandardSectionBody(section, doc, { entrySpacing }),
-    (escapedHeading) =>
-      `${gap}\n\\noindent{\\color{rfband}\\rule{0.45em}{0.95em}}\\ {\\large\\bfseries ${escapedHeading}}\\\\[-0.25em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.6em}', section.key)}\n\\noindent{\\color{rfband}\\rule{0.45em}{0.95em}}\\ {\\large\\bfseries ${escapedHeading}}\\\\[-0.25em]\n${formatAccentRule('0.4pt', accent)}\\\\[0.2em]`,
   );
 
   const bandLines = [

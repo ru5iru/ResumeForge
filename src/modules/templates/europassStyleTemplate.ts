@@ -44,7 +44,6 @@ export function renderEuropassStyleTemplate(document: ResumeDocument): RenderedL
   );
   const photo = document.photo;
   const accent = document.layout.accent;
-  const gap = sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.55em}');
 
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const styledName = applyAccentToLatexText(fullName, accent);
@@ -53,8 +52,10 @@ export function renderEuropassStyleTemplate(document: ResumeDocument): RenderedL
   const sectionsLatex = renderLatexSections(
     document,
     (section, doc) => `${renderStandardSectionBody(section, doc, { entrySpacing })}\n\\end{list}`,
-    (escapedHeading) =>
-      `${gap}\n${formatAccentRule('0.4pt', accent)}\\par\\vspace{0.4em}\n${openLabelledRow(escapedHeading)}`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.55em}', section.key)}\n${formatAccentRule('0.4pt', accent)}\\par\\vspace{0.4em}\n${openLabelledRow(escapedHeading)}`,
+    // The label sits beside the content, so there is no heading-to-content gap to widen.
+    { headingGap: false },
   );
 
   const identityLines = [

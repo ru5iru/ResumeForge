@@ -34,14 +34,13 @@ export function renderExecutiveTemplate(document: ResumeDocument): RenderedLatex
   const fullName = escapeLatexInline(document.contact.fullName.trim());
   const styledName = applyAccentToLatexText(fullName, accent);
   const contactLine = renderContactLineParts(document).join(' \\textbar\\ ');
-  const gap = sectionGapLatex(document.layout.spacingOverrides, '\\vspace{0.7em}');
 
   const sectionsLatex = renderLatexSections(
     document,
     (section, doc) =>
       renderStandardSectionBody(section, doc, { experienceTitleFirst: true, entrySpacing }),
-    (escapedHeading) =>
-      `${gap}\n\\noindent{\\bfseries\\large ${escapedHeading}}\\ ${accent === 'none' ? '\\hrulefill' : '{\\color{rfaccent}\\hrulefill}'}\\par\\vspace{0.3em}`,
+    (escapedHeading, section) =>
+      `${sectionGapLatex(document.layout, '\\vspace{0.7em}', section.key)}\n\\noindent{\\bfseries\\large ${escapedHeading}}\\ ${accent === 'none' ? '\\hrulefill' : '{\\color{rfaccent}\\hrulefill}'}\\par\\vspace{0.3em}`,
   );
 
   const headerLines = [

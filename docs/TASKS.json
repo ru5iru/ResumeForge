@@ -3551,6 +3551,6 @@
     ],
     "deliverable": "Per-section spacing overrides and a heading gap setting, building on RF-304 global overrides, with its own ADR (schema change).",
     "acceptance": "ADR accepted; strict schema extension with bounds; documents without the field render byte-identical LaTeX across all templates; form, persistence and compile tests; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   }
 ]

@@ -21,11 +21,13 @@ interface ResumeDocument {
   publications: {id: string; text: string}[];
   customSections: {id: string; heading: string; entries: {id: string; text: string}[]}[];
   sectionOrder: SectionKey[]; hiddenSections: SectionKey[];
-  layout: { templateId: string; templateVersion: string; pageSize: 'A4' | 'Letter'; fontId: string; fontSizePt: number; marginMm: number; spacing: 'compact' | 'normal' | 'relaxed'; spacingOverrides?: { lineSpread?: number; paragraphGapPt?: number; sectionGapPt?: number; entryGapPt?: number; bulletGapPt?: number }; colors?: { background?: string; text?: string; heading?: string } };
+  layout: { templateId: string; templateVersion: string; pageSize: 'A4' | 'Letter'; fontId: string; fontSizePt: number; marginMm: number; spacing: 'compact' | 'normal' | 'relaxed'; spacingOverrides?: { lineSpread?: number; paragraphGapPt?: number; sectionGapPt?: number; entryGapPt?: number; bulletGapPt?: number; headingGapPt?: number }; sectionSpacing?: Record<string, { gapAbovePt?: number; entryGapPt?: number }>; colors?: { background?: string; text?: string; heading?: string } };
 }
 ```
 
 `layout.spacingOverrides` is optional (ADR-0009): each field is a bounded number (line spacing 0.90–1.40, paragraph gap 0–12 pt, section gap 0–28 pt, entry gap 0–20 pt, bullet gap 0–6 pt) that replaces the matching part of the `spacing` preset. An absent field means the preset value, and a document without the object renders exactly as before. An older app version rejects a document or backup that contains it.
+
+`layout.sectionSpacing` is optional (ADR-0012): a record from a section key (a standard key or `custom:<uuid>`) to `{ gapAbovePt?: 0–40, entryGapPt?: 0–20 }`, at most 20 entries. `gapAbovePt` replaces the space above that section's heading and `entryGapPt` the space between its entries; each falls back to the document-wide override, then to the preset. `spacingOverrides.headingGapPt` (0–12 pt) adds space between every heading and its content. Absent fields change nothing, so documents without them render byte-identical LaTeX. An older app version rejects a document or backup that contains them.
 
 `layout.colors` is optional (ADR-0010): `background`, `text` and `heading` are each an uppercase six-digit hex such as `#1A2B3C`. An absent field means white page, black text, and a heading that follows the text colour. Saving is refused when text or heading contrast against the background is below 4.5:1, or when the accent colour has less than 3:1 on a chosen background. A document without the object renders exactly as before. An older app version rejects a document or backup that contains it.
 

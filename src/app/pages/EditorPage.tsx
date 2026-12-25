@@ -23,6 +23,7 @@ import {
   ExperienceList,
   FirstResumeChecklist,
   FormattingSettingsForm,
+  listSpacingSections,
   ManualEntryStarter,
   OptionalSectionEditor,
   ProjectsEditor,
@@ -1303,6 +1304,7 @@ export function EditorPage() {
                 key={`${document.id}:${sessionToken}`}
                 layout={document.layout}
                 saving={saving}
+                sections={listSpacingSections(document)}
                 onSaveLayout={(nextLayout) => void handleSaveLayout(nextLayout)}
                 pageFit={
                   compiledFit && compiledFit.documentId === document.id
