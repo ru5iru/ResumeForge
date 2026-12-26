@@ -475,14 +475,14 @@ export function renderStandardSectionBody(
     case 'volunteer':
       return renderVolunteerBody(document, hooks);
     case 'achievements':
-      return renderLatexBulletList(document.achievements, listOpts);
+      return renderLatexBulletList(document.achievements, { ...listOpts, sectionLead: true });
     case 'languages':
-      return renderLatexBulletList(document.languages, listOpts);
+      return renderLatexBulletList(document.languages, { ...listOpts, sectionLead: true });
     case 'publications':
-      return renderLatexBulletList(document.publications, listOpts);
+      return renderLatexBulletList(document.publications, { ...listOpts, sectionLead: true });
     default:
       return section.customSection
-        ? renderLatexBulletList(section.customSection.entries, listOpts)
+        ? renderLatexBulletList(section.customSection.entries, { ...listOpts, sectionLead: true })
         : '';
   }
 }

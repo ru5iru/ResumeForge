@@ -46,7 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
-| 36 · Post-1.0.0 QA fixes | RF-322–RF-329 | 8 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-330 | 9 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -693,6 +693,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-327 — Low-resolution photo hint | When the chosen photo is smaller than the stored size after cropping, show a non-blocking hint that it may look soft. | Hint appears for small images and not for large ones; announced politely; the photo can still be used; tests; npm run check passes. | RF-326 |
 | RF-328 — Bring total JS back under budget and enforce it in CI | Production builds omit zod's unused JSON-Schema converter (about 7 kB gzip) so total dist JS gzip is back under maxJsGzipBytes, and the budget test runs after the build in npm run check, CI and the release workflow. | Fresh build total JS gzip is at most 975000 B; the budget test fails on a deliberately lowered budget; no runtime errors in the production build smoke; npm run check passes. | RF-321 |
 | RF-329 — Two tidy header rows between 640 and 1365 px | From 640 px to 1365 px the editor header puts Rename and Export beside the title and the getting-started checklist on its own row; at 1366 px and up it stays one row (QA F-05). | E2E at 768, 1024, 1280 and 1365 px: actions share the title row, the checklist is below, no horizontal overflow; the one-row header at 1366 px is unchanged; npm run check passes. | RF-328 |
+| RF-330 — Even gap under headings of list-only sections | Languages, Achievements, Publications and custom sections no longer leave a larger gap under the heading than other sections, in every template; owner-approved in-place output change recorded in ADR-0013 (QA F-06). | Unit tests for the list option and the heading closer; golden hashes for the six affected templates updated on the full synthetic resume only; compiled PDFs compared before and after; npm run check passes. | RF-329 |
 
 ## Execution rules
 

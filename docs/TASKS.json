@@ -3640,5 +3640,16 @@
     "deliverable": "From 640 px to 1365 px the editor header puts Rename and Export beside the title and the getting-started checklist on its own row; at 1366 px and up it stays one row (QA F-05).",
     "acceptance": "E2E at 768, 1024, 1280 and 1365 px: actions share the title row, the checklist is below, no horizontal overflow; the one-row header at 1366 px is unchanged; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-330",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Even gap under headings of list-only sections",
+    "dependsOn": [
+      "RF-329"
+    ],
+    "deliverable": "Languages, Achievements, Publications and custom sections no longer leave a larger gap under the heading than other sections, in every template; owner-approved in-place output change recorded in ADR-0013 (QA F-06).",
+    "acceptance": "Unit tests for the list option and the heading closer; golden hashes for the six affected templates updated on the full synthetic resume only; compiled PDFs compared before and after; npm run check passes.",
+    "status": "DONE"
   }
 ]
