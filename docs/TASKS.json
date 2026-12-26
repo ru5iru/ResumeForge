@@ -3618,5 +3618,16 @@
     "deliverable": "When the chosen photo is smaller than the stored size after cropping, show a non-blocking hint that it may look soft.",
     "acceptance": "Hint appears for small images and not for large ones; announced politely; the photo can still be used; tests; npm run check passes.",
     "status": "TODO"
+  },
+  {
+    "id": "RF-328",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Bring total JS back under budget and enforce it in CI",
+    "dependsOn": [
+      "RF-321"
+    ],
+    "deliverable": "Production builds omit zod's unused JSON-Schema converter (about 7 kB gzip) so total dist JS gzip is back under maxJsGzipBytes, and the budget test runs after the build in npm run check, CI and the release workflow.",
+    "acceptance": "Fresh build total JS gzip is at most 975000 B; the budget test fails on a deliberately lowered budget; no runtime errors in the production build smoke; npm run check passes.",
+    "status": "DONE"
   }
 ]

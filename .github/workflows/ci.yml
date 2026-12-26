@@ -50,6 +50,8 @@ jobs:
         run: npm run stage:compiler
       - name: Build production bundle
         run: npm run build
+      - name: Enforce size budgets against the fresh build
+        run: npm run test:budgets
       - name: Report entry bundle headroom
         run: npm run bundle:report -- --headroom-only
       - name: Upload checked Pages artifact
