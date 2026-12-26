@@ -3629,5 +3629,16 @@
     "deliverable": "Production builds omit zod's unused JSON-Schema converter (about 7 kB gzip) so total dist JS gzip is back under maxJsGzipBytes, and the budget test runs after the build in npm run check, CI and the release workflow.",
     "acceptance": "Fresh build total JS gzip is at most 975000 B; the budget test fails on a deliberately lowered budget; no runtime errors in the production build smoke; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-329",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Two tidy header rows between 640 and 1365 px",
+    "dependsOn": [
+      "RF-328"
+    ],
+    "deliverable": "From 640 px to 1365 px the editor header puts Rename and Export beside the title and the getting-started checklist on its own row; at 1366 px and up it stays one row (QA F-05).",
+    "acceptance": "E2E at 768, 1024, 1280 and 1365 px: actions share the title row, the checklist is below, no horizontal overflow; the one-row header at 1366 px is unchanged; npm run check passes.",
+    "status": "DONE"
   }
 ]

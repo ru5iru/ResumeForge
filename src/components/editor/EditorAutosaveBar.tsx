@@ -113,7 +113,12 @@ export function EditorAutosaveBar({
           ) : null}
         </div>
 
-        {checklistSlot}
+        {checklistSlot ? (
+          // From 640 px to 1365 px the checklist gets its own row so Rename and Export stay beside the title.
+          <div className="min-w-0 sm:order-last sm:basis-full min-[1366px]:contents">
+            {checklistSlot}
+          </div>
+        ) : null}
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           {saveStatus === 'error' ? (
