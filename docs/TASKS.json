@@ -3552,5 +3552,71 @@
     "deliverable": "Per-section spacing overrides and a heading gap setting, building on RF-304 global overrides, with its own ADR (schema change).",
     "acceptance": "ADR accepted; strict schema extension with bounds; documents without the field render byte-identical LaTeX across all templates; form, persistence and compile tests; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-322",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Dashboard card contrast in the dark theme",
+    "dependsOn": [
+      "RF-321"
+    ],
+    "deliverable": "On the highlighted (last opened) resume card, make the secondary text meet 4.5:1 in dark and light, at every width.",
+    "acceptance": "axe colour-contrast is clean for the populated Dashboard at 390 and 1440 px in both themes; unit or e2e test covers it; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-323",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Getting-started checklist can be reopened",
+    "dependsOn": [
+      "RF-322"
+    ],
+    "deliverable": "Give the editor a visible control to show the Getting started checklist again after Hide, and keep the choice across reloads.",
+    "acceptance": "Hide then Show works with mouse and keyboard, persists across reload, has an accessible name; e2e and unit tests; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-324",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Refresh the user-facing docs after RF-303 to RF-321",
+    "dependsOn": [
+      "RF-323"
+    ],
+    "deliverable": "Update USER_GUIDE, TEMPLATE_GUIDE and README, fill the CHANGELOG Unreleased section, and keep the post-1.0.0 QA plan and report in docs/qa.",
+    "acceptance": "No statement in the docs contradicts the shipped 12 templates, three photo templates, spacing and colour options; changelog lists every change since 1.0.0; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-325",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Narrow-width and no-target polish",
+    "dependsOn": [
+      "RF-324"
+    ],
+    "deliverable": "Make the Section order list readable at 390 px, and do not show a template card as Selected on the Templates page when there is no target resume.",
+    "acceptance": "No truncated section names at 390 px; no Selected state without a target; axe clean; component and e2e tests; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-326",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Offline status and non-Latin error wording",
+    "dependsOn": [
+      "RF-325"
+    ],
+    "deliverable": "Do not say that the connection was lost while caching before the compiler download was started, and show the non-Latin text error once with the offending text or no empty excerpt.",
+    "acceptance": "Status text matches the real state in unit tests; the error appears once and never with an empty excerpt; npm run check passes.",
+    "status": "TODO"
+  },
+  {
+    "id": "RF-327",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Low-resolution photo hint",
+    "dependsOn": [
+      "RF-326"
+    ],
+    "deliverable": "When the chosen photo is smaller than the stored size after cropping, show a non-blocking hint that it may look soft.",
+    "acceptance": "Hint appears for small images and not for large ones; announced politely; the photo can still be used; tests; npm run check passes.",
+    "status": "TODO"
   }
 ]

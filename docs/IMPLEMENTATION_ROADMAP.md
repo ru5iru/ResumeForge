@@ -46,6 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-327 | 6 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -677,6 +678,19 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 |---|---|---|---|
 | RF-320 — Templates page: explicit target resume | Remove the default of the last-opened resume under Apply template to, so a template cannot be applied to the wrong resume by accident. | The control starts with no resume selected when more than one exists and Apply stays disabled until one is chosen; single-resume users are unaffected; e2e covers both; npm run check passes. | RF-311 |
 | RF-321 — Section-level spacing and heading-to-content gap | Per-section spacing overrides and a heading gap setting, building on RF-304 global overrides, with its own ADR (schema change). | ADR accepted; strict schema extension with bounds; documents without the field render byte-identical LaTeX across all templates; form, persistence and compile tests; npm run check passes. | RF-311 |
+
+## 36 · Post-1.0.0 QA fixes
+
+**Exit gate:** every task below is DONE with a passing evidence record. Findings come from `docs/qa/QA_REPORT_post_1.0.0.md`.
+
+| ID / task | Deliverable | Acceptance / verification | Depends on |
+|---|---|---|---|
+| RF-322 — Dashboard card contrast in the dark theme | On the highlighted (last opened) resume card, make the secondary text meet 4.5:1 in dark and light, at every width. | axe colour-contrast is clean for the populated Dashboard at 390 and 1440 px in both themes; unit or e2e test covers it; npm run check passes. | RF-321 |
+| RF-323 — Getting-started checklist can be reopened | Give the editor a visible control to show the Getting started checklist again after Hide, and keep the choice across reloads. | Hide then Show works with mouse and keyboard, persists across reload, has an accessible name; e2e and unit tests; npm run check passes. | RF-322 |
+| RF-324 — Refresh the user-facing docs after RF-303 to RF-321 | Update USER_GUIDE, TEMPLATE_GUIDE and README, fill the CHANGELOG Unreleased section, and keep the post-1.0.0 QA plan and report in docs/qa. | No statement in the docs contradicts the shipped 12 templates, three photo templates, spacing and colour options; changelog lists every change since 1.0.0; npm run check passes. | RF-323 |
+| RF-325 — Narrow-width and no-target polish | Make the Section order list readable at 390 px, and do not show a template card as Selected on the Templates page when there is no target resume. | No truncated section names at 390 px; no Selected state without a target; axe clean; component and e2e tests; npm run check passes. | RF-324 |
+| RF-326 — Offline status and non-Latin error wording | Do not say that the connection was lost while caching before the compiler download was started, and show the non-Latin text error once with the offending text or no empty excerpt. | Status text matches the real state in unit tests; the error appears once and never with an empty excerpt; npm run check passes. | RF-325 |
+| RF-327 — Low-resolution photo hint | When the chosen photo is smaller than the stored size after cropping, show a non-blocking hint that it may look soft. | Hint appears for small images and not for large ones; announced politely; the photo can still be used; tests; npm run check passes. | RF-326 |
 
 ## Execution rules
 
