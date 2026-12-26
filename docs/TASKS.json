@@ -3584,7 +3584,7 @@
     ],
     "deliverable": "Update USER_GUIDE, TEMPLATE_GUIDE and README, fill the CHANGELOG Unreleased section, and keep the post-1.0.0 QA plan and report in docs/qa.",
     "acceptance": "No statement in the docs contradicts the shipped 12 templates, three photo templates, spacing and colour options; changelog lists every change since 1.0.0; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-325",
