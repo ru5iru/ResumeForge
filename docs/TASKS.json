@@ -3562,7 +3562,7 @@
     ],
     "deliverable": "On the highlighted (last opened) resume card, make the secondary text meet 4.5:1 in dark and light, at every width.",
     "acceptance": "axe colour-contrast is clean for the populated Dashboard at 390 and 1440 px in both themes; unit or e2e test covers it; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-323",

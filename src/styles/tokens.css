@@ -86,7 +86,7 @@
     /* Typography roles */
     --rf-text: #efeae2;
     --rf-text-secondary: #b6afa5;
-    --rf-text-muted: #948d83;
+    --rf-text-muted: #a0998f;
 
     /* Borders & focus */
     --rf-border: #2c2a27;
@@ -132,7 +132,7 @@
 
   --rf-text: #efeae2;
   --rf-text-secondary: #b6afa5;
-  --rf-text-muted: #948d83;
+  --rf-text-muted: #a0998f;
 
   --rf-border: #2c2a27;
   --rf-border-strong: #7d776e;
