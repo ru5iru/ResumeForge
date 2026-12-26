@@ -3617,7 +3617,7 @@
     ],
     "deliverable": "When the chosen photo is smaller than the stored size after cropping, show a non-blocking hint that it may look soft.",
     "acceptance": "Hint appears for small images and not for large ones; announced politely; the photo can still be used; tests; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-328",

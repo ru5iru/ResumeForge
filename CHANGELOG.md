@@ -24,6 +24,7 @@ Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, col
 - **Dark theme contrast on hovered cards (`RF-322`):** Muted text on a hovered Dashboard card is now at least 4.5:1.
 - **Narrow screens and empty Templates page (`RF-325`):** Section order shows full names at 390 px (the move buttons become icons), and the Templates page no longer marks a template Selected when there is no resume.
 - **Clearer messages (`RF-326`):** Offline before the compiler is downloaded no longer says a connection was lost, and the unsupported-script message is shown once.
+- **Low-resolution photo hint (`RF-327`):** The crop step says when the chosen crop is too small to print sharply; you can still use it.
 - **Bundle size budget (`RF-328`):** Unused zod JSON-Schema code is left out of production builds and the size budget is now checked after the build in CI.
 
 ## [1.0.0] - 2026-12-20
