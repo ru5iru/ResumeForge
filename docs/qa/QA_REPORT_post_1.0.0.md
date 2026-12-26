@@ -52,7 +52,10 @@ Fixed on the stack RF-322 to RF-328, each with tests and an evidence file in `do
 | F-09 | Fixed | RF-327 | Non-blocking hint when the crop is below 200 px. |
 | F-10 | Fixed | RF-326 | Offline wording depends on whether a download was started. |
 | F-11 | Fixed | RF-326 | Message shown once. The "line 18: )" empty excerpt was a missing Sinhala font in the test browser, not a defect. |
-| F-05, F-06, F-07, F-12 | Open | none | Owner decision; not started. |
+| F-05 | Fixed | RF-329 | Two even rows from 640 to 1365 px (e2e at 768, 1024, 1280, 1365). |
+| F-06 | Fixed | RF-330 | Gap cut in every template (Classic 18 to 17 px, Executive 40 to 17, Modern and Technical 48 to 26; about 9 px remain there). Owner approved the in-place output change (ADR-0013). |
+| F-07 | Documented | RF-331 | Photo sidebar limit stated in the Template guide. |
+| F-12 | Not reproducible | RF-331 | Computed style shows the button enabled at full opacity. |
 
 Also found and fixed during this phase: total JS gzip on `main` was 977,574 B against a 975,000 B budget, unnoticed because the budget test ran before the build (RF-328: now 970,461 B, and the test runs after the build in `npm run check`, CI and release).
 

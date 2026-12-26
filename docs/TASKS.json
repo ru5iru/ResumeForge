@@ -3651,5 +3651,16 @@
     "deliverable": "Languages, Achievements, Publications and custom sections no longer leave a larger gap under the heading than other sections, in every template; owner-approved in-place output change recorded in ADR-0013 (QA F-06).",
     "acceptance": "Unit tests for the list option and the heading closer; golden hashes for the six affected templates updated on the full synthetic resume only; compiled PDFs compared before and after; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-331",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "Close the remaining QA findings with evidence",
+    "dependsOn": [
+      "RF-330"
+    ],
+    "deliverable": "F-12 recorded as not reproducible, F-07 documented as a Photo sidebar limit in the Template guide, and the QA report updated (QA F-07, F-12).",
+    "acceptance": "Report status table lists every finding with a disposition; Template guide states the Photo sidebar page-2 behaviour; npm run check passes.",
+    "status": "DONE"
   }
 ]
