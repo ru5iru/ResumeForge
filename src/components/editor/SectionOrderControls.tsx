@@ -142,7 +142,7 @@ export function SectionOrderControls({
                   onClick={() => handleMove(index, index - 1)}
                 >
                   <ArrowUpIcon size={14} />
-                  <span>Move up</span>
+                  <span className="hidden sm:inline">Move up</span>
                 </Button>
                 <Button
                   type="button"
@@ -153,7 +153,7 @@ export function SectionOrderControls({
                   onClick={() => handleMove(index, index + 1)}
                 >
                   <ArrowDownIcon size={14} />
-                  <span>Move down</span>
+                  <span className="hidden sm:inline">Move down</span>
                 </Button>
               </div>
             </li>

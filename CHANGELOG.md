@@ -22,6 +22,7 @@ Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, col
 ### Fixed
 - **Forced-colours polish (`RF-310`):** Current page, hover outline and swatch colours stay visible in Windows High Contrast.
 - **Dark theme contrast on hovered cards (`RF-322`):** Muted text on a hovered Dashboard card is now at least 4.5:1.
+- **Narrow screens and empty Templates page (`RF-325`):** Section order shows full names at 390 px (the move buttons become icons), and the Templates page no longer marks a template Selected when there is no resume.
 - **Bundle size budget (`RF-328`):** Unused zod JSON-Schema code is left out of production builds and the size budget is now checked after the build in CI.
 
 ## [1.0.0] - 2026-12-20

@@ -3595,7 +3595,7 @@
     ],
     "deliverable": "Make the Section order list readable at 390 px, and do not show a template card as Selected on the Templates page when there is no target resume.",
     "acceptance": "No truncated section names at 390 px; no Selected state without a target; axe clean; component and e2e tests; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-326",
