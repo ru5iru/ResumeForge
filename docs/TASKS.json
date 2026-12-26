@@ -3573,7 +3573,7 @@
     ],
     "deliverable": "Give the editor a visible control to show the Getting started checklist again after Hide, and keep the choice across reloads.",
     "acceptance": "Hide then Show works with mouse and keyboard, persists across reload, has an accessible name; e2e and unit tests; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-324",

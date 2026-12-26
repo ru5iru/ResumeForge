@@ -88,7 +88,7 @@ export type {
 } from './experienceDetailModel';
 export { ExperienceList } from './ExperienceList';
 export type { ExperienceListProps } from './ExperienceList';
-export { FirstResumeChecklist } from './FirstResumeChecklist';
+export { ChecklistReopenButton, FirstResumeChecklist } from './FirstResumeChecklist';
 export type { FirstResumeChecklistProps } from './FirstResumeChecklist';
 export { buildFirstResumeChecklistProgress } from './firstResumeChecklistModel';
 export type {
