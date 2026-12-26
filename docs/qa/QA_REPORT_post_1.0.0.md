@@ -1,6 +1,6 @@
 # QA report: changes since v1.0.0 (verification phase)
 
-Date: 2026-12-26. Build: `main` at `b767971` (RF-321 merged). Browser: system Chrome (Playwright). Nothing was fixed in this phase.
+Date: 2026-12-26. Build: `main` at `b767971` (RF-321 merged). Browser: system Chrome (Playwright). Nothing was fixed in this phase (fixes are listed in section 5).
 Plan: `QA_PLAN_post_1.0.0.md`. Evidence: 266 screenshots, a result log of 241 cases (215 pass, 18 notes, 8 failures; every failure is classified below), and contact sheets.
 
 ## 1. Coverage
@@ -12,7 +12,7 @@ Plan: `QA_PLAN_post_1.0.0.md`. Evidence: 266 screenshots, a result log of 241 ca
 - Persistence: version restore, variant, full backup export and replace-all restore, reopen: photo, colours, heading gap and section spacing all survive.
 - Templates page: zero, one and two resumes; target selection; apply. Editor header at 8 widths. Export menu keyboard behaviour. Forced-colours emulation. Production build: service worker, third-party requests. Budgets and docs.
 
-## 2. Findings (open)
+## 2. Findings (status in section 5)
 | ID | Sev | Area | Finding | Evidence |
 |---|---|---|---|---|
 | F-01 | S3 | Dashboard, dark theme | On the highlighted (last opened) resume card, the meta lines (template, updated date) are `#948d83` on `#22313c`, contrast 4.06:1 (needs 4.5:1). axe: 3 nodes at 390 px, dark. | `sweep/dashboard-populated/new-390-dark`, `DIAG/dashboard-390-dark` |
@@ -39,5 +39,21 @@ Plan: `QA_PLAN_post_1.0.0.md`. Evidence: 266 screenshots, a result log of 241 ca
 ## 4. Not verified
 Firefox and WebKit (CI smoke only), a real screen reader, real Windows High Contrast (emulation only), the live site (unreachable), the page-fit wording for 2 or more pages, the update banner, and a baseline of the editor at v1.0.0.
 
-## 5. Proposed fixes (next phase, awaiting go-ahead)
-F-01 raise the muted text token on tinted cards in dark; F-02 add a "Show checklist" control; F-03 update the four docs and the changelog; F-04 stack the section order buttons at narrow widths; F-08 hide the Selected state with no target; F-10 and F-11 wording; F-09 low-resolution hint. F-05 to F-07 and F-12: owner decision or leave.
+## 5. Fix status (2026-12-26)
+Fixed on the stack RF-322 to RF-328, each with tests and an evidence file in `docs/evidence/`:
+
+| Finding | Status | Task | Check |
+|---|---|---|---|
+| F-01 | Fixed | RF-322 | New contrast test and an e2e axe check fail before the fix at dark 390 and 1440 px and pass after. The problem appears only while a card is hovered, at every width (the sweep saw it only at 390 px because of where the pointer sat). |
+| F-02 | Fixed | RF-323 | "Show getting started" button, persists, keyboard tested. |
+| F-03 | Fixed | RF-324 | USER_GUIDE, TEMPLATE_GUIDE, README, CHANGELOG, DEVICE_AND_AT_PASS. |
+| F-04 | Fixed | RF-325 | Icon-only move buttons below 640 px; names no longer truncated (e2e). |
+| F-08 | Fixed | RF-325 | Nothing is Selected until a template is chosen (e2e). |
+| F-09 | Fixed | RF-327 | Non-blocking hint when the crop is below 200 px. |
+| F-10 | Fixed | RF-326 | Offline wording depends on whether a download was started. |
+| F-11 | Fixed | RF-326 | Message shown once. The "line 18: )" empty excerpt was a missing Sinhala font in the test browser, not a defect. |
+| F-05, F-06, F-07, F-12 | Open | none | Owner decision; not started. |
+
+Also found and fixed during this phase: total JS gzip on `main` was 977,574 B against a 975,000 B budget, unnoticed because the budget test ran before the build (RF-328: now 970,461 B, and the test runs after the build in `npm run check`, CI and release).
+
+Re-verification: full e2e suite on the stack tip, 269 of 269 passed in 12.5 minutes; `npm run check` passed on every task; after-fix screenshots of F-01, F-02, F-04 and F-08 were taken and compared by eye (not committed). Still not verified: Firefox and WebKit locally, a real screen reader, real Windows High Contrast, the live site.
