@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, colours or a photo need this version or newer to restore.
+
+### Added
+- **Five more templates (`RF-316`–`RF-319`):** **Photo header**, **Photo sidebar**, **Europass-style CV**, **Executive** and **Creative**, bringing the total to twelve. Each has a compiled thumbnail and guidance; Photo sidebar and Europass-style are two-column and say so.
+- **Optional headshot (`RF-312`–`RF-315`):** Choose, crop, describe (alt text) and remove a photo under Contact. It is cropped and re-saved in the browser, which removes camera and location metadata, and is printed only by Photo header, Photo sidebar and Europass-style.
+- **Design controls (`RF-304`, `RF-306`, `RF-307`, `RF-321`):** Custom spacing between lines, paragraphs, sections, entries and bullets; spacing by section; extra space below headings; page background, text and heading colours with a 4.5:1 contrast check; a page-count and fit hint.
+- **Reopen the getting-started checklist (`RF-323`):** A **Show getting started** button replaces the checklist after **Hide**.
+
+### Changed
+- **Compact editor chrome and a rebuilt Create page (`RF-303`):** Wide-screen layout, one-row header from 1366 px, slimmer checklist strip, new colour states.
+- **Templates page needs a target (`RF-320`):** With several resumes, nothing is selected until you choose which resume the template applies to.
+- **Offline status UI loads after first paint (`RF-308`)**, CI runs once per change (`RF-309`), shorter helper text on several pages (`RF-305`), and the editor header stays on one row from 1366 px (`RF-311`).
+
+### Fixed
+- **Forced-colours polish (`RF-310`):** Current page, hover outline and swatch colours stay visible in Windows High Contrast.
+- **Dark theme contrast on hovered cards (`RF-322`):** Muted text on a hovered Dashboard card is now at least 4.5:1.
+- **Narrow screens and empty Templates page (`RF-325`):** Section order shows full names at 390 px (the move buttons become icons), and the Templates page no longer marks a template Selected when there is no resume.
+- **Clearer messages (`RF-326`):** Offline before the compiler is downloaded no longer says a connection was lost, and the unsupported-script message is shown once.
+- **Low-resolution photo hint (`RF-327`):** The crop step says when the chosen crop is too small to print sharply; you can still use it.
+- **Bundle size budget (`RF-328`):** Unused zod JSON-Schema code is left out of production builds and the size budget is now checked after the build in CI.
+
 ## [1.0.0] - 2026-12-20
 
 First public stable release of ResumeForge (Phase 0–23 complete; `RF-001`–`RF-302`, excluding historically superseded `RF-005`).

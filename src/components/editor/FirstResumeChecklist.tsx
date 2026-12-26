@@ -103,3 +103,18 @@ export function FirstResumeChecklist({
 }
 
 export type FirstResumeJumpHandler = (section: EditorSectionId) => void;
+
+/** Shown in place of the checklist after "Hide", so the guidance can always be brought back. */
+export function ChecklistReopenButton({ onReopen }: { readonly onReopen: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-slot="first-resume-checklist-reopen"
+      className="sm:h-6 sm:px-1.5"
+      onClick={onReopen}
+    >
+      Show getting started
+    </Button>
+  );
+}

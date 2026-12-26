@@ -25,7 +25,7 @@ export function TemplatesPage() {
   const [resumes, setResumes] = useState<ResumeDocument[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
-  const [previewSelectedId, setPreviewSelectedId] = useState<TemplateId>('classic');
+  const [previewSelectedId, setPreviewSelectedId] = useState<TemplateId | null>(null);
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [appliedResumeId, setAppliedResumeId] = useState<string | null>(null);
@@ -57,9 +57,12 @@ export function TemplatesPage() {
 
   // With several resumes and none chosen yet, applying is disabled and no template shows as selected.
   const needsTarget = !loadingResumes && resumes.length > 1 && !targetResume;
+  // With no resume at all nothing is selected until the person picks a template to preview.
   const selectedTemplateId = needsTarget
     ? null
-    : (targetResume?.layout.templateId ?? previewSelectedId);
+    : targetResume
+      ? targetResume.layout.templateId
+      : previewSelectedId;
 
   async function handleSelectTemplate(templateId: TemplateId) {
     setWarningMessage(null);

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { PHOTO_MAX_ALT_LENGTH, computeSquareCrop } from '../../modules/core';
+import { PHOTO_MAX_ALT_LENGTH, computeSquareCrop, isLowResolutionCrop } from '../../modules/core';
 import type { PhotoShape, ResumePhoto } from '../../modules/core';
 import {
   PHOTO_INPUT_TYPES,
@@ -132,6 +132,11 @@ export function PhotoPanel({ photo, shape, saving, onSavePhoto, onShapeChange }:
     await onSavePhoto(trimmed ? { ...rest, altText: trimmed } : rest);
   }
 
+  const cropSizePx = pending
+    ? computeSquareCrop(pending.bitmap.width, pending.bitmap.height, zoom, offsetX, offsetY).size
+    : 0;
+  const lowResolution = pending !== null && isLowResolutionCrop(cropSizePx);
+
   const circle = shape === 'circle';
   const previewClass = circle ? 'rounded-full' : 'rounded-md';
 
@@ -215,6 +220,16 @@ export function PhotoPanel({ photo, shape, saving, onSavePhoto, onShapeChange }:
               </label>
             </div>
           </div>
+          {lowResolution ? (
+            <p
+              role="status"
+              data-slot="photo-low-resolution"
+              className="m-0 rounded-sm border border-warning/40 bg-warning-bg px-3 py-2 text-xs text-text"
+            >
+              This crop is only {cropSizePx} × {cropSizePx} px, so it will look soft when printed. A
+              larger photo or less zoom gives a sharper result. You can still use it.
+            </p>
+          ) : null}
           <label className="flex flex-col gap-1 text-sm font-medium text-text">
             Description for screen readers (optional)
             <Input

@@ -132,3 +132,11 @@ export function computeSquareCrop(
     size,
   };
 }
+
+/** Crops smaller than this (in source pixels) are stretched to twice their size or more. */
+export const PHOTO_LOW_RESOLUTION_PX = PHOTO_TARGET_PX / 2;
+
+/** True when the chosen crop is small enough that the stored headshot will look soft. */
+export function isLowResolutionCrop(cropSizePx: number): boolean {
+  return cropSizePx < PHOTO_LOW_RESOLUTION_PX;
+}

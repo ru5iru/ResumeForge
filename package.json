@@ -18,12 +18,13 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "test:unit": "vitest run",
+    "test:budgets": "node --test tests/performance-budgets.test.mjs",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test -c playwright.smoke.config.ts",
     "check:plan": "node tools/check-plan.mjs",
     "stage:compiler": "node tools/stage-busytex-assets.mjs",
     "bundle:report": "node tools/bundle-report.mjs",
-    "check": "npm run check:plan && npm run format:check && npm run lint && npm test && npm run test:unit && npm run build"
+    "check": "npm run check:plan && npm run format:check && npm run lint && npm test && npm run test:unit && npm run build && npm run test:budgets"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

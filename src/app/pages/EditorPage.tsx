@@ -17,6 +17,7 @@ import {
   EditorAutosaveBar,
   EditorExportMenu,
   EditorLayout,
+  ChecklistReopenButton,
   EducationEditor,
   ExperienceBulletEditor,
   ExperienceDetailForm,
@@ -113,6 +114,25 @@ type SavedRemoval = { readonly documentId: string; readonly label: string } & (
     }
 );
 
+const checklistKey = (id: string) => `rf:checklist-dismissed:${id}`;
+
+// Stored value: "1" = hidden, "0" = the person reopened it (so it is not auto-hidden again).
+function readChecklistFlag(id: string): string | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage.getItem(checklistKey(id));
+  } catch {
+    return null;
+  }
+}
+
+function writeChecklistFlag(id: string, value: '0' | '1'): void {
+  try {
+    window.localStorage.setItem(checklistKey(id), value);
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+}
+
 export function EditorPage() {
   const { resumeId } = useParams();
   const navigate = useNavigate();
@@ -192,24 +212,19 @@ export function EditorPage() {
   }, [storeDocument?.id]);
 
   const isChecklistDismissed = (id: string): boolean => {
-    if (dismissedChecklistIds[id]) return true;
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem(`rf:checklist-dismissed:${id}`) === '1'
-      );
-    } catch {
-      return false;
-    }
+    const inMemory = dismissedChecklistIds[id];
+    if (inMemory !== undefined) return inMemory;
+    return readChecklistFlag(id) === '1';
   };
 
   const handleDismissChecklist = (id: string) => {
     setDismissedChecklistIds((prev) => ({ ...prev, [id]: true }));
-    try {
-      window.localStorage.setItem(`rf:checklist-dismissed:${id}`, '1');
-    } catch {
-      // Ignore storage quota or private-mode restrictions.
-    }
+    writeChecklistFlag(id, '1');
+  };
+
+  const handleReopenChecklist = (id: string) => {
+    setDismissedChecklistIds((prev) => ({ ...prev, [id]: false }));
+    writeChecklistFlag(id, '0');
   };
 
   const handleSelectChecklistStep = (step: FirstResumeStep) => {
@@ -325,6 +340,8 @@ export function EditorPage() {
   // Finishing the last step shows "5 of 5 complete" briefly, then hides the strip for good.
   useEffect(() => {
     if (!checklistComplete || checklistDocumentId === null) return;
+    // A person who reopened a finished checklist keeps it open.
+    if (readChecklistFlag(checklistDocumentId) === '0') return;
     const timer = window.setTimeout(() => handleDismissChecklist(checklistDocumentId), 6000);
     return () => window.clearTimeout(timer);
   }, [checklistComplete, checklistDocumentId]);
@@ -1104,12 +1121,16 @@ export function EditorPage() {
             </>
           }
           checklistSlot={
-            checklistProgress && !isChecklistDismissed(document.id) ? (
-              <FirstResumeChecklist
-                progress={checklistProgress}
-                onSelectStep={handleSelectChecklistStep}
-                onDismiss={() => handleDismissChecklist(document.id)}
-              />
+            checklistProgress ? (
+              isChecklistDismissed(document.id) ? (
+                <ChecklistReopenButton onReopen={() => handleReopenChecklist(document.id)} />
+              ) : (
+                <FirstResumeChecklist
+                  progress={checklistProgress}
+                  onSelectStep={handleSelectChecklistStep}
+                  onDismiss={() => handleDismissChecklist(document.id)}
+                />
+              )
             ) : null
           }
           saveStatus={

@@ -5,6 +5,8 @@ import {
   bytesToBase64,
   computeSquareCrop,
   decodedBase64Length,
+  isLowResolutionCrop,
+  PHOTO_LOW_RESOLUTION_PX,
   photoToBytes,
   resumePhotoSchema,
 } from './photo';
@@ -128,5 +130,15 @@ describe('computeSquareCrop', () => {
     );
     expect(computeSquareCrop(800, 800, 99).size).toBe(200);
     expect(computeSquareCrop(800, 800, 0).size).toBe(800);
+  });
+});
+
+describe('isLowResolutionCrop (RF-327)', () => {
+  it('flags crops below half the stored size and not at or above it', () => {
+    expect(PHOTO_LOW_RESOLUTION_PX).toBe(200);
+    expect(isLowResolutionCrop(40)).toBe(true);
+    expect(isLowResolutionCrop(199)).toBe(true);
+    expect(isLowResolutionCrop(200)).toBe(false);
+    expect(isLowResolutionCrop(1200)).toBe(false);
   });
 });

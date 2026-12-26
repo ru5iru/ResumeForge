@@ -45,7 +45,7 @@ Record exact versions in the report:
 
 ### Script C — Templates, Design Tab & Forced Colours / High Contrast
 1. Open **Templates** from top navigation.
-   - **Expected:** All 7 templates render thumbnails with `Best for`, `Length`, and `Density` guidance.
+   - **Expected:** All 12 templates render thumbnails with `Best for`, `Length`, and `Density` guidance.
 2. Enable Windows **Contrast Themes** (Forced Colours) or browser forced-colours emulation.
    - **Expected:** Active navigation link, active editor tab (`Content` / `Design` / `Preview`), selected section, and selected template card remain clearly distinguishable with borders/outlines.
 3. Return to the Editor **Design** tab, change Font size or Accent colour, and confirm no horizontal page scroll at `360 px`–`390 px` mobile width.

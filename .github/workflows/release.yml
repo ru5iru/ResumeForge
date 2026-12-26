@@ -36,6 +36,8 @@ jobs:
         run: npm test && npm run test:unit
       - name: Build production bundle
         run: npm run build
+      - name: Enforce size budgets against the fresh build
+        run: npm run test:budgets
       - name: Verify release archive and CHANGELOG heading
         run: |
           node -e "import('./tools/verify-release-archive.mjs').then(({ verifyReleaseArchive }) => { const r = verifyReleaseArchive(); console.log(JSON.stringify(r, null, 2)); })"
