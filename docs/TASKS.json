@@ -3606,7 +3606,7 @@
     ],
     "deliverable": "Do not say that the connection was lost while caching before the compiler download was started, and show the non-Latin text error once with the offending text or no empty excerpt.",
     "acceptance": "Status text matches the real state in unit tests; the error appears once and never with an empty excerpt; npm run check passes.",
-    "status": "TODO"
+    "status": "DONE"
   },
   {
     "id": "RF-327",

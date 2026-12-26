@@ -49,6 +49,19 @@ export function evaluateOfflineReadinessView(
   }
 
   if (!snapshot.isOnline) {
+    // Only claim a lost connection when a download was actually under way or had failed.
+    if (snapshot.precacheStatus === 'idle') {
+      return {
+        networkLabel,
+        headline: 'Offline — compiler not downloaded',
+        detail: `The PDF compiler has not been downloaded to this device, so PDFs cannot be made offline yet. Structured resume editing and local saves still work; reconnect to download it once (${COMPILER_DOWNLOAD_SIZE_LABEL}).`,
+        editingAvailable: true,
+        compilerOfflineAvailable: false,
+        showRetry: true,
+        actionLabel: `Download compiler (${COMPILER_DOWNLOAD_SIZE_LABEL})`,
+        severity: 'warning',
+      };
+    }
     return {
       networkLabel,
       headline: 'Offline — compiler setup incomplete',

@@ -1,3 +1,4 @@
+import { visibleDiagnostics } from './visibleDiagnostics';
 import { useCallback, useEffect, useState } from 'react';
 import type {
   CompiledPreviewArtifact,
@@ -100,6 +101,7 @@ export function PreviewCompilePane({
     canExportCompiledPdf(lastSuccessfulArtifact, expectedTarget, compileStatus);
   const statusLabel = getPreviewStatusLabel(compileStatus, freshness);
   const isCompiling = compileStatus === 'compiling';
+  const shownDiagnostics = visibleDiagnostics(diagnostics, exportBlockedReason);
 
   return (
     <section
@@ -209,16 +211,16 @@ export function PreviewCompilePane({
         </div>
       ) : null}
 
-      {errorMessage || diagnostics.length > 0 ? (
+      {errorMessage || shownDiagnostics.length > 0 ? (
         <div
           role="alert"
           data-slot="compile-diagnostics"
           className="flex flex-col gap-2 rounded-sm border border-danger/40 bg-danger-bg p-4 text-xs text-danger"
         >
           {errorMessage ? <p className="m-0 font-medium">{errorMessage}</p> : null}
-          {diagnostics.length > 0 ? (
+          {shownDiagnostics.length > 0 ? (
             <ul className="m-0 list-disc space-y-1 pl-4 font-mono tabular-nums">
-              {diagnostics.map((diag, idx) => (
+              {shownDiagnostics.map((diag, idx) => (
                 <li key={`${diag.severity}-${diag.line ?? 'none'}-${idx}`}>
                   <strong className="font-medium">{formatSeverity(diag.severity)}</strong>
                   {diag.line !== null ? ` (line ${diag.line})` : ''}: {diag.message}
