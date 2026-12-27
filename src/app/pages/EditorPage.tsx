@@ -1301,14 +1301,16 @@ export function EditorPage() {
                 <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
                   LaTeX source
                 </summary>
-                <EditorSourceWorkspace
-                  key={`${document.id}:${sessionToken}`}
-                  document={document}
-                  onVersionSaved={() => setVersionListToken((token) => token + 1)}
-                  returnToGeneratedToken={returnToGeneratedToken}
-                  onActiveSourceChange={setActiveSourceSnapshot}
-                  onExported={() => setExportedForId(document.id)}
-                />
+                <div className="px-4 pb-4">
+                  <EditorSourceWorkspace
+                    key={`${document.id}:${sessionToken}`}
+                    document={document}
+                    onVersionSaved={() => setVersionListToken((token) => token + 1)}
+                    returnToGeneratedToken={returnToGeneratedToken}
+                    onActiveSourceChange={setActiveSourceSnapshot}
+                    onExported={() => setExportedForId(document.id)}
+                  />
+                </div>
               </details>
             </div>
           ) : undefined

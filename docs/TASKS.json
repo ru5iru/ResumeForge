@@ -3684,5 +3684,16 @@
     "deliverable": "The ATS check panel sits inside its disclosure with the same padding and gap as the review notes below it, instead of touching the disclosure edges.",
     "acceptance": "Panel and review notes share one padded container in the editor; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-334",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "QA round 3 layout audit and spacing fixes",
+    "dependsOn": [
+      "RF-333"
+    ],
+    "deliverable": "A geometry audit of every route and editor tab at 11 widths in light and dark, a report, and fixes for the visible layout defects it found.",
+    "acceptance": "Report lists the audit method, counts and each classified finding; the LaTeX source panel is padded inside its disclosure and the Settings version-history row wraps on narrow screens; npm run check passes.",
+    "status": "DONE"
   }
 ]
