@@ -13,6 +13,12 @@ export interface LatexBulletListOptions {
    * `\\begin{itemize}` because the list class resets `\\itemsep` when the environment opens.
    */
   readonly itemGapPt?: number | undefined;
+  /**
+   * Set for sections that are only a bullet list (Languages, Achievements, Publications, custom
+   * sections). The list follows the heading directly, so its default `topsep` made the gap under
+   * the heading much larger than in entry sections (QA F-06). Uses a small `topsep` instead.
+   */
+  readonly sectionLead?: boolean | undefined;
 }
 
 /**
@@ -62,6 +68,11 @@ export function renderLatexBulletList(
 
   if (options.tight) {
     return `{\\setlength{\\topsep}{1pt}\\setlength{\\partopsep}{0pt}\\begin{itemize}\\setlength{\\itemsep}{${itemGap}}\\setlength{\\parskip}{0pt}\\setlength{\\parsep}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
+  }
+
+  if (options.sectionLead) {
+    const itemSep = options.itemGapPt === undefined ? '' : `\\setlength{\\itemsep}{${itemGap}}`;
+    return `{\\setlength{\\topsep}{2pt}\\setlength{\\partopsep}{0pt}\\setlength{\\parskip}{0pt}\\begin{itemize}${itemSep}\\setlength{\\parsep}{0pt}\\setlength{\\parskip}{0pt}\n${formattedItems.join('\n')}\n\\end{itemize}}`;
   }
 
   if (options.itemGapPt !== undefined) {

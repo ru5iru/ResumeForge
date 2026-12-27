@@ -127,6 +127,22 @@ export function resolveRenderableSections(document: ResumeDocument): readonly Re
   return resolved;
 }
 
+// A body that is only a bullet list (see `sectionLead` in bulletRenderer.ts).
+const LIST_FIRST_BODY = /^\{?(?:\\setlength\{[^}]*\}\{[^}]*\})*\\begin\{itemize\}/;
+// Headings built as `...\\\\[<gap>]` end a text line; a list right after it would open a blank line.
+const TRAILING_LINE_BREAK = /\\\\\[([^\]]+)\]\s*$/;
+
+/**
+ * When a bullet list follows a heading that ends in a forced line break, closes the heading
+ * paragraph with the same gap instead, so no empty line appears under the heading (QA F-06).
+ */
+export function closeHeadingBeforeList(heading: string, body: string): string {
+  if (!LIST_FIRST_BODY.test(body)) {
+    return heading;
+  }
+  return heading.replace(TRAILING_LINE_BREAK, () => `\\par`);
+}
+
 export type SectionBodyRenderer = (section: ResolvedSection, document: ResumeDocument) => string;
 export type SectionHeadingRenderer = (escapedHeading: string, section: ResolvedSection) => string;
 
@@ -154,7 +170,7 @@ export function renderLatexSections(
     const coloredHeading = applyHeadingColor(section.escapedHeading, document.layout.colors);
     const headingGap = options.headingGap === false ? '' : headingGapLatex(document.layout);
     blocks.push(
-      `${renderHeading(coloredHeading, section)}\n${headingGap ? `${headingGap}\n` : ''}${body}`,
+      `${closeHeadingBeforeList(renderHeading(coloredHeading, section), body)}\n${headingGap ? `${headingGap}\n` : ''}${body}`,
     );
   }
 

@@ -1,7 +1,7 @@
 [
   {
     "id": "RF-001",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Resolve and lock starter dependencies",
     "dependsOn": [],
     "deliverable": "package-lock.json; replace CI npm install with npm ci",
@@ -10,7 +10,7 @@
   },
   {
     "id": "RF-002",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Record baseline environment",
     "dependsOn": [
       "RF-001"
@@ -21,7 +21,7 @@
   },
   {
     "id": "RF-003",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Audit compiler licenses",
     "dependsOn": [
       "RF-002"
@@ -32,7 +32,7 @@
   },
   {
     "id": "RF-004",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Pin SwiftLaTeX candidate",
     "dependsOn": [
       "RF-003"
@@ -43,7 +43,7 @@
   },
   {
     "id": "RF-005",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Compile sample in SwiftLaTeX",
     "dependsOn": [
       "RF-004"
@@ -54,7 +54,7 @@
   },
   {
     "id": "RF-006",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Pin BusyTeX candidate",
     "dependsOn": [
       "RF-003"
@@ -65,7 +65,7 @@
   },
   {
     "id": "RF-007",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Compile sample in BusyTeX",
     "dependsOn": [
       "RF-006"
@@ -76,7 +76,7 @@
   },
   {
     "id": "RF-008",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Test Unicode and package coverage",
     "dependsOn": [
       "RF-007"
@@ -87,7 +87,7 @@
   },
   {
     "id": "RF-009",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Test engine offline",
     "dependsOn": [
       "RF-008"
@@ -98,7 +98,7 @@
   },
   {
     "id": "RF-010",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Benchmark and cancel compilation",
     "dependsOn": [
       "RF-009"
@@ -109,7 +109,7 @@
   },
   {
     "id": "RF-011",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Select compiler and sign off gate",
     "dependsOn": [
       "RF-010"
@@ -120,7 +120,7 @@
   },
   {
     "id": "RF-012",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Configure formatter",
     "dependsOn": [
       "RF-011"
@@ -131,7 +131,7 @@
   },
   {
     "id": "RF-013",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Configure lint",
     "dependsOn": [
       "RF-012"
@@ -142,7 +142,7 @@
   },
   {
     "id": "RF-014",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Configure unit framework",
     "dependsOn": [
       "RF-013"
@@ -153,7 +153,7 @@
   },
   {
     "id": "RF-015",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Configure browser testing",
     "dependsOn": [
       "RF-014"
@@ -164,7 +164,7 @@
   },
   {
     "id": "RF-016",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Enforce CI checks",
     "dependsOn": [
       "RF-015"
@@ -175,7 +175,7 @@
   },
   {
     "id": "RF-017",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Add design tokens",
     "dependsOn": [
       "RF-016"
@@ -186,7 +186,7 @@
   },
   {
     "id": "RF-018",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Add accessible primitives",
     "dependsOn": [
       "RF-017"
@@ -197,7 +197,7 @@
   },
   {
     "id": "RF-019",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Add routing",
     "dependsOn": [
       "RF-018"
@@ -208,7 +208,7 @@
   },
   {
     "id": "RF-020",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Build app layout",
     "dependsOn": [
       "RF-019"
@@ -219,7 +219,7 @@
   },
   {
     "id": "RF-021",
-    "phase": "1 · Engineering foundation",
+    "phase": "1 \u00b7 Engineering foundation",
     "title": "Add error boundary",
     "dependsOn": [
       "RF-020"
@@ -230,7 +230,7 @@
   },
   {
     "id": "RF-022",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define domain IDs and dates",
     "dependsOn": [
       "RF-021"
@@ -241,7 +241,7 @@
   },
   {
     "id": "RF-023",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define contact schema",
     "dependsOn": [
       "RF-022"
@@ -252,7 +252,7 @@
   },
   {
     "id": "RF-024",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define experience schema",
     "dependsOn": [
       "RF-023"
@@ -263,7 +263,7 @@
   },
   {
     "id": "RF-025",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define education schema",
     "dependsOn": [
       "RF-024"
@@ -274,7 +274,7 @@
   },
   {
     "id": "RF-026",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define skill schema",
     "dependsOn": [
       "RF-025"
@@ -285,7 +285,7 @@
   },
   {
     "id": "RF-027",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define project schema",
     "dependsOn": [
       "RF-026"
@@ -296,7 +296,7 @@
   },
   {
     "id": "RF-028",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define certification schema",
     "dependsOn": [
       "RF-027"
@@ -307,7 +307,7 @@
   },
   {
     "id": "RF-029",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define optional sections",
     "dependsOn": [
       "RF-028"
@@ -318,7 +318,7 @@
   },
   {
     "id": "RF-030",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define template settings",
     "dependsOn": [
       "RF-029"
@@ -329,7 +329,7 @@
   },
   {
     "id": "RF-031",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Compose resume schema",
     "dependsOn": [
       "RF-030"
@@ -340,7 +340,7 @@
   },
   {
     "id": "RF-032",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define source and artifact schemas",
     "dependsOn": [
       "RF-031"
@@ -351,7 +351,7 @@
   },
   {
     "id": "RF-033",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Create IndexedDB adapter",
     "dependsOn": [
       "RF-032"
@@ -362,7 +362,7 @@
   },
   {
     "id": "RF-034",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Define storage migrations",
     "dependsOn": [
       "RF-033"
@@ -373,7 +373,7 @@
   },
   {
     "id": "RF-035",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement create",
     "dependsOn": [
       "RF-034"
@@ -384,7 +384,7 @@
   },
   {
     "id": "RF-036",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement read and list",
     "dependsOn": [
       "RF-035"
@@ -395,7 +395,7 @@
   },
   {
     "id": "RF-037",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement revisioned update",
     "dependsOn": [
       "RF-036"
@@ -406,7 +406,7 @@
   },
   {
     "id": "RF-038",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement duplication",
     "dependsOn": [
       "RF-037"
@@ -417,7 +417,7 @@
   },
   {
     "id": "RF-039",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement deletion",
     "dependsOn": [
       "RF-038"
@@ -428,7 +428,7 @@
   },
   {
     "id": "RF-040",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement snapshots",
     "dependsOn": [
       "RF-039"
@@ -439,7 +439,7 @@
   },
   {
     "id": "RF-041",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement autosave service",
     "dependsOn": [
       "RF-040"
@@ -450,7 +450,7 @@
   },
   {
     "id": "RF-042",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement draft recovery",
     "dependsOn": [
       "RF-041"
@@ -461,7 +461,7 @@
   },
   {
     "id": "RF-043",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement multi-tab conflict UI",
     "dependsOn": [
       "RF-042"
@@ -472,7 +472,7 @@
   },
   {
     "id": "RF-044",
-    "phase": "2 · Canonical domain and storage",
+    "phase": "2 \u00b7 Canonical domain and storage",
     "title": "Implement quota failure handling",
     "dependsOn": [
       "RF-043"
@@ -483,7 +483,7 @@
   },
   {
     "id": "RF-045",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Build dashboard list",
     "dependsOn": [
       "RF-044"
@@ -494,7 +494,7 @@
   },
   {
     "id": "RF-046",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add dashboard create action",
     "dependsOn": [
       "RF-045"
@@ -505,7 +505,7 @@
   },
   {
     "id": "RF-047",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add duplicate action",
     "dependsOn": [
       "RF-046"
@@ -516,7 +516,7 @@
   },
   {
     "id": "RF-048",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add delete confirmation",
     "dependsOn": [
       "RF-047"
@@ -527,7 +527,7 @@
   },
   {
     "id": "RF-049",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add raw input view",
     "dependsOn": [
       "RF-048"
@@ -538,7 +538,7 @@
   },
   {
     "id": "RF-050",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add TXT upload",
     "dependsOn": [
       "RF-049"
@@ -549,7 +549,7 @@
   },
   {
     "id": "RF-051",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Normalize parsing copy",
     "dependsOn": [
       "RF-050"
@@ -560,7 +560,7 @@
   },
   {
     "id": "RF-052",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Detect headings",
     "dependsOn": [
       "RF-051"
@@ -571,7 +571,7 @@
   },
   {
     "id": "RF-053",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract labeled name",
     "dependsOn": [
       "RF-052"
@@ -582,7 +582,7 @@
   },
   {
     "id": "RF-054",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract contacts",
     "dependsOn": [
       "RF-053"
@@ -593,7 +593,7 @@
   },
   {
     "id": "RF-055",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract dates",
     "dependsOn": [
       "RF-054"
@@ -604,7 +604,7 @@
   },
   {
     "id": "RF-056",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract experience blocks",
     "dependsOn": [
       "RF-055"
@@ -615,7 +615,7 @@
   },
   {
     "id": "RF-057",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract education blocks",
     "dependsOn": [
       "RF-056"
@@ -626,7 +626,7 @@
   },
   {
     "id": "RF-058",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract skills",
     "dependsOn": [
       "RF-057"
@@ -637,7 +637,7 @@
   },
   {
     "id": "RF-059",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract projects",
     "dependsOn": [
       "RF-058"
@@ -648,7 +648,7 @@
   },
   {
     "id": "RF-060",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Extract certifications and extras",
     "dependsOn": [
       "RF-059"
@@ -659,7 +659,7 @@
   },
   {
     "id": "RF-061",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Build provenance report",
     "dependsOn": [
       "RF-060"
@@ -670,7 +670,7 @@
   },
   {
     "id": "RF-062",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Build review screen",
     "dependsOn": [
       "RF-061"
@@ -681,7 +681,7 @@
   },
   {
     "id": "RF-063",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Commit reviewed input",
     "dependsOn": [
       "RF-062"
@@ -692,7 +692,7 @@
   },
   {
     "id": "RF-064",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add manual entry path",
     "dependsOn": [
       "RF-063"
@@ -703,7 +703,7 @@
   },
   {
     "id": "RF-065",
-    "phase": "3 · Input and deterministic parsing",
+    "phase": "3 \u00b7 Input and deterministic parsing",
     "title": "Add parser regression fixtures",
     "dependsOn": [
       "RF-064"
@@ -714,7 +714,7 @@
   },
   {
     "id": "RF-066",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add editor state store",
     "dependsOn": [
       "RF-065"
@@ -725,7 +725,7 @@
   },
   {
     "id": "RF-067",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add editor layout",
     "dependsOn": [
       "RF-066"
@@ -736,7 +736,7 @@
   },
   {
     "id": "RF-068",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add contact form",
     "dependsOn": [
       "RF-067"
@@ -747,7 +747,7 @@
   },
   {
     "id": "RF-069",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add summary form",
     "dependsOn": [
       "RF-068"
@@ -758,7 +758,7 @@
   },
   {
     "id": "RF-070",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add experience list",
     "dependsOn": [
       "RF-069"
@@ -769,7 +769,7 @@
   },
   {
     "id": "RF-071",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add experience detail form",
     "dependsOn": [
       "RF-070"
@@ -780,7 +780,7 @@
   },
   {
     "id": "RF-072",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add experience bullet editor",
     "dependsOn": [
       "RF-071"
@@ -791,7 +791,7 @@
   },
   {
     "id": "RF-073",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add education editor",
     "dependsOn": [
       "RF-072"
@@ -802,7 +802,7 @@
   },
   {
     "id": "RF-074",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add skills editor",
     "dependsOn": [
       "RF-073"
@@ -813,7 +813,7 @@
   },
   {
     "id": "RF-075",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add projects editor",
     "dependsOn": [
       "RF-074"
@@ -824,7 +824,7 @@
   },
   {
     "id": "RF-076",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add certifications editor",
     "dependsOn": [
       "RF-075"
@@ -835,7 +835,7 @@
   },
   {
     "id": "RF-077",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add optional section editor",
     "dependsOn": [
       "RF-076"
@@ -846,7 +846,7 @@
   },
   {
     "id": "RF-078",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add section visibility",
     "dependsOn": [
       "RF-077"
@@ -857,7 +857,7 @@
   },
   {
     "id": "RF-079",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add section ordering",
     "dependsOn": [
       "RF-078"
@@ -868,7 +868,7 @@
   },
   {
     "id": "RF-080",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add entry ordering",
     "dependsOn": [
       "RF-079"
@@ -879,7 +879,7 @@
   },
   {
     "id": "RF-081",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add formatting settings",
     "dependsOn": [
       "RF-080"
@@ -890,7 +890,7 @@
   },
   {
     "id": "RF-082",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Connect autosave",
     "dependsOn": [
       "RF-081"
@@ -901,7 +901,7 @@
   },
   {
     "id": "RF-083",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add deterministic suggestions",
     "dependsOn": [
       "RF-082"
@@ -912,7 +912,7 @@
   },
   {
     "id": "RF-084",
-    "phase": "4 · Structured resume editor",
+    "phase": "4 \u00b7 Structured resume editor",
     "title": "Add editor integration tests",
     "dependsOn": [
       "RF-083"
@@ -923,7 +923,7 @@
   },
   {
     "id": "RF-085",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement plain text escaping",
     "dependsOn": [
       "RF-084"
@@ -934,7 +934,7 @@
   },
   {
     "id": "RF-086",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement safe hyperlink rendering",
     "dependsOn": [
       "RF-085"
@@ -945,7 +945,7 @@
   },
   {
     "id": "RF-087",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement date formatter",
     "dependsOn": [
       "RF-086"
@@ -956,7 +956,7 @@
   },
   {
     "id": "RF-088",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement section renderer",
     "dependsOn": [
       "RF-087"
@@ -967,7 +967,7 @@
   },
   {
     "id": "RF-089",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement bullet renderer",
     "dependsOn": [
       "RF-088"
@@ -978,7 +978,7 @@
   },
   {
     "id": "RF-090",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Implement template contract",
     "dependsOn": [
       "RF-089"
@@ -989,7 +989,7 @@
   },
   {
     "id": "RF-091",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Build Classic template",
     "dependsOn": [
       "RF-090"
@@ -1000,7 +1000,7 @@
   },
   {
     "id": "RF-092",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Add Modern template",
     "dependsOn": [
       "RF-091"
@@ -1011,7 +1011,7 @@
   },
   {
     "id": "RF-093",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Add Professional template",
     "dependsOn": [
       "RF-092"
@@ -1022,7 +1022,7 @@
   },
   {
     "id": "RF-094",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Add Academic template",
     "dependsOn": [
       "RF-093"
@@ -1033,7 +1033,7 @@
   },
   {
     "id": "RF-095",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Apply layout preferences",
     "dependsOn": [
       "RF-094"
@@ -1044,7 +1044,7 @@
   },
   {
     "id": "RF-096",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Add page overflow handling",
     "dependsOn": [
       "RF-095"
@@ -1055,7 +1055,7 @@
   },
   {
     "id": "RF-097",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Build template gallery",
     "dependsOn": [
       "RF-096"
@@ -1066,18 +1066,18 @@
   },
   {
     "id": "RF-098",
-    "phase": "5 · LaTeX source and templates",
+    "phase": "5 \u00b7 LaTeX source and templates",
     "title": "Create template regression matrix",
     "dependsOn": [
       "RF-097"
     ],
-    "deliverable": "All templates × special chars, empty sections, long resume, Unicode",
+    "deliverable": "All templates \u00d7 special chars, empty sections, long resume, Unicode",
     "acceptance": "Compiler and text extraction pass per supported scope; failures block release.",
     "status": "DONE"
   },
   {
     "id": "RF-099",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement selected compiler adapter",
     "dependsOn": [
       "RF-098"
@@ -1088,7 +1088,7 @@
   },
   {
     "id": "RF-100",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement asset loader",
     "dependsOn": [
       "RF-099"
@@ -1099,7 +1099,7 @@
   },
   {
     "id": "RF-101",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement worker protocol",
     "dependsOn": [
       "RF-100"
@@ -1110,7 +1110,7 @@
   },
   {
     "id": "RF-102",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement worker lifecycle",
     "dependsOn": [
       "RF-101"
@@ -1121,7 +1121,7 @@
   },
   {
     "id": "RF-103",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add cancellation and timeout",
     "dependsOn": [
       "RF-102"
@@ -1132,7 +1132,7 @@
   },
   {
     "id": "RF-104",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement latest-job handling",
     "dependsOn": [
       "RF-103"
@@ -1143,7 +1143,7 @@
   },
   {
     "id": "RF-105",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Implement log parsing",
     "dependsOn": [
       "RF-104"
@@ -1154,7 +1154,7 @@
   },
   {
     "id": "RF-106",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Integrate PDF.js viewer",
     "dependsOn": [
       "RF-105"
@@ -1165,7 +1165,7 @@
   },
   {
     "id": "RF-107",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add viewer controls",
     "dependsOn": [
       "RF-106"
@@ -1176,7 +1176,7 @@
   },
   {
     "id": "RF-108",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add preview compile controls",
     "dependsOn": [
       "RF-107"
@@ -1187,7 +1187,7 @@
   },
   {
     "id": "RF-109",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Integrate CodeMirror",
     "dependsOn": [
       "RF-108"
@@ -1198,7 +1198,7 @@
   },
   {
     "id": "RF-110",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add custom-source mode",
     "dependsOn": [
       "RF-109"
@@ -1209,7 +1209,7 @@
   },
   {
     "id": "RF-111",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add divergence guard",
     "dependsOn": [
       "RF-110"
@@ -1220,7 +1220,7 @@
   },
   {
     "id": "RF-112",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add source download",
     "dependsOn": [
       "RF-111"
@@ -1231,7 +1231,7 @@
   },
   {
     "id": "RF-113",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add PDF download",
     "dependsOn": [
       "RF-112"
@@ -1242,7 +1242,7 @@
   },
   {
     "id": "RF-114",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Persist successful generation",
     "dependsOn": [
       "RF-113"
@@ -1253,7 +1253,7 @@
   },
   {
     "id": "RF-115",
-    "phase": "6 · Browser compiler and source workspace",
+    "phase": "6 \u00b7 Browser compiler and source workspace",
     "title": "Add source workspace E2E",
     "dependsOn": [
       "RF-114"
@@ -1264,7 +1264,7 @@
   },
   {
     "id": "RF-116",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Extract PDF text",
     "dependsOn": [
       "RF-115"
@@ -1275,7 +1275,7 @@
   },
   {
     "id": "RF-117",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Normalize extracted text",
     "dependsOn": [
       "RF-116"
@@ -1286,7 +1286,7 @@
   },
   {
     "id": "RF-118",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Build expected text model",
     "dependsOn": [
       "RF-117"
@@ -1297,7 +1297,7 @@
   },
   {
     "id": "RF-119",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement text completeness rule",
     "dependsOn": [
       "RF-118"
@@ -1308,7 +1308,7 @@
   },
   {
     "id": "RF-120",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement reading order rule",
     "dependsOn": [
       "RF-119"
@@ -1319,7 +1319,7 @@
   },
   {
     "id": "RF-121",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement contact readability rule",
     "dependsOn": [
       "RF-120"
@@ -1330,7 +1330,7 @@
   },
   {
     "id": "RF-122",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement headings rule",
     "dependsOn": [
       "RF-121"
@@ -1341,7 +1341,7 @@
   },
   {
     "id": "RF-123",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement duplicate detection",
     "dependsOn": [
       "RF-122"
@@ -1352,7 +1352,7 @@
   },
   {
     "id": "RF-124",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement layout heuristic",
     "dependsOn": [
       "RF-123"
@@ -1363,7 +1363,7 @@
   },
   {
     "id": "RF-125",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement font diagnostic",
     "dependsOn": [
       "RF-124"
@@ -1374,7 +1374,7 @@
   },
   {
     "id": "RF-126",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement date and length checks",
     "dependsOn": [
       "RF-125"
@@ -1385,7 +1385,7 @@
   },
   {
     "id": "RF-127",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Implement report aggregator",
     "dependsOn": [
       "RF-126"
@@ -1396,7 +1396,7 @@
   },
   {
     "id": "RF-128",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Build validation panel",
     "dependsOn": [
       "RF-127"
@@ -1407,7 +1407,7 @@
   },
   {
     "id": "RF-129",
-    "phase": "7 · ATS technical validation",
+    "phase": "7 \u00b7 ATS technical validation",
     "title": "Add validation regressions",
     "dependsOn": [
       "RF-128"
@@ -1418,7 +1418,7 @@
   },
   {
     "id": "RF-130",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Define backup envelope",
     "dependsOn": [
       "RF-129"
@@ -1429,7 +1429,7 @@
   },
   {
     "id": "RF-131",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement single-resume export",
     "dependsOn": [
       "RF-130"
@@ -1440,7 +1440,7 @@
   },
   {
     "id": "RF-132",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement full backup export",
     "dependsOn": [
       "RF-131"
@@ -1451,7 +1451,7 @@
   },
   {
     "id": "RF-133",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement backup parser",
     "dependsOn": [
       "RF-132"
@@ -1462,7 +1462,7 @@
   },
   {
     "id": "RF-134",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement restore preview",
     "dependsOn": [
       "RF-133"
@@ -1473,7 +1473,7 @@
   },
   {
     "id": "RF-135",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement transactional restore",
     "dependsOn": [
       "RF-134"
@@ -1484,7 +1484,7 @@
   },
   {
     "id": "RF-136",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Build storage settings",
     "dependsOn": [
       "RF-135"
@@ -1495,7 +1495,7 @@
   },
   {
     "id": "RF-137",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Add manifest",
     "dependsOn": [
       "RF-136"
@@ -1506,7 +1506,7 @@
   },
   {
     "id": "RF-138",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Add service worker shell cache",
     "dependsOn": [
       "RF-137"
@@ -1517,7 +1517,7 @@
   },
   {
     "id": "RF-139",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Add compiler precache",
     "dependsOn": [
       "RF-138"
@@ -1528,7 +1528,7 @@
   },
   {
     "id": "RF-140",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Add offline readiness indicator",
     "dependsOn": [
       "RF-139"
@@ -1539,7 +1539,7 @@
   },
   {
     "id": "RF-141",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Implement safe update flow",
     "dependsOn": [
       "RF-140"
@@ -1550,7 +1550,7 @@
   },
   {
     "id": "RF-142",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Apply CSP and network restrictions",
     "dependsOn": [
       "RF-141"
@@ -1561,7 +1561,7 @@
   },
   {
     "id": "RF-143",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Audit local privacy",
     "dependsOn": [
       "RF-142"
@@ -1572,7 +1572,7 @@
   },
   {
     "id": "RF-144",
-    "phase": "8 · Backup, privacy and offline",
+    "phase": "8 \u00b7 Backup, privacy and offline",
     "title": "Test offline end-to-end",
     "dependsOn": [
       "RF-143"
@@ -1583,7 +1583,7 @@
   },
   {
     "id": "RF-145",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Add accessibility checks",
     "dependsOn": [
       "RF-144"
@@ -1594,7 +1594,7 @@
   },
   {
     "id": "RF-146",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Add performance budgets",
     "dependsOn": [
       "RF-145"
@@ -1605,7 +1605,7 @@
   },
   {
     "id": "RF-147",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Add security abuse fixtures",
     "dependsOn": [
       "RF-146"
@@ -1616,7 +1616,7 @@
   },
   {
     "id": "RF-148",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Run dependency audit",
     "dependsOn": [
       "RF-147"
@@ -1627,7 +1627,7 @@
   },
   {
     "id": "RF-149",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Run browser matrix",
     "dependsOn": [
       "RF-148"
@@ -1638,7 +1638,7 @@
   },
   {
     "id": "RF-150",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Run storage resilience tests",
     "dependsOn": [
       "RF-149"
@@ -1649,7 +1649,7 @@
   },
   {
     "id": "RF-151",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Verify PDF interoperability",
     "dependsOn": [
       "RF-150"
@@ -1660,7 +1660,7 @@
   },
   {
     "id": "RF-152",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Write end-user guide",
     "dependsOn": [
       "RF-151"
@@ -1671,7 +1671,7 @@
   },
   {
     "id": "RF-153",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Write deployment runbook",
     "dependsOn": [
       "RF-152"
@@ -1682,7 +1682,7 @@
   },
   {
     "id": "RF-154",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Complete release checklist",
     "dependsOn": [
       "RF-153"
@@ -1693,7 +1693,7 @@
   },
   {
     "id": "RF-155",
-    "phase": "9 · Release hardening",
+    "phase": "9 \u00b7 Release hardening",
     "title": "Tag release",
     "dependsOn": [
       "RF-154"
@@ -1704,7 +1704,7 @@
   },
   {
     "id": "RF-156",
-    "phase": "10 · Optional native packaging (post-MVP)",
+    "phase": "10 \u00b7 Optional native packaging (post-MVP)",
     "title": "Evaluate Tauri packaging",
     "dependsOn": [
       "RF-155"
@@ -1715,7 +1715,7 @@
   },
   {
     "id": "RF-157",
-    "phase": "10 · Optional native packaging (post-MVP)",
+    "phase": "10 \u00b7 Optional native packaging (post-MVP)",
     "title": "Build Windows prototype",
     "dependsOn": [
       "RF-156"
@@ -1726,7 +1726,7 @@
   },
   {
     "id": "RF-158",
-    "phase": "10 · Optional native packaging (post-MVP)",
+    "phase": "10 \u00b7 Optional native packaging (post-MVP)",
     "title": "Validate data portability",
     "dependsOn": [
       "RF-157"
@@ -1737,7 +1737,7 @@
   },
   {
     "id": "RF-159",
-    "phase": "10 · Optional native packaging (post-MVP)",
+    "phase": "10 \u00b7 Optional native packaging (post-MVP)",
     "title": "Test native distribution",
     "dependsOn": [
       "RF-158"
@@ -1748,7 +1748,7 @@
   },
   {
     "id": "RF-160",
-    "phase": "0 · Bootstrap and compiler feasibility",
+    "phase": "0 \u00b7 Bootstrap and compiler feasibility",
     "title": "Set up GitHub Pages development preview",
     "dependsOn": [
       "RF-001"
@@ -1759,7 +1759,7 @@
   },
   {
     "id": "RF-161",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "Wire LaTeX source editor, divergence guard, and .tex export into EditorPage",
     "dependsOn": [
       "RF-159"
@@ -1770,7 +1770,7 @@
   },
   {
     "id": "RF-162",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "Wire local PDF compilation, preview pane, and PDF export into EditorPage",
     "dependsOn": [
       "RF-161"
@@ -1781,7 +1781,7 @@
   },
   {
     "id": "RF-163",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "Wire ATS technical readability panel into EditorPage",
     "dependsOn": [
       "RF-162"
@@ -1792,7 +1792,7 @@
   },
   {
     "id": "RF-164",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "Wire backup export, restore preview, storage settings, and offline status into SettingsPage",
     "dependsOn": [
       "RF-163"
@@ -1803,7 +1803,7 @@
   },
   {
     "id": "RF-165",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "Replace pre-MVP placeholders on DashboardPage with live workspace overview",
     "dependsOn": [
       "RF-164"
@@ -1814,7 +1814,7 @@
   },
   {
     "id": "RF-166",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "QA Round 1: Dashboard, Create, Guided Import, and Parser E2E verification",
     "dependsOn": [
       "RF-165"
@@ -1825,7 +1825,7 @@
   },
   {
     "id": "RF-167",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "QA Round 2: Structured Editor, Formatting, Section Controls, and Templates E2E verification",
     "dependsOn": [
       "RF-166"
@@ -1836,7 +1836,7 @@
   },
   {
     "id": "RF-168",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "QA Round 3: LaTeX Source, Divergence Guard, PDF Compile, Preview, and .tex/.pdf Export E2E verification",
     "dependsOn": [
       "RF-167"
@@ -1847,7 +1847,7 @@
   },
   {
     "id": "RF-169",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "QA Round 4: ATS Validation, Backup/Restore, Storage Settings, and Multi-Tab Conflict E2E verification",
     "dependsOn": [
       "RF-168"
@@ -1858,7 +1858,7 @@
   },
   {
     "id": "RF-170",
-    "phase": "11 · Live feature wiring and full-feature QA",
+    "phase": "11 \u00b7 Live feature wiring and full-feature QA",
     "title": "QA Round 5: Full-app Offline PWA, Privacy/CSP, Accessibility, Theme Sweep, and QA Sign-Off",
     "dependsOn": [
       "RF-169"
@@ -1869,7 +1869,7 @@
   },
   {
     "id": "RF-171",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "App Shell, Routing, Navigation, Theme Switcher, and Offline Bar interaction suite",
     "dependsOn": [
       "RF-170"
@@ -1880,7 +1880,7 @@
   },
   {
     "id": "RF-172",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Shared UI Primitives and Dialogs interaction and keyboard suite",
     "dependsOn": [
       "RF-171"
@@ -1891,7 +1891,7 @@
   },
   {
     "id": "RF-173",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Dashboard CRUD, Create Form, Resume List, and Delete Dialog interaction suite",
     "dependsOn": [
       "RF-172"
@@ -1902,7 +1902,7 @@
   },
   {
     "id": "RF-174",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Guided Import: Raw Text Paste and .txt File Upload interaction suite",
     "dependsOn": [
       "RF-173"
@@ -1913,7 +1913,7 @@
   },
   {
     "id": "RF-175",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Guided Import: Deterministic Parser and Import Review Screen interaction suite",
     "dependsOn": [
       "RF-174"
@@ -1924,7 +1924,7 @@
   },
   {
     "id": "RF-176",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Editor Chrome, Autosave Bar, Unload Guard, and Contact/Summary Forms suite",
     "dependsOn": [
       "RF-175"
@@ -1935,7 +1935,7 @@
   },
   {
     "id": "RF-177",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Experience List, Detail Form, Bullets, and Manual Entry Starter suite",
     "dependsOn": [
       "RF-176"
@@ -1946,7 +1946,7 @@
   },
   {
     "id": "RF-178",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Education, Skills, and Certifications Editors interaction suite",
     "dependsOn": [
       "RF-177"
@@ -1957,7 +1957,7 @@
   },
   {
     "id": "RF-179",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Projects, Optional Sections, and Custom Sections Editors interaction suite",
     "dependsOn": [
       "RF-178"
@@ -1968,7 +1968,7 @@
   },
   {
     "id": "RF-180",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Section Order, Visibility Controls, Formatting Settings, and Template Gallery suite",
     "dependsOn": [
       "RF-179"
@@ -1979,7 +1979,7 @@
   },
   {
     "id": "RF-181",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "LaTeX Source Workspace, Divergence Guard, and .tex Export interaction suite",
     "dependsOn": [
       "RF-180"
@@ -1990,7 +1990,7 @@
   },
   {
     "id": "RF-182",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "PDF Compile, Canvas Render, Viewer Controls, and .pdf Export interaction suite",
     "dependsOn": [
       "RF-181"
@@ -2001,7 +2001,7 @@
   },
   {
     "id": "RF-183",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "ATS Technical Readability Panel and Deterministic Suggestions interaction suite",
     "dependsOn": [
       "RF-182"
@@ -2012,7 +2012,7 @@
   },
   {
     "id": "RF-184",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Settings, Backup/Restore, Storage Quota, and Multi-Tab Conflict interaction suite",
     "dependsOn": [
       "RF-183"
@@ -2023,7 +2023,7 @@
   },
   {
     "id": "RF-185",
-    "phase": "12 · Exhaustive interaction, negative-path, and defect-fix verification",
+    "phase": "12 \u00b7 Exhaustive interaction, negative-path, and defect-fix verification",
     "title": "Error Boundary, Full-Workflow Offline PWA, Privacy/CSP, and Responsive Keyboard suite",
     "dependsOn": [
       "RF-184"
@@ -2034,7 +2034,7 @@
   },
   {
     "id": "RF-186",
-    "phase": "13 · Post-QA feature enhancements",
+    "phase": "13 \u00b7 Post-QA feature enhancements",
     "title": "Add downloadable editable sample .txt template to Guided Import",
     "dependsOn": [
       "RF-185"
@@ -2045,7 +2045,7 @@
   },
   {
     "id": "RF-187",
-    "phase": "14 · Truthful status and silent-corruption guard",
+    "phase": "14 \u00b7 Truthful status and silent-corruption guard",
     "title": "Report real offline and compiler status",
     "dependsOn": [
       "RF-186"
@@ -2056,18 +2056,18 @@
   },
   {
     "id": "RF-188",
-    "phase": "14 · Truthful status and silent-corruption guard",
+    "phase": "14 \u00b7 Truthful status and silent-corruption guard",
     "title": "Block silent character loss in PDF export",
     "dependsOn": [
       "RF-187"
     ],
     "deliverable": "Interim guard in the current PDF generator that detects characters it cannot encode, lists them and blocks export; removed when RF-199 replaces the generator (F2). Plan: AUDIT_FIX_PLAN.md, RF-188",
-    "acceptance": "Exporting a resume containing é, € or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
+    "acceptance": "Exporting a resume containing \u00e9, \u20ac or Sinhala text never produces a PDF with missing characters without a visible, specific message.",
     "status": "DONE"
   },
   {
     "id": "RF-189",
-    "phase": "14 · Truthful status and silent-corruption guard",
+    "phase": "14 \u00b7 Truthful status and silent-corruption guard",
     "title": "Remove developer scaffolding from Dashboard",
     "dependsOn": [
       "RF-188"
@@ -2078,7 +2078,7 @@
   },
   {
     "id": "RF-190",
-    "phase": "14 · Truthful status and silent-corruption guard",
+    "phase": "14 \u00b7 Truthful status and silent-corruption guard",
     "title": "Correct capability claims in documentation",
     "dependsOn": [
       "RF-189"
@@ -2089,7 +2089,7 @@
   },
   {
     "id": "RF-191",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Keep unsaved input when another panel saves",
     "dependsOn": [
       "RF-190"
@@ -2100,7 +2100,7 @@
   },
   {
     "id": "RF-192",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Autosave structured editor changes",
     "dependsOn": [
       "RF-191"
@@ -2111,7 +2111,7 @@
   },
   {
     "id": "RF-193",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Preserve custom LaTeX drafts",
     "dependsOn": [
       "RF-192"
@@ -2122,7 +2122,7 @@
   },
   {
     "id": "RF-194",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Keep the open resume through the Editor nav link",
     "dependsOn": [
       "RF-193"
@@ -2133,7 +2133,7 @@
   },
   {
     "id": "RF-195",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Keep unmatched lines in import review",
     "dependsOn": [
       "RF-194"
@@ -2144,7 +2144,7 @@
   },
   {
     "id": "RF-196",
-    "phase": "15 · Protect user data",
+    "phase": "15 \u00b7 Protect user data",
     "title": "Suggest unlabeled import fields for confirmation",
     "dependsOn": [
       "RF-195"
@@ -2155,7 +2155,7 @@
   },
   {
     "id": "RF-197",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Complete licensing obligations for BusyTeX distribution",
     "dependsOn": [
       "RF-196"
@@ -2166,7 +2166,7 @@
   },
   {
     "id": "RF-198",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Publish pinned BusyTeX assets with the site",
     "dependsOn": [
       "RF-197"
@@ -2177,7 +2177,7 @@
   },
   {
     "id": "RF-199",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Compile preview and export with the BusyTeX worker",
     "dependsOn": [
       "RF-198"
@@ -2188,18 +2188,18 @@
   },
   {
     "id": "RF-200",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Handle characters pdfLaTeX cannot typeset",
     "dependsOn": [
       "RF-199"
     ],
-    "deliverable": "Map supported symbols such as ≥ and →, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
+    "deliverable": "Map supported symbols such as \u2265 and \u2192, and warn before compile on unsupported scripts such as Sinhala as ADR-0002 requires (F2). Plan: AUDIT_FIX_PLAN.md, RF-200",
     "acceptance": "Latin-1 and Latin Extended-A names compile intact; unsupported text is named in a warning and never silently removed.",
     "status": "DONE"
   },
   {
     "id": "RF-201",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Verify formatting settings change real output",
     "dependsOn": [
       "RF-200"
@@ -2210,7 +2210,7 @@
   },
   {
     "id": "RF-202",
-    "phase": "16 · Ship the approved BusyTeX compiler (ADR-0002)",
+    "phase": "16 \u00b7 Ship the approved BusyTeX compiler (ADR-0002)",
     "title": "Revalidate ATS checks on compiled PDFs",
     "dependsOn": [
       "RF-201"
@@ -2221,7 +2221,7 @@
   },
   {
     "id": "RF-203",
-    "phase": "17 · Working offline PWA",
+    "phase": "17 \u00b7 Working offline PWA",
     "title": "Register the service worker under the base path",
     "dependsOn": [
       "RF-202"
@@ -2232,7 +2232,7 @@
   },
   {
     "id": "RF-204",
-    "phase": "17 · Working offline PWA",
+    "phase": "17 \u00b7 Working offline PWA",
     "title": "Precache the app shell and compiler assets",
     "dependsOn": [
       "RF-203"
@@ -2243,7 +2243,7 @@
   },
   {
     "id": "RF-205",
-    "phase": "17 · Working offline PWA",
+    "phase": "17 \u00b7 Working offline PWA",
     "title": "Prompt for safe updates and add install icons",
     "dependsOn": [
       "RF-204"
@@ -2254,7 +2254,7 @@
   },
   {
     "id": "RF-206",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Add resume rename and single-resume backup export",
     "dependsOn": [
       "RF-205"
@@ -2265,7 +2265,7 @@
   },
   {
     "id": "RF-207",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Add version history with restore",
     "dependsOn": [
       "RF-206"
@@ -2276,7 +2276,7 @@
   },
   {
     "id": "RF-208",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Put resumes first on the Dashboard",
     "dependsOn": [
       "RF-207"
@@ -2287,7 +2287,7 @@
   },
   {
     "id": "RF-209",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Split the editor into Content, Design and Preview",
     "dependsOn": [
       "RF-208"
@@ -2298,7 +2298,7 @@
   },
   {
     "id": "RF-210",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Use plain language and recoverable destructive actions",
     "dependsOn": [
       "RF-209"
@@ -2309,7 +2309,7 @@
   },
   {
     "id": "RF-211",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Give import its own step and show true template previews",
     "dependsOn": [
       "RF-210"
@@ -2320,7 +2320,7 @@
   },
   {
     "id": "RF-212",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Fix editor accessibility violations",
     "dependsOn": [
       "RF-211"
@@ -2331,7 +2331,7 @@
   },
   {
     "id": "RF-213",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Lazy-load heavy modules",
     "dependsOn": [
       "RF-212"
@@ -2342,7 +2342,7 @@
   },
   {
     "id": "RF-214",
-    "phase": "18 · Missing UI, usability, accessibility and performance",
+    "phase": "18 \u00b7 Missing UI, usability, accessibility and performance",
     "title": "Sign off post-audit fixes",
     "dependsOn": [
       "RF-213"
@@ -2353,7 +2353,7 @@
   },
   {
     "id": "RF-215",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Guide people who only have a PDF or Word resume",
     "dependsOn": [
       "RF-214"
@@ -2364,18 +2364,18 @@
   },
   {
     "id": "RF-216",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Normalize pasted Word and PDF text before parsing",
     "dependsOn": [
       "RF-215"
     ],
-    "deliverable": "Handle ● ○ ▪ bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
+    "deliverable": "Handle \u25cf \u25cb \u25aa bullets, tab-separated lines, non-breaking spaces, smart punctuation and an all-caps name line, keeping the original text in the review (U2). Plan: AUDIT_FIX_PLAN.md, RF-216",
     "acceptance": "Fixtures copied from Word and PDF resumes yield the name, email, phone and bullets without turning the name into a custom section; no facts are invented.",
     "status": "DONE"
   },
   {
     "id": "RF-217",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Warn before creating or exporting an empty resume",
     "dependsOn": [
       "RF-216"
@@ -2386,7 +2386,7 @@
   },
   {
     "id": "RF-218",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Show field-level validation with friendly wording",
     "dependsOn": [
       "RF-217"
@@ -2397,7 +2397,7 @@
   },
   {
     "id": "RF-219",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Clear stale and contradictory status messages",
     "dependsOn": [
       "RF-218"
@@ -2408,7 +2408,7 @@
   },
   {
     "id": "RF-220",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Make saved resumes distinguishable and deletion recoverable",
     "dependsOn": [
       "RF-219"
@@ -2419,7 +2419,7 @@
   },
   {
     "id": "RF-221",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Recover when a resume is missing or deleted elsewhere",
     "dependsOn": [
       "RF-220"
@@ -2430,7 +2430,7 @@
   },
   {
     "id": "RF-222",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Explain and recover from blocked storage",
     "dependsOn": [
       "RF-221"
@@ -2441,7 +2441,7 @@
   },
   {
     "id": "RF-223",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Add data-safety nudges",
     "dependsOn": [
       "RF-222"
@@ -2452,7 +2452,7 @@
   },
   {
     "id": "RF-224",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Fix mobile ergonomics",
     "dependsOn": [
       "RF-223"
@@ -2463,7 +2463,7 @@
   },
   {
     "id": "RF-225",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Move focus and announce changes for keyboard and screen-reader users",
     "dependsOn": [
       "RF-224"
@@ -2474,7 +2474,7 @@
   },
   {
     "id": "RF-226",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Make export file names and downloads safe",
     "dependsOn": [
       "RF-225"
@@ -2485,7 +2485,7 @@
   },
   {
     "id": "RF-227",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Guide the first resume",
     "dependsOn": [
       "RF-226"
@@ -2496,7 +2496,7 @@
   },
   {
     "id": "RF-228",
-    "phase": "19 · Human-centred usability and worst-case recovery",
+    "phase": "19 \u00b7 Human-centred usability and worst-case recovery",
     "title": "Sign off human worst-case scenarios",
     "dependsOn": [
       "RF-227"
@@ -2507,7 +2507,7 @@
   },
   {
     "id": "RF-229",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Set page titles and announce route changes",
     "dependsOn": [
       "RF-228"
@@ -2518,7 +2518,7 @@
   },
   {
     "id": "RF-230",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Validate empty and incomplete entries in every section",
     "dependsOn": [
       "RF-229"
@@ -2529,7 +2529,7 @@
   },
   {
     "id": "RF-231",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Guard in-app navigation while changes are unsaved",
     "dependsOn": [
       "RF-230"
@@ -2540,7 +2540,7 @@
   },
   {
     "id": "RF-232",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Make the Templates page say which resume it changes",
     "dependsOn": [
       "RF-231"
@@ -2551,7 +2551,7 @@
   },
   {
     "id": "RF-233",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Handle PDF viewer load failure offline",
     "dependsOn": [
       "RF-232"
@@ -2562,7 +2562,7 @@
   },
   {
     "id": "RF-234",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Stop ATS checks passing near-empty resumes",
     "dependsOn": [
       "RF-233"
@@ -2573,7 +2573,7 @@
   },
   {
     "id": "RF-235",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Make custom LaTeX mode explicit in the structured forms",
     "dependsOn": [
       "RF-234"
@@ -2584,7 +2584,7 @@
   },
   {
     "id": "RF-236",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Rewrite restore and backup wording in plain language",
     "dependsOn": [
       "RF-235"
@@ -2595,7 +2595,7 @@
   },
   {
     "id": "RF-237",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Unify terminology and name duplicates clearly",
     "dependsOn": [
       "RF-236"
@@ -2606,7 +2606,7 @@
   },
   {
     "id": "RF-238",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Make the mobile PDF preview readable",
     "dependsOn": [
       "RF-237"
@@ -2617,7 +2617,7 @@
   },
   {
     "id": "RF-239",
-    "phase": "20 · Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
+    "phase": "20 \u00b7 Overlooked flows: titles, validation, templates, offline failure, restore and terminology",
     "title": "Sign off third-audit scenarios",
     "dependsOn": [
       "RF-238"
@@ -2628,7 +2628,7 @@
   },
   {
     "id": "RF-240",
-    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "phase": "21 \u00b7 Visual density, header hierarchy, and workspace space utilization",
     "title": "Redesign header navigation bar and shell spacing",
     "dependsOn": [
       "RF-239"
@@ -2639,7 +2639,7 @@
   },
   {
     "id": "RF-241",
-    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "phase": "21 \u00b7 Visual density, header hierarchy, and workspace space utilization",
     "title": "Compact editor chrome and first-resume checklist",
     "dependsOn": [
       "RF-240"
@@ -2650,7 +2650,7 @@
   },
   {
     "id": "RF-242",
-    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "phase": "21 \u00b7 Visual density, header hierarchy, and workspace space utilization",
     "title": "Streamline PDF preview pane controls and remove technical clutter",
     "dependsOn": [
       "RF-241"
@@ -2661,7 +2661,7 @@
   },
   {
     "id": "RF-243",
-    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "phase": "21 \u00b7 Visual density, header hierarchy, and workspace space utilization",
     "title": "Optimize space utilization on Dashboard, Create, Import, Templates, and Settings",
     "dependsOn": [
       "RF-242"
@@ -2672,7 +2672,7 @@
   },
   {
     "id": "RF-244",
-    "phase": "21 · Visual density, header hierarchy, and workspace space utilization",
+    "phase": "21 \u00b7 Visual density, header hierarchy, and workspace space utilization",
     "title": "Visually verify redesigned UI across desktop and mobile",
     "dependsOn": [
       "RF-243"
@@ -2683,7 +2683,7 @@
   },
   {
     "id": "RF-245",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Keep valid edits when a field is invalid",
     "dependsOn": [
       "RF-244"
@@ -2694,7 +2694,7 @@
   },
   {
     "id": "RF-246",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Confirm and preserve custom LaTeX before regenerating",
     "dependsOn": [
       "RF-244"
@@ -2705,7 +2705,7 @@
   },
   {
     "id": "RF-247",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Never print the resume title as the person's name",
     "dependsOn": [
       "RF-244"
@@ -2716,7 +2716,7 @@
   },
   {
     "id": "RF-248",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Fix phone overflow and the floating Preview button",
     "dependsOn": [
       "RF-244"
@@ -2727,7 +2727,7 @@
   },
   {
     "id": "RF-249",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Remove the false ATS reading-order failure",
     "dependsOn": [
       "RF-244"
@@ -2738,7 +2738,7 @@
   },
   {
     "id": "RF-250",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Bring user documentation up to date",
     "dependsOn": [
       "RF-245",
@@ -2753,7 +2753,7 @@
   },
   {
     "id": "RF-251",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Disclose the compiler download",
     "dependsOn": [
       "RF-244"
@@ -2764,7 +2764,7 @@
   },
   {
     "id": "RF-252",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Use plain language for errors and empty states",
     "dependsOn": [
       "RF-244"
@@ -2775,7 +2775,7 @@
   },
   {
     "id": "RF-253",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Improve import pairing and keep review state",
     "dependsOn": [
       "RF-244"
@@ -2786,7 +2786,7 @@
   },
   {
     "id": "RF-254",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Make restore, focus and undo consistent",
     "dependsOn": [
       "RF-246"
@@ -2797,7 +2797,7 @@
   },
   {
     "id": "RF-255",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Use multi-line bullet fields",
     "dependsOn": [
       "RF-244"
@@ -2808,7 +2808,7 @@
   },
   {
     "id": "RF-256",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Fix minor navigation and accessibility issues",
     "dependsOn": [
       "RF-244"
@@ -2819,7 +2819,7 @@
   },
   {
     "id": "RF-257",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Close CI and branch protection gaps",
     "dependsOn": [
       "RF-244"
@@ -2830,7 +2830,7 @@
   },
   {
     "id": "RF-258",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Harden assets, PDF metadata, headers and budget",
     "dependsOn": [
       "RF-244"
@@ -2841,7 +2841,7 @@
   },
   {
     "id": "RF-259",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Run the release gate on the deployed site",
     "dependsOn": [
       "RF-250",
@@ -2853,7 +2853,7 @@
   },
   {
     "id": "RF-260",
-    "phase": "22 · Re-audit fixes",
+    "phase": "22 \u00b7 Re-audit fixes",
     "title": "Stop saves racing into a false conflict",
     "dependsOn": [
       "RF-244"
@@ -2864,7 +2864,7 @@
   },
   {
     "id": "RF-261",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Bring contributor and release docs in line with the repository",
     "dependsOn": [
       "RF-260"
@@ -2875,7 +2875,7 @@
   },
   {
     "id": "RF-262",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Fix Save clicks lost when a blur error moves the button",
     "dependsOn": [
       "RF-260"
@@ -2886,7 +2886,7 @@
   },
   {
     "id": "RF-263",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Remove the duplicate LaTeX editor control during editor load",
     "dependsOn": [
       "RF-260"
@@ -2897,7 +2897,7 @@
   },
   {
     "id": "RF-264",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Audit the entry bundle and set a headroom policy",
     "dependsOn": [
       "RF-260"
@@ -2908,7 +2908,7 @@
   },
   {
     "id": "RF-265",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Decide how templates and template options are versioned (ADR 0006)",
     "dependsOn": [
       "RF-264"
@@ -2919,7 +2919,7 @@
   },
   {
     "id": "RF-266",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Drive template lists from the registry instead of hard-coded counts",
     "dependsOn": [
       "RF-265"
@@ -2930,7 +2930,7 @@
   },
   {
     "id": "RF-267",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Make room in the template preview budget",
     "dependsOn": [
       "RF-266"
@@ -2941,7 +2941,7 @@
   },
   {
     "id": "RF-268",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Spike: prove the packages and glyphs the new templates need compile",
     "dependsOn": [
       "RF-266"
@@ -2952,7 +2952,7 @@
   },
   {
     "id": "RF-269",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add layout hooks to the shared renderer without changing existing output",
     "dependsOn": [
       "RF-268"
@@ -2963,7 +2963,7 @@
   },
   {
     "id": "RF-270",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add the Compact template (dense one-page layout)",
     "dependsOn": [
       "RF-267",
@@ -2975,7 +2975,7 @@
   },
   {
     "id": "RF-271",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add the Technical template (skills-first for engineering roles)",
     "dependsOn": [
       "RF-270"
@@ -2986,7 +2986,7 @@
   },
   {
     "id": "RF-272",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add the Entry-level template (education and projects first)",
     "dependsOn": [
       "RF-271"
@@ -2997,7 +2997,7 @@
   },
   {
     "id": "RF-273",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Help people choose a template and apply its recommended order",
     "dependsOn": [
       "RF-272"
@@ -3008,7 +3008,7 @@
   },
   {
     "id": "RF-274",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Stress every template against option extremes and long content",
     "dependsOn": [
       "RF-273"
@@ -3019,7 +3019,7 @@
   },
   {
     "id": "RF-275",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add an accent colour option with a contrast-checked palette",
     "dependsOn": [
       "RF-274"
@@ -3030,7 +3030,7 @@
   },
   {
     "id": "RF-276",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Show only the options each template supports",
     "dependsOn": [
       "RF-275"
@@ -3041,7 +3041,7 @@
   },
   {
     "id": "RF-277",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Decide how the resume schema grows (ADR 0007)",
     "dependsOn": [
       "RF-265"
@@ -3052,7 +3052,7 @@
   },
   {
     "id": "RF-278",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add a Volunteering and leadership section",
     "dependsOn": [
       "RF-277",
@@ -3064,7 +3064,7 @@
   },
   {
     "id": "RF-279",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add light resume variants for per-job tailoring",
     "dependsOn": [
       "RF-277"
@@ -3075,7 +3075,7 @@
   },
   {
     "id": "RF-280",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Build an import test corpus and measure the baseline",
     "dependsOn": [
       "RF-260"
@@ -3086,7 +3086,7 @@
   },
   {
     "id": "RF-281",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Improve import for common unlabeled experience lines",
     "dependsOn": [
       "RF-280"
@@ -3097,7 +3097,7 @@
   },
   {
     "id": "RF-282",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Import JSON Resume files",
     "dependsOn": [
       "RF-278",
@@ -3109,7 +3109,7 @@
   },
   {
     "id": "RF-283",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add deterministic writing suggestions beyond duplicates",
     "dependsOn": [
       "RF-260"
@@ -3120,7 +3120,7 @@
   },
   {
     "id": "RF-284",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Make full backup honest about history it leaves out",
     "dependsOn": [
       "RF-260"
@@ -3131,7 +3131,7 @@
   },
   {
     "id": "RF-285",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add restore points before risky actions and a storage view",
     "dependsOn": [
       "RF-284"
@@ -3142,7 +3142,7 @@
   },
   {
     "id": "RF-286",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Export a plain-text version for application forms",
     "dependsOn": [
       "RF-278"
@@ -3153,7 +3153,7 @@
   },
   {
     "id": "RF-287",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Default paper size by locale and add print guidance",
     "dependsOn": [
       "RF-260"
@@ -3164,7 +3164,7 @@
   },
   {
     "id": "RF-288",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Spike: test real name and text coverage against the compiler",
     "dependsOn": [
       "RF-268"
@@ -3175,7 +3175,7 @@
   },
   {
     "id": "RF-289",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add a document language setting for headings and labels",
     "dependsOn": [
       "RF-278",
@@ -3187,7 +3187,7 @@
   },
   {
     "id": "RF-290",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Add a date style option",
     "dependsOn": [
       "RF-289"
@@ -3198,7 +3198,7 @@
   },
   {
     "id": "RF-291",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Spike: decide whether non-Latin and right-to-left scripts are feasible",
     "dependsOn": [
       "RF-288"
@@ -3209,7 +3209,7 @@
   },
   {
     "id": "RF-292",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Measure the compiler download, hash and first compile",
     "dependsOn": [
       "RF-260"
@@ -3220,7 +3220,7 @@
   },
   {
     "id": "RF-293",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Verify compiler files once per session instead of on every worker start",
     "dependsOn": [
       "RF-292"
@@ -3231,7 +3231,7 @@
   },
   {
     "id": "RF-294",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Show byte progress and keep verified files when the download fails",
     "dependsOn": [
       "RF-293"
@@ -3242,7 +3242,7 @@
   },
   {
     "id": "RF-295",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Spike: how small could the compiler data be?",
     "dependsOn": [
       "RF-292"
@@ -3253,7 +3253,7 @@
   },
   {
     "id": "RF-296",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Check storage durability on Safari and iOS and mitigate",
     "dependsOn": [
       "RF-260"
@@ -3264,7 +3264,7 @@
   },
   {
     "id": "RF-297",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Shorten CI by running checks and end-to-end tests in parallel",
     "dependsOn": [
       "RF-262",
@@ -3276,7 +3276,7 @@
   },
   {
     "id": "RF-298",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Run a Firefox and WebKit smoke subset in CI",
     "dependsOn": [
       "RF-297"
@@ -3287,7 +3287,7 @@
   },
   {
     "id": "RF-299",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Prepare real-device and screen-reader evidence collection",
     "dependsOn": [
       "RF-263"
@@ -3298,7 +3298,7 @@
   },
   {
     "id": "RF-300",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Run the manual device and screen-reader passes and record the evidence",
     "dependsOn": [
       "RF-298",
@@ -3310,7 +3310,7 @@
   },
   {
     "id": "RF-301",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Define the release policy and show the app version",
     "dependsOn": [
       "RF-261"
@@ -3321,7 +3321,7 @@
   },
   {
     "id": "RF-302",
-    "phase": "23 · Improvement round",
+    "phase": "23 \u00b7 Improvement round",
     "title": "Run the Phase 23 release gate on the deployed site",
     "dependsOn": [
       "RF-276",
@@ -3345,7 +3345,7 @@
   },
   {
     "id": "RF-303",
-    "phase": "24 · Workbench space and Create page",
+    "phase": "24 \u00b7 Workbench space and Create page",
     "title": "Reclaim workbench space, compact the editor toolbar and rebuild the Create page",
     "dependsOn": [
       "RF-302"
@@ -3356,7 +3356,7 @@
   },
   {
     "id": "RF-304",
-    "phase": "25 · Custom section spacing",
+    "phase": "25 \u00b7 Custom section spacing",
     "title": "Customizable spacing between sections, entries and lines",
     "dependsOn": [
       "RF-303"
@@ -3367,7 +3367,7 @@
   },
   {
     "id": "RF-305",
-    "phase": "26 · Copy declutter",
+    "phase": "26 \u00b7 Copy declutter",
     "title": "Trim verbose helper copy on Dashboard, Import, Settings, Templates and not-found",
     "dependsOn": [
       "RF-304"
@@ -3378,7 +3378,7 @@
   },
   {
     "id": "RF-306",
-    "phase": "27 · Page-fit feedback",
+    "phase": "27 \u00b7 Page-fit feedback",
     "title": "Show page count and fit hint in the Design form",
     "dependsOn": [
       "RF-305"
@@ -3389,7 +3389,7 @@
   },
   {
     "id": "RF-307",
-    "phase": "28 · Resume colours",
+    "phase": "28 \u00b7 Resume colours",
     "title": "Background, body text and heading colour selectors with contrast enforcement",
     "dependsOn": [
       "RF-306"
@@ -3400,7 +3400,7 @@
   },
   {
     "id": "RF-308",
-    "phase": "29 · Entry bundle headroom",
+    "phase": "29 \u00b7 Entry bundle headroom",
     "title": "Move offline readiness and update banner out of the entry chunk",
     "dependsOn": [
       "RF-307"
@@ -3411,7 +3411,7 @@
   },
   {
     "id": "RF-309",
-    "phase": "30 · CI hygiene",
+    "phase": "30 \u00b7 CI hygiene",
     "title": "Run CI once per change instead of on both push and pull request",
     "dependsOn": [
       "RF-308"
@@ -3422,7 +3422,7 @@
   },
   {
     "id": "RF-310",
-    "phase": "31 · Forced colours and hover",
+    "phase": "31 \u00b7 Forced colours and hover",
     "title": "Forced-colours and hover-state pass",
     "dependsOn": [
       "RF-309"
@@ -3433,7 +3433,7 @@
   },
   {
     "id": "RF-311",
-    "phase": "32 · Editor header row",
+    "phase": "32 \u00b7 Editor header row",
     "title": "Keep the editor header on one row on common desktop widths",
     "dependsOn": [
       "RF-310"
@@ -3444,7 +3444,7 @@
   },
   {
     "id": "RF-312",
-    "phase": "33 · Photo foundation",
+    "phase": "33 \u00b7 Photo foundation",
     "title": "Prove headshot images compile and record ADR-0011",
     "dependsOn": [
       "RF-311"
@@ -3455,7 +3455,7 @@
   },
   {
     "id": "RF-313",
-    "phase": "33 · Photo foundation",
+    "phase": "33 \u00b7 Photo foundation",
     "title": "Photo data model and in-browser image processing",
     "dependsOn": [
       "RF-312"
@@ -3466,7 +3466,7 @@
   },
   {
     "id": "RF-314",
-    "phase": "33 · Photo foundation",
+    "phase": "33 \u00b7 Photo foundation",
     "title": "Photo upload, crop and remove UI with ATS note",
     "dependsOn": [
       "RF-313"
@@ -3477,7 +3477,7 @@
   },
   {
     "id": "RF-315",
-    "phase": "33 · Photo foundation",
+    "phase": "33 \u00b7 Photo foundation",
     "title": "Pass the photo to the compiler as a binary asset",
     "dependsOn": [
       "RF-313"
@@ -3488,7 +3488,7 @@
   },
   {
     "id": "RF-316",
-    "phase": "34 · New templates",
+    "phase": "34 \u00b7 New templates",
     "title": "Photo header CV template",
     "dependsOn": [
       "RF-314",
@@ -3500,7 +3500,7 @@
   },
   {
     "id": "RF-317",
-    "phase": "34 · New templates",
+    "phase": "34 \u00b7 New templates",
     "title": "Photo sidebar CV template",
     "dependsOn": [
       "RF-316"
@@ -3511,7 +3511,7 @@
   },
   {
     "id": "RF-318",
-    "phase": "34 · New templates",
+    "phase": "34 \u00b7 New templates",
     "title": "Europass-style CV template",
     "dependsOn": [
       "RF-317"
@@ -3522,7 +3522,7 @@
   },
   {
     "id": "RF-319",
-    "phase": "34 · New templates",
+    "phase": "34 \u00b7 New templates",
     "title": "Two photo-less templates (Executive and Creative)",
     "dependsOn": [
       "RF-318"
@@ -3533,7 +3533,7 @@
   },
   {
     "id": "RF-320",
-    "phase": "35 · Carry-over improvements",
+    "phase": "35 \u00b7 Carry-over improvements",
     "title": "Templates page: explicit target resume",
     "dependsOn": [
       "RF-311"
@@ -3544,7 +3544,7 @@
   },
   {
     "id": "RF-321",
-    "phase": "35 · Carry-over improvements",
+    "phase": "35 \u00b7 Carry-over improvements",
     "title": "Section-level spacing and heading-to-content gap",
     "dependsOn": [
       "RF-311"
@@ -3555,7 +3555,7 @@
   },
   {
     "id": "RF-322",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Dashboard card contrast in the dark theme",
     "dependsOn": [
       "RF-321"
@@ -3566,7 +3566,7 @@
   },
   {
     "id": "RF-323",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Getting-started checklist can be reopened",
     "dependsOn": [
       "RF-322"
@@ -3577,7 +3577,7 @@
   },
   {
     "id": "RF-324",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Refresh the user-facing docs after RF-303 to RF-321",
     "dependsOn": [
       "RF-323"
@@ -3588,7 +3588,7 @@
   },
   {
     "id": "RF-325",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Narrow-width and no-target polish",
     "dependsOn": [
       "RF-324"
@@ -3599,7 +3599,7 @@
   },
   {
     "id": "RF-326",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Offline status and non-Latin error wording",
     "dependsOn": [
       "RF-325"
@@ -3610,7 +3610,7 @@
   },
   {
     "id": "RF-327",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Low-resolution photo hint",
     "dependsOn": [
       "RF-326"
@@ -3621,13 +3621,68 @@
   },
   {
     "id": "RF-328",
-    "phase": "36 · Post-1.0.0 QA fixes",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
     "title": "Bring total JS back under budget and enforce it in CI",
     "dependsOn": [
       "RF-321"
     ],
     "deliverable": "Production builds omit zod's unused JSON-Schema converter (about 7 kB gzip) so total dist JS gzip is back under maxJsGzipBytes, and the budget test runs after the build in npm run check, CI and the release workflow.",
     "acceptance": "Fresh build total JS gzip is at most 975000 B; the budget test fails on a deliberately lowered budget; no runtime errors in the production build smoke; npm run check passes.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-329",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "Two tidy header rows between 640 and 1365 px",
+    "dependsOn": [
+      "RF-328"
+    ],
+    "deliverable": "From 640 px to 1365 px the editor header puts Rename and Export beside the title and the getting-started checklist on its own row; at 1366 px and up it stays one row (QA F-05).",
+    "acceptance": "E2E at 768, 1024, 1280 and 1365 px: actions share the title row, the checklist is below, no horizontal overflow; the one-row header at 1366 px is unchanged; npm run check passes.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-330",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "Even gap under headings of list-only sections",
+    "dependsOn": [
+      "RF-329"
+    ],
+    "deliverable": "Languages, Achievements, Publications and custom sections no longer leave a larger gap under the heading than other sections, in every template; owner-approved in-place output change recorded in ADR-0013 (QA F-06).",
+    "acceptance": "Unit tests for the list option and the heading closer; golden hashes for the six affected templates updated on the full synthetic resume only; compiled PDFs compared before and after; npm run check passes.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-331",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "Close the remaining QA findings with evidence",
+    "dependsOn": [
+      "RF-330"
+    ],
+    "deliverable": "F-12 recorded as not reproducible, F-07 documented as a Photo sidebar limit in the Template guide, and the QA report updated (QA F-07, F-12).",
+    "acceptance": "Report status table lists every finding with a disposition; Template guide states the Photo sidebar page-2 behaviour; npm run check passes.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-332",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "QA round 2 plan and report",
+    "dependsOn": [
+      "RF-331"
+    ],
+    "deliverable": "A full control-by-control QA round after the round-1 fixes, with a plan and a report that classifies every failure.",
+    "acceptance": "Report lists coverage, counts from the result log, classified failures and open observations; npm run check passes.",
+    "status": "DONE"
+  },
+  {
+    "id": "RF-333",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "ATS check panel spacing",
+    "dependsOn": [
+      "RF-332"
+    ],
+    "deliverable": "The ATS check panel sits inside its disclosure with the same padding and gap as the review notes below it, instead of touching the disclosure edges.",
+    "acceptance": "Panel and review notes share one padded container in the editor; npm run check passes.",
     "status": "DONE"
   }
 ]

@@ -56,3 +56,16 @@ describe('bulletRenderer (RF-089)', () => {
     expect(tightLatex.endsWith('\\end{itemize}}')).toBe(true);
   });
 });
+
+describe('sectionLead lists (RF-330)', () => {
+  it('uses a small leading gap and no paragraph skips', () => {
+    const out = renderLatexBulletList(['One', 'Two'], { sectionLead: true });
+    expect(out).toContain('\\setlength{\\topsep}{2pt}');
+    expect(out).toContain('\\setlength{\\parskip}{0pt}');
+    expect(out).toContain('\\item One');
+  });
+
+  it('leaves normal lists unchanged', () => {
+    expect(renderLatexBulletList(['One'], {})).not.toContain('topsep}{2pt}');
+  });
+});
