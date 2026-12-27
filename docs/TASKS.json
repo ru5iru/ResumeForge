@@ -3662,5 +3662,16 @@
     "deliverable": "F-12 recorded as not reproducible, F-07 documented as a Photo sidebar limit in the Template guide, and the QA report updated (QA F-07, F-12).",
     "acceptance": "Report status table lists every finding with a disposition; Template guide states the Photo sidebar page-2 behaviour; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-332",
+    "phase": "36 · Post-1.0.0 QA fixes",
+    "title": "QA round 2 plan and report",
+    "dependsOn": [
+      "RF-331"
+    ],
+    "deliverable": "A full control-by-control QA round after the round-1 fixes, with a plan and a report that classifies every failure.",
+    "acceptance": "Report lists coverage, counts from the result log, classified failures and open observations; npm run check passes.",
+    "status": "DONE"
   }
 ]
