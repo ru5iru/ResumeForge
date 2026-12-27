@@ -229,10 +229,6 @@ export function AppLayout() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 md:order-3">
-            <span className="rf-folio hidden items-center gap-1.5 lg:inline-flex">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
-              local-only
-            </span>
             <Button
               variant="secondary"
               size="sm"
@@ -366,27 +362,26 @@ export function AppLayout() {
 
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto flex w-full max-w-[1440px] min-[1800px]:max-w-[2240px] min-[1800px]:px-10 flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-text-muted">
-          <span>ResumeForge · Browser-local LaTeX resume workbench · AGPL-3.0-or-later</span>
+          <span>ResumeForge · Browser-local LaTeX resume workbench</span>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="./LICENSE.txt"
-              className="text-text-secondary underline-offset-4 hover:text-text hover:underline"
+              className="inline-flex min-h-6 items-center text-text-secondary underline-offset-4 hover:text-text hover:underline"
             >
               License
             </a>
             <a
               href="./NOTICE.txt"
-              className="text-text-secondary underline-offset-4 hover:text-text hover:underline"
+              className="inline-flex min-h-6 items-center text-text-secondary underline-offset-4 hover:text-text hover:underline"
             >
               Notice &amp; Source Offer
             </a>
             <a
               href="./THIRD_PARTY_NOTICES.txt"
-              className="text-text-secondary underline-offset-4 hover:text-text hover:underline"
+              className="inline-flex min-h-6 items-center text-text-secondary underline-offset-4 hover:text-text hover:underline"
             >
               Third-Party Notices
             </a>
-            <span className="rf-folio">No cloud backend · No telemetry · Zero external fonts</span>
           </div>
         </div>
       </footer>

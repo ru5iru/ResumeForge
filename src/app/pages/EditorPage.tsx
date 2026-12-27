@@ -251,9 +251,14 @@ export function EditorPage() {
       if (previewTab && previewTab.offsetParent !== null) {
         previewTab.click();
       }
-      window.document
-        .querySelector<HTMLElement>('[data-slot="split-secondary"]')
-        ?.scrollIntoView({ block: 'nearest' });
+      const secondary = window.document.querySelector<HTMLElement>('[data-slot="split-secondary"]');
+      if (secondary) {
+        secondary.scrollIntoView({ block: 'nearest' });
+        // Brief ring so the step gives visible feedback when the pane is already on screen.
+        const ring = ['ring-2', 'ring-focus-ring', 'ring-offset-2', 'rounded-md'];
+        secondary.classList.add(...ring);
+        window.setTimeout(() => secondary.classList.remove(...ring), 1200);
+      }
     }
   };
 

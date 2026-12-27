@@ -3688,12 +3688,12 @@
   {
     "id": "RF-334",
     "phase": "36 \u00b7 Post-1.0.0 QA fixes",
-    "title": "QA round 3 layout audit and spacing fixes",
+    "title": "QA round 3 layout fixes and footer and header wording",
     "dependsOn": [
       "RF-333"
     ],
-    "deliverable": "A geometry audit of every route and editor tab at 11 widths in light and dark, a report, and fixes for the visible layout defects it found.",
-    "acceptance": "Report lists the audit method, counts and each classified finding; the LaTeX source panel is padded inside its disclosure and the Settings version-history row wraps on narrow screens; npm run check passes.",
+    "deliverable": "Visible layout defects found by a width-sweep audit are fixed (LaTeX source padding, Settings version rows, footer link tap size, duplicate section titles, checklist Preview feedback), and the AGPL, telemetry and local-only wording is removed from the footer and header.",
+    "acceptance": "LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview/Export steps flash the target pane; removed wording absent; npm run check passes.",
     "status": "DONE"
   }
 ]
