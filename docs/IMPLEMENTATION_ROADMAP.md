@@ -46,7 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
-| 36 · Post-1.0.0 QA fixes | RF-322–RF-332 | 11 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-333 | 12 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -696,6 +696,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-330 — Even gap under headings of list-only sections | Languages, Achievements, Publications and custom sections no longer leave a larger gap under the heading than other sections, in every template; owner-approved in-place output change recorded in ADR-0013 (QA F-06). | Unit tests for the list option and the heading closer; golden hashes for the six affected templates updated on the full synthetic resume only; compiled PDFs compared before and after; npm run check passes. | RF-329 |
 | RF-331 — Close the remaining QA findings with evidence | F-12 recorded as not reproducible, F-07 documented as a Photo sidebar limit in the Template guide, and the QA report updated (QA F-07, F-12). | Report status table lists every finding with a disposition; Template guide states the Photo sidebar page-2 behaviour; npm run check passes. | RF-330 |
 | RF-332 — QA round 2 plan and report | A full control-by-control QA round after the round-1 fixes, with a plan and a report that classifies every failure. | Report lists coverage, counts from the result log, classified failures and open observations; npm run check passes. | RF-331 |
+| RF-333 — ATS check panel spacing | The ATS check panel gets the same padding and gap as the review notes inside its disclosure (owner report from a phone screenshot). | Panel and review notes share one padded container; npm run check passes. | RF-332 |
 
 ## Execution rules
 

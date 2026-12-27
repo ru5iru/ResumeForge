@@ -1285,11 +1285,11 @@ export function EditorPage() {
                 <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
                   ATS check
                 </summary>
-                <AtsValidationPanel
-                  aggregated={validationReport}
-                  defaultShowExtractedText={false}
-                />
-                <div className="px-4 pb-4">
+                <div className="flex flex-col gap-4 px-4 pb-4">
+                  <AtsValidationPanel
+                    aggregated={validationReport}
+                    defaultShowExtractedText={false}
+                  />
                   <SuggestionsPanel document={document} />
                 </div>
               </details>
