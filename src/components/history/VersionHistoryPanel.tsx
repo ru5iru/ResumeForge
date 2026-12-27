@@ -135,7 +135,7 @@ export function VersionHistoryPanel({
       data-slot="version-history"
       className="rounded-md border border-border bg-surface p-4 shadow-sm"
     >
-      <h2 id="version-history-heading" className="mt-0 mb-1 text-base font-medium text-text">
+      <h2 id="version-history-heading" className="sr-only">
         Version history
       </h2>
       <p className="mt-0 mb-3 text-xs text-text-muted">

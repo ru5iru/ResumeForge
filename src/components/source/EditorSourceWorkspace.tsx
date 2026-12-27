@@ -468,7 +468,7 @@ export function EditorSourceWorkspace({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex flex-wrap items-baseline gap-2">
-          <h2 className="m-0 text-base font-medium text-text">LaTeX source</h2>
+          <h2 className="sr-only">LaTeX source</h2>
           <span className="rf-folio">
             {workspace.mode === 'custom' ? 'Custom mode' : 'Generated mode'} ·{' '}
             {document.layout.templateId} template

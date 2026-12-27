@@ -3684,5 +3684,16 @@
     "deliverable": "The ATS check panel sits inside its disclosure with the same padding and gap as the review notes below it, instead of touching the disclosure edges.",
     "acceptance": "Panel and review notes share one padded container in the editor; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-334",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "QA round 3 layout fixes and footer and header wording",
+    "dependsOn": [
+      "RF-333"
+    ],
+    "deliverable": "Visible layout defects found by a width-sweep audit are fixed (LaTeX source padding, Settings version rows, footer link tap size, duplicate section titles, checklist Preview feedback), and the AGPL, telemetry and local-only wording is removed from the footer and header.",
+    "acceptance": "LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview/Export steps flash the target pane; removed wording absent; npm run check passes.",
+    "status": "DONE"
   }
 ]

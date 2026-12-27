@@ -46,7 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
-| 36 · Post-1.0.0 QA fixes | RF-322–RF-333 | 12 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-334 | 13 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -697,6 +697,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-331 — Close the remaining QA findings with evidence | F-12 recorded as not reproducible, F-07 documented as a Photo sidebar limit in the Template guide, and the QA report updated (QA F-07, F-12). | Report status table lists every finding with a disposition; Template guide states the Photo sidebar page-2 behaviour; npm run check passes. | RF-330 |
 | RF-332 — QA round 2 plan and report | A full control-by-control QA round after the round-1 fixes, with a plan and a report that classifies every failure. | Report lists coverage, counts from the result log, classified failures and open observations; npm run check passes. | RF-331 |
 | RF-333 — ATS check panel spacing | The ATS check panel gets the same padding and gap as the review notes inside its disclosure (owner report from a phone screenshot). | Panel and review notes share one padded container; npm run check passes. | RF-332 |
+| RF-334 — QA round 3 layout fixes and footer and header wording | Visible spacing, wrapping, tap-size, duplicate-title and feedback defects from a width-sweep audit are fixed; the AGPL, telemetry and local-only wording is removed from the footer and header. | LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview and Export steps flash the target pane; npm run check passes. | RF-333 |
 
 ## Execution rules
 

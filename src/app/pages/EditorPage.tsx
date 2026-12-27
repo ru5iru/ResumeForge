@@ -251,9 +251,14 @@ export function EditorPage() {
       if (previewTab && previewTab.offsetParent !== null) {
         previewTab.click();
       }
-      window.document
-        .querySelector<HTMLElement>('[data-slot="split-secondary"]')
-        ?.scrollIntoView({ block: 'nearest' });
+      const secondary = window.document.querySelector<HTMLElement>('[data-slot="split-secondary"]');
+      if (secondary) {
+        secondary.scrollIntoView({ block: 'nearest' });
+        // Brief ring so the step gives visible feedback when the pane is already on screen.
+        const ring = ['ring-2', 'ring-focus-ring', 'ring-offset-2', 'rounded-md'];
+        secondary.classList.add(...ring);
+        window.setTimeout(() => secondary.classList.remove(...ring), 1200);
+      }
     }
   };
 
@@ -1301,14 +1306,16 @@ export function EditorPage() {
                 <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-text">
                   LaTeX source
                 </summary>
-                <EditorSourceWorkspace
-                  key={`${document.id}:${sessionToken}`}
-                  document={document}
-                  onVersionSaved={() => setVersionListToken((token) => token + 1)}
-                  returnToGeneratedToken={returnToGeneratedToken}
-                  onActiveSourceChange={setActiveSourceSnapshot}
-                  onExported={() => setExportedForId(document.id)}
-                />
+                <div className="px-4 pb-4">
+                  <EditorSourceWorkspace
+                    key={`${document.id}:${sessionToken}`}
+                    document={document}
+                    onVersionSaved={() => setVersionListToken((token) => token + 1)}
+                    returnToGeneratedToken={returnToGeneratedToken}
+                    onActiveSourceChange={setActiveSourceSnapshot}
+                    onExported={() => setExportedForId(document.id)}
+                  />
+                </div>
               </details>
             </div>
           ) : undefined
