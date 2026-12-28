@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, colours or a photo need this version or newer to restore.
+## [1.1.0] - 2026-12-28
+
+Changes since 1.0.0 (`RF-303`–`RF-335`). Backups made with custom spacing, colours or a photo need this version or newer to restore.
 
 ### Added
 - **Five more templates (`RF-316`–`RF-319`):** **Photo header**, **Photo sidebar**, **Europass-style CV**, **Executive** and **Creative**, bringing the total to twelve. Each has a compiled thumbnail and guidance; Photo sidebar and Europass-style are two-column and say so.
@@ -15,6 +17,7 @@ Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, col
 - **Reopen the getting-started checklist (`RF-323`):** A **Show getting started** button replaces the checklist after **Hide**.
 
 ### Changed
+- **Quieter header and footer (`RF-334`):** The "local-only" badge, the licence name and the "No cloud backend · No telemetry · Zero external fonts" line are removed. The licence, notice and third-party links remain in the footer.
 - **Compact editor chrome and a rebuilt Create page (`RF-303`):** Wide-screen layout, one-row header from 1366 px, slimmer checklist strip, new colour states.
 - **Templates page needs a target (`RF-320`):** With several resumes, nothing is selected until you choose which resume the template applies to.
 - **Offline status UI loads after first paint (`RF-308`)**, CI runs once per change (`RF-309`), shorter helper text on several pages (`RF-305`), and the editor header stays on one row from 1366 px (`RF-311`).
@@ -26,6 +29,8 @@ Changes since 1.0.0 (`RF-303`–`RF-328`). Backups made with custom spacing, col
 - **Clearer messages (`RF-326`):** Offline before the compiler is downloaded no longer says a connection was lost, and the unsupported-script message is shown once.
 - **Low-resolution photo hint (`RF-327`):** The crop step says when the chosen crop is too small to print sharply; you can still use it.
 - **Header and spacing (`RF-329`, `RF-330`):** Between 640 and 1365 px the editor header is two even rows. Languages, Achievements, Publications and custom sections no longer leave an extra gap under the heading in any template (this changes the PDF of existing resumes the next time they compile; ADR-0013).
+- **Spacing and wrapping polish (`RF-333`, `RF-334`):** The ATS check and LaTeX source panels now have the same padding as the review notes, the Settings version-history rows wrap below the title on phones, and footer links are at least 24 px tall.
+- **Clearer section titles and checklist feedback (`RF-334`):** Version history and LaTeX source show their title once, and the checklist's Preview and Export steps briefly outline the target pane so the click visibly does something.
 - **Bundle size budget (`RF-328`):** Unused zod JSON-Schema code is left out of production builds and the size budget is now checked after the build in CI.
 
 ## [1.0.0] - 2026-12-20

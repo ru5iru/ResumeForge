@@ -3695,5 +3695,16 @@
     "deliverable": "Visible layout defects found by a width-sweep audit are fixed (LaTeX source padding, Settings version rows, footer link tap size, duplicate section titles, checklist Preview feedback), and the AGPL, telemetry and local-only wording is removed from the footer and header.",
     "acceptance": "LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview/Export steps flash the target pane; removed wording absent; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-335",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "Release 1.1.0 preparation",
+    "dependsOn": [
+      "RF-334"
+    ],
+    "deliverable": "Version 1.1.0 in package.json and the lockfile, and a dated 1.1.0 section in CHANGELOG.md covering everything since 1.0.0.",
+    "acceptance": "CHANGELOG has a 1.1.0 heading and an empty Unreleased section; release archive verification passes; npm run check passes.",
+    "status": "DONE"
   }
 ]
