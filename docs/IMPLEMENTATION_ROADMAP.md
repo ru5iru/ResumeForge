@@ -46,7 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
-| 36 · Post-1.0.0 QA fixes | RF-322–RF-334 | 13 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-335 | 14 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -698,6 +698,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-332 — QA round 2 plan and report | A full control-by-control QA round after the round-1 fixes, with a plan and a report that classifies every failure. | Report lists coverage, counts from the result log, classified failures and open observations; npm run check passes. | RF-331 |
 | RF-333 — ATS check panel spacing | The ATS check panel gets the same padding and gap as the review notes inside its disclosure (owner report from a phone screenshot). | Panel and review notes share one padded container; npm run check passes. | RF-332 |
 | RF-334 — QA round 3 layout fixes and footer and header wording | Visible spacing, wrapping, tap-size, duplicate-title and feedback defects from a width-sweep audit are fixed; the AGPL, telemetry and local-only wording is removed from the footer and header. | LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview and Export steps flash the target pane; npm run check passes. | RF-333 |
+| RF-335 — Release 1.1.0 preparation | Version bump to 1.1.0 and a dated changelog section for everything since 1.0.0. | CHANGELOG has a 1.1.0 heading; release archive verification and npm run check pass. | RF-334 |
 
 ## Execution rules
 
