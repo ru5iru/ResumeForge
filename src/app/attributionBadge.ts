@@ -13,21 +13,21 @@ function applyOppositeTheme(badge: Element): void {
   badge.classList.add(dark ? 'light' : 'dark');
 }
 
+// Windows High Contrast: use system colours so text and border stay readable whatever the badge theme.
+const FORCED_COLOURS_CSS =
+  '@media (forced-colors:active){.badge{background:Canvas;color:CanvasText;border:1px solid}}';
+
 export function mountAttributionBadge(): void {
   const host = document.getElementById('rr-badge-host');
   if (!host) return;
   const root = host.shadowRoot;
   // The visible text is the accessible name (WCAG 2.5.3 label in name), so drop the fixed label.
   root?.querySelector('.link')?.removeAttribute('aria-label');
-  // Put the badge in a landmark so every page region is inside one (axe "region").
-  if (host.parentElement === document.body) {
-    const aside = document.createElement('aside');
-    aside.setAttribute('aria-label', 'Attribution');
-    document.body.appendChild(aside);
-    aside.appendChild(host);
-  }
+  // Make the badge a landmark so every page region is inside one (axe "region").
+  host.setAttribute('role', 'complementary');
   const badge = root?.querySelector('.badge');
-  if (!badge) return;
+  if (!badge || !root) return;
+  root.append(Object.assign(document.createElement('style'), { textContent: FORCED_COLOURS_CSS }));
   const sync = () => applyOppositeTheme(badge);
   new MutationObserver(sync).observe(document.documentElement, {
     attributes: true,

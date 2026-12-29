@@ -1,17 +1,11 @@
 /** Evaluated before the vendored badge (import order), which reads this config once on load. */
 export function appIsDark(): boolean {
   const chosen = document.documentElement.dataset.theme;
-  if (chosen === 'dark') return true;
-  if (chosen === 'light') return false;
+  if (chosen) return chosen === 'dark';
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+// Everything else (name, link, position, dismissible) uses the badge's own defaults.
 (window as unknown as { RRBadgeConfig: object }).RRBadgeConfig = {
-  name: 'RR.',
-  text: 'Built by',
-  url: 'https://rusiru.cc',
-  position: 'bottom-right',
   theme: appIsDark() ? 'light' : 'dark',
-  dismissible: true,
-  rememberDismissal: false,
 };
