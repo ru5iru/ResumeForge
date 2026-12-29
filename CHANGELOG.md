@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- **Attribution badge (`RF-336`):** A small "Built by RR." badge at the bottom right, with a close button. It is bundled with the app (no external script, no network request until clicked) and sits above the editor's Preview PDF bar on phones.
+- **Attribution badge (`RF-336`):** A small "Built by RR." badge at the bottom right, with a close button. It is bundled with the app (no external script, no network request until clicked) and sits above the editor's Preview PDF bar on phones. It uses the opposite colour theme to the app (light in dark mode, dark in light mode) and follows theme changes (`RF-337`).
 
 ## [1.1.0] - 2026-12-28
 

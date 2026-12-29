@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-29",
   "budgets": {
     "maxIndexHtmlBytes": 4096,
-    "maxJsGzipBytes": 975000,
+    "maxJsGzipBytes": 980000,
     "maxEntryJsBytes": 563200,
     "maxCssGzipBytes": 16384,
     "maxPwaIconsTotalBytes": 16384,
@@ -38,6 +38,15 @@
       "revisedBudgetBytes": 975000,
       "reason": "Total dist JS gzip was already 955,173 B on main (vendored PDF.js, CodeMirror and the PDF worker dominate); RF-303 adds about 3.5 kB (lazy Create page, Export menu). Owner (Rusiru) approved the raise on 2026-12-21. Entry JS stays under maxEntryJsBytes (563200).",
       "status": "approved_by_owner_rf303"
+    },
+    {
+      "id": "RF-337-JS-BUDGET",
+      "date": "2026-12-29",
+      "approvedDate": "2026-12-29",
+      "previousBudgetBytes": 975000,
+      "revisedBudgetBytes": 980000,
+      "reason": "The RR attribution badge (RF-336) and its update with live opposite-theme handling (RF-337) bring total dist JS gzip to about 975.0 kB, 4 B over the 975,000 B budget in CI. Owner (Rusiru) chose to raise the budget to 980,000 B on 2026-12-29 rather than modify the vendored badge or migrate zod to zod/mini now. Entry JS stays under maxEntryJsBytes (563200); the badge is a lazy chunk.",
+      "status": "approved_by_owner_rf337"
     }
   ]
 }

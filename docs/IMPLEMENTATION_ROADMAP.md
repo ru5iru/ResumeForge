@@ -46,7 +46,7 @@ Owner-approved exception (2026-12-04): execute supplemental RF-160 after accepte
 | 33 · Photo foundation | RF-312–RF-315 | 4 |
 | 34 · New templates | RF-316–RF-319 | 4 |
 | 35 · Carry-over improvements | RF-320–RF-321 | 2 |
-| 36 · Post-1.0.0 QA fixes | RF-322–RF-336 | 15 |
+| 36 · Post-1.0.0 QA fixes | RF-322–RF-337 | 16 |
 
 ## 0 · Bootstrap and compiler feasibility
 
@@ -700,6 +700,7 @@ Checked and fine: Delete all local data needs the exact words DELETE ALL; Replac
 | RF-334 — QA round 3 layout fixes and footer and header wording | Visible spacing, wrapping, tap-size, duplicate-title and feedback defects from a width-sweep audit are fixed; the AGPL, telemetry and local-only wording is removed from the footer and header. | LaTeX source panel padded; Settings version row wraps; footer links at least 24 px tall; each disclosure shows its title once; checklist Preview and Export steps flash the target pane; npm run check passes. | RF-333 |
 | RF-335 — Release 1.1.0 preparation | Version bump to 1.1.0 and a dated changelog section for everything since 1.0.0. | CHANGELOG has a 1.1.0 heading; release archive verification and npm run check pass. | RF-334 |
 | RF-336 — Attribution badge | Adds the owner's RR attribution badge at the bottom right, vendored so it works under the CSP and offline. | Lazy chunk, no network request, clears the mobile Preview PDF bar, passes axe; npm run check passes. | RF-335 |
+| RF-337 — Badge update and opposite theme | Updates the vendored badge to the latest rr-badge and gives it the opposite colour theme to the app, live. | Badge class flips with the app theme and system scheme; axe sweep and npm run check pass. | RF-336 |
 
 ## Execution rules
 
