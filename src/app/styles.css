@@ -127,3 +127,10 @@ h1[tabindex='-1']:focus {
     min-height: 44px;
   }
 }
+
+/* Keep the attribution badge clear of the editor's sticky "Preview PDF" bar on phones and tablets. */
+@media (max-width: 1023px) {
+  body:has([data-slot='mobile-preview-shortcut-bar']) #rr-badge-host {
+    bottom: 68px !important;
+  }
+}

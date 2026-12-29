@@ -10,3 +10,4 @@ package-lock.json
 docs/
 fixtures/
 *.md
+src/vendor/

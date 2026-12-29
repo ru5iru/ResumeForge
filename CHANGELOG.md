@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Attribution badge (`RF-336`):** A small "Built by RR." badge at the bottom right, with a close button. It is bundled with the app (no external script, no network request until clicked) and sits above the editor's Preview PDF bar on phones.
+
 ## [1.1.0] - 2026-12-28
 
 Changes since 1.0.0 (`RF-303`–`RF-335`). Backups made with custom spacing, colours or a photo need this version or newer to restore.
