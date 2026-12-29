@@ -17,15 +17,25 @@
     showInIframe: false,
     zIndex: 1000000,
     target: "_blank",
-    label: "Built by RR"
+    label: "Built by RR",
+    colors: {},
+    offsetX: 12,
+    offsetY: 12,
+    borderRadius: 7,
+    shadow: true
   };
 
   var supplied = window.RRBadgeConfig || {};
   var config = Object.assign({}, defaults, supplied);
 
   if (window.self !== window.top && !config.showInIframe) return;
-  if (config.position !== "bottom-left") config.position = "bottom-right";
+  if (["bottom-right", "bottom-left", "top-right", "top-left"].indexOf(config.position) === -1) config.position = "bottom-right";
   if (["auto", "dark", "light"].indexOf(config.theme) === -1) config.theme = "auto";
+
+  function dimension(value, fallback, maximum) {
+    if (typeof value !== "number" || !isFinite(value)) return fallback;
+    return Math.max(0, Math.min(maximum, value));
+  }
 
   function wasDismissed() {
     if (!config.rememberDismissal) return false;
@@ -54,8 +64,8 @@
     host.id = "rr-badge-host";
     host.setAttribute("data-rr-badge", "true");
     host.style.position = "fixed";
-    host.style.bottom = "12px";
-    host.style[config.position === "bottom-left" ? "left" : "right"] = "12px";
+    host.style[config.position.indexOf("top-") === 0 ? "top" : "bottom"] = dimension(config.offsetY, 12, 500) + "px";
+    host.style[config.position.indexOf("-left") !== -1 ? "left" : "right"] = dimension(config.offsetX, 12, 500) + "px";
     host.style.zIndex = String(Number(config.zIndex) || defaults.zIndex);
     host.style.lineHeight = "normal";
 
@@ -79,6 +89,7 @@
         transition: box-shadow .18s ease, transform .18s ease;
       }
       .badge:hover { box-shadow: 0 6px 20px rgba(0,0,0,.24); transform: translateY(-1px); }
+      .badge.no-shadow, .badge.no-shadow:hover { box-shadow: none; }
       .badge.dark {
         --background: #1b1b1b;
         --foreground: #d4d4d4;
@@ -134,7 +145,19 @@
     `;
 
     var badge = document.createElement("div");
-    badge.className = "badge " + config.theme;
+    badge.className = "badge " + config.theme + (config.shadow === false ? " no-shadow" : "");
+    badge.style.borderRadius = dimension(config.borderRadius, 7, 12) + "px";
+    var colorProperties = {
+      background: "--background", text: "--foreground", brand: "--brand",
+      border: "--border", divider: "--muted", hover: "--hover"
+    };
+    var colors = config.colors && typeof config.colors === "object" ? config.colors : {};
+    Object.keys(colorProperties).forEach(function (key) {
+      var color = colors[key];
+      if (typeof color === "string" && window.CSS && window.CSS.supports("color", color)) {
+        badge.style.setProperty(colorProperties[key], color);
+      }
+    });
     badge.setAttribute("role", "group");
     badge.setAttribute("aria-label", "Website attribution");
 

@@ -11,30 +11,9 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-// Attribution badge (bottom right). A separate chunk loaded after first paint, so it stays out of the
-// entry bundle; it makes no network request and only links out when clicked.
+// Attribution badge (bottom right), loaded after first paint as its own chunk.
 window.addEventListener('load', () => {
-  (window as unknown as { RRBadgeConfig: object }).RRBadgeConfig = {
-    name: 'RR.',
-    text: 'Built by',
-    url: 'https://rusiru.cc',
-    position: 'bottom-right',
-    theme: 'auto',
-    dismissible: true,
-    rememberDismissal: false,
-  };
-  void import('./vendor/rr-badge.js').then(() => {
-    // Put the badge in a landmark so every page region is inside one (axe "region").
-    const host = document.getElementById('rr-badge-host');
-    // The visible text is the accessible name (WCAG 2.5.3 label in name), so drop the fixed label.
-    host?.shadowRoot?.querySelector('.link')?.removeAttribute('aria-label');
-    if (host && host.parentElement === document.body) {
-      const aside = document.createElement('aside');
-      aside.setAttribute('aria-label', 'Attribution');
-      document.body.appendChild(aside);
-      aside.appendChild(host);
-    }
-  });
+  void import('./app/attributionBadge').then((m) => m.mountAttributionBadge());
 });
 
 // Production builds only: the dev server serves unhashed modules that a shell cache must not pin.
