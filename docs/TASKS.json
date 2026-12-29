@@ -3706,5 +3706,16 @@
     "deliverable": "Version 1.1.0 in package.json and the lockfile, and a dated 1.1.0 section in CHANGELOG.md covering everything since 1.0.0.",
     "acceptance": "CHANGELOG has a 1.1.0 heading and an empty Unreleased section; release archive verification passes; npm run check passes.",
     "status": "DONE"
+  },
+  {
+    "id": "RF-336",
+    "phase": "36 \u00b7 Post-1.0.0 QA fixes",
+    "title": "Attribution badge",
+    "dependsOn": [
+      "RF-335"
+    ],
+    "deliverable": "The RR attribution badge (ru5iru/rr-badge, MIT) appears at the bottom right of every page, vendored into the app so it works under the existing content security policy and offline.",
+    "acceptance": "Badge is a lazy chunk outside the entry bundle, makes no network request, clears the mobile Preview PDF bar, passes axe, and npm run check passes.",
+    "status": "DONE"
   }
 ]
